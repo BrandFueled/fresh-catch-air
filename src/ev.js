@@ -3,7 +3,7 @@ let ASK=null;
 const cash=(n,why)=>{F.bonus+=n;const e=document.createElement('div');e.className='pop';e.innerHTML=`+${money(n)}<small>${why}</small>`;$('#pops').appendChild(e);setTimeout(()=>e.remove(),2300);[0,7,12].forEach((s,i)=>beep(660*Math.pow(2,s/12),.18,.06,'triangle',i*.06))};
 const trophy=()=>{};
 const mixup=a=>a.map((v,i)=>[Math.random(),v,i]).sort((p,q)=>p[0]-q[0]);
-function ask(o){ASK={...o,left:o.time||18,tot:o.time||18};const m=mixup(o.a);ASK.right=m.findIndex(q=>q[2]===(o.ok||0));if(o.keep){ASK.right=o.ok}const L=o.keep?o.a:m.map(q=>q[1]);$('#ask').innerHTML=`<b>${o.who||'Weather desk'}</b><p>${o.q}</p>${L.map((t,i)=>`<button data-a="${i}">${t}</button>`).join('')}<div class="tm"><i></i></div>`;$('#ask').hidden=false;$('#radio').classList.remove('on');squelch()}
+function ask(o){ASK={...o,left:o.time||18,tot:o.time||18};const m=mixup(o.a);ASK.right=m.findIndex(q=>q[2]===(o.ok||0));if(o.keep){ASK.right=o.ok}const L=o.keep?o.a:m.map(q=>q[1]);$('#ask').innerHTML=`<b>${o.who||'Weather desk'}</b><p>${o.q}</p>${L.map((t,i)=>`<button data-a="${i}">${t}</button>`).join('')}<div class="tm"><i></i></div>`;$('#ask').hidden=false;$('#radio').classList.remove('on')}
 function closeAsk(){ASK=null;$('#ask').hidden=true}
 function answer(i){const A=ASK;if(!A||A.done)return;A.done=1;const ok=i===A.right,b=$('#ask').querySelectorAll('button');b.forEach((e,k)=>{e.disabled=true;if(k===A.right)e.classList.add('ok');else if(k===i)e.classList.add('no')});if(A.cb)A.cb(ok,i);
  if(A.quiz){if(ok){SAVE.wx=(SAVE.wx||0)+1;SAVE.wxs=(SAVE.wxs||0)+1;F.quizOk=(F.quizOk||0)+1;cash(Math.min(400,100+50*(SAVE.wxs-1)),SAVE.wxs>1?SAVE.wxs+' in a row':'Nice call');}else{SAVE.wxs=0;beep(200,.3,.06,'sawtooth',0,140)}store()}

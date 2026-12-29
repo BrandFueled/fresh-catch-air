@@ -1154,9 +1154,8 @@ function sndStart(){if(!sound)return;try{if(!snd){const c=new(window.AudioContex
 function beep(f,d=.15,v=.08,type='sine',at=0,to,out){if(!snd||!sound)return;const c=snd.c,t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(out||snd.m);o.start(t);o.stop(t+d+.02)}
 function burstN(d,v,f,type='lowpass',at=0,out){if(!snd||!sound)return;const c=snd.c,t=c.currentTime+at,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=snd.b;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(fl);fl.connect(g);g.connect(out||snd.m);s.start(t,Math.random());s.stop(t+d)}
 const tap=()=>{beep(660,.05,.04,'triangle');beep(990,.06,.03,'triangle',.03)},chime=()=>[0,4,7,12].forEach((s,i)=>beep(523*Math.pow(2,s/12),.3,.07,'triangle',i*.07));
-/* text only voices: a radio key click, a bed of static and a muffled mumble you can almost understand */
+/* tower messages are text only and silent. the click, static and mumble were too harsh */
 function stopSpeak(){if(snd){const h=snd.hiss.g.gain;h.cancelScheduledValues(snd.c.currentTime);h.setValueAtTime(0,snd.c.currentTime)}}
-function squelch(n=30){if(!snd||!sound||!voice)return;const c=snd.c,t=c.currentTime,L=Math.min(2.6,.5+n*.018),h=snd.hiss.g.gain;stopSpeak();burstN(.05,.24,2200,'bandpass');h.setValueAtTime(.04,t+.03);for(let k=0;k<L/.085;k++){const a=.08+k*.085+Math.random()*.02;if(Math.random()<.74){const f=135+hs(k,n)*85;for(const[m,v]of[[1,.020],[4.1+hs(k,3)*5,.012]])beep(f*m,.07,v,'sawtooth',a,f*m*(.85+Math.random()*.3),snd.rad)}}h.setValueAtTime(.04,t+L);h.setValueAtTime(.17,t+L+.01);h.exponentialRampToValueAtTime(.0008,t+L+.2)}
 function blip(t){if(!snd||!sound||!voice)return;for(let k=0;k<Math.min(26,t.length/3);k++)if(Math.random()<.85){const f=150+hs(k,t.length)*70;beep(f,.07,.05,'triangle',k*.075,f*(.8+Math.random()*.35))}}
 /* f base pitch, k how much it climbs with power, r the second voice, lp how muffled, lf/d the chug, t1/t2 tone shapes, rf/rg/rk engine roar */
 const ENG={cub:{f:25,k:44,v:.2,r:1.507,lp:230,lk:420,g:.050,gk:.045,lf:8,lfk:24,d:.72,dk:.75,un:1,t1:'square',t2:'triangle',rf:260,rk:300,rg:.02,rgk:.05},
@@ -1246,7 +1245,7 @@ let ASK=null;
 const cash=(n,why)=>{F.bonus+=n;const e=document.createElement('div');e.className='pop';e.innerHTML=`+${money(n)}<small>${why}</small>`;$('#pops').appendChild(e);setTimeout(()=>e.remove(),2300);[0,7,12].forEach((s,i)=>beep(660*Math.pow(2,s/12),.18,.06,'triangle',i*.06))};
 const trophy=()=>{};
 const mixup=a=>a.map((v,i)=>[Math.random(),v,i]).sort((p,q)=>p[0]-q[0]);
-function ask(o){ASK={...o,left:o.time||18,tot:o.time||18};const m=mixup(o.a);ASK.right=m.findIndex(q=>q[2]===(o.ok||0));if(o.keep){ASK.right=o.ok}const L=o.keep?o.a:m.map(q=>q[1]);$('#ask').innerHTML=`<b>${o.who||'Weather desk'}</b><p>${o.q}</p>${L.map((t,i)=>`<button data-a="${i}">${t}</button>`).join('')}<div class="tm"><i></i></div>`;$('#ask').hidden=false;$('#radio').classList.remove('on');squelch()}
+function ask(o){ASK={...o,left:o.time||18,tot:o.time||18};const m=mixup(o.a);ASK.right=m.findIndex(q=>q[2]===(o.ok||0));if(o.keep){ASK.right=o.ok}const L=o.keep?o.a:m.map(q=>q[1]);$('#ask').innerHTML=`<b>${o.who||'Weather desk'}</b><p>${o.q}</p>${L.map((t,i)=>`<button data-a="${i}">${t}</button>`).join('')}<div class="tm"><i></i></div>`;$('#ask').hidden=false;$('#radio').classList.remove('on')}
 function closeAsk(){ASK=null;$('#ask').hidden=true}
 function answer(i){const A=ASK;if(!A||A.done)return;A.done=1;const ok=i===A.right,b=$('#ask').querySelectorAll('button');b.forEach((e,k)=>{e.disabled=true;if(k===A.right)e.classList.add('ok');else if(k===i)e.classList.add('no')});if(A.cb)A.cb(ok,i);
  if(A.quiz){if(ok){SAVE.wx=(SAVE.wx||0)+1;SAVE.wxs=(SAVE.wxs||0)+1;F.quizOk=(F.quizOk||0)+1;cash(Math.min(400,100+50*(SAVE.wxs-1)),SAVE.wxs>1?SAVE.wxs+' in a row':'Nice call');}else{SAVE.wxs=0;beep(200,.3,.06,'sawtooth',0,140)}store()}
@@ -1305,7 +1304,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.29.1909',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.29.2030',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1746,7 +1745,7 @@ const rankOf=xp=>{let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][0])i++;return i
 const In={x:0,y:0,thr:0,flap:0,brake:0},K={};
 let mode='menu',last=0,acc=0,cam=null,parts=[],fish=[],flash=0,view=LS.get('view',0),meshes={},stick=null,radioT=0,inv=LS.get('inv',false),rings=false,Q=1,ft=16,slow=0,qTry=null,B=null,frameN=0;
 
-function radio(text,who){$('#radio b').textContent=who||(F&&F.phase==='approach'?PL[W.to].n+' tower':PL[W.from].n+' tower');$('#radio span').textContent=text;if(ASK)return;$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075);squelch(text.length)}
+function radio(text,who){$('#radio b').textContent=who||(F&&F.phase==='approach'?PL[W.to].n+' tower':PL[W.from].n+' tower');$('#radio span').textContent=text;if(ASK)return;$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075)}
 function msg(t,s){const e=$('#msg');e.innerHTML=t+(s?`<small>${s}</small>`:'');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function toast(ic,t,s){const e=document.createElement('div');e.className='toast';e.innerHTML=`<i>${ic}</i><div><b>${t}</b><span>${s}</span></div>`;$('#toasts').replaceChildren(e);setTimeout(()=>e.remove(),6500)}
 function once(k,fn,gap=1e9){const t=F.t;if(F.said[k]==null||t-F.said[k]>gap){F.said[k]=t;fn()}}
