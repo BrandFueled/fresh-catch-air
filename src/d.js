@@ -25,7 +25,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  const want=F.eng==='dead'||F.inv>2.2?0:F.eng==='ice'?Math.min(F.thr,.42+.12*Math.sin(F.t*9)):F.thr;
  F.rpm+=(want-F.rpm)*Math.min(1,dt*(want>F.rpm?1.1:1.8));
  const vs=p.vs*(1-.11*F.flapA),vmax=p.vmax*(1-F.ice*.25),kd=p.thr/(vmax*vmax),sf=surface(F.x,F.z),gh=gearH(),floor=sf.y+gh,agl0=F.y-floor;
- const heavy=F.air?mix(.55,1,sm(0,70,agl0)):.40,eng=(1+.07*upg('eng')+(SAVE.eq.wrench?.12:0))*(1-F.dmg*.25)*(1-.30*sm(900,CEIL,F.y));
+ const heavy=F.air?mix(.55,1,sm(0,70,agl0)):.40,eng=(1+.07*upg('eng'))*(1-F.dmg*.25)*(1-.30*sm(900,CEIL,F.y));
  let acc=p.thr*F.rpm*eng*heavy-kd*F.V*F.V*(F.air?1:.5)*(1+.42*F.flapA);
  if(!F.air){const water=sf.k==='water';
   acc-=F.V>.2||F.rpm>.12?(water?.18+F.V*.018:sf.k==='ground'?.75:.22):0;if(I.brake)acc-=water?4:6.5;
@@ -73,7 +73,6 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   if(agl<34&&F.phase==='cruise')F.low+=dt;
  }
  for(const c of chunks.values())for(const o of c.obs)if(Math.abs(F.x-o[0])<o[2]&&Math.abs(F.z-o[1])<o[2]&&F.y<o[3])return crash('That was a building.');
- for(const q of F.tr)if(q.on&&Math.hypot(F.x-q.x,F.z-q.z)<17&&Math.abs(F.y-q.y-3)<8)return crash('You found the passenger jet. It has the right of way. And lawyers.');
  /* weather */
  let t=0,rainy=0;if(F.air){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);if(d>s.r*1.3)continue;const k=sm(s.r*1.3,s.r*.5,d);
    if(F.y<s.base){t=Math.max(t,k*.38);rainy=Math.max(rainy,k)}else if(F.y<s.top){t=Math.max(t,k);if(k>.5&&Math.random()<dt*.16)bolt();if(F.done)return}}
@@ -105,16 +104,9 @@ function crash(why){if(F.done)return;F.done=2;F.crashed=why;F.endT=0;ev('crash',
 const GS=()=>F&&F.job.quick?.06:.095;
 const glide=z=>RW.y+gearH()+Math.max(0,z-(W.ap[1].z-90))*GS();
 
-/* ===== other airplanes at busy airports =====
-   one jet lines up and takes off, another crosses the far end of the runway */
-const CYC=48;
-function trafStep(){if(F.noTr){F.tr=[];F.busy=false;return}let i=0;const set=(q,o)=>Object.assign(F.tr[i]||(F.tr[i]={}),{on:true,y:RW.y},o,q)&&i++;let busy=false;
- for(const A of W.ap){const n=(APT[A.id]||{}).tr||0;if(!n||Math.abs(F.z-A.z)>5200)continue;const s=(F.t+(A===W.ap[0]?14:0))%CYC,c=Math.floor((F.t+14)/CYC);
-  let x=0,z=A.z-58,y=RW.y,ps=1.5708,th=0;if(s<10)x=-72+72*sm(0,10,s);else{ps=0;if(s>14){const q=s-14,d=1.75*q*q;z-=d;if(d>300){const e=Math.sqrt((d-300)/1.75);y+=Math.max(0,(d-300)*.16);th=.2}}else ps=1.5708*(1-sm(10,13,s))}
-  set({x,z,y,ps,th,k:c%3,big:1});if(s>5&&z>A.z-RW.len&&y<RW.y+12)busy=busy||A===W.ap[1]||!F.air;
-  if(n>1){const g=(F.t+24)%CYC,dir=c%2?1:-1,q=g<22?mix(-1,1,g/22):null;if(q!=null){const X=q*dir*105;set({x:X+10,z:A.z-478,y:RW.y,ps:dir>0?1.5708:-1.5708,th:0,k:(c+1)%3,big:1});if(Math.abs(X+10)<34)busy=true}else set({on:false})}
-  if(n>2){const g=(F.t*.9)%60;set({x:58,z:A.z-90-g*6,y:RW.y,ps:0,th:0,k:2,big:1});}}
- F.tr.length=i;F.busy=busy}
+/* ===== a jet rolling down the taxiway beside the runway, never on it ===== */
+function trafStep(){let i=0;for(const A of W.ap){if(!(APT[A.id]||{}).tr||Math.abs(F.z-A.z)>3200)continue;A.jt=A.jt||F.t;const g=Math.min(62,F.t-A.jt);Object.assign(F.tr[i]||(F.tr[i]={}),{on:true,x:58,y:RW.y,z:A.z-150-g*6,ps:0,th:0,k:2,big:1});i++}
+ F.tr.length=i;F.busy=false}
 
 /* robot pilot, used to prove every route can be flown */
 function bot(alt=260){const I={x:0,y:0,thr:1,flap:0,brake:0},dest=W.ap[1],lane=W.float?-145:0;let tb=null,tt=null;

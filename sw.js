@@ -1,5 +1,5 @@
 /* Fresh Catch Air: newest version when there is signal, last good version when there is not */
-const C='fca-1',FILES=['./','manifest.webmanifest','icon-180.png','icon-192.png'];
+const C='fca-2',FILES=['./','manifest.webmanifest','icon-180.png','icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('fca-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;

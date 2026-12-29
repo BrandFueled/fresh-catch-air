@@ -5,33 +5,31 @@ const store=()=>{LS.set('save',SAVE);Cloud.touch()};if(!Array.isArray(SAVE.boxes
 const RANKS=[[0,'Bait Runner'],[400,'Deckhand'],[1200,'First Mate'],[2800,'Captain'],[5500,'Commodore'],[10000,'Legend of the Keys']];
 const rankOf=xp=>{let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][0])i++;return i};
 const In={x:0,y:0,thr:0,flap:0,brake:0},K={};
-let mode='menu',last=0,acc=0,cam=null,parts=[],fish=[],flash=0,view=0,meshes={},stick=null,radioT=0,inv=LS.get('inv',false),rings=LS.get('rings',true),Q=1,ft=16,slow=0,qTry=null,B=null,frameN=0;
+let mode='menu',last=0,acc=0,cam=null,parts=[],fish=[],flash=0,view=0,meshes={},stick=null,radioT=0,inv=LS.get('inv',false),rings=false,Q=1,ft=16,slow=0,qTry=null,B=null,frameN=0;
 
-function radio(text,who,pic){$('#radio').classList.toggle('pic',!!pic);$('#rp').innerHTML=pic?art(pic):'';$('#radio b').textContent=who||(F&&F.phase==='approach'?PL[W.to].n+' tower':PL[W.from].n+' tower');$('#radio span').textContent=text;if(ASK)return;$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075);squelch(text.length)}
+function radio(text,who){$('#radio b').textContent=who||(F&&F.phase==='approach'?PL[W.to].n+' tower':PL[W.from].n+' tower');$('#radio span').textContent=text;if(ASK)return;$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075);squelch(text.length)}
 function msg(t,s){const e=$('#msg');e.innerHTML=t+(s?`<small>${s}</small>`:'');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function toast(ic,t,s){const e=document.createElement('div');e.className='toast';e.innerHTML=`<i>${ic}</i><div><b>${t}</b><span>${s}</span></div>`;$('#toasts').replaceChildren(e);setTimeout(()=>e.remove(),6500)}
 function once(k,fn,gap=1e9){const t=F.t;if(F.said[k]==null||t-F.said[k]>gap){F.said[k]=t;fn()}}
 const line=k=>draw1(k,ATC[k]);
 function ev(n,d){
- if(n==='lift'){if(!F.job.quick)once('lift',()=>{radio(line('lift'));msg('Airborne',In.flap?'Flaps up once you are climbing':'')},40)}
- else if(n==='cruise')F.said.chat=F.t-14;
- else if(n==='approach'&&F.job.quick){F.task=null;F.skm=false;msg('Runway ahead','Butter turns the cooler '+(F.won?'gold':'good'))}
- else if(n==='approach'){msg('Approach','Power back, flaps out, line up');radio(draw1('ap'+W.to,ATC.approach[W.to]))}
- else if(n==='ontop'){msg('On top','Smooth air and colder fish up here');radio(line('ontop'))}
+ if(n==='lift'){}
+ else if(n==='approach'){F.task=null;F.skm=false;if(!F.job.quick)radio(draw1('ap'+W.to,ATC.approach[W.to]))}
+ else if(n==='ontop'){}
  else if(n==='storm')once('storm',()=>radio(line('storm')),20);
  else if(n==='tornado')F.twisted=1,once('torn',()=>{msg('TORNADO','Turn away');radio(line('tornado'))},25);
  else if(n==='ice')once('ice',()=>radio(line('ice')),30);
- else if(n==='trick'){F.stunts++;const p=d==='loop'?120:70;msg(d==='loop'?'LOOP!':'BARREL ROLL!','');if(!F.free&&F.stuntPay<560){F.stuntPay+=p;cash(p,'Showing off')}trophy(d);once('tr'+d,()=>radio(line(d)),25)}
+ else if(n==='trick'){F.stunts++;const p=d==='loop'?120:70;msg(d==='loop'?'LOOP!':'BARREL ROLL!','');if(!F.free&&F.stuntPay<560){F.stuntPay+=p;cash(p,'Showing off')}}
  else if(n==='spin'){msg('SPIN!','Push down and stop turning');radio(line('spin'))}
- else if(n==='recover'){msg('Saved it');trophy('spin');radio(line('recover'))}
- else if(n==='eye'){msg('The eye','Dead calm. Enjoy it');trophy('eye');cash(1500,'Hurricane hunter');radio(line('eye'))}
+ else if(n==='recover'){msg('Saved it');}
+ else if(n==='eye'){msg('The eye','Dead calm. Enjoy it');cash(1500,'Hurricane hunter')}
  else if(n==='twist'){}
  else if(['vne','blackout','toss','sputter','sinkair','wall'].includes(n))once(n,()=>{if(n==='vne')msg('TOO FAST','Power off, pull up gently');if(n==='blackout')msg('BLACKING OUT','Ease off the stick');radio(line(n))},n==='sinkair'?30:16);
  else if(n==='flapfast')once('ff',()=>msg('Flaps up!','You are too fast for flaps'),12);
  else if(n==='zap'){flash=.85;burstN(1.5,.6,480);once('zap',()=>radio(line('zap')),12)}
- else if(n==='stamp'){const nw=!SAVE.stamps[d.id];if(nw){SAVE.stamps[d.id]=1;F.newStamps=(F.newStamps||0)+1;store()}if(F.phase!=='approach'&&!F.done&&!(F.job.quick&&(F.task||!nw))){chime();toast(d.e,d.n+(nw?' · new stamp':''),d.fact)}}
- else if(n==='bounce'){msg('Bounce');radio(line('bounce'));burstN(.3,.4,300)}
- else if(n==='down'){burstN(.35,.3,400);beep(900,.18,.03,'sawtooth',0,300);splash(F.x,F.y-gearH(),F.z,surface(F.x,F.z).k==='water');if(F.phase==='approach'&&!F.said.down){F.said.down=1;msg(`${F.grade} · ${F.score}`+(F.nb?' · NEW BEST':''),F.job.quick?'':'Hold BRAKE');if(F.grade==='BUTTER'){chime();const w=surface(F.x,F.z).k==='water';for(let k=0;k<(w?46:22);k++)add(F.x+(k%2?1.4:-1.4),w?.3:RW.y+.2,F.z+2,(k%2?1:-1)*(w?3+Math.random()*9:Math.random()*2),w?3+Math.random()*8:.8+Math.random(),F.V*-.35+Math.random()*6,w?[.95,.99,1,.8]:[.82,.82,.84,.55],w?.6:.8,1.1,w?12:-.5,w?1.5:3)}if(!F.free&&(F.won||0)+(F.grade==='BUTTER'?1:0)){const c=$('#cool');c.classList.remove('pop_');void c.offsetWidth;c.classList.add('pop_')}const pr=SAVE.eq.perch;if(pr&&RIDEL[pr]){radio(draw1('rl'+pr+F.grade,RIDEL[pr][F.grade]),RIDEN[pr],pr);if(TELL[pr])TELL[pr][1]()}else radio(draw1('d'+F.grade,ATC.down[F.grade]))}}
+ else if(n==='stamp')F.cap={t:d.n,u:F.t+4};
+ else if(n==='bounce'){msg('Bounce');burstN(.3,.4,300)}
+ else if(n==='down'){burstN(.35,.3,400);beep(900,.18,.03,'sawtooth',0,300);splash(F.x,F.y-gearH(),F.z,surface(F.x,F.z).k==='water');if(F.phase==='approach'&&!F.said.down){F.said.down=1;msg(F.grade);if(F.grade==='BUTTER'){chime();const w=surface(F.x,F.z).k==='water';for(let k=0;k<(w?46:22);k++)add(F.x+(k%2?1.4:-1.4),w?.3:RW.y+.2,F.z+2,(k%2?1:-1)*(w?3+Math.random()*9:Math.random()*2),w?3+Math.random()*8:.8+Math.random(),F.V*-.35+Math.random()*6,w?[.95,.99,1,.8]:[.82,.82,.84,.55],w?.6:.8,1.1,w?12:-.5,w?1.5:3)}radio(draw1('d'+F.grade,ATC.down[F.grade]))}}
  else if(n==='crash'){flash=.6;burstN(1.6,.8,700);burst(F.x,F.y,F.z,70,[1,.55,.15,-1],22,2.4);burst(F.x,F.y,F.z,40,[.15,.15,.18,.9],9,5);splash(F.x,F.y-1,F.z,surface(F.x,F.z).k==='water');radio(line('crash'))}}
 /* particles */
 function add(x,y,z,vx,vy,vz,c,r,life,g=0,grow=0){if(parts.length<500)parts.push({x,y,z,vx,vy,vz,c,r,l:0,m:life,g,grow})}
@@ -58,14 +56,12 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
  const C_=F.ch;if(C_&&C_.w){const bx=C_.x+(C_.k==='skim'?34:0),bz=C_.z,by=.18*Math.sin(F.t*1.4);jm(meshes.dboat,bx,by,bz,0);if(!sd&&Math.hypot(bx-F.x,bz-F.z)<420){const t=F.t*(C_.ok?9:2);person(P,meshes.reg1,bx+1.1,by+1.95,bz+4.6,-1.2,{arm:C_.ok?2.8+Math.sin(t)*.3:1.2+Math.sin(t)*.5,arm2:C_.ok?2.8+Math.cos(t)*.3:.2});person(P,meshes.reg2,bx-1.2,by+1.95,bz+5.6,-1.6,{arm:C_.ok?2.7+Math.cos(t)*.3:.3,arm2:C_.ok?2.9:.6});person(P,meshes.keep,bx-.6,by+1.95,bz-4,-1.3,{arm:C_.ok?2.8+Math.sin(t+1)*.3:.2})}
   if(C_.k==='skim'&&!sd)for(let k=-6;k<7;k++)for(const s of[-1,1])jm(meshes.buoy,C_.x+s*20,Math.sin(F.t*1.6+k)*.15,C_.z+k*32,0)}
  if(C_&&C_.k==='balloon'&&!C_.ok)jm(meshes.gbal,C_.x,C_.y+Math.sin(F.t*.8)*1.5,C_.z,F.t*.15);
- if(F.ghost)jm(meshes.isle,F.ghost.x,0,F.ghost.z,0);if(F.ufo){const u=F.ufo.t,o=u<2?(2-u)*90:u>12?(u-12)**3*60:0;jm(meshes.ufo,F.x+9+o,F.y+9+Math.sin(u*2)*2+o*.5,F.z-58,u*2)}
- if(F.job.truck&&!sd){const a=W.ap[1];if(Math.hypot(F.x,F.z-a.z)<900)person(P,meshes.bob,27,RW.y,a.z-150,-1.2,{arm:2.6+Math.sin(F.t*6)*.4,arm2:.5,el2:1.5})}
  const T_=F.task;if(T_&&(T_.k==='drop'||T_.k==='qdrop')){if(T_.w&&!C_)jm(meshes.dboat,T_.x,T_.y,T_.z,.6);if(T_.p){const m=basis([1,0,0],[0,1,0],[0,0,-1],[T_.p.x,T_.p.y,T_.p.z],3.4);put(P,meshes.cooler,mul(m,rotX(F.t*5,0,0,0)))}}
  if(F.done!==2)drawPlane(P);if(mode==='walk'||mode==='talk')drawPeople(P)}
 function drawPlane(P){const A=F.air?{f:F.f,r:F.r,u:F.u}:axes(F.ps,F.th+(F.air||F.p.id!=='cub'?0:.13*(1-sm(8,20,F.V))),F.ph),m=basis(A.r,A.u,A.f,[F.x,F.y-(F.p.id==='cub'&&!F.air?.12*(1-sm(8,20,F.V)):0),F.z]),d=meshes;F.PM=m;put(P,d.body,m);
  put(P,d.flap,mul(m,rotX(F.flapA*.34,0,d.hinge[0],d.hinge[1])));const a=F.inp.x*.38;put(P,d.ail[0],mul(m,rotX(-a,0,d.hinge[0],d.hinge[1])));put(P,d.ail[1],mul(m,rotX(a,0,d.hinge[0],d.hinge[1])));
  put(P,d.elev,mul(m,rotX(-F.inp.y*.35,0,d.eh[0],d.eh[1])));put(P,d.rud,mul(m,rotY(-F.inp.x*.3,0,d.rh[0],d.rh[1])));
- F.spin=(F.spin||0)+(F.rpm>.02||F.V>3?.25+F.rpm*.9:0);for(const p of d.props)put(P,d.prop,mul(m,rotZ(F.spin,p[0],p[1],p[2])));drawRide(P,m)}
+ F.spin=(F.spin||0)+(F.rpm>.02||F.V>3?.25+F.rpm*.9:0);for(const p of d.props)put(P,d.prop,mul(m,rotZ(F.spin,p[0],p[1],p[2])));if(F.tag)put(P,meshes.gtag,mul(m,rotX(.25+Math.sin(performance.now()/160)*.2,0,SPEC[F.p.id].ty+.2,SPEC[F.p.id].tail+.8)))}
 function person(P,h,x,y,z,yaw,o={}){const A=axes(yaw,o.lean||0,o.sway||0),bob=Math.abs(Math.cos(o.ph||0))*(o.amp||0)*.04,m=basis(A.r,A.u,A.f,[x,y+bob,z]),s=Math.sin(o.ph||0)*(o.amp||0),c=Math.cos(o.ph||0)*(o.amp||0);put(P,h.body,m);
  const leg=(q,s,c)=>{const t=mul(m,rotX(s*.62+(o.sit?1.35:0),q*.115,.84,0));put(P,h.leg,t);put(P,h.shin,mul(t,rotX(-Math.max(0,.12*(o.amp||0)-c*.85)-(o.sit?1.35:0),0,-.41,0)))};leg(-1,s,c);leg(1,-s,-c);
  const arm=(q,a,b,out)=>{const w=q*.292*(h.wide||1),t=mul(mul(m,rotX(a,w,1.44,0)),rotZ(q*(out||.07),0,0,0));put(P,h.arm,t);put(P,h.fore,mul(t,rotX(b,0,-.285,0)))};
@@ -147,8 +143,6 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
   const l=Math.hypot(wd[0],wd[1])||1;for(let k=0;k<5;k++)spr(30+wd[0]/l*k*1.1,RW.y+9-k*(.5-Math.min(.4,l*.04)),a.z-70+wd[1]/l*k*1.1,.85-k*.09,k%2?[amb,amb,amb,1]:[amb,.42*amb,.15*amb,1])}
  if(night>.2){for(const l of lmMesh)if(l.l.id==='reef'||l.l.id==='staug'){const hh=l.l.id==='reef'?46:63,a=T*1.1;glow(l.x,Math.max(0,height(l.x,l.z))+hh,l.z,14,[1,.92,.7],.9*night);for(const s of[1,-1])spr(l.x+Math.cos(a)*90*s,Math.max(0,height(l.x,l.z))+hh,l.z+Math.sin(a)*90*s,1,[1,.94,.75,-.22*night],1,[[Math.cos(a)*90,0,Math.sin(a)*90],[0,5,0]])}}
  {const T_=F.task;if(T_&&T_.k==='qdrop'&&!T_.p&&!SAVE.dropOk&&F.air&&F.z-T_.z<700){const s=splashAt();for(let j=0;j<14;j++){const a=j/14*6.283;glow(s[0]+Math.cos(a)*13,1.2,s[1]+Math.sin(a)*13,3,[.4,1,.9],.95)}glow(s[0],1.5,s[1],5,[.4,1,.9],.8);T_.quickHint=1}
- if(F.ufo){const u=F.ufo.t,o=u<2?(2-u)*90:u>12?(u-12)**3*60:0;for(let j=0;j<8;j++){const a=j*.785+u*3;glow(F.x+9+o+Math.cos(a)*5,F.y+8.6+Math.sin(u*2)*2+o*.5,F.z-58+Math.sin(a)*5,2.4,j%2?[.4,1,.7]:[1,.5,.9],.9)}}if(F.ghost&&night>.1)glow(F.ghost.x,8,F.ghost.z,16+Math.sin(T*2)*4,[.5,1,.8],.9);
- if(SAVE.eq.wrench&&F.rpm>.5&&!menu&&F.PM&&Math.random()<.5){const m=F.PM;add(m[4]*-.6+m[8]*-2.5+m[12],m[5]*-.6+m[9]*-2.5+m[13],m[6]*-.6+m[10]*-2.5+m[14],F.d[0]*F.V*.4,-1,F.d[2]*F.V*.4,[1,.75,.2,-.8],.18,.5)}
  if(T_&&T_.k==='balloon')glow(T_.x,T_.y,T_.z,26,[1,.75,.25],.35);
  if(T_&&(T_.k==='drop'||T_.k==='qdrop')&&!T_.p)for(let j=0;j<22;j++){const a=j/22*6.283+T*.4;glow(T_.x+Math.cos(a)*26,T_.y+2+Math.sin(T*3)*.6,T_.z+Math.sin(a)*26,3,[1,.55,.3],.95)}if(F.eng==='dead'&&Math.random()<.5&&F.PM)add(F.x,F.y+.4,F.z,0,1.5,0,[.2,.2,.22,.4],.5,1.4,-1,2)}
  if(walk){const[bx,bz]=barZ();if(night>.1)for(let k=0;k<5;k++)glow(bx+2+k*1.1,RW.y+3.1,bz-2-k*1.4,1.8,[1,.75,.4],.5*night);const g=B.stage<1?[B.bob[0],RW.y+2.45,B.bob[1]]:[F.x,F.y+4.2,F.z];if(mode==='walk'){const b=Math.sin(T*4)*.18;glow(g[0],g[1]+b,g[2],.8+(B.stage?.8:0),[1,.72,.2],.95)}}
@@ -163,43 +157,33 @@ const HUGM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-14,0,1]);const FARM=new 
 const FL=['UP','HALF','FULL'],put_=(s,t)=>{const e=$(s);if(e._t!==t){e._t=t;e.textContent=t}};
 function placeLabels(v,list,maxD){let i=0;const L=$('#labels').children;for(const l of list){const m=v.VP,w=m[3]*l.x+m[7]*l.y+m[11]*l.z+m[15],d=Math.hypot(l.x-F.x,l.z-F.z);if(w<=1||(d>(l.lm?2600:l.ap?3500:900)&&!l.go)||i>=L.length)continue;const x=(m[0]*l.x+m[4]*l.y+m[8]*l.z+m[12])/w,y=(m[1]*l.x+m[5]*l.y+m[9]*l.z+m[13])/w;if(Math.abs(x)>.82||y>.52||y<-.8)continue;const e=L[i++];e.textContent=l.t;e.className=l.lm?(SAVE.stamps[l.lm.id]?'':'new'):l.go?'go':'';e.style.display='block';e.style.left=(x*50+50)+'%';e.style.top=(50-y*50)+'%'}for(;i<L.length;i++)L[i].style.display='none'}
 function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,1),gnd=mix(PL[W.from].alt,PL[W.to].alt,pr);
- put_('#spd b',''+Math.round(F.V*1.944));put_('#alt b',(Math.max(0,Math.round(((F.y-gearH()-RW.y)*3.281+gnd)/10)*10)).toLocaleString('en-US'));put_('#vsi',(F.vsi>.5?'▲ ':F.vsi<-.5?'▼ ':'')+(Math.round(Math.abs(F.vsi)*197/50)*50)+' fpm');
+ put_('#spd b',''+Math.round(F.V*1.944));put_('#alt b',(Math.max(0,Math.round(((F.y-gearH()-RW.y)*3.281+gnd)/10)*10)).toLocaleString('en-US'));
  $('#spd').classList.toggle('bad',F.stall||(F.air&&F.V<p.vs*1.08));
  const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',PL[W.to].n+' '+(dd/1852).toFixed(1)+' nm');
- $('#fresh i').style.width=F.fresh+'%';$('#fresh i').style.background=F.fresh>60?'#46e0a8':F.fresh>30?'#ffc845':'#ff6b57';$('#dmg i').style.width=(100-F.dmg*100)+'%';$('#fresh').style.display=F.free?'none':'';
- const wd=windAt(F.t,F.y),ws=Math.hypot(...wd),wa=Math.atan2(wd[0],-wd[1])-F.ps;$('#wind em').style.transform=`rotate(${wa}rad)`;put_('#wind span',Math.round(ws*1.944)+' kt wind');
- const J=F.job;if(J.mod==='rush'){const left=J.par-F.ft;put_('#clock',(left<0?'LATE ':'')+Math.floor(Math.abs(left)/60)+':'+String(Math.floor(Math.abs(left)%60)).padStart(2,'0'));$('#clock').style.color=left<15?'#ff8a73':'#ffe9c2'}else put_('#clock','');
+ $('#dmg i').style.width=(100-F.dmg*100)+'%';$('#dmg').style.display=F.dmg>.12?'':'none';
  /* coach */
  let tip='',hot=0;const lane=W.float?'the buoy lane':'the runway',lx=W.float?-145:0,dT=F.z-(W.ap[1].z-90);
  const T0=F.task,qk=F.job.quick;if(qk&&In.flap===1&&F.phase==='cruise'&&agl>16&&!F.fu){F.fu=1;In.flap=0}
- if(F.phase==='taxi')tip=F.busy&&W.from!=='x'&&(APT[W.from]||{}).tr&&Math.abs(F.x)<60?'Hold. Jet on the runway':Math.abs(F.x-lx)>14?`Add a little power and taxi to ${lane}`:Math.abs(Math.sin(F.ps))>.2||Math.cos(F.ps)<0?'Turn to line up with the '+(W.float?'buoys':'runway'):F.flap?'Full power. Let the speed build':(hot=1,'Flaps to HALF, then full power');
+ if(F.phase==='taxi')tip=Math.abs(F.x-lx)>14?`Add a little power and taxi to ${lane}`:Math.abs(Math.sin(F.ps))>.2||Math.cos(F.ps)<0?'Turn to line up with the '+(W.float?'buoys':'runway'):F.flap?'Full power. Let the speed build':(hot=1,'Flaps to HALF, then full power');
  else if(F.sp)tip='SPIN! Push down, stop turning';
  else if(F.eng==='dead'&&F.air)tip='Glide at '+Math.round(p.vs*1.45*1.944)+' kt. '+(W.float?'Water or flat ground':'Find flat ground');
- else if(F.eng==='ice')tip='Tap CARB HEAT';
  else if(F.shk)tip='Too fast! Power off, pull gently';
- else if(F.busy&&F.phase==='approach'&&F.air&&dT<1500&&dT>-200)tip='Jet on the runway! Slow down or go around',hot=0;
  else if(F.airv<-4)tip='Sinking air. Turn away from the ridge';
  else if(F.phase==='roll'&&!F.air)tip=F.V>p.vs*(qk?1.02:1.12)?'Drag up to lift off':'Picking up speed. Lift off at '+Math.round(p.vs*1.12*1.944)+' kt';
  else if(F.stall)tip='STALL! Nose down, full power';
  else if(F.ice>.35)tip='Ice! Climb or drop out of the cloud';
  else if(F.turb>.25)tip='Rough air. Turn out of the dark cloud';
- else if(F.phase==='cruise'){if(F.flap&&agl>40&&!qk)tip='Flaps up',hot=1;else if(dT>0&&F.y>300&&F.y>dT*.30)tip='Start down. Power off and dive';else if(T0)tip=taskTip(T0);else if(!qk&&F.ft<30&&F.y<400)tip='Climb. Colder air keeps the fish fresh'}
- else if(F.phase==='approach'&&F.air){const d=dT,hi=F.y-glide(F.z);tip=F.y<RW.y+12&&d<160?'Power off. Gently pull up':d<-RW.len?'Missed it. Climb and come back around':F.V>p.vs*(d<(qk?750:1200)?1.65:3)?'Too fast. Power back':F.flap<2&&d<(qk?800:1500)?(hot=1,F.flap?'Flaps to FULL':'Flaps to HALF'):qk&&d>650?'Ease the power back':hi>32?'Too high':hi<(qk?-30:-20)?'Too low, add power':Math.abs(F.x)>30&&d<1400?(F.x>0?'Come left':'Come right'):'On the glide path. Nice'}
+ else if(F.phase==='cruise'){if(F.flap&&agl>40&&!qk)tip='Flaps up',hot=1;else if(dT>0&&F.y>300&&F.y>dT*.30)tip='Start down. Power off and dive';else if(T0)tip=taskTip(T0);}
+ else if(F.phase==='approach'&&F.air){const d=dT,hi=F.y-glide(F.z);tip=F.y<RW.y+12&&d<160?'Power off. Gently pull up':d<-RW.len?'Missed it. Climb and come back around':F.V>p.vs*(d<(qk?750:1200)?1.65:3)?'Too fast. Power back':F.flap<2&&d<(qk?800:1500)?(hot=1,F.flap?'Flaps to FULL':'Flaps to HALF'):hi>45?'A bit high':hi<-32?'Too low, add power':Math.abs(F.x)>30&&d<1400?(F.x>0?'Come left':'Come right'):''}
  else if(F.phase==='approach')tip=F.V>2?'Hold BRAKE':'';
+ if(!tip&&F.cap&&F.t<F.cap.u)tip=F.cap.t;
  put_('#tip',tip);$('#tip').style.display=tip?'':'none';
  put_('#flap b',FL[In.flap]);$('#flap').classList.toggle('hot',!!hot);$('#flap').dataset.f=In.flap;$('#knob').style.bottom=(In.thr*100)+'%';put_('#thrv',Math.round(In.thr*100)+'%');$('#brake').style.display=!F.air||(F.phase==='approach'&&agl<14)?'':'none';
- $('#vig').style.opacity=cl(F.grey*1.05,0,1);{const b=$('#drop'),on=F.eng==='ice'||(F.task&&(F.task.k==='drop'||F.task.k==='qdrop')&&!F.task.p&&F.air&&F.z-F.task.z<1300);b.style.display=on?'':'none';if(on)put_('#drop',F.eng==='ice'?'CARB HEAT':'DROP')}$('#bz').style.display=F.busy&&F.phase==='approach'?'':'none';
- const X_=F.task&&!F.task.p?[{...taskLab(F.task),go:1}]:[];{const c=$('#cue'),on=F.task&&!ASK;c.style.display=on?'':'none';if(on){const h=cueFor(F.task);if(c._h!==h){c._h=h;c.innerHTML=h}}const k=$('#cool'),t=1+(F.won?1:0)+(F.grade==='BUTTER'?1:0);k.style.display=F.free?'none':'';k.className=k.className.replace(/\bt\d\b|\bw\b|\bbt\b|\btg\b/g,'').trim()+` t${t}${F.won?' w':''}${F.grade==='BUTTER'?' bt':''}${F.tag?' tg':''}`;document.body.classList.toggle('quiet',!!qk&&F.phase==='approach')}
-placeLabels(v,X_.concat(F.job.quick&&F.task?[]:F.phase==='approach'&&F.job.quick?labels.filter(l=>l.ap):labels));if(frameN%5===0)radar()}
-function radar(){const c=$('#radar'),x=c.getContext('2d'),S=c.width,m=S/2,rg=[2600,3800,5200,7000][upg('radar')],k=m/rg;x.clearRect(0,0,S,S);x.save();x.beginPath();x.arc(m,m,m-2,0,7);x.clip();x.fillStyle='#03202ed9';x.fillRect(0,0,S,S);x.strokeStyle='#5fe0d640';x.lineWidth=1.5;for(const r of[.5,.95]){x.beginPath();x.arc(m,m,m*r,0,7);x.stroke()}
- x.translate(m,m*1.25);x.rotate(-F.ps);x.scale(k,k);x.translate(-F.x,-F.z);
- for(const s of F.storms){for(const[r,c_]of[[1.3,'#46e0a870'],[.95,'#ffc845b0'],[.55,'#ff5a48']]){x.fillStyle=c_;x.beginPath();x.arc(s.x,s.z,s.r*r,0,7);x.fill()}}if(F.tw){x.strokeStyle='#ff4df0';x.lineWidth=50;x.beginPath();x.arc(F.tw.x,F.tw.z,170,0,7);x.stroke()}
- if(F.hu){x.strokeStyle='#ff5a48b0';x.lineWidth=900;x.beginPath();x.arc(F.hu.x,F.hu.z,1500,0,7);x.stroke()}if(F.task&&F.task.k!=='spot'){x.fillStyle='#ff7a59';x.beginPath();x.arc(F.task.x,F.task.z,130,0,7);x.fill()}for(const q of F.tr)if(q.on){x.fillStyle='#fff';x.fillRect(q.x-60,q.z-60,120,120)}x.fillStyle='#ffe9c2';for(const a of W.ap)x.fillRect(-60,a.z-RW.len,120,RW.len);x.strokeStyle='#ffe9c260';x.lineWidth=24;x.setLineDash([120,120]);x.beginPath();x.moveTo(0,0);x.lineTo(0,-W.L);x.stroke();x.setLineDash([]);
- for(const l of lmMesh){x.fillStyle=SAVE.stamps[l.l.id]?'#5fe0d6':'#ffc845';x.beginPath();x.arc(l.x,l.z,95,0,7);x.fill()}
- x.restore();x.fillStyle='#ff7a59';x.beginPath();x.moveTo(m,m*1.25-10);x.lineTo(m+7,m*1.25+8);x.lineTo(m-7,m*1.25+8);x.fill()}
-
+ $('#vig').style.opacity=cl(F.grey*1.05,0,1);{const b=$('#drop'),on=(F.task&&(F.task.k==='drop'||F.task.k==='qdrop')&&!F.task.p&&F.air&&F.z-F.task.z<1300);b.style.display=on?'':'none';if(on)put_('#drop','DROP')}
+ const X_=F.task&&!F.task.p?[{...taskLab(F.task),go:1}]:[];{const c=$('#cue'),on=F.task&&!ASK;c.style.display=on?'':'none';if(on){const h=cueFor(F.task);if(c._h!==h){c._h=h;c.innerHTML=h}}}
+placeLabels(v,X_.length?X_:labels.filter(l=>l.ap&&l.z<-W.L*.5&&F.z-l.z>500))}
 /* ===== the walk: bar to airplane ===== */
-function startWalk(){const[bx,bz]=barZ();mode='walk';B={x:bx-7,z:bz-21,y:RW.y,yaw:2.9,cam:2.9,ph:0,v:0,stage:0,bob:bobAt(),bobYaw:0,haggled:0};cam=null;document.body.className='walking';$('#ui').hidden=false;$('#panel').hidden=true;put_('#barname',atHome()?'The Shrimp Shack, Islamorada':'Shrimp Shack On Wheels, '+PL[W.from].n);hint('Find Barnacle Bob')}
+function startWalk(){radioT=0;$('#radio').classList.remove('on');const[bx,bz]=barZ();mode='walk';B={x:bx-7,z:bz-21,y:RW.y,yaw:2.9,cam:2.9,ph:0,v:0,stage:0,bob:bobAt(),bobYaw:0,haggled:0};cam=null;document.body.className='walking';$('#ui').hidden=false;$('#panel').hidden=true;put_('#barname',atHome()?'The Shrimp Shack, Islamorada':'Shrimp Shack On Wheels, '+PL[W.from].n);hint('Find Barnacle Bob')}
 const hint=t=>put_('#goal',t);
 const gY=(x,z)=>{const[bx,bz]=barZ();if(x<-91&&x>-120&&Math.abs(z+30)<3)return 1.1;return height(x,z)};
 function walkStep(dt){const ix=In.x,iy=In.y*(inv?-1:1),v=Math.min(1,Math.hypot(ix,iy));B.v+=((v>.12?v:0)-B.v)*Math.min(1,dt*10);
@@ -207,21 +191,19 @@ function walkStep(dt){const ix=In.x,iy=In.y*(inv?-1:1),v=Math.min(1,Math.hypot(i
  B.y+=(gY(B.x,B.z)-B.y)*Math.min(1,dt*14);const db=Math.hypot(B.x-B.bob[0],B.z-B.bob[1]);if(db<9)B.bobYaw=Math.atan2(B.x-B.bob[0],-(B.z-B.bob[1]));
  if(B.stage===0&&db<2.5)talk();if(B.stage===2&&Math.hypot(B.x-F.x,B.z-F.z)<(W.float?8.5:6.2))board()}
 function talk(){B.stage=1;hint('');for(const e of $('#labels').children)e.style.display='none';mode='talk';stick=null;In.x=In.y=0;$('#stick').style.display='none';B.yaw=Math.atan2(B.bob[0]-B.x,-(B.bob[1]-B.z));const L=(BOB[W.from]||[]).concat(atHome()?[]:BOB.any),l=draw1('bob'+W.from,L);blip(l);order(l)}
-function order(l){const j=F.job,f=fishBy(j.fish);sheetTalk(`<div class="who">Barnacle Bob <small>Owner, Shrimp Shack</small></div><p class="say">${l}</p>${ticket(j)}<button class="go" data-take="1">Take it</button>${B.haggled?'':'<button data-haggle="1">Ask for more money</button>'}`)}
+function order(l){const j=F.job,f=fishBy(j.fish);sheetTalk(`<div class="who">Barnacle Bob <small>Owner, Shrimp Shack</small></div><p class="say">${l}</p><p class="say"><b>${dl(j)}</b></p><button class="go" data-take="1">Got it</button>`)}
 function sheetTalk(h){const e=$('#talk');e.innerHTML=h;e.hidden=false}
 function takeOrder(){$('#talk').hidden=true;B.stage=2;mode='walk';B.cam=Math.atan2(F.x-B.x,-(F.z-B.z));hint('Carry the cooler to your plane');chime()}
-function haggle(){B.haggled=1;const y=Math.random()<.55,l=draw1(y?'by':'bn',y?BOB.yes:BOB.no);F.job.pay=Math.round(F.job.pay*(y?1.15:.93)/10)*10;blip(l);y?chime():beep(220,.3,.08,'sawtooth',0,150);order(l)}
-function board(){F.tr=[];oddRoll();mode='fly';document.body.className='';$('#talk').hidden=true;cam=null;stick=null;$('#stick').style.display='none';In.x=In.y=0;F.t=0;burstN(.5,.2,300);radio(W.from==='isl'?draw1('st',ATC.start.isl):draw1('sa',ATC.start.any));msg(PL[W.to].n,F.free?'Free flight':W.X.n+' ahead')}
+function board(){mode='fly';document.body.className='';$('#talk').hidden=true;cam=null;stick=null;$('#stick').style.display='none';In.x=In.y=0;F.t=0;burstN(.5,.2,300);radio(W.from==='isl'?draw1('st',ATC.start.isl):draw1('sa',ATC.start.any));msg(PL[W.to].n,dl(F.job))}
 
 /* ===== loop ===== */
 function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;sndTick();return}let dt=last?Math.min(.08,(t-last)/1000):.016;last=t;
  In.x=K.arrowleft||K.a?-1:K.arrowright||K.d?1:stick?stick.ix:0;In.y=(K.arrowup?1:K.arrowdown?-1:stick?stick.iy:0)*(inv?-1:1);
- if(mode==='walk')walkStep(dt);if(mode==='menu')rideTick(dt);
+ if(mode==='walk')walkStep(dt);
  if(mode==='fly'){if(K.w)In.thr=Math.min(1,In.thr+dt*.6);if(K.s)In.thr=Math.max(0,In.thr-dt*.6);In.brake=K.brake||K.b?1:0;
   acc+=dt;while(acc>=1/60){step(1/60,In);acc-=1/60}
-  evTick(dt);rideTick(dt);{const dT=F.z-(W.ap[1].z-90);if(F.busy&&F.phase==='approach'&&F.air&&dT<1500&&dT>0){F.gaF=F.gaF||(dT<900);once('busy',()=>radio(line('busy')),24)}if(F.gaF===true&&F.air&&(dT<-700||(F.vsi>4&&F.y>150&&dT<900))){F.gaF=2;cash(150,'Safe go-around');radio(line('patient'))}}
-  if(F.phase==='cruise'&&!F.job.quick&&!F.task&&F.t-F.said.chat>48&&radioT<=0&&!ASK){F.said.chat=F.t;radio(W.snow&&-F.z>W.L*.5?line('cold'):line('cruise'))}
-  if(F.maxAlt*3.281>12000)trophy('high');if(F.done&&F.endT>(F.done===2?1.8:F.job.quick?1.1:2.2))finish()}
+  evTick(dt);
+  if(F.done&&F.endT>(F.done===2?1.8:F.job.quick?1.1:2.2))finish()}
  tick(dt);tuneQ(dt)}
 /* only drop sharpness if the phone is really struggling, and undo it if dropping did not help */
 function tuneQ(dt){ft+=(dt*1000-ft)*.03;if(qTry){if(--qTry.n<=0){if(ft>qTry.ft*.88){Q=qTry.q;slow=-1e9}qTry=null}return}if(ft>25&&Q>.62&&++slow>120){qTry={q:Q,ft,n:120};Q-=.14;slow=0}}
@@ -230,6 +212,6 @@ const LOOK={me:{shirt:[.50,.84,.86],pants:[.80,.72,.56],cap:[.97,.96,.93],shades
  bob:{shirt:[.10,.60,.64],print:[1,.55,.42],open:[.90,.60,.48],pants:[.76,.68,.52],capt:1,beard:[.94,.94,.92],skin:[.90,.58,.46],belly:.15,wide:1.16,tat:1,apron:[.86,.12,.13],shoe:[.35,.25,.18],eye:[.16,.42,.62]},
  reg1:{shirt:[1,.84,.44],print:[.1,.5,.6],pants:[.24,.36,.48],hair:[.80,.64,.38],belly:.05},reg2:{shirt:[.14,.38,.54],pants:[.62,.56,.45],cap:[1,.45,.3],skin:[.55,.37,.26],belly:.08},keep:{shirt:[.96,.95,.92],pants:[.15,.17,.2],hair:[.17,.11,.08],skin:[.74,.52,.38],slacks:1,apron:[.86,.12,.13]}};
 function bake(b){const o=[...b.body],mv=(a,y,z)=>{for(let i=0;i<a.length;i+=10)o.push(a[i],a[i+1]+y,a[i+2]+z,a[i+3],a[i+4],a[i+5],a[i+6],a[i+7],a[i+8],a[i+9])};mv(b.flap,...b.hinge);b.ail.forEach(a=>mv(a,...b.hinge));mv(b.elev,...b.eh);mv(b.rud,...b.rh);for(const p of b.props)mv(b.prop,p[1],p[2]);return o}
-function loadWorld(job){setWorld(job);loadRide();W.float=seaplane();clearWorld();const p=PLANES[SAVE.sel],b=buildPlane(p,PAINT.find(q=>q.id===(SAVE.paint[p.id]||'conch')));
+function loadWorld(job){setWorld(job);W.float=seaplane();clearWorld();const p=PLANES[SAVE.sel],b=buildPlane(p,PAINT.find(q=>q.id===(SAVE.paint[p.id]||'conch')));
  for(const k of['body','flap','elev','rud','prop'])free(meshes[k]);if(meshes.ail)meshes.ail.forEach(free);for(const k of['body','flap','elev','rud','prop'])meshes[k]=mesh(b[k]);meshes.ail=b.ail.map(mesh);Object.assign(meshes,{props:b.props,gear:b.gear,hinge:b.hinge,eh:b.eh,rh:b.rh,R:b.R});
  F=newFlight(job,SAVE.sel);F.y=surface(F.x,F.z).y+gearH();loadFixed();cam=null;flash=0;radioT=0;parts=[];fish=[];birds=[];closeAsk();Object.assign(In,{x:0,y:0,thr:0,flap:0,brake:0});stream(F.x,F.z,999)}

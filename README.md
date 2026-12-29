@@ -1,6 +1,6 @@
 # Fresh Catch Air
 
-An iPhone-friendly flying game: deliver fish, take Bob's bets, open the cooler.
+An iPhone-friendly flying game: fly fish deliveries mission to mission, from the Keys to San Francisco.
 
 - `index.html` is the whole game, built from `src/`. Change files in `src/`, then run `sh src/build.sh`.
 - `version.json` changes on every build. The game compares it with its own version to show "New version ready".

@@ -27,7 +27,7 @@ const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wai
   if(this.wait)cloudAsk();else if(this.ok)this.push();acctLine()},
  use(c){if(!c.data||typeof c.data!=='object')return;clearTimeout(this.timer);this.put({rev:c.rev,tag:c.tag||'',dirty:0});LS.set('save',c.data);location.reload()}};
 const isNew=d=>!d||!(d.n||d.qn||d.cash||Object.keys(d.best||{}).length||Object.keys(d.junk||{}).length);
-const sumUp=d=>`${money(+d.cash||0)}, ${+d.n||0} deliveries, ${Object.keys(d.junk||{}).length} treasures`;
+const sumUp=d=>`${money(+d.cash||0)}, ${+d.n||0} deliveries, ${Object.keys(d.best||{}).length} missions done`;
 /* only ever swap saves from the menu, never in the air or over an open cooler */
 function cloudAsk(){const w=Cloud.wait;if(!w||mode!=='menu')return false;if(w.auto){if(isNew(SAVE)||!Cloud.s.dirty){Cloud.use(w.c);return true}w.auto=0}
  card(`<div class="sheet end"><h2>Two saves found</h2><p>You played on more than one device. Which one do you want to keep?</p><button class="pick" data-cl="this"><b>This phone</b><small>${sumUp(SAVE)}</small></button><button class="pick" data-cl="that"><b>Cloud save</b><small>${sumUp(w.c.data)}</small></button></div>`,'mid');return true}
@@ -57,6 +57,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  else if(k==='load'&&pend){LS.set('save',pend);if(Cloud.s&&Cloud.s.user)Cloud.put({dirty:1});location.reload()}
  else if(k==='update'){b.disabled=true;try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}await Cloud.push();location.reload()}});
 /* new version check. The game itself is fetched fresh on every open when there is signal */
-const Upd={ready:false,at:0,async check(){if(!HOSTED||Date.now()-this.at<60000)return;this.at=Date.now();try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==BUILD&&!this.ready){this.ready=true;if(mode==='menu'&&tab==='fly'&&fv==='home'&&$('.qd'))menu()}}catch(e){}}};
+const Upd={ready:false,at:0,async check(){if(!HOSTED||Date.now()-this.at<60000)return;this.at=Date.now();try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==BUILD&&!this.ready){this.ready=true;if(mode==='menu'&&tab==='fly'&&fv==='home'&&$('.mcard'))menu()}}catch(e){}}};
 if(HOSTED){if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.push(true);else{Cloud.sync();Upd.check()}});addEventListener('online',()=>Cloud.sync());setTimeout(()=>{Cloud.sync();Upd.check()},60)}
