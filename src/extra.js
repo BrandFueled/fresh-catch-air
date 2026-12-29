@@ -16,7 +16,7 @@ const sideOf=(x,z)=>((x-F.x)*Math.cos(F.ps)+(z-F.z)*Math.sin(F.ps))>0?'right':'l
 function placeLooks(){F.looks=[];if(F.job.quick||F.job.ride||F.job.chase)return;const c=[];for(const l of lmMesh){const id=l.l.id;if(!SEE[id]||Math.abs(l.x)<85||l.z>-450||l.z<W.ap[1].z+F.apD+150||(W.stops||[]).some(T=>Math.abs(T.z-l.z)<420))continue;c.push({x:l.x,z:l.z,y:gnd(l.x,l.z),n:SEE[id],id})}
  c.sort(()=>Math.random()-.5);F.looks=c.slice(0,2);if(W.cyn){const Z=W.cyn.z+(W.dir>0?1:-1)*(W.cyn.hl+60),x=ax(cynX(Z)),z=az(Z);F.looks.push({cyn:1,x,z,y:60,n:W.cyn.n,t:0})}}
 function exTick(dt){if(!F.looks||F.phase!=='cruise'||!F.air)return;for(const q of F.looks){if(q.done)continue;const d=Math.hypot(q.x-F.x,q.z-F.z),ah=stopAhead(q);
-  if(!q.said&&ah&&d<(q.cyn?3600:2300)&&!ASK&&!(F.task&&stopD(F.task)<900))once('look',()=>{q.said=1;radio(draw1(q.cyn?'cyn':'look',ATC[q.cyn?'canyon':'look']).replace('{n}',q.n).replace('{s}',sideOf(q.x,q.z)).replace(/^./,m=>m.toUpperCase()))},22);
+  if(!q.said&&ah&&d<(q.cyn?3600:2300)&&!ASK&&!(F.task&&(F.task.k==='climb'||stopD(F.task)<900)))once('look',()=>{q.said=1;radio(draw1(q.cyn?'cyn':'look',ATC[q.cyn?'canyon':'look']).replace('{n}',q.n).replace('{s}',sideOf(q.x,q.z)).replace(/^./,m=>m.toUpperCase()))},22);
   if(q.cyn){const c=cynD(F.x,F.z);if(c<100&&F.y<W.cyn.H-10){q.t+=dt;q.said=1;q.x=F.x;q.z=F.z-600;if(q.t>5){q.done=1;cash(500,'Canyon run');msg(q.n,'Now climb out and find your way back');sight('canyon')}}else if(F.z<az(W.cyn.z)-W.cyn.hl-700)q.done=1}
   else if(d<240&&F.y-q.y<260){q.done=1;cash(150,'Good look');F.lookN=(F.lookN||0)+1;if(q.said)radio(line('did'))}
   else if(F.z<q.z-700)q.done=1}}
@@ -80,5 +80,5 @@ addEventListener('online',()=>sendComments());setTimeout(()=>sendComments(),4000
 /* ===== the note on the very first open ===== */
 const welcome=()=>card(`<div class="sheet end hi"><h2>Welcome to Fresh Catch Air!</h2><p>Your lovely brother built this for you.</p><p>Note that anything can be added, changed, or removed so just let Kyle know in the "Comments" part of the Pause menu and he'll get right on it!</p><button class="go" data-hi="1">Let's fly</button></div>`,'mid');
 /* one nudge to go see the good side of the clouds */
-function topTick(){if(F.la==null&&F.air)F.la=F.t;if(F.phase!=='cruise'||!F.air||F.y>W.deck||F.t-(F.la||0)<32||radioT>0||ASK||F.job.quick||!topSide())return;once('topside',()=>radio(line('top').replace('{a}',(Math.ceil(((W.deck+110-RW.y)*3.281+mix(PL[W.from].alt,PL[W.to].alt,cl(-F.z/W.L,0,1)))/500)*500).toLocaleString('en-US'))))}
+function topTick(){if(F.la==null&&F.air)F.la=F.t;if(F.phase!=='cruise'||!F.air||F.y>W.deck||F.t-(F.la||0)<32||radioT>0||ASK||F.job.quick||F.climb||!topSide())return;once('topside',()=>radio(line('top').replace('{a}',(Math.ceil(((W.deck+110-RW.y)*3.281+mix(PL[W.from].alt,PL[W.to].alt,cl(-F.z/W.L,0,1)))/500)*500).toLocaleString('en-US'))))}
 function extraTick(dt){topTick();exTick(dt);rideTick(dt);chaseTick(dt)}

@@ -19,7 +19,7 @@ const sunLow=()=>{const p=cl(-F.z/W.L,0,1),t=mix(W.t0,W.t1,p);return t>2.72&&t<4
  /* any cloud layer you climb out on top of gets the song, once a flight. sea fog is on the ground, so that one waits for the sunset */
  overIt=()=>!W.X.hurr&&(W.wxk!=='marine'||sunLow());
 function songTick(on,th,st){const c=snd.c,t=c.currentTime,S=SONG;if(S.f!==F){S.f=F;S.at={};S.end={};S.gap=0;F.sg=null}/* after a takeoff song, a while of nothing but airplane */if(th)S.gap=t+45;
- const up=on&&music&&overIt()&&!S.end.above&&F.air&&F.phase==='cruise'&&F.la!=null&&F.t-F.la>18&&F.y>W.deck+(S.cur&&S.cur.k==='above'?-40:110);
+ const up=on&&music&&overIt()&&!S.end.above&&F.air&&F.phase==='cruise'&&F.la!=null&&F.t-F.la>18&&!(F.climb&&!F.climb.done&&!F.climb.hi)&&F.y>W.deck+(S.cur&&S.cur.k==='above'?-40:110);
  if(up&&th&&AB.above){hush(snd.th,1.6);th=false}
  let w=null,v=0;if(on&&music&&!th&&!F.job.quick&&F.done!==2&&(F.air||F.V<4&&F.phase==='cruise')&&F.la!=null&&F.t-F.la>7){
   if(up){w='above';v=.62}

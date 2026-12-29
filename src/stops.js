@@ -51,8 +51,16 @@ const stopsOn=g=>g.wx==='marine'||g.wx==='hurr'?0:2;
 function kindFor(b,o={}){const a=Object.keys(STOP).filter(k=>{const S=STOP[k];return S.at.split(' ').includes(b)&&!!S.wet===!!o.wet&&!!S.lake===!!o.lake&&(!o.pad||S.pad)&&!(W.snow&&['raft'].includes(k))&&!(k==='cabin'&&!W.snow)&&!W.stops.some(T=>T.id===k)});return a.length?draw1('k_'+b+(o.wet?'w':'')+(o.lake?'l':'')+(o.pad?'p':''),a):null}
 /* a long clean stretch of water to set down on and leave again */
 const longWet=(x,z)=>{for(let q=-560;q<=680;q+=40)for(const s of[-34,0,34])if(height(x+s,z+q)>-.9)return false;return true};
-function placeStops(){W.stops=F.stops=[];F.dropN=0;if(F.job.quick||W.job.free||F.job.ride||F.job.chase||W.wxk==='marine'||W.wxk==='hurr')return;
- const sd=W.i*31+(F.job.seed||0)%50,fs=W.st?(W.dir>0?W.st:W.st.map(f=>f==='pad'?f:Array.isArray(f)?[1-f[0],f[1]]:1-f).reverse()):W.X.twister?[.24,.42]:[.31,.57];
+/* the longer flights trade the second drop for a climb: up to 10,000 feet, hold it, enjoy it, come back down */
+const CLB=[2,3,7,8,12],climbOn=j=>j.story&&[2,3,8,12].includes(j.leg)||!!j.clb;
+function climbTick(dt){const q=F.climb;if(!q||q.done)return;if(F.phase==='approach'||F.z<W.ap[1].z+F.apD+700){q.done=-1;if(F.task===q)F.task=null;return}
+ if(!F.air||F.phase!=='cruise'||nextStop()||F.la==null||F.t-F.la<10)return;const a=q.a=(F.y-gearH()-RW.y)*3.281+mix(PL[W.from].alt,PL[W.to].alt,cl(-F.z/W.L,0,1));
+ if(!F.task){F.task=q;q.a0=a;if(!q.said){q.said=1;msg('Climb to 10,000 feet','Full power, nose up');radio(line('clb'))}}if(F.task!==q)return;
+ if(a>9500)q.hi=1;if(!q.top&&a>=1e4){q.top=1;msg('10,000 feet','Level off and enjoy it');chime()}
+ if(q.top&&a>9750)q.t+=dt;if(q.t>=q.hold){q.done=1;F.task=null;F.fresh=Math.min(100,F.fresh+8);cash(400,'Top of the world');radio(line('clbok'))}}
+function placeStops(){W.stops=F.stops=[];F.dropN=0;F.climb=null;if(F.job.quick||W.job.free||F.job.ride||F.job.chase||W.wxk==='marine'||W.wxk==='hurr')return;
+ const sd=W.i*31+(F.job.seed||0)%50,clb=climbOn(F.job)||!F.job.story&&CLB.includes(W.i)&&!W.X.twister&&Math.random()<.4,fs=clb?[W.i===2?.16:.19]:W.st?(W.dir>0?W.st:W.st.map(f=>f==='pad'?f:Array.isArray(f)?[1-f[0],f[1]]:1-f).reverse()):W.X.twister?[.24,.42]:[.31,.57];
+ if(clb)F.climb={k:'climb',hold:cl(880/F.p.vmax,8,14),t:0,a:0,a0:0};
  /* seaplanes hand one over in person now and then */
  const hand=W.float&&!W.alp&&(F.job.hand||Math.random()<.65)?Math.floor(Math.random()*2):-1;
  fs.forEach((f0,n)=>{let kd='';if(Array.isArray(f0)){kd=f0[1];f0=f0[0]}if(f0==='pad'){const q=W.passes.find(q=>q[3]),x=ax(q[2]),z=az(ridgeZ(q[2],q[0]));if(z-W.ap[1].z>F.apD+260){const k=kindFor('mtn',{pad:1})||'camp';W.stops.push({k:'stop',st:STOP[k],id:k,x,z,y:height(x,z),left:2,items:[],ok:0})}return}
