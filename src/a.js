@@ -11,8 +11,8 @@ const ns=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-
 const fbm=(x,y)=>ns(x,y)*.6+ns(x*2.1+7,y*2.1+3)*.28+ns(x*4.3+1,y*4.3+9)*.12;
 const LS={get(k,d){try{const v=localStorage.getItem('ff-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ff-'+k,JSON.stringify(v))}catch(e){}}};
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
-const bags={};/* draws every line once before any repeats */
-const draw1=(k,a)=>{if(!bags[k]||!bags[k].length)bags[k]=a.map((_,i)=>i).sort(()=>Math.random()-.5);return a[bags[k].pop()]};
+const bags=LS.get('bags',{});/* draws every line once before any repeats, and remembers between flights */
+const draw1=(k,a)=>{let b=bags[k];if(!Array.isArray(b)||!b.length||b.some(i=>!(i<a.length))){const l=bags['_'+k];b=a.map((_,i)=>i).sort(()=>Math.random()-.5);if(b.length>1&&b[b.length-1]===l)b.unshift(b.pop());bags[k]=b}const i=b.pop();bags['_'+k]=i;LS.set('bags',bags);return a[i]};
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 
 /* ===== places and routes ===== */
@@ -82,7 +82,19 @@ function setWorld(job){const g=LEGS[job.leg],d=job.dir||1,x=WX[job.wx||g.wx];
  /* crosswind on the runway, in knots, by where you land. it blows harder in rough weather */
  {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
  W.alp=[5,10,11,12,13].includes(W.i);W.tel=W.i===13;W.lakes=W.alp?makeLakes():[];
- W.pads=[];W.ap=[{z:0,id:W.from},{z:-W.L,id:W.to}];setPads()}
+ W.float=seaplane();W.pads=[];W.ap=[{z:0,id:W.from},{z:-W.L,id:W.to}];for(const A of W.ap){A.dry=!!LAKE[A.id];A.lake=W.float&&A.dry;A.wet=!A.dry||A.lake;A.nm=A.lake?LAKE[A.id]:PL[A.id].n}
+ {const c=CYN[W.i];W.cyn=c?{...c,z:-W.L*c.f}:null}setPads()}
+/* towns with no real water next to the runway. a seaplane uses the lake down the road instead */
+const LAKE={ks:'Cheney Lake',co:'Evergreen Lake',vail:'Piney Lake',den:'Chatfield Lake',mso:'Seeley Lake',tel:'Trout Lake'},NOFLOAT=[4,5,13];
+/* a deep canyon off to one side. it does not save any time, it is just worth seeing */
+const CYN={10:{n:'Gore Canyon',f:.36,x:640,hl:640,H:250},11:{n:'Westwater Canyon',f:.44,x:-620,hl:900,H:190},12:{n:'Bighorn Canyon',f:.462,x:-660,hl:720,H:180}};
+const cynX=Z=>W.cyn.x+80*Math.sin(Z/240)+22*Math.sin(Z/118+1);
+/* how far from the middle of the canyon, or a big number if there is none here */
+const cynD=(x,z)=>{const c=W.cyn;if(!c)return 1e9;const Z=az(z),o=Math.abs(Z-c.z)-c.hl;return o>330?1e9:Math.max(Math.abs(ax(x)-cynX(Z)),o)};
+function cynH(h,X,Z){const c=W.cyn,o=Math.abs(Z-c.z)-c.hl;if(o>430)return h;const d=Math.abs(X-cynX(Z));if(d>560)return h;
+ const k=sm(400,-60,o)*sm(520,190,d),rim=c.H+fbm(X*.006,Z*.006)*46;h=mix(h,Math.max(h,rim),k);
+ const w=62+Math.max(0,h)*.13,j=(ns(X*.03,Z*.03)-.5)*22,t=cl((d+j*sm(26,60,d)-30)/w,0,1)*5,i=Math.floor(t),s=i>=5?1:(i+sm(.18,.82,t-i))/5;/* five ledges, floor to rim */
+ return mix(h,mix(d<17?-2.2:mix(-2.2,3+d*.05,sm(17,30,d)),h,s),sm(430,250,o))}
 /* reversed routes are the same land turned around */
 const ax=x=>W.dir>0?x:-x,az=z=>W.dir>0?z:-W.L-z;
 function biomeAt(z){z=az(z);const p=cl(-z/W.L,0,1),s=W.seg;let k=0;while(k<s.length-1&&p>=s[k+1][0])k++;
@@ -126,7 +138,7 @@ const lakeD=(l,x,z)=>{const X=ax(x),Z=az(z);return Math.hypot((X-l.x)/l.rx,(Z-l.
 const lakeAt=(x,z,m=1.9)=>{if(!W.lakes.length)return null;const X=ax(x),Z=az(z);for(const l of W.lakes)if(((X-l.x)/l.rx)**2+((Z-l.z)/l.rz)**2<m)return l;return null};
 /* Telluride: a mesa with the runway on top, a deep canyon on three sides, and a wall of mountain where the valley ends */
 const tvx=Z=>-440+46*Math.sin(Z/310)+20*Math.sin(Z/97);
-const seaAt=(x,z)=>!W.tel||W.ap.some(A=>Math.abs(x+145)<72&&z<A.z+50&&z>A.z-RW.len-34)?0:-999;
+const seaAt=()=>W.tel?-999:0;
 const gnd=(x,z)=>Math.max(seaAt(x,z),height(x,z));
 function mesa(h,x,dz){const ox=Math.max(-238-x,x-900,0),oz=Math.max(dz-64,-RW.len-46-dz,0),T=RW.y-.2;let d=Math.hypot(ox,oz);if(d>0){const u=x+dz*.9,g=rdg(ns(u*.019,3.3)),g2=rdg(ns(u*.047+9,7.1));d=Math.max(.1,d+((ns(x*.022,dz*.022)-.5)*30+Math.pow(g,3)*30-g2*11)*sm(0,24,d));/* two ledges */d-=9*sm(12,15,d)*sm(27,19,d)+12*sm(40,46,d)*sm(66,54,d)}
  const top=T+sm(270,800,x)*(26+fbm(x*.006,dz*.006)*40),m=d<=0?top:d<48?mix(top,T-104,Math.pow(d/48,.72)):T-104-68*sm(48,215,d);if(d<120)h=Math.min(h,mix(T+sm(250,760,x)*640,h,sm(0,120,d)));return Math.max(h,m)}
@@ -144,16 +156,19 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
  /* real passes: a whole ridge across the route, with a saddle to aim for and peaks on both sides of it */
  if(W.passes)for(const[f,H,sx,pad,xm]of W.passes){if(xm!=null&&X<xm)continue;const ms=xm!=null?sm(xm,xm+170,X):1;const hw=W.i===13?760:560,d=Math.abs(Z-ridgeZ(X,f));if(d<hw){const k=1-d/hw,rg=rdg(ns(X*.0042+f*50,Z*.0042)),lat=Math.abs(X-sx);h=Math.max(h,h*.35+ms*Math.pow(k,1.12)*(H+(110+330*rg+190*ns(X*.0021+f*31,3))*sm(70,520,lat))+26*(fbm(X*.012,Z*.012)-.5)*sm(0,.3,k))}if(pad){const e=Math.hypot(X-sx,Z-ridgeZ(sx,f));if(e<120)h=mix(H+12,h,sm(48,120,e))}}
  if(W.pass){const d=Math.abs(Z+W.L*W.pass+90*Math.sin(X/400));if(d<900)h=Math.max(h,sm(900,60,d)*(430+fbm(X*.004,Z*.004)*120+430*sm(90,700,Math.abs(X-60))))}
+ if(W.cyn)h=cynH(h,X,Z);
  if(W.pads&&W.pads.length)h=padH(h,X,Z);
  for(const A of W.ap){const dz=z-A.z,out=Math.max(dz,-RW.len-dz);
   if(!(A.id==='tel'&&dz<0)&&out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+(W.passes?Math.max(0,out-650)*.62:0)+sm(150,480,Math.abs(x))*600);
   if(dz>520||dz<-1140)continue;
-  if(A.id==='tel'){h=mesa(h,x,dz);const wd=Math.max(Math.abs(x+145)-46+(ns(dz*.021,x>-145?1:6)-.5)*34,dz-16+(ns(x*.04,2)-.5)*22,-RW.len-4-dz+(ns(x*.04,9)-.5)*20);if(wd<30)h=mix(-6,h,sm(0,30,wd));continue}
+  if(A.id==='tel'){h=mesa(h,x,dz);continue}
   const ox=Math.max(-90-x,x-240,0),oz=Math.max(dz-150,-780-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
+  if(!A.wet)continue;
+  if(A.lake){/* a real lake: a crooked shoreline, wide in the middle */const v=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(dz+355)/470,3))),E=(ns(dz*.012,A.z*.001+4)-.25)*46*sm(45,130,Math.abs(dz+30))*v,wd=Math.max(x+93-E,-(x+145)-46-v*(60+110*ns(dz*.0062,8+A.z*.001)),Math.abs(dz+355)-448+(ns(x*.03,3)-.5)*40);if(wd<30)h=mix(-7,h,sm(0,30,wd));continue}
   const wx=Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
  return h}
-const onRunway=(x,z)=>W.ap.find(A=>Math.abs(x)<RW.w/2+2&&z<A.z+24&&z>A.z-RW.len-24);
-const nearAp=(x,z)=>W.ap.some(A=>x>-230&&x<250&&z<A.z+(A.id==='tel'?70:180)&&z>A.z-(A.id==='tel'?700:840));
+const onRunway=(x,z)=>W.ap.find(A=>!A.lake&&Math.abs(x)<RW.w/2+2&&z<A.z+24&&z>A.z-RW.len-24);
+const nearAp=(x,z)=>W.ap.some(A=>A.lake?x>-112&&x<-14&&z<A.z+90&&z>A.z-90||x>-150&&x<240&&z<A.z+70&&z>A.z-70&&x<20:x>-230&&x<250&&z<A.z+(A.id==='tel'?70:180)&&z>A.z-(A.id==='tel'?700:840));
 const inCorridor=(x,z)=>W.ap.some(A=>Math.abs(x)<230&&z<A.z+1900&&z>A.z-RW.len-1500);
 
 /* ===== light for any time of day ===== */

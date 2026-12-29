@@ -1,50 +1,136 @@
-/* ===== drops on the way: fly to a spot, let one go, carry on. the arrow points at the next one ===== */
+/* ===== drops on the way: fly to a spot, let one go, carry on. the arrow points at the next one =====
+   at = which country it belongs in. wet = on the water. sc = what is standing there */
+const MTN='mtn mont rock box',KEYW='keys',SEAW='sea coast';
 const STOP={
- elk:{n:'Hay for the elk',go:'Elk',it:'hay',yes:'Dinner is served'},
- bison:{n:'Hay for the bison',go:'Bison',it:'hay',yes:'They did not say thank you. They are bison'},
- cow:{n:'Hay for the cattle',go:'Cattle',it:'hay',yes:'The rancher owes you a steak'},
- camp:{n:'Supplies for hunting camp',go:'Hunting camp',it:'crate',yes:'The buddies found the jerky first'},
- fcamp:{n:'Supplies for fish camp',go:'Fish camp',it:'crate',yes:'Somebody already ate the good snacks'},
- boat:{n:'Ice for a charter boat',go:'Charter boat',it:'crate',wet:1,yes:'Back to fishing'},
- bar:{n:'Lunch for the sandbar',go:'Sandbar',it:'crate',wet:1,yes:'The whole sandbar is cheering'}};
+ boat:{n:'Ice for a charter boat',go:'Charter boat',wet:1,at:'keys city sea coast bay',sc:'cc',yes:'Back to fishing'},
+ bar:{n:'Lunch for the sandbar',go:'Sandbar party',wet:1,at:'keys city',sc:'party',yes:'The whole sandbar is cheering'},
+ dive:{n:'Snacks for the dive boat',go:'Dive boat',wet:1,at:'keys sea',sc:'dive',yes:'They came up hungry'},
+ kayak:{n:'Sunscreen for the kayakers',go:'Kayakers',wet:1,at:'keys coast glades',sc:'kayak',yes:'Too late for one of them'},
+ lob:{n:'Butter for the lobster boat',go:'Lobster boat',wet:1,at:'keys coast',sc:'shrimper',yes:'That was the only thing missing'},
+ tiki:{n:'Limes for the floating tiki bar',go:'Tiki bar',wet:1,at:'keys city bay',sc:'tiki',yes:'Crisis over'},
+ turtle:{n:'Towels for the turtle rescue',go:'Turtle rescue',wet:1,at:'keys sea',sc:'dive',yes:'The turtle says thanks. Slowly'},
+ flats:{n:'Lunch for a flats guide',go:'Flats skiff',wet:1,at:'keys coast',sc:'skiff',yes:'He gave you a nod. Huge, from a guide'},
+ tour:{n:'Bait for the tournament',go:'Tournament boats',wet:1,at:'sea coast keys',sc:'fleet',yes:'You may have just won it for them'},
+ tuna:{n:'Coffee for the tuna boat',go:'Tuna boat',wet:1,at:'sea',sc:'shrimper',yes:'They have been up since Thursday'},
+ sail:{n:'A map for a lost sailboat',go:'Lost sailboat',wet:1,at:'sea coast bay',sc:'sail',yes:'They were holding it upside down'},
+ cut:{n:'Donuts for the Coast Guard',go:'Coast Guard',wet:1,at:'sea coast keys bay',sc:'cutter',yes:'You did not hear it from us'},
+ shr:{n:'Hot sauce for a shrimp boat',go:'Shrimp boat',wet:1,at:'coast sea',sc:'shrimper',yes:'Dinner just got better'},
+ yacht:{n:'A birthday cake for a yacht',go:'Birthday yacht',wet:1,at:'city bay keys',sc:'yacht',yes:'It landed frosting side up. Mostly'},
+ race:{n:'Tape for the sailboat race',go:'Sailboat race',wet:1,at:'bay sea city',sc:'regatta',yes:'Back in second place'},
+ surf:{n:'Wax for the surfers',go:'Surfers',wet:1,at:'coast bay',sc:'surf',yes:'One of them said duuude'},
+ wed:{n:'The rings for a beach wedding',go:'Beach wedding',at:'coast keys',sc:'wed',yes:'The best man owes you his life'},
+ fcamp:{n:'Supplies for fish camp',go:'Fish camp',at:'coast glades',sc:'camp',yes:'Somebody already ate the good snacks'},
+ duck:{n:'Coffee for the duck blind',go:'Duck blind',at:'coast glades farm',sc:'camp',yes:'They whispered thank you'},
+ boatcrew:{n:'Spark plugs for the airboat crew',go:'Airboat crew',at:'glades',sc:'trk',yes:'The gator is still under the boat'},
+ rangers:{n:'Bug spray for the rangers',go:'Rangers',at:'glades',sc:'camp',yes:'You are a hero out there'},
+ cow:{n:'Hay for the cattle',go:'Cattle',it:'hay',at:'farm plains foothill',sc:'herd',sp:'cow',yes:'The rancher owes you a steak'},
+ comb:{n:'Lunch for the harvest crew',go:'Harvest crew',at:'farm plains',sc:'comb',yes:'They never even stopped the combine'},
+ fair:{n:'Pies for the county fair',go:'County fair',at:'farm plains foothill',sc:'fair',yes:'Third place. It bounced'},
+ chasers:{n:'Batteries for the storm chasers',go:'Storm chasers',at:'plains',sc:'trk',yes:'They drove off toward the scary part'},
+ wind:{n:'Bolts for the windmill crew',go:'Windmill crew',at:'plains farm',sc:'trk',yes:'Those were the important ones'},
+ bbq:{n:'More sauce for the church BBQ',go:'Church BBQ',at:'forest farm',sc:'fair',yes:'Somebody just said amen'},
+ scout:{n:'Marshmallows for the scouts',go:'Scout camp',at:'forest foothill '+MTN,sc:'camp',yes:'There will be no sleep tonight'},
+ bison:{n:'Hay for the bison',go:'Bison',it:'hay',at:'range',sc:'herd',sp:'bison',yes:'They did not say thank you. They are bison'},
+ ranch:{n:'A saddle for the ranch',go:'Ranch hands',at:'range front plains',sc:'trk',yes:'The horse looks relieved'},
+ rodeo:{n:'A clown wig for the rodeo',go:'Rodeo',at:'range front foothill',sc:'fair',yes:'The bull has questions'},
+ dig:{n:'Brushes for a dinosaur dig',go:'Dinosaur dig',at:'range front desert',sc:'dig',yes:'You missed the skeleton. Good'},
+ scope:{n:'Cocoa for the stargazers',go:'Stargazers',at:'desert range front plains',sc:'scope',yes:'They thought you were a comet'},
+ elk:{n:'Hay for the elk',go:'Elk',it:'hay',at:MTN,sc:'herd',sp:'elk',yes:'Dinner is served'},
+ goats:{n:'Hay for the mountain goats',go:'Mountain goats',it:'hay',at:MTN,sc:'herd',sp:'goat',yes:'They ate the hay and the string'},
+ camp:{n:'Supplies for hunting camp',go:'Hunting camp',at:'foothill '+MTN,sc:'camp',pad:1,yes:'The buddies found the jerky first'},
+ patrol:{n:'Soup for the ski patrol',go:'Ski patrol hut',at:MTN,sc:'cabin',pad:1,yes:'Still hot. Sort of'},
+ look:{n:'Mail for the fire lookout',go:'Fire lookout',at:'foothill '+MTN,sc:'look',pad:1,yes:'Mostly bills. She waved anyway'},
+ cabin:{n:'Groceries for a snowed-in cabin',go:'Snowed-in cabin',at:MTN,sc:'cabin',pad:1,yes:'They were down to one can of beans'},
+ film:{n:'Snacks for a movie crew',go:'Movie crew',at:'desert '+MTN,sc:'film',yes:'You are in the movie now'},
+ herder:{n:'New boots for the sheepherder',go:'Sheepherder',at:'foothill mont mtn rock',sc:'camp',yes:'The dog got one of them'},
+ pit:{n:'Tires for the desert race',go:'Race pit',at:'desert',sc:'trk',yes:'Back out there in eleven seconds'},
+ raft:{n:'Dry socks for the rafters',go:'River rafters',at:'desert',sc:'camp',yes:'Best gift anyone ever got'},
+ lakeb:{n:'Worms for the trout club',go:'Trout club',wet:1,lake:1,at:MTN+' range front foothill',sc:'kayak',yes:'The trout are not happy'}};
 const stopsOn=g=>g.wx==='marine'||g.wx==='hurr'?0:2;
-function placeStops(){W.stops=F.stops=[];F.dropN=0;if(F.job.quick||W.job.free||W.wxk==='marine'||W.wxk==='hurr')return;
+/* pick something that lives here and has not come up lately */
+function kindFor(b,o={}){const a=Object.keys(STOP).filter(k=>{const S=STOP[k];return S.at.split(' ').includes(b)&&!!S.wet===!!o.wet&&!!S.lake===!!o.lake&&(!o.pad||S.pad)&&!(W.snow&&['raft'].includes(k))&&!(k==='cabin'&&!W.snow)&&!W.stops.some(T=>T.id===k)});return a.length?draw1('k_'+b+(o.wet?'w':'')+(o.lake?'l':'')+(o.pad?'p':''),a):null}
+/* a long clean stretch of water to set down on and leave again */
+const longWet=(x,z)=>{for(let q=-560;q<=680;q+=40)for(const s of[-34,0,34])if(height(x+s,z+q)>-.9)return false;return true};
+function placeStops(){W.stops=F.stops=[];F.dropN=0;if(F.job.quick||W.job.free||F.job.ride||F.job.chase||W.wxk==='marine'||W.wxk==='hurr')return;
  const sd=W.i*31+(F.job.seed||0)%50,fs=W.st?(W.dir>0?W.st:W.st.map(f=>f==='pad'?f:Array.isArray(f)?[1-f[0],f[1]]:1-f).reverse()):W.X.twister?[.24,.42]:[.31,.57];
- fs.forEach((f0,n)=>{let kd='';if(Array.isArray(f0)){kd=f0[1];f0=f0[0]}if(f0==='pad'){const q=W.passes.find(q=>q[3]),x=ax(q[2]),z=az(ridgeZ(q[2],q[0]));if(z-W.ap[1].z>F.apD+260)W.stops.push({k:'stop',st:STOP.camp,id:'camp',x,z,y:height(x,z),left:2,items:[],ok:0});return}
-  const flip=hs(sd,n+3)<.5?1:-1;let best=null,bs=1e9;
-  for(let i=0;i<90;i++){const f=f0+(hs(i,n+sd)-.5)*(W.st?.03:.09),z=-W.L*f,x=(i%5===4?-1:1)*flip*(n?-1:1)*(130+hs(sd+i,n)*330);if(z-W.ap[1].z<F.apD+260)continue;
-   if(padAt(x,z,90))continue;const h=height(x,z),lk=lakeAt(x,z,2.4),b=biomeHere(x,z);let k,s;
-   if(!lk&&h<seaAt(x,z)-.5&&b!=='glades'){let ok=1;for(const[a,c]of[[30,0],[-30,0],[0,30],[0,-30]])if(height(x+a,z+c)>-.4)ok=0;if(!ok)continue;k=b==='keys'||b==='city'?(n%2?'bar':'boat'):n%2?'boat':'bar';s=hs(i,9)*.1}
-   else{if(lk||h<seaAt(x,z)+1.2||b==='city'||b==='keys'||W.riv&&Math.abs(ax(x)-rvx(az(z)))<75||W.tel&&h<-100&&Math.abs(x-tvx(az(z)))<75||W.river&&Math.abs(az(z)-riverZ(ax(x)))<290)continue;s=steep(x,z)+steep(x+24,z)*.6+steep(x,z+24)*.6+steep(x-24,z-24)*.6;if(s>.75)continue;s+=h>190?.5:0;k=n%2&&!(W.st&&ALP[b])?'camp':ALP[b]?(b==='range'?'bison':'elk'):b==='farm'||b==='plains'?'cow':b==='coast'||b==='glades'?'camp':'elk';if(kd)k=kd}
-   if(s<bs){bs=s;best={k:'stop',st:k==='camp'&&(b==='coast'||b==='glades')?STOP.fcamp:STOP[k],id:k,x,z,y:STOP[k].wet?0:h,left:2,items:[],ok:0}}}
-  if(best)W.stops.push(best)});
+ /* seaplanes hand one over in person now and then */
+ const hand=W.float&&!W.alp&&(F.job.hand||Math.random()<.65)?Math.floor(Math.random()*2):-1;
+ fs.forEach((f0,n)=>{let kd='';if(Array.isArray(f0)){kd=f0[1];f0=f0[0]}if(f0==='pad'){const q=W.passes.find(q=>q[3]),x=ax(q[2]),z=az(ridgeZ(q[2],q[0]));if(z-W.ap[1].z>F.apD+260){const k=kindFor('mtn',{pad:1})||'camp';W.stops.push({k:'stop',st:STOP[k],id:k,x,z,y:height(x,z),left:2,items:[],ok:0})}return}
+  if(W.alp&&!kd&&Math.random()<.34){const l=W.lakes.find(l=>Math.abs(-l.z/W.L-f0)<.1&&l.lv<220&&Math.abs(l.x)<640&&-l.z<W.L-F.apD-300);const k=l&&kindFor(biomeHere(ax(l.x),az(l.z)),{wet:1,lake:1});if(k){W.stops.push({k:'stop',st:STOP[k],id:k,x:ax(l.x),z:az(l.z),y:l.lv,left:2,items:[],ok:0});return}}
+  if(n===hand||hand>=0&&n===1&&!W.stops.some(T=>T.land)){let bx=null;for(let i=0;i<150;i++){const f=f0+(hs(i,n+sd)-.5)*.24,z=-W.L*f,x=(i%2?-1:1)*(90+hs(sd+i,n)*1000);if(bx&&Math.abs(x)>Math.abs(bx[0])||z-W.ap[1].z<F.apD+500||z>-1500||W.stops.some(T=>Math.abs(T.z-z)<1000)||!longWet(x,z))continue;bx=[x,z]}const k=bx&&kindFor(biomeHere(bx[0],bx[1]),{wet:1});if(k){W.stops.push({k:'stop',land:1,st:STOP[k],id:k,x:bx[0],z:bx[1],y:0,left:1,items:[],ok:0});return}}
+  const flip=hs(sd,n+3)<.5?1:-1,wide=W.alp||F.p.vmax>100?330:560;let best=null,bs=1e9;
+  for(let i=0;i<110;i++){const f=f0+(hs(i,n+sd)-.5)*(W.st?.03:.09),z=-W.L*f,x=(i%5===4?-1:1)*flip*(n?-1:1)*(130+hs(sd+i,n)*wide);if(z-W.ap[1].z<F.apD+260)continue;
+   if(padAt(x,z,90)||cynD(x,z)<230)continue;const h=height(x,z),lk=lakeAt(x,z,2.4),b=biomeHere(x,z);let s,wet=0;
+   if(!lk&&h<seaAt(x,z)-.5&&b!=='glades'){let ok=1;for(const[a,c]of[[30,0],[-30,0],[0,30],[0,-30]])if(height(x+a,z+c)>-.4)ok=0;if(!ok)continue;wet=1;s=hs(i,9)*.1+(x*flip*(n?-1:1)>250?0:.12)}
+   else{if(lk||h<seaAt(x,z)+1.2||b==='city'||W.riv&&Math.abs(ax(x)-rvx(az(z)))<75||W.tel&&h<-100&&Math.abs(x-tvx(az(z)))<75||W.river&&Math.abs(az(z)-riverZ(ax(x)))<290||b==='keys')continue;s=steep(x,z)+steep(x+24,z)*.6+steep(x,z+24)*.6+steep(x-24,z-24)*.6;if(s>.75)continue;s+=h>190?.5:0}
+   if(s<bs){bs=s;best={x,z,y:wet?0:h,b,wet}}}
+  if(best){const k=(kd==='bison'&&'bison')||kindFor(best.b,{wet:best.wet})||(best.wet?'boat':ALP[best.b]?'elk':'fcamp');W.stops.push({k:'stop',st:STOP[k],id:k,x:best.x,z:best.z,y:best.y,left:2,items:[],ok:0})}});
  F.stops=W.stops;F.dropN=0;
- for(const T of W.stops){if(['elk','bison','cow'].includes(T.id)){if(!WL)WL={G:[],BF:[],see:{},wreck:null,mist:[]};WL.G=WL.G.filter(g=>Math.hypot(g.x-T.x,g.z-T.z)>130);T.g={sp:T.id,x:T.x,z:T.z,n:T.id==='elk'?13:15,s:Math.floor(hs(sd,T.x|0)*999),o:{tame:1,bull:T.id==='elk'},a:null};WL.G.push(T.g)}}
- if(!meshes.hay){let M=MB();M.box(0,0,0,2.3,1.2,1.3,[.86,.70,.30]);for(const q of[-.6,.6])M.box(q,-.02,0,.1,1.25,1.36,[.55,.30,.14]);meshes.hay=mesh(M.o);
+ for(const T of W.stops){T.sc=T.st.sc;if(T.sc==='herd'){if(!WL)WL={G:[],BF:[],see:{},wreck:null,mist:[]};WL.G=WL.G.filter(g=>Math.hypot(g.x-T.x,g.z-T.z)>130);const sp=T.st.sp;T.g={sp,x:T.x,z:T.z,n:sp==='bison'?15:13,s:Math.floor(hs(sd,T.x|0)*999),o:{tame:1,bull:sp==='elk'},a:null};WL.G.push(T.g)}else sceneMesh(T.sc)}
+ sceneMesh('items')}
+/* the little sets. each one is built the first time it is needed */
+const pickup=(M,x,z,c,r=0)=>{const C=Math.cos(r),S=Math.sin(r),b=(a,y,d,w,h,l,k,m)=>M.box(x+a*C+d*S,y,z-a*S+d*C,w,h,l,k,m,r);b(0,.8,0,3.1,1.3,8,c);b(0,2.1,-1,2.9,1.4,3,[.10,.15,.20],13);b(0,3.5,-1,3,.18,3,c);b(0,2.1,2.4,2.6,.5,2.8,sh(c,.7));for(const s of[-1,1])for(const q of[-2.6,2.6]){const a=s*1.45;M.blob(x+a*C+q*S,.8,z-a*S+q*C,.45,.8,.8,[.08,.08,.09],8,5)}};
+const tentM=(M,x,z,w,l,h,c)=>{const a=[x-w,0,z+l],b=[x+w,0,z+l],t=[x,h,z+l],A=[x-w,0,z-l],B=[x+w,0,z-l],T=[x,h,z-l];M.quad(a,t,T,A,c);M.quad(b,B,T,t,sh(c,.86));M.tri(a,b,t,sh(c,.7));M.tri(B,A,T,sh(c,.7));M.tri([x-w*.3,0,z+l+.05],[x+w*.3,0,z+l+.05],[x,h*.7,z+l+.05],[.12,.10,.08])};
+const canopyM=(M,x,z,w,h,a,b)=>{for(const s of[-1,1])for(const q of[-1,1])M.bar([x+s*w,0,z+q*w],[x+s*w,h,z+q*w],.12,[.9,.9,.9]);for(let k=0;k<4;k++){const P=[[-1,-1],[1,-1],[1,1],[-1,1]],p=P[k],q=P[(k+1)%4],m=[(p[0]+q[0])/2,(p[1]+q[1])/2],V=(e,y,f=1.12)=>[x+e[0]*w*f,y,z+e[1]*w*f];M.tri(V(p,h),V(m,h),[x,h+w*.75,z],a);M.tri(V(m,h),V(q,h),[x,h+w*.75,z],b)}};
+const SCB={
+ items(M){M.box(0,0,0,2.3,1.2,1.3,[.86,.70,.30]);for(const q of[-.6,.6])M.box(q,-.02,0,.1,1.25,1.36,[.55,.30,.14]);meshes.hay=mesh(M.o);
   M=MB();M.box(0,0,0,1.7,1.3,1.7,[.93,.95,.93]);M.box(0,.5,0,1.76,.3,1.76,[1,.42,.22]);M.box(0,1.3,0,1.8,.2,1.8,[.10,.50,.58]);meshes.crate=mesh(M.o);
-  M=MB();const tent=(x,z,w,l,h,c)=>{const a=[x-w,0,z+l],b=[x+w,0,z+l],t=[x,h,z+l],A=[x-w,0,z-l],B=[x+w,0,z-l],T=[x,h,z-l];M.quad(a,t,T,A,c);M.quad(b,B,T,t,sh(c,.86));M.tri(a,b,t,sh(c,.7));M.tri(B,A,T,sh(c,.7));M.tri([x-w*.3,0,z+l+.05],[x+w*.3,0,z+l+.05],[x,h*.7,z+l+.05],[.12,.10,.08])};
-  tent(-9,-3,3.4,4,4.2,[1,.46,.10]);tent(-1,-10,3,3.6,3.8,[.32,.44,.26]);tent(8,-8,3,3.6,3.8,[.86,.76,.54]);
-  for(let k=0;k<7;k++){const a=k*.9;M.blob(Math.cos(a)*1.3,.2,Math.sin(a)*1.3,.42,.34,.42,[.42,.41,.42],5,3)}M.cone(0,.1,0,.8,0,2.1,6,[1,.55,.12],2);M.cone(.2,.1,.1,.45,0,2.9,5,[1,.82,.30],2);
-  /* the truck, with a cooler in the bed */
-  M.box(13,1,4,3.4,1.5,8.4,[.70,.13,.10]);M.box(13,2.5,3,3.1,1.5,3.2,[.10,.15,.20],13);M.box(13,4,3,3.2,.2,3.2,[.70,.13,.10]);M.box(13,2.5,6.3,1.6,1,1.4,[.95,.97,.96]);for(const x of[11.4,14.6])for(const z of[1.2,6.8])M.blob(x,.9,z,.45,.9,.9,[.08,.08,.09],8,5);
-  /* meat pole, because it is that kind of camp */
-  M.bar([-15,0,5],[-15,5.4,5],.2,[.42,.30,.20]);M.bar([-15,0,12],[-15,5.4,12],.2,[.42,.30,.20]);M.bar([-15,5.3,4.4],[-15,5.3,12.6],.17,[.42,.30,.20]);for(let k=0;k<3;k++)M.box(-15,2.6,6.6+k*2,.7,2.5,.9,[.90,.86,.78]);
-  for(let k=0;k<4;k++)M.box(-3+k*2,0,3.8+(k%2)*.8,1,.9,1,[.44,.32,.22]);meshes.camp=mesh(M.o)}}
+  M=MB();const n=12;for(let k=0;k<n;k++){const a=k/n*6.283,b=(k+1)/n*6.283,c=k%2?[.98,.97,.94]:[1,.42,.18];let p=null;for(const[r,y]of[[0,5.4],[1.3,5.1],[2.2,4.3],[2.5,3.4]]){if(p){const A=[Math.cos(a)*p[0],p[1],Math.sin(a)*p[0]],B=[Math.cos(b)*p[0],p[1],Math.sin(b)*p[0]],C=[Math.cos(b)*r,y,Math.sin(b)*r],D=[Math.cos(a)*r,y,Math.sin(a)*r];M.quad(A,B,C,D,c)}p=[r,y]}if(k%2)M.bar([Math.cos(a)*2.5,3.4,Math.sin(a)*2.5],[0,.6,0],.03,[.9,.9,.88])}meshes.chute=mesh(M.o);
+  M=MB();/* the marker buoy ring: solid, so it shows on any water */M.cone(0,-.5,0,1.5,1.2,1.7,10,[1,.40,.06],12);M.cone(0,1.2,0,1.2,.3,1.5,10,[1,.96,.86],12);M.cone(0,-.8,0,2.1,1.9,.5,12,[.05,.09,.13]);meshes.mark=mesh(M.o);return MB()},
+ camp(M){tentM(M,-9,-3,3.4,4,4.2,[1,.46,.10]);tentM(M,-1,-10,3,3.6,3.8,[.32,.44,.26]);tentM(M,8,-8,3,3.6,3.8,[.86,.76,.54]);for(let k=0;k<7;k++){const a=k*.9;M.blob(Math.cos(a)*1.3,.2,Math.sin(a)*1.3,.42,.34,.42,[.42,.41,.42],5,3)}M.cone(0,.1,0,.8,0,2.1,6,[1,.55,.12],2);M.cone(.2,.1,.1,.45,0,2.9,5,[1,.82,.30],2);pickup(M,13,4,[.70,.13,.10]);for(let k=0;k<4;k++)M.box(-3+k*2,0,3.8+(k%2)*.8,1,.9,1,[.44,.32,.22]);M.bar([-15,0,5],[-15,4.6,5],.16,[.42,.30,.20]);M.bar([-15,0,12],[-15,4.6,12],.16,[.42,.30,.20]);M.bar([-15,4.5,4.4],[-15,4.5,12.6],.12,[.42,.30,.20]);return M},
+ trk(M){pickup(M,-9,0,[.94,.94,.92],.3);pickup(M,4,-7,[.12,.30,.50],-.5);pickup(M,11,5,[.90,.56,.12],1.2);canopyM(M,-1,5,3.4,3.4,[.95,.95,.92],[.14,.46,.56]);for(let k=0;k<5;k++)M.box(-3+k*1.6,0,5+(k%2),1.1,.9,1.1,k%2?[.3,.32,.35]:[1,.72,.2]);M.bar([-9,3.4,-1],[-9,8,-1],.09,[.8,.82,.84]);M.blob(-9,8.2,-1,1,.35,1,[.9,.92,.94],10,5);return M},
+ fair(M){const cs=[[.86,.16,.14],[.98,.96,.90]];for(const[x,z,r,h]of[[0,-9,9,6],[-17,3,4.6,4],[16,2,4.6,4]]){const n=16;for(let k=0;k<n;k++){const a=k/n*6.283,b=(k+1)/n*6.283,P=(q,R,y)=>[x+Math.cos(q)*R,y,z+Math.sin(q)*R];M.quad(P(a,r,0),P(b,r,0),P(b,r,h*.5),P(a,r,h*.5),sh(cs[1],.92));M.tri(P(a,r*1.08,h*.5),P(b,r*1.08,h*.5),[x,h*1.7,z],cs[k%2])}M.bar([x,h*1.7,z],[x,h*1.7+3,z],.1,[.9,.9,.9]);M.quad([x,h*1.7+3,z],[x+2.4,h*1.7+2.5,z],[x+2.4,h*1.7+1.9,z],[x,h*1.7+1.7,z],[1,.78,.16])}for(let k=0;k<4;k++){M.box(-8+k*5,.8,6,3.6,.14,1.4,[.62,.44,.28]);M.box(-8+k*5,0,6,.3,.8,.8,[.5,.36,.24])}pickup(M,-6,15,[.14,.34,.26],1.4);pickup(M,8,15,[.82,.80,.76],1.7);return M},
+ wed(M){const w=[.98,.97,.94];for(const s of[-1,1]){M.bar([s*2.2,0,-7],[s*2.2,4.6,-7],.22,w);M.blob(s*2.2,4.6,-7,.9,.8,.8,[1,.72,.76],8,5,0,.3)}M.bar([-2.2,4.6,-7],[2.2,4.6,-7],.22,w);for(let k=0;k<6;k++)M.blob(-2+k*.8,4.8,-7,.55,.5,.5,k%2?[1,.86,.80]:[.96,.60,.66],6,4,0,.3);for(let r=0;r<5;r++)for(const s of[-1,1])for(let c=0;c<3;c++){const x=s*(2+c*1.3),z=-2+r*2.2;M.box(x,.55,z,.8,.1,.8,w);M.box(x,.6,z+.38,.8,1,.08,w)}M.box(0,.02,3,2,.05,18,[.95,.86,.80]);canopyM(M,13,3,4,3.6,w,[.96,.88,.84]);canopyM(M,-13,3,4,3.6,w,[.84,.93,.95]);return M},
+ comb(M){M.box(0,1.4,0,4,3.4,8,[.16,.44,.18]);M.box(0,4.2,-2.4,3,2,2.6,[.12,.18,.22],13);M.box(0,6.2,-2.4,3.3,.2,2.8,[.16,.44,.18]);M.box(0,.3,-6.6,10,1.1,2,[.95,.78,.14]);for(let k=0;k<9;k++)M.box(-4.6+k*1.15,.5,-7.8,.2,.8,1,[.8,.82,.8]);for(const s of[-1,1]){M.cone(s*2.4,1.5,-2.6,0,0,.01,3,[0,0,0]);M.blob(s*2.4,1.5,-2.4,.6,1.6,1.6,[.08,.08,.09],12,7);M.blob(s*2,.9,3,.4,.9,.9,[.08,.08,.09],10,6)}M.bar([1.5,4.6,1],[7,5.4,1],.4,[.95,.78,.14]);pickup(M,10,4,[.86,.86,.84]);for(let k=0;k<6;k++)M.cone(-10+hs(k,1)*3,0,-9+k*4,1.6,1.5,1.7,9,[.86,.70,.34]);return M},
+ dig(M){for(let k=0;k<8;k++)for(const s of[-1,1]){const z=-7+k*1.5,r=1.9-Math.abs(k-3.5)*.28;M.bar([0,.35,z],[s*r,1.0,z],.13,[.93,.88,.76]);M.bar([s*r,1.0,z],[s*r*.86,1.9-Math.abs(k-3)*.1,z+.2],.1,[.93,.88,.76])}M.bar([0,.4,-9],[0,.4,8],.24,[.90,.85,.72]);M.blob(0,.9,-10.4,1.2,1,1.9,[.93,.88,.76],10,6);for(const s of[-1,1])M.blob(s*.7,1.2,-10.8,.3,.3,.4,[.2,.15,.12],6,4);M.quad([-5,.06,-13],[-5,.06,9],[5,.06,9],[5,.06,-13],[.60,.44,.30]);canopyM(M,-13,-2,4,3.6,[.95,.92,.84],[.88,.62,.34]);canopyM(M,13,-4,4,3.6,[.95,.92,.84],[.30,.50,.52]);pickup(M,13,8,[.78,.66,.44],.4);return M},
+ look(M){const g=[.46,.34,.24];for(const s of[-1,1])for(const q of[-1,1])M.bar([s*4,0,q*4],[s*2.6,15,q*2.6],.36,g);for(let k=0;k<4;k++)for(const s of[-1,1]){const a=4-k*.35,b=a-.35,y=k*3.75;M.bar([-a,y,s*a],[b,y+3.75,s*b],.16,g);M.bar([s*a,y,-a],[s*b,y+3.75,b],.16,g)}M.box(0,15,0,8.4,.4,8.4,g);M.box(0,15.4,0,5.6,3.2,5.6,[.55,.40,.28]);M.box(0,16.2,0,5.7,1.6,5.7,[.55,.72,.80],13);M.cone(0,18.6,0,5.2,.2,2.6,4,[.62,.20,.14]);for(let k=0;k<8;k++){const a=k/8*6.283;M.bar([Math.cos(a)*4.6,15.4,Math.sin(a)*4.6],[Math.cos(a)*4.6,16.6,Math.sin(a)*4.6],.08,g)}M.box(0,21,0,.1,3,.1,[.9,.9,.9]);M.quad([0,24,0],[2.6,23.6,0],[2.6,22.4,0],[0,22.4,0],[1,.45,.12]);pickup(M,10,5,[.24,.42,.30]);return M},
+ cabin(M){const log=[.46,.30,.19];house(M,0,0,-3,13,9,5,log,W.snow?[.95,.97,1]:[.28,.34,.30]);for(let k=0;k<5;k++)M.box(0,.4+k*.95,1.6,13.2,.14,.12,sh(log,.7));M.box(-2,0,1.7,1.7,3,.2,[.70,.22,.14]);for(const x of[-4.6,3]){M.box(x,1.6,1.7,1.9,1.6,.2,[1,.82,.44],2)}M.box(4.4,5,-4,1.5,5.5,1.5,[.50,.46,.44]);for(let k=0;k<14;k++)M.bar([9+(k%5)*.7,.35+Math.floor(k/5)*.6,-5],[9+(k%5)*.7,.35+Math.floor(k/5)*.6,-1.6],.32,sh(log,1.2+hs(k,2)*.3));for(const s of[-1,1])M.bar([s*7.4,0,2],[s*7.4,3,2],.12,[.9,.36,.2]);M.box(-9,.2,3,1.6,.9,4.4,[.86,.18,.16]);M.box(-9,1.1,2,1.1,.6,1.4,[.1,.1,.12]);return M},
+ scope(M){for(const[x,z,r]of[[-6,0,.5],[0,-5,-.3],[6,1,.2]]){for(let k=0;k<3;k++){const a=k*2.1;M.bar([x,2.2,z],[x+Math.cos(a)*1.3,0,z+Math.sin(a)*1.3],.09,[.2,.2,.22])}M.bar([x-Math.sin(r)*1.4,1.7,z+1.6],[x+Math.sin(r)*1.4,4.4,z-1.6],.42,[.95,.95,.97]);M.bar([x+Math.sin(r)*1.3,4.2,z-1.45],[x+Math.sin(r)*1.7,4.9,z-1.9],.50,[.12,.24,.42])}pickup(M,12,6,[.92,.92,.88],.6);tentM(M,-13,6,3,3.6,3.6,[.20,.30,.52]);tentM(M,-13,-5,3,3.6,3.6,[.86,.50,.20]);M.box(0,0,6,5,.9,1.4,[.60,.44,.30]);return M},
+ film(M){for(const s of[-1,1]){M.bar([s*9,0,-4],[s*9,7,-4],.14,[.2,.2,.22]);M.box(s*9,6.6,-4,2.4,1.7,.5,[1,.96,.84],2)}M.bar([-3,0,4],[2,6.5,-3],.24,[.15,.15,.17]);M.box(2,6,-3.4,1.2,.9,1.7,[.10,.10,.12]);M.box(-3,0,4,2.4,1,2.4,[.3,.3,.33]);M.box(12,.6,7,3.6,4.4,10,[.95,.95,.94]);M.box(12,.6,0,3.4,3,2.6,[.92,.92,.90]);M.box(12,2,-1.2,3.2,1.2,.2,[.1,.15,.2],13);canopyM(M,-12,5,4,3.6,[.12,.13,.15],[.22,.23,.26]);for(let k=0;k<4;k++){const x=-4+k*2.4;M.box(x,.9,7,1.1,.1,1,[.1,.1,.1]);M.box(x,1,7.5,1.1,1,.08,[.1,.1,.1])}return M},
+ sail(M){hullM(M,9,2.6,[.97,.97,.95],[.12,.30,.52]);M.bar([0,1,-1],[0,14.5,-1],.12,[.92,.92,.94]);M.bar([0,2.6,-1],[0,2.5,5],.1,[.92,.92,.94]);M.tri([0,14,-.9],[.5,2.8,-.9],[.9,2.7,4.8],[.98,.97,.93]);M.tri([0,14,-.9],[.9,2.7,4.8],[.5,2.8,-.9],[.98,.97,.93]);M.tri([0,12.6,-1.1],[.7,1.8,-6.6],[.6,2.2,-1.3],[1,.52,.28]);M.tri([0,12.6,-1.1],[.6,2.2,-1.3],[.7,1.8,-6.6],[1,.52,.28]);return M},
+ cutter(M){hullM(M,17,4.4,[.97,.97,.96],[.97,.97,.96]);M.quad([-2.2,2.3,-4.9],[-2.24,.4,-4.0],[-2.24,.4,-2.6],[-2.2,2.3,-3.5],[.92,.28,.10]);M.quad([2.2,2.3,-4.9],[2.2,2.3,-3.5],[2.24,.4,-2.6],[2.24,.4,-4.0],[.92,.28,.10]);M.box(0,2.2,0,3.4,2.4,6,[.96,.96,.95]);M.box(0,3.2,-2.6,3.44,1,1.6,[.10,.15,.20],13);M.box(0,4.6,.4,2.4,1.4,3,[.96,.96,.95]);M.bar([0,6,.6],[0,9.6,.6],.13,[.9,.9,.9]);M.blob(0,9,.6,1,.3,1,[.9,.9,.92],10,4);M.box(0,2.2,5.4,3.2,.3,3,[.6,.62,.64]);return M},
+ tiki(M){M.box(0,.4,0,9,.6,9,[.66,.48,.30]);for(const s of[-1,1])for(const q of[-1,1])M.bar([s*3.4,1,q*3.4],[s*3.4,4,q*3.4],.18,[.55,.38,.22]);for(let k=0;k<12;k++){const a=k/12*6.283,b=(k+1)/12*6.283,c=[.80+hs(k,1)*.1,.66,.36];M.tri([Math.cos(a)*6,3.7,Math.sin(a)*6],[Math.cos(b)*6,3.7,Math.sin(b)*6],[0,7.4,0],c)}M.box(0,1,0,3.6,1.3,1.4,[.46,.30,.18]);M.box(0,2.3,0,4,.14,1.8,[.80,.60,.36]);for(let k=0;k<4;k++)M.cone(-1.5+k,2.44,0,.12,.09,.5,6,[[.9,.3,.2],[.3,.7,.4],[.95,.8,.3],[.3,.5,.8]][k]);for(let k=0;k<6;k++){const a=k/6*6.283+.3;M.blob(Math.cos(a)*7,.5,Math.sin(a)*7,.9,.35,.9,[[1,.4,.4],[1,.8,.2],[.3,.8,.8]][k%3],8,5)}return M},
+ kayakm(M){for(const[x,z,r,c]of[[0,0,.3,[1,.72,.12]],[7,-6,.9,[.94,.30,.18]],[-7,-4,-.3,[.16,.60,.56]],[-4,8,.6,[.44,.76,.24]],[8,7,-.6,[1,.50,.20]]]){const C=Math.cos(r),S=Math.sin(r),q=[[-3,.05],[-1.6,.55],[0,.72],[1.6,.55],[3,.05]];for(let i=0;i<4;i++)M.bar([x+S*q[i][0],.38,z+C*q[i][0]],[x+S*q[i+1][0],.38,z+C*q[i+1][0]],Math.max(q[i][1],q[i+1][1])*.62,c);M.vloft([[.5,.30,.24],[1.0,.30,.22],[1.34,.16,.14]].map(e=>[e[0],e[1],e[2],z,x]),8,[.95,.46,.30]);M.blob(x,1.62,z,.17,.2,.17,[.86,.64,.50],7,5);M.bar([x-1.5*C,1.0,z+1.5*S],[x+1.5*C,1.3,z-1.5*S],.05,[.9,.9,.9])}return M},
+ surfm(M){for(let k=0;k<6;k++){const x=-14+k*5.6,z=hs(k,3)*9-4,c=[[1,.78,.26],[.98,.96,.92],[.30,.76,.78],[1,.46,.36]][k%4];M.blob(x,.3,z,.45,.12,1.9,c,10,5);M.vloft([[.4,.26,.22],[.9,.28,.2],[1.24,.14,.12]].map(e=>[e[0],e[1],e[2],z,x]),8,[.12,.14,.18]);M.blob(x,1.5,z,.17,.2,.17,[.80,.58,.42],7,5)}return M},
+ yachtm(M){hullM(M,21,5.4,[.98,.98,.97],[.10,.18,.32]);M.box(0,2.4,1.4,4.2,2,10,[.98,.98,.97]);M.box(0,3,1.2,4.26,1,9,[.08,.12,.17],13);M.box(0,4.4,2,3.8,1.7,6.4,[.98,.98,.97]);M.box(0,4.9,1.7,3.86,.8,5.6,[.08,.12,.17],13);M.box(0,6.1,2.4,4.2,.2,5,[.98,.98,.97]);M.box(0,2.3,8.6,4.4,.2,3.6,[.68,.50,.32]);for(let k=0;k<7;k++)M.blob(-1.8+k*.6,7.4+hs(k,2)*1.6,3+hs(k,4)*2,.42,.5,.42,[[1,.3,.4],[1,.8,.2],[.3,.7,.9],[.5,.85,.4]][k%4],8,6);return M},
+ shrimper(M){boat(M,0,0,0,[.14,.36,.30],1.7);for(const s of[-1,1]){M.bar([s*.6,6,1],[s*9,9.5,2],.14,[.5,.4,.3]);M.bar([s*9,9.5,2],[s*8,.6,6],.05,[.3,.4,.3]);M.tri([s*8.6,8,2.4],[s*7.8,2,5],[s*3,4,3],[.24,.40,.30]);M.tri([s*8.6,8,2.4],[s*3,4,3],[s*7.8,2,5],[.24,.40,.30])}M.bar([0,3,1],[0,10,1],.16,[.5,.4,.3]);return M}};
+/* a simple pointed hull, bow to -z, deck near y 2 */
+function hullM(M,L,w,c,stripe){const h=L*.12+.6;M.loft([[-L/2,.05,h*.32,h*.95],[-L*.36,w*.30,h*.62,h*.62],[-L*.12,w*.48,h*.72,h*.42],[L*.3,w*.5,h*.72,h*.40],[L*.5,w*.44,h*.62,h*.42]],16,(i,q)=>[q>.55?stripe:c,0]);M.box(0,h*.98,L*.08,w*.86,.12,L*.78,[.80,.70,.54])}
+function sceneMesh(k){const MAP={cc:0,party:0,herd:0,fleet:0,regatta:'sail',kayak:'kayakm',surf:'surfm',yacht:'yachtm',dive:0,skiff:0},n=k in MAP?MAP[k]:k;if(!n)return;const K='sc_'+n+(n==='cabin'&&W.snow?'s':'');if(meshes[K]||n==='items'&&meshes.hay)return;const m=SCB[n](MB());if(n!=='items')meshes[K]=mesh(m.o)}
+/* where the boats sit around the spot: mesh, x, z, heading, size */
+const FLOAT={cc:[['dboat',0,0,.6,1.25]],party:[['dboat',0,0,.6,1.25],['dboat',17,-9,1.4,1.25],['lb1',-16,-13,-.4,1.2],['dboat',-13,14,2.2,1.25],['lb0',15,15,-1,1.1]],dive:[['lb0',0,0,.4,1.35],['dboat',14,8,1.9,1.1]],skiff:[['lb1',0,0,.8,1.1]],fleet:[['dboat',0,0,.2,1.3],['lb0',20,-10,.5,1.3],['dboat',-20,4,-.2,1.3],['lb1',6,20,.9,1.2]],kayak:[['sc_kayakm',0,0,0,1.5]],shrimper:[['sc_shrimper',0,0,.5,1.25]],tiki:[['sc_tiki',0,0,.2,1.25],['lb1',14,6,1.2,1.1]],sail:[['sc_sail',0,0,.5,1.35]],cutter:[['sc_cutter',0,0,.4,1.35]],yacht:[['sc_yachtm',0,0,.5,1.35]],regatta:[['sc_sail',0,0,.5,1.1],['sc_sail',18,-10,.6,1.1],['sc_sail',-18,-6,.4,1.1],['sc_sail',4,20,.5,1.1]],surf:[['sc_surfm',0,0,.2,1.4]]};
 const nextStop=()=>F.phase==='cruise'&&W.stops&&W.stops.find(T=>!T.done)||null;
 /* which way is it, and are we over it. works from any direction, so circling back counts */
 const stopD=T=>Math.hypot(T.x-F.x,T.z-F.z),stopAhead=T=>((T.x-F.x)*F.f[0]+(T.z-F.z)*F.f[2])>-25;
-function stopTick(dt){if(!W.stops)return;for(const T of W.stops)for(const p of T.items)if(!p.dn){p.vy-=9.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-dt*.12;p.vz*=1-dt*.12;p.r=(p.r||0)+dt*5;const g=Math.max(gnd(p.x,p.z),T.st.wet?0:-1e9);if(p.y<=g+.3){p.y=g;p.dn=1;p.r=0;p.wet=height(p.x,p.z)<seaAt(p.x,p.z);stopLand(T,p)}}
+/* seconds until it is time to let go, and how far off to the side it would land */
+function dropEta(T){const s=splashAt(T.y),v=Math.hypot(F.d[0],F.d[2])||1,fx=F.d[0]/v,fz=F.d[2]/v,ex=T.x-s[0],ez=T.z-s[1];return{t:(ex*fx+ez*fz)/Math.max(12,F.V*v),side:ex*-fz+ez*fx,off:Math.hypot(ex,ez),at:s}}
+const HIT=105,BULL=34;
+function stopTick(dt){if(!W.stops)return;for(const T of W.stops)for(const p of T.items)if(!p.dn){p.vy-=9.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-dt*.12;p.vz*=1-dt*.12;p.r=(p.r||0)+dt*5;p.a=(p.a||0)+dt;const s=surface(p.x,p.z),g=Math.max(s.y,T.st.wet&&!T.st.lake?0:-1e9);if(p.y<=g+.3){p.y=g;p.dn=1;p.r=0;p.wet=s.k==='water';stopLand(T,p)}}
  if(F.done||F.job.quick)return;const T=nextStop();if(!T){if(F.task&&F.task.k==='stop')F.task=null;return}
- if(!F.task&&stopD(T)<2300&&(F.phase==='cruise')){F.task=T;if(!T.said){T.said=1;msg(T.st.n,'Follow the arrow. You have two')}}
- if(F.z<T.z-1150||T.left<=0&&T.items.every(p=>p.dn)&&!T.ok){T.done=1;if(F.task===T)F.task=null}}
-function stopLand(T,p){const d=Math.hypot(p.x-T.x,p.z-T.z),ft_=Math.round(d*3.28);splash(p.x,p.y,p.z,!!p.wet);if(T.st.it==='hay')burst(p.x,p.y+1,p.z,26,[.90,.74,.32,.9],9,1.6);burstN(.3,.3,900);
- if(d<75){T.ok=1;T.done=1;F.dropN++;F.task=null;const bull=d<26;cash(bull?300:150,bull?'Bullseye':'Drop made');msg(bull?'BULLSEYE':'Good drop',T.st.yes);cheer();T.cheer=F.t;if(T.g)T.g.o.feed=[p.x,p.z];if(T.g&&T.g.a)T.g.a.forEach(a=>a.t=hs(a.ph*9,2)*2)}
+ if(!F.task&&stopD(T)<Math.max(3300,F.V*40)&&F.phase==='cruise'){F.task=T;if(!T.said){T.said=1;if(T.land){msg(T.st.n,'Land next to them this time');radio(line('landw'))}else msg(T.st.n,'Follow the arrow. You have two')}}
+ if(T.land){if(!F.air&&stopD(T)<62&&F.V<9){T.ok=T.done=1;F.dropN++;F.task=null;T.cheer=F.t;cash(500,'Handed it over');msg('Got it',T.st.yes+'. Full power when you are ready');cheer()}else if(F.air&&F.z<T.z-1300){T.done=1;F.task=null;msg('They will catch the next one','Carry on to '+W.ap[1].nm)}return}
+ if(F.air&&T.left>0&&T.items.every(p=>p.dn)&&stopAhead(T)){const e=dropEta(T),n=Math.ceil(e.t);if(e.off<1200&&Math.abs(e.side)<HIT&&n<4&&n!==T.bp){T.bp=n;if(n>0)beep(620+(3-n)*60,.09,.05,'square');else if(n===0)beep(1180,.35,.07,'square')}}else T.bp=null;
+ if(F.z<T.z-1250||T.left<=0&&T.items.every(p=>p.dn)&&!T.ok){T.done=1;if(F.task===T)F.task=null}}
+function stopLand(T,p){const d=Math.hypot(p.x-T.x,p.z-T.z),ft_=Math.round(d*3.28/10)*10;splash(p.x,p.y,p.z,!!p.wet);if(T.st.it==='hay')burst(p.x,p.y+1,p.z,26,[.90,.74,.32,.9],9,1.6);burstN(.3,.3,900);
+ if(d<HIT){T.ok=1;T.done=1;F.dropN++;F.task=null;const bull=d<BULL;cash(bull?300:150,bull?'Bullseye':'Drop made');msg(bull?'BULLSEYE':'Good drop',T.st.yes);cheer();T.cheer=F.t;if(T.g)T.g.o.feed=[p.x,p.z];if(T.g&&T.g.a)T.g.a.forEach(a=>a.t=hs(a.ph*9,2)*2)}
  else if(T.left>0&&!T.ok)msg('Missed by '+ft_+' feet','One left. Circle back for it');else if(!T.ok){T.done=1;F.task=null;msg('Missed by '+ft_+' feet','Keep flying. They will manage')}}
-function dropStop(T){if(T.left<=0||T.items.some(p=>!p.dn)||stopD(T)>1300)return;T.left--;T.items.push({x:F.x,y:F.y-1.6,z:F.z,vx:F.d[0]*F.V+(F.drift||0),vy:F.d[1]*F.V,vz:F.d[2]*F.V});tap()}
-const stopTip=T=>{const d=stopD(T),a=stopAhead(T);return T.items.some(p=>!p.dn)?'':!a?(d<1200?'Circle back, or keep going':''):d>1500?'':F.y-T.y>300?'Get lower':d>560?'Aim for the ring':dropNow(T)?'DROP NOW!':'Wait for it...'};
+function dropStop(T){if(T.land||T.left<=0||T.items.some(p=>!p.dn)||stopD(T)>2600)return;const e=dropEta(T),v={vx:F.d[0]*F.V+(F.drift||0),vy:F.d[1]*F.V,vz:F.d[2]*F.V};
+ /* a small tailwind for anyone who was close */
+ if(e.off<130+F.V*1.2){const h=Math.max(1,(F.y-T.y)/40+1.2);v.vx+=(T.x-e.at[0])*.45/h;v.vz+=(T.z-e.at[1])*.45/h}
+ T.left--;T.items.push({x:F.x,y:F.y-1.6,z:F.z,...v});tap();burstN(.25,.2,600)}
+const stopTip=T=>{const d=stopD(T),a=stopAhead(T);if(T.land)return!F.air?(d<62?'Power off. Let her drift':d<420?'Taxi over to the boat':'Taxi or hop over to the boat'):!a?(d<1300?'Come back around to the boat':''):d>1700?'':F.y>45?'Power back. Land by the boat':'Set it down easy, close to the boat';
+ if(T.items.some(p=>!p.dn))return'';if(!a)return d<1250?'Circle back, or keep going':'';if(d>2300)return'';const e=dropEta(T);if(dropNow(T))return'DROP NOW!';if(Math.abs(e.side)>60&&e.t>-1)return e.side>0?'A little right':'A little left';return e.t>0?'Drop in '+Math.ceil(e.t):d<900?'A bit late. Drop, or circle back':''};
 function drawStops(P,sd){if(!W.stops||mode==='walk'||mode==='talk')return;const I=(x,y,z,s,r=0)=>basis([Math.cos(r),0,Math.sin(r)],[0,1,0],[Math.sin(r),0,-Math.cos(r)],[x,y,z],s);
- for(const T of W.stops){const d=stopD(T);if(d>(sd?420:3000))continue;const t=F.t*(T.ok?9:2.2),by=.18*Math.sin(F.t*1.4),near=!sd&&d<650;
-  const wave=(m,x,y,z,yaw,k)=>person(P,m,T.x+x,T.y+y,T.z+z,yaw,{arm:T.ok?2.8+Math.sin(t+k)*.3:1.3+Math.sin(t+k)*.7,arm2:T.ok?2.8+Math.cos(t+k)*.3:.2});
-  if(T.id==='camp'){put(P,meshes.camp,I(T.x,T.y-.1,T.z,1.35));if(near){wave(meshes.hunt,4,0,6,2.8,0);wave(meshes.hunt,-5,0,7,3.3,1);wave(meshes.hunt,8,0,1,2.4,2)}}
-  else if(T.st.wet){const B=T.id==='bar'?[[0,0,.6],[17,-9,1.4],[-16,-13,-.4],[-13,14,2.2],[15,15,-1]]:[[0,0,.6]];for(const[x,z,r]of B)put(P,meshes.dboat,I(T.x+x,by,T.z+z,1.25,r));if(near){wave(meshes.reg1,1.4,2.3+by,4,2.8,0);wave(meshes.reg2,-1.6,2.3+by,5,3.2,1)}}
-  for(const p of T.items){const A=p.dn?I(p.x,p.y+(p.wet?by:0),p.z,T.st.it==='hay'?1.7:1.9,.6):mul(I(p.x,p.y,p.z,2.3),rotX(p.r,0,0,0));put(P,meshes[T.st.it],A)}}}
+ for(const T of W.stops){const d=stopD(T);if(d>(sd?420:3400))continue;const t=F.t*(T.ok?9:2.2),wet=T.st.wet,by=wet?.18*Math.sin(F.t*1.4):0,near=!sd&&d<700,Y=T.st.lake?(lakeAt(T.x,T.z,3)||{lv:T.y}).lv:T.y;
+  const wave=(m,x,y,z,yaw,k)=>person(P,m,T.x+x,Y+y,T.z+z,yaw,{arm:T.ok?2.8+Math.sin(t+k)*.3:1.3+Math.sin(t+k)*.7,arm2:T.ok?2.8+Math.cos(t+k)*.3:.2});
+  if(wet){for(const[m,x,z,r,s]of FLOAT[T.sc]||FLOAT.cc)put(P,meshes[m],I(T.x+x,Y+by,T.z+z,s,r));if(near&&['cc','party','dive','fleet'].includes(T.sc)){wave(meshes.reg1,1.4,2.3+by,4,2.8,0);wave(meshes.reg2,-1.6,2.3+by,5,3.2,1)}else if(near&&T.sc==='tiki'){wave(meshes.reg1,3,1.2+by,2.6,2.8,0);wave(meshes.reg2,-3,1.2+by,2.6,3.2,1)}else if(near&&(T.sc==='cutter'||T.sc==='yacht')){const q=T.sc==='yacht'?11:7;wave(meshes.keep,1.5+Math.sin(.4)*-q*.1,3.2+by,q,2.8,0);wave(meshes.reg1,-2.6,3.2+by,q-1,3.1,1)}}
+  else if(T.sc!=='herd'){put(P,meshes['sc_'+T.sc+(T.sc==='cabin'&&W.snow?'s':'')],I(T.x,T.y-.1,T.z,1.35));if(near){const h=T.id==='camp'?meshes.hunt:meshes.reg1;wave(h,4,0,8,2.8,0);wave(meshes.reg2,-5,0,9,3.3,1);wave(T.id==='camp'?meshes.hunt:meshes.keep,9,0,11,2.4,2)}}
+  for(const p of T.items){const A=p.dn?I(p.x,p.y+(p.wet?by:0),p.z,T.st.it==='hay'?1.7:1.9,.6):mul(I(p.x,p.y,p.z,2.5),rotX(Math.sin(p.r*.6)*.25,0,0,0));put(P,meshes[T.st.it||'crate'],A);if(!p.dn&&p.a>.35)put(P,meshes.chute,mul(A,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,.6,0,1])))}
+  /* a ring of solid buoys. bright on water, bright on snow */
+  if(!sd&&F.task===T&&!T.ok){const s=1+d*.0011,R=T.land?52:36;for(let j=0;j<12;j++){const a=j/12*6.283+F.t*.12,x=T.x+Math.cos(a)*R,z=T.z+Math.sin(a)*R,y=wet?Y+Math.sin(F.t*1.6+j)*.2:height(x,z)+.4;put(P,meshes.mark,I(x,y,z,s))}}}}
+/* orange smoke you can steer by, and a shadowed ring under it so it never melts into the water */
+function markSprites(spr,ex,amb,T){const T_=F.task;if(!T_||T_.k!=='stop'||!F.air&&!T_.land||T_.ok)return;const D=stopD(T_),wd=windAt(F.t,40),wl=Math.hypot(wd[0],wd[1])||1,big=1+D*.0010,near=sm(60,260,Math.hypot(T_.x-ex[0],T_.y-ex[1],T_.z-ex[2])),k0=.55+.5*amb;
+ for(let j=0;j<20;j++){const u=((T*.085+j/20)%1),y=T_.y+3+u*165,r=(3+u*15)*big,ln=u*u*34*Math.min(1,wl/5);spr(T_.x+wd[0]/wl*ln+Math.sin(j*2.4+T*.6)*u*5,y,T_.z+wd[1]/wl*ln,r,[1*k0,(.34+u*.12)*k0,(.04+u*.06)*k0,.92*(1-u*u)*sm(0,.05,u)*mix(.30,1,near)],1.05)}
+ const fl=(x,z,r,c)=>spr(x,Math.max(T_.y,T_.st.wet?.35:height(x,z))+.8,z,1,c,1,[[r,0,0],[0,0,r]]);
+ if(T_.st.wet)for(let j=0;j<12;j++){const a=j/12*6.283+F.t*.12,R=T_.land?52:36;fl(T_.x+Math.cos(a)*R,T_.z+Math.sin(a)*R,6*big,[.01,.05,.10,.55])}
+ if(!T_.land&&D<2300&&stopAhead(T_)&&T_.left>0&&T_.items.every(p=>p.dn)){const e=dropEta(T_),ok=dropNow(T_),s=e.at,c=ok?[.25,1,.42]:[1,1,1],y=Math.max(T_.y,gnd(s[0],s[1]))+2;if(e.t>-3)for(let j=0;j<14;j++){const a=j/14*6.283;spr(s[0]+Math.cos(a)*13*big,y,s[1]+Math.sin(a)*13*big,(ok?3:2.1)*big,[c[0],c[1],c[2],1])}}}

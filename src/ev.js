@@ -13,7 +13,7 @@ function useBtn(){const T=F.task;if(T&&T.k==='stop')return dropStop(T);if(T&&(T.
 function evTick(dt){if(!F||F.done){if(ASK)closeAsk();return}
  F.ride=(F.ride||0)+((F.turb+W.gust*.03*(1-sm(1200,2200,F.y)))-(F.ride||0))*Math.min(1,dt*.15);
  if(ASK){if(!ASK.done){ASK.left-=dt;$('#ask .tm i').style.width=Math.max(0,ASK.left/ASK.tot*100)+'%';if(ASK.left<=0||F.phase!=='cruise'||F.sp||F.out>0){closeAsk()}}}
- stopTick(dt);
+ stopTick(dt);extraTick(dt);
  const T=F.task;if(T){if(T.k==='skim'||T.k==='balloon')taskTick(T,dt);  else if(T.k==='drop'||T.k==='qdrop'){const p=T.p;if(p){p.vy-=9.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-dt*.12;p.vz*=1-dt*.12;if(p.y<=gnd(p.x,p.z)+.4){const d=Math.hypot(p.x-T.x,p.z-T.z);splash(p.x,gnd(p.x,p.z),p.z,!!T.w);burstN(.3,.3,900);F.task=null;const ft_=Math.round(d*3.28);if(d<26){T.bull=1;msg('BULLSEYE',ft_+' feet off');for(let k=0;k<3;k++)splash(T.x,2,T.z,true);chWin(T)}else if(d<75){msg('Got it',ft_+' feet off. They hooked it');chWin(T)}else msg('Missed by '+ft_+' feet','Land and try again');if(d<75){SAVE.dropOk=1;store()}}}else if(F.z<T.z-90)chMiss('Missed the drop','They will order a pizza')}}
  /* one weather question, only on long flights, once things are calm */
  if(F.job.quick||F.free||F.asked||W.L<12000||F.phase!=='cruise'||ASK||F.turb>.3||F.sp)return;

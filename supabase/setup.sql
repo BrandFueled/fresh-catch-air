@@ -38,3 +38,31 @@ drop trigger if exists fca_guard on public.fca_saves;
 create trigger fca_guard before update on public.fca_saves for each row execute function public.fca_guard();
 
 select 'Fresh Catch Air is ready' as status;
+
+-- comments from the pause menu. The game can add one but can never read, change or delete them.
+-- Read them here in Supabase: Table Editor, fca_comments. Tick "done" when you have handled one.
+create table if not exists public.fca_comments (
+  id         uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name       text check (name is null or char_length(name) <= 40),
+  body       text not null check (char_length(btrim(body)) between 1 and 1000),
+  info       jsonb not null default '{}'::jsonb check (octet_length(info::text) < 1000),
+  done       boolean not null default false
+);
+alter table public.fca_comments enable row level security;
+revoke all on public.fca_comments from anon, authenticated;
+grant insert (id, name, body, info) on public.fca_comments to anon, authenticated;
+drop policy if exists fca_comment_add on public.fca_comments;
+create policy fca_comment_add on public.fca_comments for insert to anon, authenticated with check (done = false);
+
+create or replace function public.fca_comment_guard() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if (select count(*) from public.fca_comments where created_at > now() - interval '1 hour') >= 40 then
+    raise exception 'Too many comments right now. Try again later.';
+  end if;
+  new.created_at := now();
+  return new;
+end $$;
+revoke all on function public.fca_comment_guard() from public, anon, authenticated;
+drop trigger if exists fca_comment_guard on public.fca_comments;
+create trigger fca_comment_guard before insert on public.fca_comments for each row execute function public.fca_comment_guard();

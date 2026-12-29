@@ -33,6 +33,7 @@ const ATC={
 /* Barnacle Bob owns the Shrimp Shack, and somehow the food truck in every other town */
 const BOB={
  isl:["Welcome to the Shrimp Shack! I own the place. Don't check that.","There he is! Kitchen's closed, bar's open, order's ready.","Captain! I'd stand up, but I've been told not to.","You hear that? That's an order coming in. Or the fryer's on fire. Either way, let's move."],
+ more:["You again? Good. The other guy crashed. There is no other guy.","I had a dream about this delivery. It went fine. There was a horse.","Smell that? That's success. Or low tide.","I counted the ice. Then I lost count. There's ice.","My doctor said walk more. So I moved the cooler closer.","Take it before I eat it. I'm not kidding, I have a fork."],
  any:["Shrimp Shack On Wheels, baby! Don't ask who drove.","Captain! What took you so long? I've been here since Tuesday. What's today?","Different town, same Bob. The truck has no reverse, so I just keep going.","I parked here by accident and now I have regulars."],
  co:["It's freezing, Captain. The hot sauce is a popsicle."],vail:["A lift ticket costs WHAT? I could buy a boat. A bad one, but still."],mia:["Eighteen dollars for a beer. I put it on your tab."],
  yes:["Ha! All right. You drive a hard bargain for a man in sandals.","Fine! But you're buying next time. And the time after that."],
