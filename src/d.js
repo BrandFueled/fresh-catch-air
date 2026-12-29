@@ -11,7 +11,7 @@ function newFlight(job,plane){const p=PLANES[plane],w=W.float,ps=w?-.9:-1.5708;
  Object.assign(q,axes(ps,0,0));q.d=q.f.slice();return q}
 const syncAng=()=>{F.ps=Math.atan2(F.f[0],-F.f[2]);F.th=Math.asin(cl(F.f[1],-1,1));const r0=[Math.cos(F.ps),0,Math.sin(F.ps)],u0=crs(r0,F.f);F.ph=Math.atan2(-dot(F.r,u0),dot(F.r,r0))};
 function makeStorms(){if(W.job.quick)return[];const a=[],n=Math.round(W.X.st*cl(W.L/9000,1,1.9)),sd=W.i*7+(W.job.seed||0);for(let i=0;i<n;i++){const f=.2+.6*(i+.5)/n;a.push({x:i%3===2?(hs(i,sd)-.5)*160:(i%2?1:-1)*(170+hs(i,sd+5)*330),z:-W.L*f+(hs(i,sd+3)-.5)*200,base:360+hs(i,sd)*140,top:1500+hs(i,sd+9)*1000,r:150+hs(sd,i+2)*95,v:hs(i,sd+7)})}return a}
-function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(h<seaAt(x,z))return{y:0,k:'water'};{const q=padAt(x,z,4);if(q)return{y:h,k:'grass'}}return{y:h,k:'ground'}}
+function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(h<seaAt(x,z))return{y:0,k:'water'};if(W.riv&&h<1.5&&Math.abs(ax(x)-rvx(az(z)))<16.5)return{y:1.35,k:'water'};{const q=padAt(x,z,4);if(q)return{y:h,k:'grass'}}return{y:h,k:'ground'}}
 /* winds aloft: the weather desk can hand you a table, otherwise it just gets stronger up high */
 const ALO=[914,1829,2743];
 function tailAt(y){const a=F&&F.al;if(!a)return 22*sm(800,2600,y);const w=a.w;if(y<ALO[0])return w[0]*sm(250,ALO[0],y);if(y<ALO[1])return mix(w[0],w[1],sm(ALO[0]+250,ALO[1]-250,y));return mix(w[1],w[2],sm(ALO[1]+250,ALO[2]-250,y))}
@@ -52,6 +52,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
    const up_=B_&&B_.h;
    const bk=Math.atan2(-r[1]*Math.sign(I.x||1),u[1]),hold=B_||u[1]<=0||bk<0?1:1-sm(.80,1.28,bk);
    const bump=(Math.random()-.5)*tb*2.4;
+   if(u[1]<-.2&&!B_&&Math.abs(I.x)<.2&&Math.abs(I.y)<.25&&Math.abs(r[1])<.25)F.wp+=(r[1]>=0?1:-1)*9*dt;/* let go on your back and she rolls herself upright */
    F.wp+=up_?(-r[1]*3.4-F.wp)*Math.min(1,dt*7):(I.x*rm*auth*hold+r[1]*1.55*(u[1]<0&&Math.abs(I.x)>.5?.3:1)+bump-F.wp)*Math.min(1,dt*7);F.wq+=(I.y*pm*auth-F.wq)*Math.min(1,dt*6);
    if(!isFinite(F.wp))F.wp=0;
    all(f,F.wp*dt);all(r,F.wq*dt);
@@ -74,7 +75,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   if(Math.abs(I.x)>.45)F.rollA+=F.wp*dt;else F.rollA*=1-Math.min(1,dt*2.5);if(I.y>.4)F.loopA+=F.wq*dt;else F.loopA*=1-Math.min(1,dt*3);
   if(Math.abs(F.rollA)>6.1){F.rollA=0;ev('trick','roll')}if(F.loopA>6.0){F.loopA=0;ev('trick','loop')}
   /* air moving up and down over ridges: rising on the windy side, sinking behind them */
-  let av=0;const bi=biomeAt(F.z);const gn=bi[0]==='mtn'||bi[1]==='mtn'||bi[1]==='foothill'?1:ALP[bi[0]]||ALP[bi[1]]?.5:0;if(gn&&agl<900){const sl=(height(F.x+70,F.z)-height(F.x-70,F.z))/140;av=gn*cl(w[0]*sl*2.1,-15,10)*(1-sm(200,900,agl));F.turb=Math.max(F.turb,gn*(W.snow?.34:.2)*(1-sm(120,520,agl))*sm(3,9,Math.abs(w[0]))*sm(60,140,agl));if(av<-6)ev('sinkair')}
+  let av=0;const bi=biomeAt(F.z);const gn=bi[0]==='mtn'||bi[1]==='mtn'||bi[1]==='foothill'?1:ALP[bi[0]]||ALP[bi[1]]?.5:0;if(gn&&agl<900){const sl=(height(F.x+70,F.z)-height(F.x-70,F.z))/140;av=(gn<1?cl(w[0]*sl*1.05,-3.2,3.2):cl(w[0]*sl*2.1,-15,10))*sm(10,70,agl)*(1-sm(200,900,agl));F.turb=Math.max(F.turb,gn*(W.snow?.34:.2)*(1-sm(120,520,agl))*sm(3,9,Math.abs(w[0]))*sm(60,140,agl));if(av<-6)ev('sinkair')}
   av+=thermal();
   /* the cliff edge: wind spills over the lip and takes the air down with it */
   if(W.to==='tel'){const q=F.z-W.ap[1].z;if(q>50&&q<560&&F.y<170){av-=2.6*sm(50,150,q)*sm(560,380,q);if(q<430)ev('lip')}}
@@ -95,12 +96,12 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  {const q=liveStep(dt,F.air);rainy=Math.max(rainy,q[0]);t=Math.max(t,q[1])}bushTick();
  F.wet=rainy;F.turb+=(t*.75-F.turb)*Math.min(1,dt*(t*.75>F.turb?3:1.2));if(t>.42)ev('storm');
  if(F.phase!=='taxi'&&!F.free){const cold=1-.6*sm(300,2600,F.y);F.fresh=Math.max(0,F.fresh-dt*(.13*cold*cl(9000/W.L,.45,1)+Math.min(.6,F.turb)*.95)/(p.hold*(1+.22*upg('ice'))))}
- for(const m of lmMesh)if(F.air&&F.y<1300&&!F.stamps.includes(m.l.id)&&Math.hypot(F.x-m.x,F.z-m.z)<430){F.stamps.push(m.l.id);ev('stamp',m.l)}
+ for(const m of lmMesh)if(m.l.n&&F.air&&F.y<1300&&!F.stamps.includes(m.l.id)&&Math.hypot(F.x-m.x,F.z-m.z)<430){F.stamps.push(m.l.id);ev('stamp',m.l)}
  /* phases */
  const dest=W.ap[1];if(F.phase==='taxi'&&F.V>13)F.phase='roll';
  if((F.phase==='taxi'||F.phase==='roll')&&F.air&&(agl0>45||F.z<-(F.job.quick?420:900))){F.phase='cruise';ev('cruise')}
- if(F.phase==='cruise'&&F.z<dest.z+F.apD){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
- if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<280){F.done=1;ev('arrive')}else if(F.eng==='dead'&&F.phase!=='taxi'){F.done=1;F.dead=1;ev('arrive')}}
+ if(F.phase==='cruise'&&!F.arr&&F.z<dest.z+F.apD){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
+ if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<280){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'){F.done=1;F.dead=1;ev('arrive')}}
 }
 function bolt(){F.dmg=Math.min(1,F.dmg+.13*(1-.2*upg('wick')));F.zaps++;ev('zap');if(F.dmg>=1)crash('Lightning got the last word.')}
 function touchdown(s,down,floor){const p=F.p,tol=p.tough*(1+.12*upg('tire'))*(W.gust>2.4?1.12:1);

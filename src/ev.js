@@ -16,5 +16,5 @@ function evTick(dt){if(!F||F.done){if(ASK)closeAsk();return}
  stopTick(dt);
  const T=F.task;if(T){if(T.k==='skim'||T.k==='balloon')taskTick(T,dt);  else if(T.k==='drop'||T.k==='qdrop'){const p=T.p;if(p){p.vy-=9.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-dt*.12;p.vz*=1-dt*.12;if(p.y<=gnd(p.x,p.z)+.4){const d=Math.hypot(p.x-T.x,p.z-T.z);splash(p.x,gnd(p.x,p.z),p.z,!!T.w);burstN(.3,.3,900);F.task=null;const ft_=Math.round(d*3.28);if(d<26){T.bull=1;msg('BULLSEYE',ft_+' feet off');for(let k=0;k<3;k++)splash(T.x,2,T.z,true);chWin(T)}else if(d<75){msg('Got it',ft_+' feet off. They hooked it');chWin(T)}else msg('Missed by '+ft_+' feet','Land and try again');if(d<75){SAVE.dropOk=1;store()}}}else if(F.z<T.z-90)chMiss('Missed the drop','They will order a pizza')}}
  /* one weather question, only on long flights, once things are calm */
- if(F.job.quick||F.asked||W.L<12000||F.phase!=='cruise'||ASK||F.turb>.3||F.sp)return;
+ if(F.job.quick||F.free||F.asked||W.L<12000||F.phase!=='cruise'||ASK||F.turb>.3||F.sp)return;
  if(F.z<-W.L*.42&&F.z-W.ap[1].z>F.apD+2200&&F.y-gnd(F.x,F.z)>160){F.asked=1;quiz()}}

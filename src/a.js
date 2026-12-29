@@ -58,7 +58,7 @@ const PLANES=[
  {id:'c172',n:'Cessna 172',d:'Quicker, steadier in wind, better cooler.',price:4000,thr:6.7,vmax:72,vs:22.5,turn:1,hold:1.3,float:0,tough:1.05,st:[3,3,4]},
  {id:'bvr',n:'DHC-2 Beaver',d:'Floats with wheels. Water or runway. Pays 15% more.',price:12000,thr:7.1,vmax:69,vs:21.5,turn:.92,hold:1.6,float:1,tough:1.35,load:1.15,st:[3,4,4]},
  {id:'goose',n:'Grumman Goose',d:'Twin engine flying boat. The king of the Keys. Pays 35% more.',price:45000,thr:8.4,vmax:88,vs:24.5,turn:.86,hold:2,float:1,tough:1.3,load:1.35,st:[4,5,3]},
- {id:'porter',n:'Pilatus Porter',d:'Short-field bush plane. Stops in clearings nobody else can use.',price:18000,thr:8.6,vmax:63,vs:15.6,turn:1.05,hold:1.5,float:0,tough:1.6,load:1.15,pt:'coral',st:[2,4,4]},
+ {id:'porter',n:'Pilatus Porter',d:'Bush plane. Lands and leaves in half the space of a Cub.',price:18000,thr:8.6,vmax:63,vs:15.6,turn:1.05,hold:1.5,float:0,tough:1.6,load:1.15,pt:'coral',st:[2,4,4]},
  {id:'extra',n:'Extra 300',d:'Aerobatic. Snaps into rolls, loops tight, loves being upside down.',price:26000,thr:10.4,vmax:92,vs:23.5,turn:1.1,roll:1.75,pit:1.3,hold:.9,float:0,tough:1.1,pt:'marlin',st:[4,1,2]},
  {id:'stear',n:'Stearman Biplane',d:'Open cockpit, two wings, loud wind. In no hurry at all.',price:8000,thr:6.4,vmax:54,vs:18,turn:1.12,roll:1.1,hold:1.05,float:0,tough:1.3,pt:'biplane',st:[1,2,4]},
  {id:'jet',n:'Citation Jet',d:'Small private jet. Long trips get short. Start down early.',price:90000,thr:9.6,vmax:132,vs:29,turn:.95,hold:1.9,float:0,tough:1.15,load:1.5,pt:'conch',st:[5,4,2]}];
@@ -92,12 +92,12 @@ const chain=z=>430+120*Math.sin(z/1100);
 function keysLand(z){const f=-z/W.L;let l=ns(z*.0017+4,5.5);if(W.i===0)l*=1-sm(.4,.43,f)*(1-sm(.6,.63,f));return l}
 const riverZ=x=>-W.L*W.river-220*Math.sin(x/620)-90*Math.sin(x/230);
 function bh(b,x,z){
- if(b==='keys'){const d=Math.abs(x-chain(z)),w=sm(.3,.55,keysLand(z))*330-100,e=(w-d)/70+(fbm(x*.007,z*.007)-.5)*2.2;
+ if(b==='keys'){const d=Math.abs(x-chain(z)),w=sm(.3,.55,keysLand(z))*330-100,e=(w-d)/70+(fbm(x*.007,z*.007)-.5)*2.9+1.5*sm(.60,.85,rdg(ns(x*.011+7,z*.0045)))*sm(1.9,.2,Math.abs((w-d)/70));
   let h=-3.2+7*sm(-1.4,1,e)-14*sm(300,1500,chain(z)-x-380)-6*sm(900,2600,x-chain(z));
   const m=fbm(x*.0034+31,z*.0034);h+=sm(.62,.74,m)*(x<250?7+Math.min(0,h+3)*-1:4.4);return Math.min(h,4.6)}
  if(b==='sea')return -22;
  if(b==='glades')return (fbm(x*.007,z*.007)-.42)*9;
- if(b==='city'){const c=820+90*Math.sin(z/600);if(x>c){if(x>c+520&&x<c+820)return 2.6;return x>c+820?-9:-3.6}return 3}
+ if(b==='city'){const c=820+90*Math.sin(z/600);{const q=Math.abs(x-canal(z));if(q<26&&W.i===1)return mix(-2.4,3,sm(10,24,q))}if(x>c){if(x>c+520&&x<c+820)return 2.6;return x>c+820?-9:-3.6}return 3}
  if(b==='coast'){const c=330+260*fbm(z*.0016,3)-130;if(x>c&&(W.i===2||W.i>5&&W.i<9)){const u=x-c,gap=sm(.70,.76,ns(z*.0021+8,2));if(u<330){const m=fbm(x*.0105,z*.0105),cr=rdg(ns(x*.017+4,z*.017));return Math.min(mix(-2.6,.62,sm(.47,.53,m)*(1-sm(.86,.95,cr)))*sm(0,50,u)-.4*(1-sm(0,50,u)),.7)-1.9*sm(280,330,u)}return u<500?mix(-2.3,3.4,sm(330,362,u)*(1-gap)*(1-sm(445,490,u)))-1.2*sm(470,500,u):Math.max(-16,-(u-500)*.045-3)}return x>c?Math.max(-16,-(x-c)*.05-.5):Math.min(3+fbm(x*.008,z*.008)*9,(c-x)*.05+.4)}
  if(b==='forest')return 3+fbm(x*.0022,z*.0022)*150*(.25+.75*sm(120,800,Math.abs(x)));
  if(b==='farm')return 3+fbm(x*.0024,z*.0024)*18;
@@ -113,13 +113,14 @@ function bh(b,x,z){
  if(b==='foothill')return 4+Math.pow(fbm(x*.0022,z*.0022),2)*190*(.35+.65*sm(150,700,Math.abs(x)));
  return alp(x,z,1,200,1300)}
 /* ===== the Rockies: warped ridgelines, so every range has its own shape and a few peaks tower over the rest ===== */
+const canal=z=>-292+46*Math.sin(z/240)+18*Math.sin(z/95);
 const rdg=v=>1-Math.abs(v*2-1);
 function alp(x,z,k,v0,v1){const c=W.riv?rvx(z):-180*Math.sin(z/900),wx=x+(ns(x*.0013+5,z*.0013)-.5)*620,wz=z+(ns(x*.0013,z*.0013+8)-.5)*620,a=rdg(ns(wx*.00082+9,wz*.00082)*.72+ns(wx*.0019+3,wz*.0019)*.28),b=rdg(fbm(wx*.0026+17,wz*.0026)),e=rdg(ns(x*.0088,z*.0088+4)),pk=.34+1.25*Math.pow(ns(x*.00055+31,z*.00055),1.4);
- const H=11+fbm(x*.004,z*.004)*46+sm(v0,v1,Math.abs(x-c))*pk*k*(a*a*a*980+a*a*b*b*560+a*b*e*110);return H>640?640+(H-640)*.35:H}
+ const H=11+fbm(x*.004,z*.004)*46+sm(v0,v1,Math.abs(x-c))*pk*k*(a*a*a*980+a*a*b*b*560+a*b*e*150+sm(.55,.85,rdg(ns(x*.021+2,z*.021)))*24*sm(.12,.4,a*b));return H>640?640+(H-640)*.35:H}
 /* the river wanders down the valley and swings wide of the runways */
 const rvx=z=>{const n=Math.max(sm(1900,1000,-z),sm(1900,1000,z+W.L+640));const m=mix(70*Math.sin(z/720)+105*Math.sin(z/275+1)+36*Math.sin(z/113)-30,-365+28*Math.sin(z/150),n);/* one big bend, out to the lodge and back */return mix(m,-482+22*Math.sin(z/210),Math.exp(-Math.pow((z+W.L*.80)/560,2)))};
 /* lakes sit at their own height. g: 0 deep blue, 1 milky glacier turquoise */
-function makeLakes(){const L=W.L,o=(x,f,rx,rz,lv,g)=>({x,z:-L*f,rx,rz,lv,g});if(W.i===10)return[o(-400,.285,110,130,78,.3),o(410,.50,140,210,78,.8),o(-430,.70,150,220,2,.15)];if(W.i===13)return[o(-330,.33,115,165,3,.35),o(520,.20,110,150,120,.5),o(390,.47,120,170,2,.2),o(ax(-430),.735,125,210,-169,.7)];if(W.i===12)return[o(-420,.215,170,250,2,.15),o(520,.285,120,160,150,.55),o(-900,.27,95,120,360,.05),o(430,.385,150,210,2,.3),o(620,.55,170,240,3,.1),o(470,.735,215,270,34,1),o(-482,.80,112,300,2,.45),o(1050,.67,140,180,210,.9)];const a=[];for(let k=0;k<16&&a.length<5;k++){const f=.1+.8*(k+hs(k,W.i))/16,b=biomeAt(az(-L*f))[0];if(b!=='mtn')continue;const s=hs(k,3)<.5?-1:1;a.push(o(s*(330+hs(k,5)*380),f,110+hs(k,6)*90,140+hs(k,7)*120,k%2?2:60+hs(k,8)*150,hs(k,9)))}return a}
+function makeLakes(){const L=W.L,o=(x,f,rx,rz,lv,g)=>({x,z:-L*f,rx,rz,lv,g});if(W.i===10)return[o(-400,.285,110,130,78,.3),o(410,.50,140,210,78,.8),o(-430,.70,150,220,2,.15)];if(W.i===13)return[o(-330,.33,115,165,3,.35),o(520,.20,110,150,120,.5),o(390,.47,120,170,2,.2),o(ax(-430),.735,125,210,-169,.7)];if(W.i===12)return[o(-420,.215,170,250,2,.15),o(520,.285,120,160,150,.55),o(-900,.27,95,120,360,.05),o(430,.385,150,210,2,.3),o(620,.55,170,240,3,.1),o(470,.735,215,270,34,1),o(-482,.80,112,300,1.4,.45),o(1050,.67,140,180,210,.9)];const a=[];for(let k=0;k<16&&a.length<5;k++){const f=.1+.8*(k+hs(k,W.i))/16,b=biomeAt(az(-L*f))[0];if(b!=='mtn')continue;const s=hs(k,3)<.5?-1:1;a.push(o(s*(330+hs(k,5)*380),f,110+hs(k,6)*90,140+hs(k,7)*120,k%2?2:60+hs(k,8)*150,hs(k,9)))}return a}
 const ridgeZ=(X,f)=>-W.L*f-110*Math.sin(X/420+f*9)-60*Math.sin(X/150);
 const lakeD=(l,x,z)=>{const X=ax(x),Z=az(z);return Math.hypot((X-l.x)/l.rx,(Z-l.z)/l.rz)+(fbm(X*.008,Z*.008)-.5)*.5};
 const lakeAt=(x,z,m=1.9)=>{if(!W.lakes.length)return null;const X=ax(x),Z=az(z);for(const l of W.lakes)if(((X-l.x)/l.rx)**2+((Z-l.z)/l.rz)**2<m)return l;return null};
@@ -127,8 +128,8 @@ const lakeAt=(x,z,m=1.9)=>{if(!W.lakes.length)return null;const X=ax(x),Z=az(z);
 const tvx=Z=>-440+46*Math.sin(Z/310)+20*Math.sin(Z/97);
 const seaAt=(x,z)=>!W.tel||W.ap.some(A=>Math.abs(x+145)<72&&z<A.z+50&&z>A.z-RW.len-34)?0:-999;
 const gnd=(x,z)=>Math.max(seaAt(x,z),height(x,z));
-function mesa(h,x,dz){const ox=Math.max(-238-x,x-900,0),oz=Math.max(dz-64,-RW.len-46-dz,0),T=RW.y-.2;let d=Math.hypot(ox,oz);if(d>0)d=Math.max(.1,d+(ns(x*.022,dz*.022)-.5)*24*sm(0,30,d));
- const top=T+sm(270,800,x)*(26+fbm(x*.006,dz*.006)*40),m=d<=0?top:d<34?mix(top,T-88,Math.pow(d/34,.8)):T-88-84*sm(34,210,d);if(d<120)h=Math.min(h,mix(T+sm(250,760,x)*640,h,sm(0,120,d)));return Math.max(h,m)}
+function mesa(h,x,dz){const ox=Math.max(-238-x,x-900,0),oz=Math.max(dz-64,-RW.len-46-dz,0),T=RW.y-.2;let d=Math.hypot(ox,oz);if(d>0){const u=x+dz*.9,g=rdg(ns(u*.019,3.3)),g2=rdg(ns(u*.047+9,7.1));d=Math.max(.1,d+((ns(x*.022,dz*.022)-.5)*30+Math.pow(g,3)*30-g2*11)*sm(0,24,d));/* two ledges */d-=9*sm(12,15,d)*sm(27,19,d)+12*sm(40,46,d)*sm(66,54,d)}
+ const top=T+sm(270,800,x)*(26+fbm(x*.006,dz*.006)*40),m=d<=0?top:d<48?mix(top,T-104,Math.pow(d/48,.72)):T-104-68*sm(48,215,d);if(d<120)h=Math.min(h,mix(T+sm(250,760,x)*640,h,sm(0,120,d)));return Math.max(h,m)}
 function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,Z):mix(bh(a,X,Z),bh(b,X,Z),sm(0,1,t));
  /* hand-placed mountains: the wooded ridge under the Flatirons, and the big horn above the turquoise lake */
  if(W.i===12||W.i===10){const zc=-W.L*(W.i===12?.115:.07),u=(X+700)/210,v=(Z-zc)/340,q=u*u+v*v;if(q<6)h+=215*Math.exp(-q)*(1+.25*(ns(X*.02,Z*.02)-.5))}
@@ -136,9 +137,9 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
  if(W.tel){for(const s of[-1,1]){const d=Math.hypot(X+790,Z+W.L*.33+s*165);if(d<520)h=Math.max(h,16+Math.pow(1-d/520,1.2)*(s>0?690:640)*(1+.10*(rdg(ns(X*.012,Z*.012))-.5)))}
   const D=-Z-W.L-640;if(D>1500)h=Math.max(h,-172+sm(1950,2330,D)*(430+190*ns(X*.0032,4))+sm(2250,3600,D)*330*rdg(ns(X*.0016,Z*.0016)));
   if(Z<-W.L*.62-600&&D<1960){const d=Math.abs(x-tvx(Z));if(d<120)h=mix(-171,h,sm(20,120,d))}}
- if(W.riv){const d=Math.abs(X-rvx(Z));if(d<360){h=mix(Math.min(h,1.1+d*.010),h,sm(80,360,d));if(d<32)h=mix(-2.6,h,sm(13,32,d))}}
  if(W.hi){const a=W.passes[0][0],b=W.passes[W.passes.length-1][0],p=-Z/W.L;h+=W.hi*sm(a-.03,a+.03,p)*sm(b+.03,b-.03,p)}
  for(const l of W.lakes){const u=(X-l.x)/l.rx,v=(Z-l.z)/l.rz,q=u*u+v*v;if(q<6){const d=Math.sqrt(q)+(fbm(X*.008,Z*.008)-.5)*.5;h=d<1?l.lv-.25-(1-d)*(1-d*.3)*11:mix(l.lv+.7,h,sm(1,2.2,d))}}
+ if(W.riv){const d=Math.abs(X-rvx(Z));if(d<360)h=mix(Math.min(h,.95+d*.011),h,sm(80,360,d))}
  if(W.river){const d=Math.abs(Z-riverZ(X));if(d<260)h=mix(-7,h,sm(150,260,d))}
  /* real passes: a whole ridge across the route, with a saddle to aim for and peaks on both sides of it */
  if(W.passes)for(const[f,H,sx,pad,xm]of W.passes){if(xm!=null&&X<xm)continue;const ms=xm!=null?sm(xm,xm+170,X):1;const hw=W.i===13?760:560,d=Math.abs(Z-ridgeZ(X,f));if(d<hw){const k=1-d/hw,rg=rdg(ns(X*.0042+f*50,Z*.0042)),lat=Math.abs(X-sx);h=Math.max(h,h*.35+ms*Math.pow(k,1.12)*(H+(110+330*rg+190*ns(X*.0021+f*31,3))*sm(70,520,lat))+26*(fbm(X*.012,Z*.012)-.5)*sm(0,.3,k))}if(pad){const e=Math.hypot(X-sx,Z-ridgeZ(sx,f));if(e<120)h=mix(H+12,h,sm(48,120,e))}}
@@ -147,7 +148,7 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
  for(const A of W.ap){const dz=z-A.z,out=Math.max(dz,-RW.len-dz);
   if(!(A.id==='tel'&&dz<0)&&out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+(W.passes?Math.max(0,out-650)*.62:0)+sm(150,480,Math.abs(x))*600);
   if(dz>520||dz<-1140)continue;
-  if(A.id==='tel'){h=mesa(h,x,dz);const wd=Math.max(Math.abs(x+145)-48,dz-20,-RW.len-4-dz);if(wd<30)h=mix(-6,h,sm(0,30,wd));continue}
+  if(A.id==='tel'){h=mesa(h,x,dz);const wd=Math.max(Math.abs(x+145)-46+(ns(dz*.021,x>-145?1:6)-.5)*34,dz-16+(ns(x*.04,2)-.5)*22,-RW.len-4-dz+(ns(x*.04,9)-.5)*20);if(wd<30)h=mix(-6,h,sm(0,30,wd));continue}
   const ox=Math.max(-90-x,x-240,0),oz=Math.max(dz-150,-780-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
   const wx=Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
  return h}

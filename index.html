@@ -200,7 +200,7 @@ const PLANES=[
  {id:'c172',n:'Cessna 172',d:'Quicker, steadier in wind, better cooler.',price:4000,thr:6.7,vmax:72,vs:22.5,turn:1,hold:1.3,float:0,tough:1.05,st:[3,3,4]},
  {id:'bvr',n:'DHC-2 Beaver',d:'Floats with wheels. Water or runway. Pays 15% more.',price:12000,thr:7.1,vmax:69,vs:21.5,turn:.92,hold:1.6,float:1,tough:1.35,load:1.15,st:[3,4,4]},
  {id:'goose',n:'Grumman Goose',d:'Twin engine flying boat. The king of the Keys. Pays 35% more.',price:45000,thr:8.4,vmax:88,vs:24.5,turn:.86,hold:2,float:1,tough:1.3,load:1.35,st:[4,5,3]},
- {id:'porter',n:'Pilatus Porter',d:'Short-field bush plane. Stops in clearings nobody else can use.',price:18000,thr:8.6,vmax:63,vs:15.6,turn:1.05,hold:1.5,float:0,tough:1.6,load:1.15,pt:'coral',st:[2,4,4]},
+ {id:'porter',n:'Pilatus Porter',d:'Bush plane. Lands and leaves in half the space of a Cub.',price:18000,thr:8.6,vmax:63,vs:15.6,turn:1.05,hold:1.5,float:0,tough:1.6,load:1.15,pt:'coral',st:[2,4,4]},
  {id:'extra',n:'Extra 300',d:'Aerobatic. Snaps into rolls, loops tight, loves being upside down.',price:26000,thr:10.4,vmax:92,vs:23.5,turn:1.1,roll:1.75,pit:1.3,hold:.9,float:0,tough:1.1,pt:'marlin',st:[4,1,2]},
  {id:'stear',n:'Stearman Biplane',d:'Open cockpit, two wings, loud wind. In no hurry at all.',price:8000,thr:6.4,vmax:54,vs:18,turn:1.12,roll:1.1,hold:1.05,float:0,tough:1.3,pt:'biplane',st:[1,2,4]},
  {id:'jet',n:'Citation Jet',d:'Small private jet. Long trips get short. Start down early.',price:90000,thr:9.6,vmax:132,vs:29,turn:.95,hold:1.9,float:0,tough:1.15,load:1.5,pt:'conch',st:[5,4,2]}];
@@ -234,12 +234,12 @@ const chain=z=>430+120*Math.sin(z/1100);
 function keysLand(z){const f=-z/W.L;let l=ns(z*.0017+4,5.5);if(W.i===0)l*=1-sm(.4,.43,f)*(1-sm(.6,.63,f));return l}
 const riverZ=x=>-W.L*W.river-220*Math.sin(x/620)-90*Math.sin(x/230);
 function bh(b,x,z){
- if(b==='keys'){const d=Math.abs(x-chain(z)),w=sm(.3,.55,keysLand(z))*330-100,e=(w-d)/70+(fbm(x*.007,z*.007)-.5)*2.2;
+ if(b==='keys'){const d=Math.abs(x-chain(z)),w=sm(.3,.55,keysLand(z))*330-100,e=(w-d)/70+(fbm(x*.007,z*.007)-.5)*2.9+1.5*sm(.60,.85,rdg(ns(x*.011+7,z*.0045)))*sm(1.9,.2,Math.abs((w-d)/70));
   let h=-3.2+7*sm(-1.4,1,e)-14*sm(300,1500,chain(z)-x-380)-6*sm(900,2600,x-chain(z));
   const m=fbm(x*.0034+31,z*.0034);h+=sm(.62,.74,m)*(x<250?7+Math.min(0,h+3)*-1:4.4);return Math.min(h,4.6)}
  if(b==='sea')return -22;
  if(b==='glades')return (fbm(x*.007,z*.007)-.42)*9;
- if(b==='city'){const c=820+90*Math.sin(z/600);if(x>c){if(x>c+520&&x<c+820)return 2.6;return x>c+820?-9:-3.6}return 3}
+ if(b==='city'){const c=820+90*Math.sin(z/600);{const q=Math.abs(x-canal(z));if(q<26&&W.i===1)return mix(-2.4,3,sm(10,24,q))}if(x>c){if(x>c+520&&x<c+820)return 2.6;return x>c+820?-9:-3.6}return 3}
  if(b==='coast'){const c=330+260*fbm(z*.0016,3)-130;if(x>c&&(W.i===2||W.i>5&&W.i<9)){const u=x-c,gap=sm(.70,.76,ns(z*.0021+8,2));if(u<330){const m=fbm(x*.0105,z*.0105),cr=rdg(ns(x*.017+4,z*.017));return Math.min(mix(-2.6,.62,sm(.47,.53,m)*(1-sm(.86,.95,cr)))*sm(0,50,u)-.4*(1-sm(0,50,u)),.7)-1.9*sm(280,330,u)}return u<500?mix(-2.3,3.4,sm(330,362,u)*(1-gap)*(1-sm(445,490,u)))-1.2*sm(470,500,u):Math.max(-16,-(u-500)*.045-3)}return x>c?Math.max(-16,-(x-c)*.05-.5):Math.min(3+fbm(x*.008,z*.008)*9,(c-x)*.05+.4)}
  if(b==='forest')return 3+fbm(x*.0022,z*.0022)*150*(.25+.75*sm(120,800,Math.abs(x)));
  if(b==='farm')return 3+fbm(x*.0024,z*.0024)*18;
@@ -255,13 +255,14 @@ function bh(b,x,z){
  if(b==='foothill')return 4+Math.pow(fbm(x*.0022,z*.0022),2)*190*(.35+.65*sm(150,700,Math.abs(x)));
  return alp(x,z,1,200,1300)}
 /* ===== the Rockies: warped ridgelines, so every range has its own shape and a few peaks tower over the rest ===== */
+const canal=z=>-292+46*Math.sin(z/240)+18*Math.sin(z/95);
 const rdg=v=>1-Math.abs(v*2-1);
 function alp(x,z,k,v0,v1){const c=W.riv?rvx(z):-180*Math.sin(z/900),wx=x+(ns(x*.0013+5,z*.0013)-.5)*620,wz=z+(ns(x*.0013,z*.0013+8)-.5)*620,a=rdg(ns(wx*.00082+9,wz*.00082)*.72+ns(wx*.0019+3,wz*.0019)*.28),b=rdg(fbm(wx*.0026+17,wz*.0026)),e=rdg(ns(x*.0088,z*.0088+4)),pk=.34+1.25*Math.pow(ns(x*.00055+31,z*.00055),1.4);
- const H=11+fbm(x*.004,z*.004)*46+sm(v0,v1,Math.abs(x-c))*pk*k*(a*a*a*980+a*a*b*b*560+a*b*e*110);return H>640?640+(H-640)*.35:H}
+ const H=11+fbm(x*.004,z*.004)*46+sm(v0,v1,Math.abs(x-c))*pk*k*(a*a*a*980+a*a*b*b*560+a*b*e*150+sm(.55,.85,rdg(ns(x*.021+2,z*.021)))*24*sm(.12,.4,a*b));return H>640?640+(H-640)*.35:H}
 /* the river wanders down the valley and swings wide of the runways */
 const rvx=z=>{const n=Math.max(sm(1900,1000,-z),sm(1900,1000,z+W.L+640));const m=mix(70*Math.sin(z/720)+105*Math.sin(z/275+1)+36*Math.sin(z/113)-30,-365+28*Math.sin(z/150),n);/* one big bend, out to the lodge and back */return mix(m,-482+22*Math.sin(z/210),Math.exp(-Math.pow((z+W.L*.80)/560,2)))};
 /* lakes sit at their own height. g: 0 deep blue, 1 milky glacier turquoise */
-function makeLakes(){const L=W.L,o=(x,f,rx,rz,lv,g)=>({x,z:-L*f,rx,rz,lv,g});if(W.i===10)return[o(-400,.285,110,130,78,.3),o(410,.50,140,210,78,.8),o(-430,.70,150,220,2,.15)];if(W.i===13)return[o(-330,.33,115,165,3,.35),o(520,.20,110,150,120,.5),o(390,.47,120,170,2,.2),o(ax(-430),.735,125,210,-169,.7)];if(W.i===12)return[o(-420,.215,170,250,2,.15),o(520,.285,120,160,150,.55),o(-900,.27,95,120,360,.05),o(430,.385,150,210,2,.3),o(620,.55,170,240,3,.1),o(470,.735,215,270,34,1),o(-482,.80,112,300,2,.45),o(1050,.67,140,180,210,.9)];const a=[];for(let k=0;k<16&&a.length<5;k++){const f=.1+.8*(k+hs(k,W.i))/16,b=biomeAt(az(-L*f))[0];if(b!=='mtn')continue;const s=hs(k,3)<.5?-1:1;a.push(o(s*(330+hs(k,5)*380),f,110+hs(k,6)*90,140+hs(k,7)*120,k%2?2:60+hs(k,8)*150,hs(k,9)))}return a}
+function makeLakes(){const L=W.L,o=(x,f,rx,rz,lv,g)=>({x,z:-L*f,rx,rz,lv,g});if(W.i===10)return[o(-400,.285,110,130,78,.3),o(410,.50,140,210,78,.8),o(-430,.70,150,220,2,.15)];if(W.i===13)return[o(-330,.33,115,165,3,.35),o(520,.20,110,150,120,.5),o(390,.47,120,170,2,.2),o(ax(-430),.735,125,210,-169,.7)];if(W.i===12)return[o(-420,.215,170,250,2,.15),o(520,.285,120,160,150,.55),o(-900,.27,95,120,360,.05),o(430,.385,150,210,2,.3),o(620,.55,170,240,3,.1),o(470,.735,215,270,34,1),o(-482,.80,112,300,1.4,.45),o(1050,.67,140,180,210,.9)];const a=[];for(let k=0;k<16&&a.length<5;k++){const f=.1+.8*(k+hs(k,W.i))/16,b=biomeAt(az(-L*f))[0];if(b!=='mtn')continue;const s=hs(k,3)<.5?-1:1;a.push(o(s*(330+hs(k,5)*380),f,110+hs(k,6)*90,140+hs(k,7)*120,k%2?2:60+hs(k,8)*150,hs(k,9)))}return a}
 const ridgeZ=(X,f)=>-W.L*f-110*Math.sin(X/420+f*9)-60*Math.sin(X/150);
 const lakeD=(l,x,z)=>{const X=ax(x),Z=az(z);return Math.hypot((X-l.x)/l.rx,(Z-l.z)/l.rz)+(fbm(X*.008,Z*.008)-.5)*.5};
 const lakeAt=(x,z,m=1.9)=>{if(!W.lakes.length)return null;const X=ax(x),Z=az(z);for(const l of W.lakes)if(((X-l.x)/l.rx)**2+((Z-l.z)/l.rz)**2<m)return l;return null};
@@ -269,8 +270,8 @@ const lakeAt=(x,z,m=1.9)=>{if(!W.lakes.length)return null;const X=ax(x),Z=az(z);
 const tvx=Z=>-440+46*Math.sin(Z/310)+20*Math.sin(Z/97);
 const seaAt=(x,z)=>!W.tel||W.ap.some(A=>Math.abs(x+145)<72&&z<A.z+50&&z>A.z-RW.len-34)?0:-999;
 const gnd=(x,z)=>Math.max(seaAt(x,z),height(x,z));
-function mesa(h,x,dz){const ox=Math.max(-238-x,x-900,0),oz=Math.max(dz-64,-RW.len-46-dz,0),T=RW.y-.2;let d=Math.hypot(ox,oz);if(d>0)d=Math.max(.1,d+(ns(x*.022,dz*.022)-.5)*24*sm(0,30,d));
- const top=T+sm(270,800,x)*(26+fbm(x*.006,dz*.006)*40),m=d<=0?top:d<34?mix(top,T-88,Math.pow(d/34,.8)):T-88-84*sm(34,210,d);if(d<120)h=Math.min(h,mix(T+sm(250,760,x)*640,h,sm(0,120,d)));return Math.max(h,m)}
+function mesa(h,x,dz){const ox=Math.max(-238-x,x-900,0),oz=Math.max(dz-64,-RW.len-46-dz,0),T=RW.y-.2;let d=Math.hypot(ox,oz);if(d>0){const u=x+dz*.9,g=rdg(ns(u*.019,3.3)),g2=rdg(ns(u*.047+9,7.1));d=Math.max(.1,d+((ns(x*.022,dz*.022)-.5)*30+Math.pow(g,3)*30-g2*11)*sm(0,24,d));/* two ledges */d-=9*sm(12,15,d)*sm(27,19,d)+12*sm(40,46,d)*sm(66,54,d)}
+ const top=T+sm(270,800,x)*(26+fbm(x*.006,dz*.006)*40),m=d<=0?top:d<48?mix(top,T-104,Math.pow(d/48,.72)):T-104-68*sm(48,215,d);if(d<120)h=Math.min(h,mix(T+sm(250,760,x)*640,h,sm(0,120,d)));return Math.max(h,m)}
 function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,Z):mix(bh(a,X,Z),bh(b,X,Z),sm(0,1,t));
  /* hand-placed mountains: the wooded ridge under the Flatirons, and the big horn above the turquoise lake */
  if(W.i===12||W.i===10){const zc=-W.L*(W.i===12?.115:.07),u=(X+700)/210,v=(Z-zc)/340,q=u*u+v*v;if(q<6)h+=215*Math.exp(-q)*(1+.25*(ns(X*.02,Z*.02)-.5))}
@@ -278,9 +279,9 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
  if(W.tel){for(const s of[-1,1]){const d=Math.hypot(X+790,Z+W.L*.33+s*165);if(d<520)h=Math.max(h,16+Math.pow(1-d/520,1.2)*(s>0?690:640)*(1+.10*(rdg(ns(X*.012,Z*.012))-.5)))}
   const D=-Z-W.L-640;if(D>1500)h=Math.max(h,-172+sm(1950,2330,D)*(430+190*ns(X*.0032,4))+sm(2250,3600,D)*330*rdg(ns(X*.0016,Z*.0016)));
   if(Z<-W.L*.62-600&&D<1960){const d=Math.abs(x-tvx(Z));if(d<120)h=mix(-171,h,sm(20,120,d))}}
- if(W.riv){const d=Math.abs(X-rvx(Z));if(d<360){h=mix(Math.min(h,1.1+d*.010),h,sm(80,360,d));if(d<32)h=mix(-2.6,h,sm(13,32,d))}}
  if(W.hi){const a=W.passes[0][0],b=W.passes[W.passes.length-1][0],p=-Z/W.L;h+=W.hi*sm(a-.03,a+.03,p)*sm(b+.03,b-.03,p)}
  for(const l of W.lakes){const u=(X-l.x)/l.rx,v=(Z-l.z)/l.rz,q=u*u+v*v;if(q<6){const d=Math.sqrt(q)+(fbm(X*.008,Z*.008)-.5)*.5;h=d<1?l.lv-.25-(1-d)*(1-d*.3)*11:mix(l.lv+.7,h,sm(1,2.2,d))}}
+ if(W.riv){const d=Math.abs(X-rvx(Z));if(d<360)h=mix(Math.min(h,.95+d*.011),h,sm(80,360,d))}
  if(W.river){const d=Math.abs(Z-riverZ(X));if(d<260)h=mix(-7,h,sm(150,260,d))}
  /* real passes: a whole ridge across the route, with a saddle to aim for and peaks on both sides of it */
  if(W.passes)for(const[f,H,sx,pad,xm]of W.passes){if(xm!=null&&X<xm)continue;const ms=xm!=null?sm(xm,xm+170,X):1;const hw=W.i===13?760:560,d=Math.abs(Z-ridgeZ(X,f));if(d<hw){const k=1-d/hw,rg=rdg(ns(X*.0042+f*50,Z*.0042)),lat=Math.abs(X-sx);h=Math.max(h,h*.35+ms*Math.pow(k,1.12)*(H+(110+330*rg+190*ns(X*.0021+f*31,3))*sm(70,520,lat))+26*(fbm(X*.012,Z*.012)-.5)*sm(0,.3,k))}if(pad){const e=Math.hypot(X-sx,Z-ridgeZ(sx,f));if(e<120)h=mix(H+12,h,sm(48,120,e))}}
@@ -289,7 +290,7 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
  for(const A of W.ap){const dz=z-A.z,out=Math.max(dz,-RW.len-dz);
   if(!(A.id==='tel'&&dz<0)&&out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+(W.passes?Math.max(0,out-650)*.62:0)+sm(150,480,Math.abs(x))*600);
   if(dz>520||dz<-1140)continue;
-  if(A.id==='tel'){h=mesa(h,x,dz);const wd=Math.max(Math.abs(x+145)-48,dz-20,-RW.len-4-dz);if(wd<30)h=mix(-6,h,sm(0,30,wd));continue}
+  if(A.id==='tel'){h=mesa(h,x,dz);const wd=Math.max(Math.abs(x+145)-46+(ns(dz*.021,x>-145?1:6)-.5)*34,dz-16+(ns(x*.04,2)-.5)*22,-RW.len-4-dz+(ns(x*.04,9)-.5)*20);if(wd<30)h=mix(-6,h,sm(0,30,wd));continue}
   const ox=Math.max(-90-x,x-240,0),oz=Math.max(dz-150,-780-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
   const wx=Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
  return h}
@@ -378,6 +379,14 @@ function highway(M,x0,z0,size){if(!W.seg.some(s=>s[1]==='keys'))return;const seg
   if(ya>5.5)for(const s of[-1,1])M.box(xa+s*3.6,-6,z,1.6,ya+5,2.4,[.7,.7,.66]);
   if(0){const r=hs(z|0,7);if(r<.55){const s=r<.28?-1:1,c=pick3(r*31,[[.85,.2,.16],[.95,.95,.95],[.15,.4,.7],[.95,.75,.2],[.2,.22,.25]]);M.box(xa+s*3,ya+.3,z+8,2,1,4.6,c);M.box(xa+s*3,ya+1.3,z+8.2,1.7,.7,2.4,[.12,.18,.24],13);M.box(xa+s*3,ya+.6,z+8+s*2.35,1.7,.35,.1,s>0?[1,.95,.8]:[1,.15,.1],12)}}}}
 
+/* mangroves stand in the shallows on their own roots */
+const mangrove=(M,x,z,k)=>{const c=pick3(hs(x|0,z|0),[[.13,.32,.15],[.17,.38,.16],[.10,.27,.15]]);M.blob(x,1.9*k,z,2.9*k,1.5*k,2.7*k,c,6,3,0,.45);M.blob(x+1.5*k,2.7*k,z+.8*k,1.8*k,1.1*k,1.8*k,sh(c,1.18),6,3,0,.45);for(let i=0;i<3;i++){const a=i*2.1+x;M.bar([x+Math.cos(a)*2*k,-.8,z+Math.sin(a)*2*k],[x+Math.cos(a)*.9*k,1.5*k,z+Math.sin(a)*.9*k],.10,[.36,.27,.20])}};
+/* what sits under the approach in Miami: low, busy, and out of your way */
+function cityFill(M,x0,z0,near){for(let gx=x0;gx<x0+CH;gx+=80)for(let gz=z0;gz<z0+CH;gz+=80){const x=gx+46,z=gz+46;if(biomeHere(x,z)!=='city'||!inCorridor(x,z)||nearAp(x,z)||nearAp(x,z+50)||height(x,z)<2.6||W.stops&&W.stops.some(T=>Math.hypot(T.x-x,T.z-z)<80)||Math.abs(ax(x)-canal(az(z)))<56&&W.i===1)continue;const r=hs(gx/80,gz/80),y=3,roof=pick3(r*31,[[.86,.87,.86],[.62,.72,.78],[.80,.70,.58],[.70,.74,.70]]),wall=pick3(r*17,[[.80,.78,.72],[.66,.72,.74],[.84,.74,.64]]);
+  if(r<.62){const two=r<.36,w=two?25:56,h=5+hs(gz,gx)*3.5;for(const s of two?[-1,1]:[0]){const X=x+s*15.5,l=38+hs(gx+s,gz)*18;M.box(X,y,z,w,h,l,wall);M.box(X,y+h,z,w+.8,.5,l+.8,roof);for(let k=0;k<3;k++)M.box(X+(k-1)*w*.27,y+h+.5,z-l*.3+k*l*.28,3,1.1,2.4,[.72,.74,.75]);for(let k=0;k<4;k++)M.box(X-w*.36+k*w*.24,y+.2,z+l/2+.1,w*.15,3.4,.2,[.42,.46,.50])}}
+  else if(r<.80){M.box(x,y-.02,z,58,.12,58,[.30,.31,.33]);for(let k=0;k<22;k++)if(hs(k,gx+gz)<.75)M.box(x-24+(k%11)*4.8,y+.15,z+(k<11?-12:12),2,1.3,4.4,pick3(hs(gz,k),[[.85,.2,.16],[.95,.95,.95],[.15,.35,.6],[.2,.22,.25],[.7,.72,.74]]))}
+  else for(let k=0;k<5;k++)k%2?palm(M,x-22+k*11,y,z+(hs(k,gx)-.5)*44,1):tree(M,x-22+k*11,y-.4,z+(hs(k,gz)-.5)*44,1.1,[.26,.46,.20])}}
+function road(M,pts,w=8){for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,q=[-dz/l*w/2,dx/l*w/2],L=(p,s,u=0)=>[p[0]+q[0]*s,p[1]+u,p[2]+q[1]*s];M.quad(L(a,-1),L(b,-1),L(b,1),L(a,1),[.35,.36,.38],4);for(const s of[-1,1])M.quad(L(a,s,.9),L(b,s,.9),L(b,s,-.9),L(a,s,-.9),[.76,.75,.70]);if(i%3===1&&a[1]>5)M.box(a[0],2,a[2],1.8,a[1]-2.6,1.8,[.68,.67,.62])}}
 /* step 20/40/80 for near tiles, size 1600 for the far view */
 /* what kind of water: [tropical, exposed]. bay side of the Keys, marinas and rivers stay calm */
 const TROP={keys:1,sea:1,glades:.7,city:1,coast:.45,bay:.25},EXPO={keys:.8,sea:1,glades:.15,city:.55,coast:1,bay:.5};
@@ -389,20 +398,23 @@ function buildChunk(cx,cz,step,size=CH){
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const c=j*(n+1)+i,id=[c,c+1,c+n+2,c+n+1],hh=[(j+1)*w+i+1,(j+1)*w+i+2,(j+2)*w+i+2,(j+2)*w+i+1].map(k=>H[k]),x=x0+i*step,z=z0+j*step,P=[[x,hh[0],z],[x+step,hh[1],z],[x+step,hh[2],z+step],[x,hh[3],z+step]],mx=Math.max(...hh);
   if(mx>-8||W.tel){let m=MAT[biomeHere(x+step/2,z+step/2)];if(m===6&&W.i>1&&mx<.72&&Math.min(...hh)>-3)m=9;for(const q of[0,2,1,0,3,2])M.v(P[q],N[id[q]],C[id[q]],m)}
   {const lk=lakeAt(x+step/2,z+step/2,1.9+step*.012),lv=lk?lk.lv:W.tel&&step>40?-999:seaAt(x+step/2,z+step/2);if(Math.min(...hh)<lv)for(const q of[0,2,1,0,3,2]){const[ty,xp]=lk?[-.5-.5*lk.g,.12]:wat(P[q][0],P[q][2]);Wt.o.push(P[q][0],lv,P[q][2],0,1,0,lk&&lakeD(lk,P[q][0],P[q][2])>1.12?-2:cl(lv-hh[q],-2,30),ty,xp,0)}}}
- if(W.riv&&size<=1600&&step>=40){const s=step>=160?80:40,rx=z=>ax(rvx(az(z)));for(let z=z0;z<z0+size;z+=s){const a=rx(z),b=rx(z+s),c=(a+b)/2;if(c<x0||c>=x0+size||height(c,z+s/2)>1.5||lakeAt(c,z,3))continue;const w=step>=160?30:21,V=(x,z,d)=>Wt.o.push(x,1.35,z,0,1,0,d,-.86,-1,0);for(const[p,q,dp,dq]of[[-w,0,.02,2.4],[0,w,2.4,.02]]){V(a+p,z,dp);V(b+q,z+s,dq);V(a+q,z,dq);V(a+p,z,dp);V(b+p,z+s,dp);V(b+q,z+s,dq)}}}
+ if(W.riv&&size<=1600){/* the river is its own smooth ribbon, with gravel along the bends */const s=step<=20?10:step<=40?20:step>=160?80:40,rx=z=>ax(rvx(az(z))),gy=(x,z)=>height(x,z)+.14;for(let z=z0;z<z0+size;z+=s){const a=rx(z),b=rx(z+s),c=(a+b)/2;if(c<x0||c>=x0+size||height(c,z+s/2)>1.6)continue;const lk=lakeAt(c,z,1);if(lk&&lakeD(lk,c,z)<.8)continue;const w=step>=160?30:17.5,V=(x,z,d)=>Wt.o.push(x,1.35,z,0,1,0,d,-.86,-1,0);for(const[p,q,dp,dq]of[[-w,0,.02,2.4],[0,w,2.4,.02]]){V(a+p,z,dp);V(b+q,z+s,dq);V(a+q,z,dq);V(a+p,z,dp);V(b+p,z+s,dp);V(b+q,z+s,dq)}
+   if(near){const cv=z=>rx(z+32)+rx(z-32)-2*rx(z),bw=(z,q)=>w+5+4*ns(z*.03,q)+cl(cv(z)*q*1.6,0,17);for(const q of[-1,1]){const A=bw(z,q),B=bw(z+s,q),g=hs(Math.round(z/s),q+4)*.08,k=[.58+g,.54+g,.46+g],P=[[a+q*(w-1.5),1.26,z],[b+q*(w-1.5),1.26,z+s],[b+q*B,gy(b+q*B,z+s),z+s],[a+q*A,gy(a+q*A,z),z]];q>0?M.quad(P[0],P[1],P[2],P[3],k,0):M.quad(P[3],P[2],P[1],P[0],k,0)}}}}
  if(W.tel&&size<=1600){const s=step>=160?80:40;for(let z=z0;z<z0+size;z+=s){const Z=az(z+s/2);if(Z>-W.L*.62-760||Z<-W.L-2590)continue;const a=tvx(az(z)),b=tvx(az(z+s)),c=(a+b)/2;if(c<x0||c>=x0+size||lakeAt(c,z,.7))continue;const w=step>=160?26:19,V=(x,z,d)=>Wt.o.push(x,-168.9,z,0,1,0,d,-.86,-1,0);for(const[p,q,dp,dq]of[[-w,0,.02,2.4],[0,w,2.4,.02]]){V(a+p,z,dp);V(b+q,z+s,dq);V(a+q,z,dq);V(a+p,z,dp);V(b+p,z+s,dp);V(b+q,z+s,dq)}}}
  /* skirts hide the seams between detail levels */
  for(let i=0;i<n;i++)for(const[a,b]of[[i,i+1],[n*(n+1)+i+1,n*(n+1)+i],[(i+1)*(n+1),i*(n+1)],[i*(n+1)+n,(i+1)*(n+1)+n]]){const p=k=>[x0+(k%(n+1))*step,H[(Math.floor(k/(n+1))+1)*w+k%(n+1)+1],z0+Math.floor(k/(n+1))*step],A=p(a),B=p(b);if(Math.max(A[1],B[1])>.3||W.tel){const m=MAT[biomeHere(A[0],A[2])],dn=near?16:60;M.v(A,N[a],C[a],m);M.v(B,N[b],C[b],m);M.v([B[0],B[1]-dn,B[2]],N[b],C[b],m);M.v(A,N[a],C[a],m);M.v([B[0],B[1]-dn,B[2]],N[b],C[b],m);M.v([A[0],A[1]-dn,A[2]],N[a],C[a],m)}}
  if(size<5000)highway(M,x0,z0,size);
  if(!near){/* far skyline */if(size===1600&&biomeHere(x0+800,z0+800)==='city')for(let q=0;q<40;q++){const x=x0+hs(cx*7+q,cz)*size,z=z0+hs(cx,cz*9+q)*size;if(inCorridor(x,z)||height(x,z)<1)continue;const g=hs(q,cx+cz*3);tower(M,x,2,z,34,14+g*g*g*110,pick3(g*13,[[.95,.78,.72],[.72,.84,.9],[.95,.93,.86],[.66,.72,.78]]))}
   return{m:M.o,w:Wt.o,obs}}
+ if(W.seg.some(q=>q[1]==='city'))cityFill(M,x0,z0);
  const alpB=ALP[biomeHere(x0+size/2,z0+size/2)]&&biomeHere(x0+size/2,z0+size/2)!=='foothill',cnt=alpB?(step<=20?290:step<=40?170:80):step<=20?74:step<=40?46:20;
  for(let q=0;q<cnt;q++){const r=hs(cx*131+q,cz*71+q*7),x=x0+hs(cx*17+q,cz+q*31)*CH,z=z0+hs(cx+q*53,cz*29+q)*CH;if(nearAp(x,z)||padAt(x,z,16)||W.stops&&W.stops.some(T=>Math.abs(T.x-x)<46&&Math.abs(T.z-z)<46))continue;const h=height(x,z),b=biomeHere(x,z),k=.8+r*.9;
   if((b==='keys')&&Math.abs(ax(x)-chain(az(z)))<13)continue;
+  if(b==='keys'&&h>-1.5&&h<.95&&r<.86){for(let t=0;t<3;t++){const X=x+(hs(q,t)-.5)*17,Z=z+(hs(t,q+3)-.5)*17,H=height(X,Z);if(H>-1.8&&H<1.2)mangrove(M,X,Z,.8+hs(t,q)*.7)}continue}
   if(h<seaAt(x,z)-.3){if((b==='keys'||b==='coast'||b==='sea')&&q<3&&r<.5&&h<-1.5)boat(M,x,z,r*12,pick3(r,[[.1,.3,.6],[.75,.12,.1],[.1,.5,.45],[.95,.95,.95]]));if(b==='glades'&&r<.4&&h>-2)shrub(M,x,-.4,z,k,[.3,.46,.2]);continue}
   if(b==='keys'||b==='sea'){if(r<.5)palm(M,x,h-.4,z,.8+r);else if(r<.8){shrub(M,x,h-.3,z,1.5,[.18,.42,.22]);shrub(M,x+3,h-.4,z+2,1.1,[.24,.5,.25])}else if(h>1.8){const c=pick3(r*7,[[1,.66,.62],[.6,.86,.84],[1,.88,.6],[.98,.97,.93]]);house(M,x,h,z,10,8,4.4,c,[.90,.92,.94],r*9);if(r>.92)M.box(x+9,h+.05,z,5,.12,8,[.15,.75,.85],13)}}
   else if(b==='glades'){if(r<.3)tree(M,x,h-1,z,.6+r,[.28,.42,.18]);else if(r<.75)shrub(M,x,h-.6,z,.8+r,[.36,.48,.2]);else palm(M,x,h-.4,z,.7)}
-  else if(b==='city'){const gx=Math.floor(x/80)*80+46,gz=Math.floor(z/80)*80+46;if(inCorridor(gx,gz)){if(q%2)palm(M,x,h,z,1);else if(q%5===0)house(M,gx,h,gz,14,11,5,pick3(r*7,[[1,.72,.66],[.68,.88,.86],[1,.92,.7]]),[.9,.9,.88]);continue}
+  else if(b==='city'){const gx=Math.floor(x/80)*80+46,gz=Math.floor(z/80)*80+46;if(inCorridor(gx,gz)){if(q%3===0&&h>2)palm(M,gx-46+13.6,h,z,.9);continue}
    const g=hs(gx,gz),X=ax(gx),ht=9+Math.pow(g,3)*(X>280&&X<800?190:44),c=pick3(g*13,[[.95,.76,.70],[.70,.83,.88],[.95,.93,.86],[.63,.69,.76]]);if(height(gx,gz)>0){tower(M,gx,2,gz,26+g*14,ht,c);obs.push([gx,gz,15+g*7,ht+2])}if(q%4===0)palm(M,x,h,z,1)}
   else if(b==='coast'){if(h<1.8)continue;if(r<.5)pine(M,x,h-.5,z,1+r,[.2,.4,.23]);else if(r<.85)tree(M,x,h-.5,z,1.1,[.27,.48,.2]);else house(M,x,h,z,11,8,5.4,pick3(r*9,[[.95,.93,.86],[.62,.76,.84],[.93,.84,.66]]),[.36,.33,.34],r*9)}
   else if(b==='forest'){const c=pick3(r*19,[[.18,.36,.18],[.26,.44,.18],[.40,.50,.17]]);for(let t=0;t<(step<=20?3:2);t++){const X=x+(hs(q,t)-.5)*44,Z=z+(hs(t,q+3)-.5)*44;(r<.4?pine:tree)(M,X,height(X,Z)-1,Z,1.2+r,c)}}
@@ -410,12 +422,13 @@ function buildChunk(cx,cz,step,size=CH){
   else if(b==='plains'){if(r<.05&&inCorridor(x,z))continue;if(r<.007){for(let t=0;t<4;t++)M.cone(x+t*8,h,z,4,4,26,10,[.92,.91,.88]);M.box(x+12,h+26,z,30,6,6,[.84,.83,.8],10);obs.push([x+12,z,18,h+32])}else if(r<.05){M.cone(x,h,z,1.4,.7,55,7,[.95,.96,.98]);M.box(x,h+54,z,2.4,2.4,6,[.95,.96,.98]);for(let t=0;t<3;t++){const a=t*2.094+r*9,ex=x+Math.cos(a)*24,ey=h+55.5+Math.sin(a)*24,nx=-Math.sin(a),ny=Math.cos(a);M.quad([x+nx*.5,h+55.5+ny*.5,z+3.2],[x-nx*.8,h+55.5-ny*.8,z+3.2],[ex-nx*.2,ey-ny*.2,z+3.2],[ex,ey,z+3.2],[.97,.98,1])}M.box(x,h+56.4,z,.6,.6,.6,[1,.1,.08],12)}else if(r<.3)M.cone(x,h,z,1.9,1.8,1.9,9,[.84,.68,.34]);else if(r<.36)tree(M,x,h-.5,z,1,[.35,.46,.2])}
   else if(b==='desert'){if(r<.45)shrub(M,x,h-.4,z,.5+r,[.50,.52,.30]);else if(r<.62){const c=[.30,.46,.26],k2=.8+r;M.cone(x,h,z,.6*k2,.5*k2,6*k2,7,c);M.blob(x,h+6*k2,z,.5*k2,.4*k2,.5*k2,c,7,3,0,0);for(const s of[-1,1]){M.bar([x,h+(2.4+s*.5)*k2,z],[x+s*1.7*k2,h+(2.7+s*.5)*k2,z],.36*k2,c);M.bar([x+s*1.7*k2,h+(2.6+s*.5)*k2,z],[x+s*1.7*k2,h+(4.6+s*.5)*k2,z],.36*k2,c)}}else if(r<.8)M.blob(x,h,z,3*k,1.8*k,2.6*k,[.74,.44,.30],6,3)}
   else if(b==='bay'){if(h<1)continue;if(r<.35)tree(M,x,h-.6,z,.8+r,[.30,.42,.22]);else if(r<.6)shrub(M,x,h-.4,z,1.2,[.38,.46,.24]);else if(h<70&&r<.9)house(M,x,h-.6,z,9,8,7,pick3(r*9,[[.95,.86,.70],[.72,.84,.88],[.93,.72,.66],[.86,.90,.80]]),[.42,.38,.38],Math.floor(r*40)*1.57)}
+  else if(W.riv&&(b==='range'||b==='front'||b==='mont')&&r<.8&&(()=>{const d=Math.abs(ax(x)-rvx(az(z)));return d>33&&d<70&&ns(z*.012,4)>.42})()){for(let t=0;t<3;t++){const X=x+(hs(q,t)-.5)*22,Z=z+(hs(t,q+3)-.5)*22;if(Math.abs(ax(X)-rvx(az(Z)))<30)continue;aspen(M,X,height(X,Z)-.4,Z,1.25+hs(q,t+9)*.7,pick3(hs(t,q),[[.62,.66,.22],[.80,.70,.22],[.50,.58,.22]]))}}
   else if(ALP[b]&&b!=='foothill'){const st=steep(x,z),f=wood(x,z,h,b,st),lk=lakeAt(x,z,2.4);if(lk&&h<lk.lv+1)continue;const gv=ns(ax(x)*.0068+90,az(z)*.0068);
    if(gv>.70&&h<260&&st<.6&&b!=='range'&&b!=='front'){for(let t=0;t<3;t++){const X=x+(hs(q,t)-.5)*30,Z=z+(hs(t,q+3)-.5)*30;aspen(M,X,height(X,Z)-.4,Z,1+hs(q,t+9)*.7,pick3(hs(t,q),W.snow?[[.62,.58,.50],[.70,.64,.52]]:[[.96,.72,.16],[.90,.60,.12],[.72,.74,.24],[.98,.80,.28]]))}continue}
    if(r<f){const c=pick3(hs(q,cx),W.snow?[[.30,.42,.38],[.40,.50,.47],[.24,.36,.32]]:[[.12,.25,.16],[.16,.30,.17],[.10,.22,.17],[.21,.33,.17]]),big=step>40?1.5:1;for(let t=0;t<(step<=40?3:2);t++){const X=x+(hs(q,t+cx)-.5)*38,Z=z+(hs(t+cz,q+3)-.5)*38,Y=height(X,Z);if(Y<seaAt(X,Z)+1&&!lk)continue;spruce(M,X,Y-.6,Z,(.8+hs(q*3,t)*1.15)*big*(1-.45*sm(220,400,Y)),c)}}
    else if(r>.988&&h>1){const t=(r-.994)*240;M.bar([x,h-.5,z],[x+t,h+6.5,z],.17,[.50,.45,.40]);for(let i=0;i<3;i++)M.bar([x+t*(.4+i*.18),h+2.6+i*1.2,z],[x+t*(.4+i*.18)+(i%2?1.3:-1.3),h+3.5+i*1.2,z+(i-1)*.9],.07,[.50,.45,.40])}
    else if(r>.93&&(h>1.5||W.tel)){const k2=.8+hs(q,cz)*2.2;M.blob(x,h,z,2.6*k2,1.7*k2,2.2*k2,pick3(hs(cx,q),[[.50,.47,.44],[.60,.54,.48],[.42,.41,.42]]),5,3)}
-   else if((b==='range'||b==='mont'||b==='front')&&r>.915&&h<60&&st<.12){const X=x,Z=z;if(hs(q,cx+cz)<.35){house(M,X,h,Z,11,8,5,[.42,.28,.18],W.snow?[.95,.97,1]:[.30,.34,.32],r*60);if(b==='range')house(M,X+22,height(X+22,Z+8),Z+8,18,11,7,[.55,.16,.12],[.5,.5,.5],r*60)}}}
+   else if((b==='range'||b==='mont'||b==='front')&&r>.915&&h<60&&st<.12&&!(W.riv&&Math.abs(ax(x)-rvx(az(z)))<72)){const X=x,Z=z;if(hs(q,cx+cz)<.35){house(M,X,h,Z,11,8,5,[.42,.28,.18],W.snow?[.95,.97,1]:[.30,.34,.32],r*60);if(b==='range')house(M,X+22,height(X+22,Z+8),Z+8,18,11,7,[.55,.16,.12],[.5,.5,.5],r*60)}}}
   else if(b==='foothill'){if(r<.55)pine(M,x,h-.5,z,.9+r,[.22,.36,.22]);else if(r<.7)M.blob(x,h,z,3*k,2*k,3*k,[.52,.38,.3],5,3)}
   else if(b==='mtn'){if(h<250)for(let t=0;t<(step<=20?3:2);t++){const X=x+(hs(q,t)-.5)*40,Z=z+(hs(t,q+3)-.5)*40;pine(M,X,height(X,Z)-1,Z,1.2+r,W.snow?[.32,.44,.40]:[.17,.32,.2])}}}
  if(step<=40&&!W.alp&&hs(cx*7+3,cz*13+W.i)<.16){const s=hs(cx,cz)<.5?-1:1,x=x0+200+s*40,z=z0+210,b=biomeHere(x,z);if(Math.abs(x)<460&&!inCorridor(x,z)&&height(x,z)>1.5&&b!=='mtn'&&b!=='city')billboard(M,x,height(x,z),z,Math.floor(hs(cz,cx+W.i)*97))}
@@ -513,6 +526,10 @@ const LEG12=[
  {id:'emm2',leg:12,f:.93,x:560,n:'The Missoula "M"',e:'Ⓜ️',fact:'Whitewashed onto Mount Sentinel, above the university.',b(M,x,y,z){const D=W.dir;let X0=x;for(let k=0;k<60&&height(X0,z)<62;k++)X0+=12*D;const T=[[-34,0],[-34,72],[0,26],[34,72],[34,0]],P=(u,v)=>{const X=X0+v*D,Z=z+u;return[X,height(X,Z)+2.2,Z]};for(let k=0;k<4;k++)for(let i=0;i<7;i++){const a=T[k],b=T[k+1],L=f=>P(mix(a[0],b[0],f),mix(a[1],b[1],f));M.bar(L(i/7),L((i+1)/7),3.2,[1,.98,.92],12)}}},
  {id:'msotown',leg:12,f:.965,x:300,n:'Missoula',e:'🏘️',fact:'Five valleys and three rivers meet here.',b(M,x,y,z){for(let k=0;k<150;k++){const X=x-20+Math.floor(hs(k,1)*9)*34,Z=z-330+Math.floor(hs(k,2)*20)*33,Y=height(X,Z);if(Math.abs(X)<170||Y>26||Y<.8)continue;const d=Math.hypot(X-x-110,Z-z)/300;if(d<.35&&k%3===0)tower(M,X,Y-1,Z,18,12+hs(k,3)*24,[.66,.40,.30]);else if(k%4===0)aspen(M,X,Y-.3,Z,1.3,[.55,.62,.22]);else house(M,X,Y,Z,11,9,5,pick3(hs(k,4),[[.90,.86,.76],[.62,.70,.72],[.72,.44,.32]]),pick3(hs(k,5),[[.36,.33,.34],[.48,.27,.20]]),k%2?0:1.57)}}}];
 LMK.push(...LEG12,
+ {id:'ramps',leg:1,f:.835,x:-246,n:'The Dolphin interchange',e:'🛣️',fact:'Everyone in Miami has missed this exit at least once.',b(M,x,y,z){const P=[];for(let k=0;k<=36;k++){const u=k/36;P.push([x+Math.sin(u*6.283)*13,3.3+7*Math.sin(u*3.1416),z-330+u*660])}road(M,P,11);for(const[s,r,o]of[[1,46,-90],[-1,40,80],[1,34,150]]){const Q=[];for(let k=0;k<=20;k++){const a=k/20*4.6-(s>0?1.57:-1.57+4.6*0);Q.push([x+s*(r+6)+Math.cos(a+(s>0?3.1416:0))*r*1,3.3+5.5*sm(20,2,k),z+o+Math.sin(a+(s>0?3.1416:0))*r])}road(M,Q,7)}}},
+ {id:'marina',leg:0,f:.265,x:'chain',n:'Captains Row Marina',e:'⚓',fact:'Every slip has a captain and every captain has a story.',b(M,x,y,z){const s=-W.dir;let X=x;for(let k=0;k<60&&height(X,z)>-.7;k++)X+=6*s;const w=[.62,.50,.36];for(let k=0;k<26;k++)M.box(X+s*(k*3-10),1.1,z,3.1,.3,4,w);for(let k=0;k<5;k++)for(const q of[-1,1]){const px=X+s*(12+k*12);for(let j=0;j<5;j++)M.box(px,1.1,z+q*(3.5+j*3),1.8,.25,3.1,w);if(hs(k,q+2)<.85)boat(M,px+5*s,z+q*11,q>0?0:3.1416,pick3(hs(k,q+5),[[.08,.40,.55],[.82,.20,.15],[.95,.95,.93],[.10,.20,.40]]),1)}const hx=X-s*17,hy=Math.max(1,height(hx,z));house(M,hx,hy,z-9,15,11,5.5,[.98,.84,.52],[.24,.62,.68]);M.box(X-s*4,1.4,z+3.4,1.4,2.4,1.1,[.92,.25,.18]);for(let k=0;k<4;k++)palm(M,hx-s*k*5,hy-.3,z+8+k*3,1.1)}},
+ {id:'talus',leg:13,f:1,x:0,n:'',e:'',b(M,x,y,z){const c=[[.58,.44,.36],[.50,.40,.36],[.66,.52,.42],[.44,.36,.34]];for(let k=0;k<330;k++){const u=hs(k,1),side=u<.42?0:u<.72?1:2,d=6+Math.pow(hs(k,2),1.6)*150;let X,Z;if(side===0){X=-250+hs(k,3)*640;Z=z+66+d}else if(side===1){X=-240-d;Z=z+60-hs(k,3)*740}else{X=-250+hs(k,3)*640;Z=z-RW.len-48-d}const Y=height(X,Z),st=steep(X,Z),big=st>.7;if(Math.abs(X-tvx(az(Z)))<30)continue;const r=(big?2.4:1.6)+hs(k,4)*(big?3.4:4.2)*(1-d/190);{const cc=sh(pick3(hs(k,5),c),(W.snow?1.05:.80)*(.85+hs(k,9)*.25)),a=hs(k,6)*3.1;big?M.box(X,Y-r*.7,Z,r*1.7,r*(1.0+hs(k,8)*.7),r*1.4,cc,0,a):M.blob(X,Y-r*.25,Z,r*1.15,r*.75,r,cc,5,3)}}
+  for(let k=0;k<16;k++){const s=k%2?1:-1,Z=z-20-k*39,X=-145+s*(46+hs(k,7)*7);M.blob(X,1.9,Z,2.4,1.2,3,[.50,.46,.42],6,3,0,.3);for(let j=0;j<4;j++)M.bar([X-s*2,1,Z+j*1.3],[X-s*2.4,3.6,Z+j*1.3+.3],.10,[.60,.58,.26])}}},
  {id:'bells',leg:13,f:.33,x:-700,n:'Maroon Bells',e:'🔔',fact:'Two fourteeners standing shoulder to shoulder above Maroon Lake.',b(){}},
  {id:'teltown',leg:13,f:1.186,x:0,n:'Telluride',e:'🏘️',fact:'An old mining town at the dead end of a box canyon. Butch Cassidy robbed the bank here in 1889.',b(M,x,y,z){const D=W.dir,c=[[.84,.42,.30],[.93,.80,.48],[.42,.60,.66],[.92,.88,.80],[.55,.66,.46],[.70,.36,.40]];
   M.box(x,y-3,z,15,3.7,640,[.34,.34,.36]);for(let k=0;k<210;k++){const X=x+(Math.floor(hs(k,1)*12)-5.5)*32,Z=z+(Math.floor(hs(k,2)*20)-9.5)*32,Y=height(X,Z);if(Math.abs(X-tvx(az(Z)))<70||Y>-120)continue;const near=Math.abs(X-x)<20;if(!near&&k%3===0)aspen(M,X+9,height(X+9,Z)-.4,Z,1.2,pick3(hs(k,3),[[.96,.72,.16],[.90,.58,.12],[.98,.80,.28]]));house(M,X,Y-.4,Z,near?14:10,near?15:9,near?10:6,pick3(hs(k,4),c),W.snow?[.95,.97,1]:pick3(hs(k,5),[[.40,.24,.20],[.32,.34,.36],[.46,.30,.22]]),near?1.57:hs(k,6)>.5?0:1.57)}
@@ -667,9 +684,9 @@ void main(){vec3 v=Wp-eye;float d=length(v);v/=d;if(uFar>.5&&length(Wp.xz-eye.xz
  else if(m==9){float a=n2(w*.03);c*=.78+a*.3+n2(w*.3)*.14;c=mix(c,vec3(.62,.56,.30),smoothstep(.5,.8,n2(w*.012)));c=mix(c,vec3(.20,.22,.13),1.-smoothstep(.0,.6,hy));float g=n2(w*.02-uWind*uT*.06);c*=.92+g*.16;}
  else if(m==1){vec2 q=w/vec2(150.,190.);vec2 id=floor(q),f=fract(q);float r=h2(id),r2=h2(id+31.);vec3 k=r<.26?vec3(.80,.64,.26):r<.52?vec3(.34,.50,.18):r<.66?vec3(.47,.35,.22):r<.84?vec3(.52,.62,.24):vec3(.86,.74,.34);float t=r2<.5?w.x:w.y;float row=sin(t*1.9);k*=1.+row*.09*(1.-smoothstep(50.,260.,d));k*=1.+sin(t*.35)*.04*(1.-smoothstep(300.,1200.,d));float g=n2(w*.018-uWind*uT*.05);k*=.86+g*.28;vec2 e=min(f,1.-f)*vec2(150.,190.);float ed=min(e.x,e.y);k=mix(vec3(.26,.36,.15),k,smoothstep(2.5,5.,ed));k=mix(vec3(.60,.52,.38),k,smoothstep(.8,2.,ed)*step(.4,r2)+step(r2,.4));c=k*(.92+n2(w*.12)*.14);}
  else if(m==7){vec2 q=w/320.;vec2 id=floor(q),f=(fract(q)-.5)*320.;float r=h2(id+5.),R=length(f);vec3 wh=mix(vec3(.88,.70,.30),vec3(.78,.60,.27),h2(id));float row=sin((r<.5?w.x:w.y)*1.8);wh*=1.+row*.08*(1.-smoothstep(50.,240.,d));float g=n2(w*.013-uWind*uT*.06)*.65+n2(w*.05-uWind*uT*.14)*.35;wh*=.74+g*.5;wh+=vec3(.16,.13,.05)*smoothstep(.56,.8,g);vec3 k=wh;if(r>.55){float in_=1.-smoothstep(146.,149.,R);vec3 p=mix(vec3(.30,.48,.17),vec3(.45,.56,.22),r2(id));p*=.9+.1*sin(R*.5)*(1.-smoothstep(200.,900.,d));float an=atan(f.y,f.x);p=mix(p,vec3(.55,.45,.28),step(.75,h2(id+9.))*step(0.,an)*step(an,1.57));k=mix(mix(vec3(.62,.55,.33),wh,.4),p,in_);}vec2 e=160.-abs(f);k=mix(vec3(.66,.58,.42),k,smoothstep(2.,4.,min(e.x,e.y)));c=k;}
- else if(m==5){vec2 g=mod(w,80.);float ew=step(g.x,12.),ns_=step(g.y,12.),st=max(ew,ns_);vec2 id=floor(w/80.);c=mix(vec3(.55,.55,.52),vec3(.40,.50,.30),step(.72,h2(id*1.7)))*(.88+n2(id*7.3)*.2+n2(w*.3)*.08);float side=step(g.x,15.)+step(g.y,15.);c=mix(c,vec3(.72,.71,.67),step(.5,side)*(1.-st));vec3 rd=vec3(.24,.25,.27);float dash=(ew*(1.-ns_)*step(abs(g.x-6.),.25)*step(.5,fract(w.y*.1))+ns_*(1.-ew)*step(abs(g.y-6.),.25)*step(.5,fract(w.x*.1)))*nr;rd=mix(rd,vec3(.95,.8,.3),dash);c=mix(c,rd,st);
+ else if(m==5){vec2 g=mod(w,80.);float ew=step(g.x,12.),ns_=step(g.y,12.),st=max(ew,ns_);vec2 id=floor(w/80.);c=mix(vec3(.55,.55,.52),vec3(.40,.50,.30),smoothstep(.52,.66,n2(w*.0085+h2(id)*.5))*.8)*(.88+n2(id*7.3)*.2+n2(w*.3)*.08);float side=step(g.x,15.)+step(g.y,15.);c=mix(c,vec3(.72,.71,.67),step(.5,side)*(1.-st));vec3 rd=vec3(.24,.25,.27);float dash=(ew*(1.-ns_)*step(abs(g.x-6.),.25)*step(.5,fract(w.y*.1))+ns_*(1.-ew)*step(abs(g.y-6.),.25)*step(.5,fract(w.x*.1)))*nr;rd=mix(rd,vec3(.95,.8,.3),dash);c=mix(c,rd,st);
   vec2 l=abs(mod(w+34.,40.)-20.);float pool=exp(-dot(l,l)*.006)*step(.5,side);glow+=vec3(1.,.66,.32)*pool*uNight*.75;float cr=step(.88,fract(w.y*.02+uT*.35*(g.x<6.?1.:-1.)))*ew*step(abs(abs(g.x-6.)-3.),.9);glow+=(g.x<6.?vec3(1.,.9,.7):vec3(1.,.12,.08))*cr*uNight*nr;}
- else if(m==8){float a=n2(w*.02),b=n2(w*.13);c*=.80+a*.26+b*.16;float sl=1.-n.y;float rk=smoothstep(.20,.36,sl+(b-.5)*.12);vec3 rock=mix(vec3(.46,.40,.38),vec3(.60,.50,.43),n2(vec2(w.x*.02,Wp.y*.11)))*(.8+n2(w*.35)*.3);c=mix(c,rock,rk);float bd=smoothstep(.30,.70,n2(vec2(n2(w*.0045)*7.,Wp.y*.075)));rock=mix(rock,mix(vec3(.36,.33,.37),vec3(.62,.53,.47),bd),smoothstep(120.,300.,Wp.y)*.5)*(.86+.28*n2(w*.09));c=mix(c,rock,rk);float fo=1.-smoothstep(.215,.33,C.g);c*=mix(1.,.50+1.05*n2(w*.21)*(.6+.8*n2(w*.047)),fo*(1.-rk));float line=mix(470.,60.,uSnow);float s=smoothstep(line-40.,line+90.,Wp.y+(a-.5)*120.+(b-.5)*30.-sl*120.*(1.-uSnow*.4));s=max(s,uSnow*smoothstep(.12,.5,a+b*.3)*.9*step(Wp.y,line+90.));c=mix(c,vec3(.93,.95,1.),s*(1.-rk*.55)*(1.-fo*.45));}
+ else if(m==8){float a=n2(w*.02),b=n2(w*.13);c*=.80+a*.26+b*.16;float sl=1.-n.y;float rk=smoothstep(.20,.36,sl+(b-.5)*.12);vec3 rock=mix(vec3(.46,.40,.38),vec3(.60,.50,.43),n2(vec2(w.x*.02,Wp.y*.11)))*(.8+n2(w*.35)*.3);c=mix(c,rock,rk);float bd=smoothstep(.28,.74,n2(vec2(n2(w*.0045)*7.+dot(w,vec2(.004,-.003)),Wp.y*.050+dot(w,vec2(.016,.011)))));float jt=smoothstep(.30,.62,n2(vec2(dot(w,vec2(.034,-.026))+Wp.y*.045,Wp.y*.010+n2(w*.01)*2.)));rock=mix(rock,mix(vec3(.36,.33,.37),vec3(.62,.53,.47),bd),smoothstep(120.,300.,Wp.y)*.36)*(.80+.30*jt)*(.86+.28*n2(w*.09));c=mix(c,rock,rk);float fo=1.-smoothstep(.215,.33,C.g);c*=mix(1.,.50+1.05*n2(w*.21)*(.6+.8*n2(w*.047)),fo*(1.-rk));float line=mix(470.,60.,uSnow);float s=smoothstep(line-40.,line+90.,Wp.y+(a-.5)*120.+(b-.5)*30.-sl*120.*(1.-uSnow*.4));s=max(s,smoothstep(.56,.70,n2(w*.013+vec2(Wp.y*.012,0.)))*smoothstep(line-230.,line-60.,Wp.y)*(1.-smoothstep(.45,.75,sl))*.85*(1.-uSnow));s=max(s,uSnow*smoothstep(.12,.5,a+b*.3)*.9*step(Wp.y,line+90.));c=mix(c,vec3(.93,.95,1.),s*(1.-rk*.55)*(1.-fo*.45));}
  else if(m==0){c*=.95+n2(Wp.xz*1.3+Wp.y)*.08*nr;}
  else if(m==4){c*=.88+n2(w*.9)*.08+n2(w*.06)*.16+(n2(w*6.)-.5)*.12*nr;float ck=abs(n2(w*.11+n2(w*.5)*.4)-.5);c=mix(c*.62,c,mix(1.,smoothstep(.0015,.006,ck),nr));c=mix(c,c*.78,smoothstep(.55,.8,n2(vec2(w.x*.45,w.y*.015)))*.5);c=mix(c,c*.6,smoothstep(.80,.86,n2(w*.23+3.))*.5*nr);}
  else if(m==11){spec=.30;refl=.10;c*=1.06;}else if(m==13){spec=1.;refl=.85;}
@@ -785,7 +802,7 @@ function axes(ps,th,ph){const f=[Math.sin(ps)*Math.cos(th),Math.sin(th),-Math.co
 const chunks=new Map(),fars=new Map(),huge=new Map(),FS_=1600;let apMesh=[],lmMesh=[],labels=[],barMesh=null;
 function clearWorld(){JETS=[];for(const s of[chunks,fars,huge]){for(const c of s.values()){free(c.m);free(c.w)}s.clear()}for(const a of[...apMesh,...lmMesh])free(a.m||a);free(barMesh);barMesh=null;apMesh=[];lmMesh=[];labels=[]}
 function loadFixed(){for(const A of W.ap){const a=buildAirport(A);apMesh.push({m:mesh(a.m),z:A.z});labels.push(...a.labels)}
- for(const l of LMK)if(l.leg===W.i){const[x,z]=landmarkPos(l),M=MB(),y=gnd(x,z);l.b(M,x,y,z);lmMesh.push({m:mesh(M.o),x,z,l});labels.push({x,y:y+70,z,t:l.n,lm:l})}barMesh=mesh(buildBar())}
+ for(const l of LMK)if(l.leg===W.i){const[x,z]=landmarkPos(l),M=MB(),y=gnd(x,z);l.b(M,x,y,z);lmMesh.push({m:mesh(M.o),x,z,l});if(l.n)labels.push({x,y:y+70,z,t:l.n,lm:l})}barMesh=mesh(buildBar())}
 function stream(px,pz,max){const R=6;let left=max;
  for(const[store,size,Rr,F_]of[[chunks,CH,R,0],[fars,FS_,5,1],[huge,6400,4,2]]){const cx=Math.floor(px/size),cz=Math.floor(pz/size),want=[],keep=new Set();
   for(let j=-Rr;j<=Rr;j++)for(let i=-Rr;i<=Rr;i++){const d=Math.hypot(i,j);if(d>Rr+.3)continue;const k=(cx+i)+','+(cz+j);keep.add(k);const step=F_===2?640:F_?160:d<2.3?20:d<4.3?40:80,c=store.get(k);if(!c||step<c.step||step>c.step*2)want.push({k,x:cx+i,z:cz+j,step,d:c?d+4:d})}
@@ -804,7 +821,7 @@ function newFlight(job,plane){const p=PLANES[plane],w=W.float,ps=w?-.9:-1.5708;
  Object.assign(q,axes(ps,0,0));q.d=q.f.slice();return q}
 const syncAng=()=>{F.ps=Math.atan2(F.f[0],-F.f[2]);F.th=Math.asin(cl(F.f[1],-1,1));const r0=[Math.cos(F.ps),0,Math.sin(F.ps)],u0=crs(r0,F.f);F.ph=Math.atan2(-dot(F.r,u0),dot(F.r,r0))};
 function makeStorms(){if(W.job.quick)return[];const a=[],n=Math.round(W.X.st*cl(W.L/9000,1,1.9)),sd=W.i*7+(W.job.seed||0);for(let i=0;i<n;i++){const f=.2+.6*(i+.5)/n;a.push({x:i%3===2?(hs(i,sd)-.5)*160:(i%2?1:-1)*(170+hs(i,sd+5)*330),z:-W.L*f+(hs(i,sd+3)-.5)*200,base:360+hs(i,sd)*140,top:1500+hs(i,sd+9)*1000,r:150+hs(sd,i+2)*95,v:hs(i,sd+7)})}return a}
-function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(h<seaAt(x,z))return{y:0,k:'water'};{const q=padAt(x,z,4);if(q)return{y:h,k:'grass'}}return{y:h,k:'ground'}}
+function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(h<seaAt(x,z))return{y:0,k:'water'};if(W.riv&&h<1.5&&Math.abs(ax(x)-rvx(az(z)))<16.5)return{y:1.35,k:'water'};{const q=padAt(x,z,4);if(q)return{y:h,k:'grass'}}return{y:h,k:'ground'}}
 /* winds aloft: the weather desk can hand you a table, otherwise it just gets stronger up high */
 const ALO=[914,1829,2743];
 function tailAt(y){const a=F&&F.al;if(!a)return 22*sm(800,2600,y);const w=a.w;if(y<ALO[0])return w[0]*sm(250,ALO[0],y);if(y<ALO[1])return mix(w[0],w[1],sm(ALO[0]+250,ALO[1]-250,y));return mix(w[1],w[2],sm(ALO[1]+250,ALO[2]-250,y))}
@@ -845,6 +862,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
    const up_=B_&&B_.h;
    const bk=Math.atan2(-r[1]*Math.sign(I.x||1),u[1]),hold=B_||u[1]<=0||bk<0?1:1-sm(.80,1.28,bk);
    const bump=(Math.random()-.5)*tb*2.4;
+   if(u[1]<-.2&&!B_&&Math.abs(I.x)<.2&&Math.abs(I.y)<.25&&Math.abs(r[1])<.25)F.wp+=(r[1]>=0?1:-1)*9*dt;/* let go on your back and she rolls herself upright */
    F.wp+=up_?(-r[1]*3.4-F.wp)*Math.min(1,dt*7):(I.x*rm*auth*hold+r[1]*1.55*(u[1]<0&&Math.abs(I.x)>.5?.3:1)+bump-F.wp)*Math.min(1,dt*7);F.wq+=(I.y*pm*auth-F.wq)*Math.min(1,dt*6);
    if(!isFinite(F.wp))F.wp=0;
    all(f,F.wp*dt);all(r,F.wq*dt);
@@ -867,7 +885,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   if(Math.abs(I.x)>.45)F.rollA+=F.wp*dt;else F.rollA*=1-Math.min(1,dt*2.5);if(I.y>.4)F.loopA+=F.wq*dt;else F.loopA*=1-Math.min(1,dt*3);
   if(Math.abs(F.rollA)>6.1){F.rollA=0;ev('trick','roll')}if(F.loopA>6.0){F.loopA=0;ev('trick','loop')}
   /* air moving up and down over ridges: rising on the windy side, sinking behind them */
-  let av=0;const bi=biomeAt(F.z);const gn=bi[0]==='mtn'||bi[1]==='mtn'||bi[1]==='foothill'?1:ALP[bi[0]]||ALP[bi[1]]?.5:0;if(gn&&agl<900){const sl=(height(F.x+70,F.z)-height(F.x-70,F.z))/140;av=gn*cl(w[0]*sl*2.1,-15,10)*(1-sm(200,900,agl));F.turb=Math.max(F.turb,gn*(W.snow?.34:.2)*(1-sm(120,520,agl))*sm(3,9,Math.abs(w[0]))*sm(60,140,agl));if(av<-6)ev('sinkair')}
+  let av=0;const bi=biomeAt(F.z);const gn=bi[0]==='mtn'||bi[1]==='mtn'||bi[1]==='foothill'?1:ALP[bi[0]]||ALP[bi[1]]?.5:0;if(gn&&agl<900){const sl=(height(F.x+70,F.z)-height(F.x-70,F.z))/140;av=(gn<1?cl(w[0]*sl*1.05,-3.2,3.2):cl(w[0]*sl*2.1,-15,10))*sm(10,70,agl)*(1-sm(200,900,agl));F.turb=Math.max(F.turb,gn*(W.snow?.34:.2)*(1-sm(120,520,agl))*sm(3,9,Math.abs(w[0]))*sm(60,140,agl));if(av<-6)ev('sinkair')}
   av+=thermal();
   /* the cliff edge: wind spills over the lip and takes the air down with it */
   if(W.to==='tel'){const q=F.z-W.ap[1].z;if(q>50&&q<560&&F.y<170){av-=2.6*sm(50,150,q)*sm(560,380,q);if(q<430)ev('lip')}}
@@ -888,12 +906,12 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  {const q=liveStep(dt,F.air);rainy=Math.max(rainy,q[0]);t=Math.max(t,q[1])}bushTick();
  F.wet=rainy;F.turb+=(t*.75-F.turb)*Math.min(1,dt*(t*.75>F.turb?3:1.2));if(t>.42)ev('storm');
  if(F.phase!=='taxi'&&!F.free){const cold=1-.6*sm(300,2600,F.y);F.fresh=Math.max(0,F.fresh-dt*(.13*cold*cl(9000/W.L,.45,1)+Math.min(.6,F.turb)*.95)/(p.hold*(1+.22*upg('ice'))))}
- for(const m of lmMesh)if(F.air&&F.y<1300&&!F.stamps.includes(m.l.id)&&Math.hypot(F.x-m.x,F.z-m.z)<430){F.stamps.push(m.l.id);ev('stamp',m.l)}
+ for(const m of lmMesh)if(m.l.n&&F.air&&F.y<1300&&!F.stamps.includes(m.l.id)&&Math.hypot(F.x-m.x,F.z-m.z)<430){F.stamps.push(m.l.id);ev('stamp',m.l)}
  /* phases */
  const dest=W.ap[1];if(F.phase==='taxi'&&F.V>13)F.phase='roll';
  if((F.phase==='taxi'||F.phase==='roll')&&F.air&&(agl0>45||F.z<-(F.job.quick?420:900))){F.phase='cruise';ev('cruise')}
- if(F.phase==='cruise'&&F.z<dest.z+F.apD){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
- if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<280){F.done=1;ev('arrive')}else if(F.eng==='dead'&&F.phase!=='taxi'){F.done=1;F.dead=1;ev('arrive')}}
+ if(F.phase==='cruise'&&!F.arr&&F.z<dest.z+F.apD){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
+ if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<280){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'){F.done=1;F.dead=1;ev('arrive')}}
 }
 function bolt(){F.dmg=Math.min(1,F.dmg+.13*(1-.2*upg('wick')));F.zaps++;ev('zap');if(F.dmg>=1)crash('Lightning got the last word.')}
 function touchdown(s,down,floor){const p=F.p,tol=p.tough*(1+.12*upg('tire'))*(W.gust>2.4?1.12:1);
@@ -1099,7 +1117,7 @@ function evTick(dt){if(!F||F.done){if(ASK)closeAsk();return}
  stopTick(dt);
  const T=F.task;if(T){if(T.k==='skim'||T.k==='balloon')taskTick(T,dt);  else if(T.k==='drop'||T.k==='qdrop'){const p=T.p;if(p){p.vy-=9.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-dt*.12;p.vz*=1-dt*.12;if(p.y<=gnd(p.x,p.z)+.4){const d=Math.hypot(p.x-T.x,p.z-T.z);splash(p.x,gnd(p.x,p.z),p.z,!!T.w);burstN(.3,.3,900);F.task=null;const ft_=Math.round(d*3.28);if(d<26){T.bull=1;msg('BULLSEYE',ft_+' feet off');for(let k=0;k<3;k++)splash(T.x,2,T.z,true);chWin(T)}else if(d<75){msg('Got it',ft_+' feet off. They hooked it');chWin(T)}else msg('Missed by '+ft_+' feet','Land and try again');if(d<75){SAVE.dropOk=1;store()}}}else if(F.z<T.z-90)chMiss('Missed the drop','They will order a pizza')}}
  /* one weather question, only on long flights, once things are calm */
- if(F.job.quick||F.asked||W.L<12000||F.phase!=='cruise'||ASK||F.turb>.3||F.sp)return;
+ if(F.job.quick||F.free||F.asked||W.L<12000||F.phase!=='cruise'||ASK||F.turb>.3||F.sp)return;
  if(F.z<-W.L*.42&&F.z-W.ap[1].z>F.apD+2200&&F.y-gnd(F.x,F.z)>160){F.asked=1;quiz()}}
 /* ===== challenges: a rolling start, one thing to pull off, one landing ===== */
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1141,7 +1159,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.29.0638',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.29.0657',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1376,9 +1394,9 @@ const GUIDE=[['elk','Elk','🦌'],['bull','Bull elk','🫅'],['deer','Mule deer'
 /* you have to actually see it: on the screen, big enough to make out, with no hill in the way, for a beat */
 function inSight(x,y,z,sz,rare){const m=F.vp,e=F.ex;if(!m||!e)return false;const w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<1)return false;const X=(m[0]*x+m[4]*y+m[8]*z+m[12])/w,Y=(m[1]*x+m[5]*y+m[9]*z+m[13])/w;if(Math.abs(X)>.86||Math.abs(Y)>.86)return false;const d=Math.hypot(x-e[0],y-e[1],z-e[2]);if(sz/d<(rare?.013:.0095))return false;for(let k=1;k<7;k++){const t=k/7.5;if(height(mix(e[0],x,t),mix(e[2],z,t))>mix(e[1],y,t)+1)return false}return true}
 const RGN={front:'the Colorado plains',rock:'northern Colorado',range:'Wyoming',mont:'western Montana',mtn:'the high Rockies',box:'the Telluride canyon',foothill:'the Front Range'};
-function sight(k){SAVE.seen=SAVE.seen||{};if(SAVE.seen[k])return;SAVE.seen[k]=1;store();let w=RGN[biomeHere(F.x,F.z)]||'the wild',bd=900;for(const l of lmMesh){const d=Math.hypot(l.x-F.x,l.z-F.z);if(d<bd){bd=d;w=l.l.n}}const e=GUIDE.find(q=>q[0]===k);(F.sights=F.sights||[]).push([k,w,e&&e[3]?1:0]);if(e&&!e[3]&&!(F.cap&&F.t<F.cap.u))F.cap={t:e[1],u:F.t+3.5}}
+function sight(k){SAVE.seen=SAVE.seen||{};if(SAVE.seen[k])return;SAVE.seen[k]=1;store();let w='in '+(RGN[biomeHere(F.x,F.z)]||'the wild'),bd=900;for(const l of lmMesh){if(!l.l.n)continue;const d=Math.hypot(l.x-F.x,l.z-F.z);if(d<bd){bd=d;w='near '+l.l.n}}const e=GUIDE.find(q=>q[0]===k);(F.sights=F.sights||[]).push([k,w,e&&e[3]?1:0]);if(e&&!e[3]&&!(F.cap&&F.t<F.cap.u))F.cap={t:e[1],u:F.t+3.5}}
 function spot(sp,g,d,dt){if(!sp||SAVE.seen&&SAVE.seen[sp]&&sp!=='elk')return;const e=GUIDE.find(q=>q[0]===sp),rare=!!(e&&e[3]);let p,sz=4;if(g.a&&g.a.length&&g.sp){const a=g.a[0];p=[a.x,a.y+1.5,a.z];sz=SPEC_W[a.sp].k*2.6}else if(g.cx!=null){p=[g.cx,g.cy??g.lv??0,g.cz];sz=g.t==='goose'||g.t==='duck'?7:5}else if(sp==='cabin'||sp==='wreck'){const c=g[sp];p=[c[0],c[1]+2,c[2]];sz=8}if(!p)return;const K='sn_'+sp;if(!inSight(...p,sz,rare)){g[K]=Math.max(0,(g[K]||0)-dt*.5);return}g[K]=(g[K]||0)+dt;if(g[K]<(rare?.55:.4))return;sight(sp);if(sp==='elk'&&g.a&&g.a.some(a=>a.sp==='bull'))sight('bull')}
-const sightUI=()=>{const s=(F.sights||[]).slice().sort((a,b)=>b[2]-a[2])[0];if(!s)return'';const e=GUIDE.find(q=>q[0]===s[0]);if(!e)return'';const n=F.sights.length-1;return`<div class="txtm"><i>${e[2]}</i><div><small>New in your field guide</small><p>${e[0]==='foot'?'Something large, walking upright':e[1]}, near ${s[1]}${n?`. ${n} more too`:''}</p></div></div>`};
+const sightUI=()=>{const s=(F.sights||[]).slice().sort((a,b)=>b[2]-a[2])[0];if(!s)return'';const e=GUIDE.find(q=>q[0]===s[0]);if(!e)return'';const n=F.sights.length-1;return`<div class="txtm"><i>${e[2]}</i><div><small>New in your field guide</small><p>${e[0]==='foot'?'Something large, walking upright':e[1]}, ${s[1]}${n?`. ${n} more too`:''}</p></div></div>`};
 const guideUI=()=>{const s=SAVE.seen||{},n=GUIDE.filter(g=>s[g[0]]).length;return`<h3>Field guide ${n}/${GUIDE.length}</h3><div class="guide">${GUIDE.map(g=>`<div class="${s[g[0]]?'':'no'}"><i>${s[g[0]]?g[2]:'?'}</i><b>${s[g[0]]?(g[0]==='foot'?'We do not talk about it':g[1]):g[3]?'Rare':'Not seen yet'}</b></div>`).join('')}</div>`};
 /* ===== drops on the way: fly to a spot, let one go, carry on. the arrow points at the next one ===== */
 const STOP={
@@ -1390,12 +1408,12 @@ const STOP={
  boat:{n:'Ice for a charter boat',go:'Charter boat',it:'crate',wet:1,yes:'Back to fishing'},
  bar:{n:'Lunch for the sandbar',go:'Sandbar',it:'crate',wet:1,yes:'The whole sandbar is cheering'}};
 const stopsOn=g=>g.wx==='marine'||g.wx==='hurr'?0:2;
-function placeStops(){W.stops=F.stops=[];F.dropN=0;if(F.job.quick||W.wxk==='marine'||W.wxk==='hurr')return;
+function placeStops(){W.stops=F.stops=[];F.dropN=0;if(F.job.quick||W.job.free||W.wxk==='marine'||W.wxk==='hurr')return;
  const sd=W.i*31+(F.job.seed||0)%50,fs=W.st?(W.dir>0?W.st:W.st.map(f=>f==='pad'?f:Array.isArray(f)?[1-f[0],f[1]]:1-f).reverse()):W.X.twister?[.24,.42]:[.31,.57];
  fs.forEach((f0,n)=>{let kd='';if(Array.isArray(f0)){kd=f0[1];f0=f0[0]}if(f0==='pad'){const q=W.passes.find(q=>q[3]),x=ax(q[2]),z=az(ridgeZ(q[2],q[0]));if(z-W.ap[1].z>F.apD+260)W.stops.push({k:'stop',st:STOP.camp,id:'camp',x,z,y:height(x,z),left:2,items:[],ok:0});return}
   const flip=hs(sd,n+3)<.5?1:-1;let best=null,bs=1e9;
   for(let i=0;i<90;i++){const f=f0+(hs(i,n+sd)-.5)*(W.st?.03:.09),z=-W.L*f,x=(i%5===4?-1:1)*flip*(n?-1:1)*(130+hs(sd+i,n)*330);if(z-W.ap[1].z<F.apD+260)continue;
-   const h=height(x,z),lk=lakeAt(x,z,2.4),b=biomeHere(x,z);let k,s;
+   if(padAt(x,z,90))continue;const h=height(x,z),lk=lakeAt(x,z,2.4),b=biomeHere(x,z);let k,s;
    if(!lk&&h<seaAt(x,z)-.5&&b!=='glades'){let ok=1;for(const[a,c]of[[30,0],[-30,0],[0,30],[0,-30]])if(height(x+a,z+c)>-.4)ok=0;if(!ok)continue;k=b==='keys'||b==='city'?(n%2?'bar':'boat'):n%2?'boat':'bar';s=hs(i,9)*.1}
    else{if(lk||h<seaAt(x,z)+1.2||b==='city'||b==='keys'||W.riv&&Math.abs(ax(x)-rvx(az(z)))<75||W.tel&&h<-100&&Math.abs(x-tvx(az(z)))<75||W.river&&Math.abs(az(z)-riverZ(ax(x)))<290)continue;s=steep(x,z)+steep(x+24,z)*.6+steep(x,z+24)*.6+steep(x-24,z-24)*.6;if(s>.75)continue;s+=h>190?.5:0;k=n%2&&!(W.st&&ALP[b])?'camp':ALP[b]?(b==='range'?'bison':'elk'):b==='farm'||b==='plains'?'cow':b==='coast'||b==='glades'?'camp':'elk';if(kd)k=kd}
    if(s<bs){bs=s;best={k:'stop',st:k==='camp'&&(b==='coast'||b==='glades')?STOP.fcamp:STOP[k],id:k,x,z,y:STOP[k].wet?0:h,left:2,items:[],ok:0}}}
@@ -1432,10 +1450,10 @@ function drawStops(P,sd){if(!W.stops||mode==='walk'||mode==='talk')return;const 
   for(const p of T.items){const A=p.dn?I(p.x,p.y+(p.wet?by:0),p.z,T.st.it==='hay'?1.7:1.9,.6):mul(I(p.x,p.y,p.z,2.3),rotX(p.r,0,0,0));put(P,meshes[T.st.it],A)}}}
 /* ===== the world gets on with its day: boats, trucks, a passing plane, chimney smoke, one rain shower, and places to stop =====
    everything here is a function of the clock and the map, so if you circle back it is where it should be */
-const PADS={12:[{id:'lodge',x:-300,f:.80,hw:13,hl:165,y:4.6,n:'River lodge',e:'🎣'}],13:[{id:'bench',x:330,f:.405,hw:11,hl:58,n:'Porter clearing',e:'⛺'}],10:[{id:'bench',x:-330,f:.655,hw:11,hl:58,n:'Porter clearing',e:'⛺'}]};
-function setPads(){W.pads=[];for(const p of PADS[W.i]||[]){const q={...p,z:-W.L*p.f};if(q.y==null)q.y=Math.max(6,height(ax(q.x),az(q.z)));W.pads.push(q)}}
+const PADS={12:[{id:'lodge',x:-300,f:.80,hw:13,hl:165,y:4.6,n:'River lodge',e:'🎣'}],13:[{id:'bench',x:330,f:.405,hw:11,hl:46,n:'Porter clearing',e:'⛺'}],10:[{id:'bench',x:-330,f:.655,hw:11,hl:46,n:'Porter clearing',e:'⛺'}]};
+function setPads(){W.pads=[];for(const p of PADS[W.i]||[]){const q={...p,z:-W.L*p.f};if(q.y==null){/* a knoll with nothing in the way in or out. look around for the easiest one */const need=(x,z)=>{let m=6;for(let d=-420;d<=660;d+=30)for(const k of[-16,0,16])m=Math.max(m,height(ax(x+k),az(z+d))+(Math.abs(d)<q.hl+40?2:-(Math.abs(d)-q.hl)*.06));return m};let b=null;for(let i=0;i<44;i++){const x=(i%2?-1:1)*(180+hs(i,4)*210),z=q.z+(hs(i,8)-.5)*W.L*.07;if(lakeAt(ax(x),az(z),3))continue;const m=need(x,z),c=m-height(ax(x),az(z))+m*.35;if(!b||c<b[0])b=[c,x,z,m]}if(b){q.x=b[1];q.z=b[2];q.y=b[3]}else q.y=need(q.x,q.z)}W.pads.push(q)}}
 const padAt=(x,z,m=0)=>{if(!W.pads||!W.pads.length)return null;const X=ax(x),Z=az(z);return W.pads.find(p=>Math.abs(X-p.x)<p.hw+m&&Math.abs(Z-p.z)<p.hl+m)||null};
-function padH(h,X,Z){for(const p of W.pads){const d=Math.hypot(Math.max(0,Math.abs(X-p.x)-p.hw-5),Math.max(0,Math.abs(Z-p.z)-p.hl-8));if(d<90)h=mix(p.y,h,sm(2,90,d))}return h}
+function padH(h,X,Z){for(const p of W.pads){const d=Math.hypot(Math.max(0,Math.abs(X-p.x)-p.hw-5),Math.max(0,Math.abs(Z-p.z)-p.hl-(p.id==='lodge'?8:26))*(p.id==='lodge'?1:.55));if(d<90)h=mix(p.y,h,sm(2,90,d))}return h}
 const LV={boats:[],cars:[],pl:null,smoke:[],lodge:null};
 const wetAll=(x,z,d=-1.1)=>height(x,z)<d;
 function placeLive(){for(const l of LV.lodge||[])free(l.m);LV.boats=[];LV.cars=[];LV.pl=null;LV.smoke=[];LV.lodge=[];W.shower=null;
@@ -1449,6 +1467,7 @@ function placeLive(){for(const l of LV.lodge||[])free(l.m);LV.boats=[];LV.cars=[
  /* the shower: across one side of the route, sunny on the other */
  if(!W.job.quick&&W.i&&!W.snow&&!['marine','hurr','rain','overcast'].includes(W.wxk)){let f=0,bd=-1;for(let k=0;k<16;k++){const q=.30+k*.028,z=-W.L*q,d=Math.min(9e3,...(W.stops||[]).map(T=>Math.abs(T.z-z)),...(W.pads||[]).map(p=>Math.abs(az(p.z)-z)));if(z-W.ap[1].z>3300&&d>bd){bd=d;f=q}}if(bd>620){const s=hs(W.job.seed||3,9)<.5?-1:1;W.shower={x:s*250,z:-W.L*f,r:270,top:W.alp?560:430}}}
  for(const p of W.pads){const M=MB(),D=W.dir,x=ax(p.x),z=az(p.z),y=p.y,log=[.46,.30,.18];
+  for(let k=0;k<Math.round(p.hl/6);k++){const z0=z-p.hl+k*12,q=k%2?[.42,.55,.24]:[.36,.49,.21];M.quad([x-p.hw,y+.2,z0+12],[x+p.hw,y+.2,z0+12],[x+p.hw,y+.2,z0],[x-p.hw,y+.2,z0],W.snow?[.80,.84,.90]:q)}
   for(let k=-4;k<=4;k++)for(const s of[-1,1]){M.cone(x+s*(p.hw+1),y,z+k*p.hl/4,.5,.1,1.1,6,k===-4||k===4?[1,.42,.2]:[.97,.97,.94])}
   if(p.id==='lodge'){const X=ax(p.x-34),Z=az(p.z+26),Y=height(X,Z)-.3;house(M,X,Y,Z,22,14,8,log,[.24,.36,.30]);house(M,X,Y,Z+15*D,12,10,6,sh(log,1.1),[.24,.36,.30]);M.box(X+8,Y,Z-4,2.2,17,2.2,[.52,.48,.46]);for(let k=0;k<5;k++)M.box(X+D*11.2,Y+2,Z-5+k*2.6,.2,2,1.4,[1,.80,.42],2);M.box(X+D*14,Y+.4,Z,6,.4,14,[.60,.45,.30]);for(let k=0;k<4;k++)M.box(X+D*16.6,Y+.4,Z-6.4+k*4.2,.3,3.4,.3,log);
    /* dock out into the cove, canoes, a windsock */const dx=ax(p.x-52),L=36;for(let k=0;k<L/3;k++)M.box(dx-D*k*3,2.6,Z+14,3.1,.3,3.2,[.62,.48,.32]);for(let k=0;k<L;k+=9)for(const s of[-1,1])M.cone(dx-D*k,-2,Z+14+s*1.7,.28,.28,5.4,5,[.42,.32,.22]);for(let k=0;k<3;k++)M.blob(dx-D*(20+k*5),2.4,Z+18.5+k*.4,1,.5,3.2,[[.82,.20,.14],[.12,.42,.30],[.95,.72,.18]][k],10,5,0,.1);
@@ -1695,7 +1714,7 @@ function talk(){B.stage=1;hint('');for(const e of $('#labels').children)e.style.
 function order(l){const j=F.job,f=fishBy(j.fish);sheetTalk(`<div class="who">Barnacle Bob <small>Owner, Shrimp Shack</small></div><p class="say">${l}</p><p class="say"><b>${dl(j)}</b></p><button class="go" data-take="1">Got it</button>`)}
 function sheetTalk(h){const e=$('#talk');e.innerHTML=h;e.hidden=false}
 function takeOrder(){$('#talk').hidden=true;B.stage=2;mode='walk';B.cam=Math.atan2(F.x-B.x,-(F.z-B.z));hint('Carry the cooler to your plane');chime()}
-function board(){mode='fly';document.body.className='';$('#talk').hidden=true;cam=null;stick=null;$('#stick').style.display='none';In.x=In.y=0;F.t=0;burstN(.5,.2,300);radio(W.from==='isl'?draw1('st',ATC.start.isl):draw1('sa',ATC.start.any));msg(PL[W.to].n,dl(F.job))}
+function board(){mode='fly';document.body.className='';$('#talk').hidden=true;cam=null;stick=null;$('#stick').style.display='none';In.x=In.y=0;F.t=0;burstN(.5,.2,300);radio(W.from==='isl'?draw1('st',ATC.start.isl):draw1('sa',ATC.start.any));F.job.free?msg('Just fly','No delivery. No clock'):msg(PL[W.to].n,dl(F.job))}
 
 /* ===== loop ===== */
 function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;sndTick();return}let dt=last?Math.min(.08,(t-last)/1000):.016;last=t;
@@ -1750,7 +1769,7 @@ const postcard=(id,t)=>{const c=SKYC[Math.round(t)]||SKYC[2],sun=t>.6&&t<4.6;ret
 const jobTo=j=>LEGS[j.leg][j.dir>0?'b':'a'],jobFrom=j=>LEGS[j.leg][j.dir>0?'a':'b'];
 const pal=j=>PEOPLE[j.to]||PEOPLE[pplAt(jobTo(j))[0]],an=n=>/^[aeiou]/i.test(n)?'an':'a';
 /* one plain sentence for every delivery */
-const lbT=j=>`${j.lb} ${j.lb===1?'lb':'lbs'} of ${fishBy(j.fish).n}`,dl=j=>`Deliver ${lbT(j)} to ${pal(j).n}`,payOf=j=>Math.round(j.pay*(PLANES[SAVE.sel].load||1)/10)*10,mins=j=>Math.max(2,Math.round((j.L||LEGS[j.leg].L)/58/60+.7));
+const lbT=j=>`${j.lb} ${j.lb===1?'lb':'lbs'} of ${fishBy(j.fish).n}`,dl=j=>`Deliver ${lbT(j)} to ${pal(j).n}`,payOf=j=>Math.round(j.pay*(PLANES[SAVE.sel].load||1)/10)*10,mins=j=>{const t=(78+(j.L||LEGS[j.leg].L)/(PLANES[SAVE.sel].vmax*.8))/60,a=Math.max(2,Math.floor(t));return a+' to '+(a+1+(t-a>.7?1:0))};
 const lbOf=f=>Math.round(mix(f.lb[0],f.lb[1],Math.pow(Math.random(),1.8))*10)/10;
 function storyJob(i){const g=LEGS[i],again=SAVE.best[i];return{leg:i,dir:1,fish:g.fish,lb:lbOf(fishBy(g.fish)),pay:Math.round(g.pay*(again?.6:1)/10)*10,to:pick(pplAt(g.b)),story:1}}
 const wildJob=()=>({leg:12,dir:1,to:'walt',fish:'mahi',lb:lbOf(fishBy('mahi')),mod:'',seed:rnd(99),pay:2600});
@@ -1773,13 +1792,15 @@ function menu(){if(Cloud.wait){mode='menu';$('#ui').hidden=true;if(cloudAsk())re
 const back=t=>`<div class="bk"><button data-fv="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
 const homeStory=()=>ORD[openPos()],allDone=()=>ORD.every(i=>SAVE.best[i]);
 function flyTab(){const i=homeStory(),g=LEGS[i],s=curJob(),x=WX[g.wx],n=ORD.indexOf(i)+1;
+ if(fv==='free')return freeUI();
  if(fv==='missions')return back('All missions')+`<div class="mg">${ORD.map((i,n)=>{const g=LEGS[i],lock=!isOpen(i);return`<button class="pc ${lock?'lock':''}" data-mission="${i}" ${lock?'disabled':''}>${postcard(g.b,g.t1)}<b>${n+1}. ${PL[g.b].n.replace('the ','')}</b><small>${lock?'Locked':SAVE.best[i]?'Done. Fly it again':'Up next'}</small></button>`}).join('')}</div>`;
  return`${updHome()}<div class="mcard">${postcard(g.b,g.t1)}<div class="mb"><div class="mh">${allDone()?'Every mission done':`Your next mission · ${n} of ${ORD.length}`}</div><h2>Fly to ${PL[g.b].n}</h2><p>${dl(s)}.${stopsOn(g)?' Two drops on the way.':''}</p><p class="mi">${x.i} ${x.n} · ${timeName(g.t0)} · about ${mins(s)} min · <b>${money(payOf(s))}</b></p><button class="go" data-mission="${i}">Fly</button></div></div>
+ <button class="row_" data-fv="free"><i>🛩️</i><span class="mid"><b>Just Fly</b><small>Pick a place and wander. No delivery</small></span><strong>›</strong></button>
  <h3>Side missions</h3>${SAVE.best[13]?'':`<button class="row_ sm" data-tel="1"><i>🏜️</i><span class="mid"><b>Telluride cliff landing</b><small>Over the pass, down the canyon, land on top of the mesa</small></span><strong>${money(payOf(telJob()))}</strong></button>`}${SAVE.best[12]?'':`<button class="row_ sm" data-wild="1"><i>🦌</i><span class="mid"><b>Denver to Missoula</b><small>Feed the bison, follow the river, stop where you like</small></span><strong>${money(payOf(wildJob()))}</strong></button>`}<button class="row_ sm" data-snow="1"><i>🏔️</i><span class="mid"><b>Snow run to Vail</b><small>Three mountain passes, two drops and an icy runway</small></span><strong>${money(payOf(snowJob()))}</strong></button>${(SAVE.board||[]).map((b,k)=>`<button class="row_ sm" data-job="${k}"><i>📦</i><span class="mid"><b>${fishBy(b.fish).n} to ${pal(b).n}</b><small>${PL[jobFrom(b)].n} to ${PL[jobTo(b)].n} · ${b.wx==='hurr'?'🌀 through a hurricane':mins(b)+' min'}</small></span><strong>${money(payOf(b))}</strong></button>`).join('')}${Object.keys(CHAL).map(k=>`<button class="row_ sm" data-ch="${k}"><i>${CHAL[k].e}</i><span class="mid"><b>${CHAL[k].n}</b><small>${CHAL[k].d}</small></span><strong>${money(CHAL[k].pay)}</strong></button>`).join('')}
  ${Object.keys(SAVE.best).length?'<button class="lk" data-fv="missions">Fly an old mission again</button>':''}${acctHome()}`}
 function hangarTab(){const p=PLANES[SAVE.sel],bar=(n,v)=>`<div class="stat"><span>${n}</span><div>${'<i class="on"></i>'.repeat(v)}${'<i></i>'.repeat(5-v)}</div></div>`;return`<div class="planes">${PORD.map(i=>[PLANES[i],i]).map(([q,i])=>`<button data-plane="${i}" class="${i===SAVE.sel?'sel':''}"><b>${q.n}</b><small>${SAVE.own.includes(q.id)?(i===SAVE.sel?'Flying this one':'Yours'):money(q.price)}</small></button>`).join('')}</div>
  <p class="brief">${p.d}</p>${bar('Speed',p.st[0])}${bar('Cargo',p.st[1])}${bar('Easy to fly',p.st[2])}
- <h3>Paint</h3><div class="paint">${PAINT.filter(c=>!c.lock||SAVE.dia).map(c=>{const own=SAVE.paints.includes(c.id),hx=v=>'rgb('+v.map(q=>Math.round(q*255)).join()+')';return`<button data-paint="${c.id}" class="${paintOf(p).id===c.id?'sel':''}" ${!own&&SAVE.cash<c.p?'disabled':''}><i style="background:linear-gradient(160deg,${hx(c.a)} 62%,${hx(c.b)} 62%)"></i>${c.n}<small>${own?'':money(c.p)}</small></button>`}).join('')}</div>
+ <h3>Paint</h3><div class="paint">${PAINT.filter(c=>!c.lock||SAVE.dia).map(c=>{const own=!c.p||SAVE.paints.includes(c.id),hx=v=>'rgb('+v.map(q=>Math.round(q*255)).join()+')';return`<button data-paint="${c.id}" class="${paintOf(p).id===c.id?'sel':''}" ${!own&&SAVE.cash<c.p?'disabled':''}><i style="background:linear-gradient(160deg,${hx(c.a)} 62%,${hx(c.b)} 62%)"></i>${c.n}<small>${own?'':money(c.p)}</small></button>`}).join('')}</div>
  <h3>Upgrades</h3>${UPG.filter(u=>u.id!=='ice'&&u.id!=='radar').map(u=>{const l=upg(u.id),c=u.p[l];return`<button class="row_" data-upg="${u.id}" ${c==null||SAVE.cash<c?'disabled':''}><span class="mid"><b>${u.n}</b><small>${u.d}</small><span class="pips">${[0,1,2].map(k=>`<i class="${k<l?'on':''}"></i>`).join('')}</span></span><strong>${c==null?'Maxed':money(c)}</strong></button>`}).join('')}`}
 function logTab(){const L=ORD.flatMap(l=>[['L'+l,PL[LEGS[l].b].n],['L'+l+'r',PL[LEGS[l].b].n+' to '+PL[LEGS[l].a].n]]).concat(Object.keys(CHAL).map(k=>['c'+k,CHAL[k].n])).filter(q=>SAVE.sb[q[0]]);return`<div class="tiles"><div><b>${ORD.filter(i=>SAVE.best[i]).length}/${ORD.length}</b>missions</div><div><b>${SAVE.n}</b>deliveries</div><div><b>${SAVE.butter}</b>butter landings</div></div><h3>Best landings</h3>${L.length?L.map(q=>`<div class="rw"><span>${q[1]}</span><b>${SAVE.sb[q[0]]}</b></div>`).join(''):'<p class="fine">Land your first mission and your score shows up here.</p>'}${guideUI()}`}
 const opt=(k,n,v)=>`<button class="row_" data-opt="${k}"><span class="mid"><b>${n}</b></span><strong>${v}</strong></button>`;
@@ -1787,7 +1808,15 @@ const opts=()=>opt('sound','Sound',sound?'On':'Off')+opt('voice','Radio chatter 
 function setTab(){return`${acctSet()}<h3>Settings</h3>${opts()}<h3>How to fly</h3><p class="brief"><b>Drag</b> to bank and climb. A full drag left or right holds a hard turn. Let go and she levels out.<br><br><b>Barrel roll:</b> flick left or right twice, fast. <b>Upside down:</b> do the same but hold the second flick. Let go to roll upright. <b>Loop:</b> hold the climb.<br><br><b>Look around:</b> while you steer, drag a second finger. The camera button switches between close, far and the cockpit.<br><br><b>Getting down fast:</b> power to zero, push the nose over, and start pulling out early. With power on in a dive you will tear the wings off.<br><br><b>Stall:</b> nose down, power up. <b>Spin:</b> push down and stop turning. <b>Mountains:</b> the back side of a ridge pushes you down.<br><br><b>Landing:</b> full flaps make the controls gentle. Line up early, cut the power over the runway, ease back.</p><p class="fine">Version ${BUILD}</p>`}
 function fixPlane(){if(!SAVE.own.includes(PLANES[SAVE.sel].id))SAVE.sel=0}
 /* walk=true starts at the Shrimp Shack. Everything else starts right in the plane */
-function begin(j,walk){if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));fixPlane();sndStart();loadWorld(j);F.job={...j};F.free=false;acc=0;loaded='x';$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;if(walk&&W.from==='isl')startWalk();else board()}
+function begin(j,walk){if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));fixPlane();sndStart();loadWorld(j);F.job={...j};F.free=!!j.free;acc=0;loaded='x';$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;if(walk&&W.from==='isl')startWalk();else board();if(j.air)airStart()}
+/* ===== Just Fly: pick a place, a sky and a plane, and go nowhere in particular ===== */
+const FT=[['Sunrise',1],['Daytime',2.1],['Golden hour',3],['Sunset',3.9],['Night',5]],FW=['clear','windy','squall','storm','rain','marine','alpine','snow'];
+const ffGet=()=>{const f=Object.assign({leg:0,dir:1,wx:'clear',t:2,air:0,pl:SAVE.sel},SAVE.ff||{});if(!LEGS[f.leg])f.leg=0;if(!WX[f.wx])f.wx='clear';if(!FT[f.t])f.t=1;if(!PLANES[f.pl]||!SAVE.own.includes(PLANES[f.pl].id))f.pl=SAVE.sel;return f};
+const ffWx=f=>FW.filter(k=>[5,10,11,12,13].includes(f.leg)||k!=='snow'&&k!=='alpine');
+const ffJob=f=>({leg:f.leg,dir:f.dir,wx:ffWx(f).includes(f.wx)?f.wx:'clear',t0:FT[f.t][1],t1:FT[f.t][1]+.12,free:1,air:f.air,fish:'yellowtail',lb:0,mod:'',pay:0,seed:rnd(99)});
+function freeUI(){const f=ffGet(),g=LEGS[f.leg],a=f.dir>0?g.a:g.b,b=f.dir>0?g.b:g.a,row=(k,n,v)=>`<button class="row_" data-ff="${k}"><span class="mid"><small>${n}</small><b>${v}</b></span><strong>›</strong></button>`,wx=ffWx(f).includes(f.wx)?f.wx:'clear';return back('Just Fly')+`<p class="brief">No delivery, no clock. Land, take off again, wander.</p>${row('leg','Where',PL[a].n+' to '+PL[b].n)}${row('dir','Direction',f.dir>0?'As shown':'Reversed')}${row('pl','Plane',PLANES[f.pl].n)}${row('air','Start',f.air?'Already in the air':'On the runway')}${row('wx','Weather',WX[wx].i+' '+WX[wx].n)}${row('t','Time',FT[f.t][0])}<button class="go" data-fly="1">Fly</button>`}
+function ffStep(k){const f=ffGet();if(k==='leg')f.leg=ORD[(ORD.indexOf(f.leg)+1)%ORD.length];else if(k==='dir')f.dir=-f.dir;else if(k==='air')f.air=f.air?0:1;else if(k==='t')f.t=(f.t+1)%FT.length;else if(k==='wx'){const w=ffWx(f);f.wx=w[(w.indexOf(f.wx)+1)%w.length]}else if(k==='pl'){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id));f.pl=o[(o.indexOf(f.pl)+1)%o.length]}SAVE.ff=f;store()}
+function airStart(){const z=-700,y=Math.max(gnd(0,z),gnd(0,z-500),gnd(0,z-1000))+190;Object.assign(F,{x:0,z,y,V:F.p.vmax*.8,ps:0,air:true,phase:'cruise',rpm:.8,flap:0,flapA:0,t:26});Object.assign(F,axes(0,0,0));F.d=F.f.slice();syncAng();Object.assign(In,{x:0,y:0,thr:.8,flap:0,brake:0});cam=null;F.cf=null;stream(F.x,F.z,99)}
 const BOBC=["The airplane was insured. Probably. By me. So no.","I've had worse Tuesdays.","Did the cooler make it? Asking for the cooler.","We'll tell people it was a bird. A big one.","Walk it off, Captain. Swim it off. Whatever applies.","That's a story now. Free drinks for a week."];
 function finish(){$('#toasts').replaceChildren();closeAsk();$('#cue').style.display='none';mode='end';$('#ui').hidden=true;cam=null;
  if(F.done===2){F.done=4;card(`<div class="sheet end"><h2>Well, that happened</h2><p>${F.crashed}</p>${F.snap?'<button class="go" data-app="1">Try the landing again</button>':''}<button class="${F.snap?'':'go'}" data-retry="1">Start over</button><button data-menu="1">Back to the Shack</button></div>`,'mid');return}
@@ -1806,6 +1835,8 @@ const pauseUI=()=>card(`<div class="sheet end"><h2>Paused</h2><button class="go"
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;sndStart();tap();const re=()=>{card.keep=1;menu()};
  if(d.ctl)setCtl(d.ctl);
  else if(d.app)retryApproach();
+ else if(d.ff){ffStep(d.ff);re()}
+ else if(d.fly){const f=ffGet();SAVE.ff=f;SAVE.sel=f.pl;store();begin(ffJob(f))}
  else if(d.fv){fv=d.fv;menu()}
  else if(d.mission||d.next){const i=+(d.mission||d.next);begin(storyJobs[i]||(storyJobs[i]=storyJob(i)),!!d.mission)}
  else if(d.job)begin(SAVE.board[+d.job]);
@@ -1819,7 +1850,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(d.upg){const u=UPG.find(q=>q.id===d.upg),l=upg(u.id),c=u.p[l];if(c==null||SAVE.cash<c)return;SAVE.cash-=c;SAVE.upg[u.id]=l+1;store();chime();re()}
  else if(d.menu){tab='fly';fv='home';menu()}
  else if(d.retry&&F.job.quick)launchQuick(F.job);
- else if(d.retry){const j=F.job;loadWorld(j);acc=0;$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;board()}
+ else if(d.retry){const j=F.job;loadWorld(j);F.free=!!j.free;acc=0;$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;board();if(j.air)airStart()}
  else if(d.resume){mode=was;$('#panel').hidden=true;if(snd)snd.m.gain.value=1;sndStart()}
  else if(d.opt){if(d.opt==='sound'){sound=!sound;LS.set('sound',sound);if(!sound){stopSpeak();if(snd)snd.m.gain.value=0}else{sndStart();if(mode==='pause'&&snd)snd.m.gain.value=0}}else if(d.opt==='voice'){voice=!voice;LS.set('voice',voice)}else if(d.opt==='music'){music=!music;LS.set('music',music)}else{inv=!inv;LS.set('inv',inv)}if(mode==='pause')pauseUI();else re()}});
 $('#talk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.take)takeOrder();});

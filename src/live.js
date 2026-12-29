@@ -1,9 +1,9 @@
 /* ===== the world gets on with its day: boats, trucks, a passing plane, chimney smoke, one rain shower, and places to stop =====
    everything here is a function of the clock and the map, so if you circle back it is where it should be */
-const PADS={12:[{id:'lodge',x:-300,f:.80,hw:13,hl:165,y:4.6,n:'River lodge',e:'🎣'}],13:[{id:'bench',x:330,f:.405,hw:11,hl:58,n:'Porter clearing',e:'⛺'}],10:[{id:'bench',x:-330,f:.655,hw:11,hl:58,n:'Porter clearing',e:'⛺'}]};
-function setPads(){W.pads=[];for(const p of PADS[W.i]||[]){const q={...p,z:-W.L*p.f};if(q.y==null)q.y=Math.max(6,height(ax(q.x),az(q.z)));W.pads.push(q)}}
+const PADS={12:[{id:'lodge',x:-300,f:.80,hw:13,hl:165,y:4.6,n:'River lodge',e:'🎣'}],13:[{id:'bench',x:330,f:.405,hw:11,hl:46,n:'Porter clearing',e:'⛺'}],10:[{id:'bench',x:-330,f:.655,hw:11,hl:46,n:'Porter clearing',e:'⛺'}]};
+function setPads(){W.pads=[];for(const p of PADS[W.i]||[]){const q={...p,z:-W.L*p.f};if(q.y==null){/* a knoll with nothing in the way in or out. look around for the easiest one */const need=(x,z)=>{let m=6;for(let d=-420;d<=660;d+=30)for(const k of[-16,0,16])m=Math.max(m,height(ax(x+k),az(z+d))+(Math.abs(d)<q.hl+40?2:-(Math.abs(d)-q.hl)*.06));return m};let b=null;for(let i=0;i<44;i++){const x=(i%2?-1:1)*(180+hs(i,4)*210),z=q.z+(hs(i,8)-.5)*W.L*.07;if(lakeAt(ax(x),az(z),3))continue;const m=need(x,z),c=m-height(ax(x),az(z))+m*.35;if(!b||c<b[0])b=[c,x,z,m]}if(b){q.x=b[1];q.z=b[2];q.y=b[3]}else q.y=need(q.x,q.z)}W.pads.push(q)}}
 const padAt=(x,z,m=0)=>{if(!W.pads||!W.pads.length)return null;const X=ax(x),Z=az(z);return W.pads.find(p=>Math.abs(X-p.x)<p.hw+m&&Math.abs(Z-p.z)<p.hl+m)||null};
-function padH(h,X,Z){for(const p of W.pads){const d=Math.hypot(Math.max(0,Math.abs(X-p.x)-p.hw-5),Math.max(0,Math.abs(Z-p.z)-p.hl-8));if(d<90)h=mix(p.y,h,sm(2,90,d))}return h}
+function padH(h,X,Z){for(const p of W.pads){const d=Math.hypot(Math.max(0,Math.abs(X-p.x)-p.hw-5),Math.max(0,Math.abs(Z-p.z)-p.hl-(p.id==='lodge'?8:26))*(p.id==='lodge'?1:.55));if(d<90)h=mix(p.y,h,sm(2,90,d))}return h}
 const LV={boats:[],cars:[],pl:null,smoke:[],lodge:null};
 const wetAll=(x,z,d=-1.1)=>height(x,z)<d;
 function placeLive(){for(const l of LV.lodge||[])free(l.m);LV.boats=[];LV.cars=[];LV.pl=null;LV.smoke=[];LV.lodge=[];W.shower=null;
@@ -17,6 +17,7 @@ function placeLive(){for(const l of LV.lodge||[])free(l.m);LV.boats=[];LV.cars=[
  /* the shower: across one side of the route, sunny on the other */
  if(!W.job.quick&&W.i&&!W.snow&&!['marine','hurr','rain','overcast'].includes(W.wxk)){let f=0,bd=-1;for(let k=0;k<16;k++){const q=.30+k*.028,z=-W.L*q,d=Math.min(9e3,...(W.stops||[]).map(T=>Math.abs(T.z-z)),...(W.pads||[]).map(p=>Math.abs(az(p.z)-z)));if(z-W.ap[1].z>3300&&d>bd){bd=d;f=q}}if(bd>620){const s=hs(W.job.seed||3,9)<.5?-1:1;W.shower={x:s*250,z:-W.L*f,r:270,top:W.alp?560:430}}}
  for(const p of W.pads){const M=MB(),D=W.dir,x=ax(p.x),z=az(p.z),y=p.y,log=[.46,.30,.18];
+  for(let k=0;k<Math.round(p.hl/6);k++){const z0=z-p.hl+k*12,q=k%2?[.42,.55,.24]:[.36,.49,.21];M.quad([x-p.hw,y+.2,z0+12],[x+p.hw,y+.2,z0+12],[x+p.hw,y+.2,z0],[x-p.hw,y+.2,z0],W.snow?[.80,.84,.90]:q)}
   for(let k=-4;k<=4;k++)for(const s of[-1,1]){M.cone(x+s*(p.hw+1),y,z+k*p.hl/4,.5,.1,1.1,6,k===-4||k===4?[1,.42,.2]:[.97,.97,.94])}
   if(p.id==='lodge'){const X=ax(p.x-34),Z=az(p.z+26),Y=height(X,Z)-.3;house(M,X,Y,Z,22,14,8,log,[.24,.36,.30]);house(M,X,Y,Z+15*D,12,10,6,sh(log,1.1),[.24,.36,.30]);M.box(X+8,Y,Z-4,2.2,17,2.2,[.52,.48,.46]);for(let k=0;k<5;k++)M.box(X+D*11.2,Y+2,Z-5+k*2.6,.2,2,1.4,[1,.80,.42],2);M.box(X+D*14,Y+.4,Z,6,.4,14,[.60,.45,.30]);for(let k=0;k<4;k++)M.box(X+D*16.6,Y+.4,Z-6.4+k*4.2,.3,3.4,.3,log);
    /* dock out into the cove, canoes, a windsock */const dx=ax(p.x-52),L=36;for(let k=0;k<L/3;k++)M.box(dx-D*k*3,2.6,Z+14,3.1,.3,3.2,[.62,.48,.32]);for(let k=0;k<L;k+=9)for(const s of[-1,1])M.cone(dx-D*k,-2,Z+14+s*1.7,.28,.28,5.4,5,[.42,.32,.22]);for(let k=0;k<3;k++)M.blob(dx-D*(20+k*5),2.4,Z+18.5+k*.4,1,.5,3.2,[[.82,.20,.14],[.12,.42,.30],[.95,.72,.18]][k],10,5,0,.1);

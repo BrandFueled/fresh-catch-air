@@ -211,7 +211,7 @@ function talk(){B.stage=1;hint('');for(const e of $('#labels').children)e.style.
 function order(l){const j=F.job,f=fishBy(j.fish);sheetTalk(`<div class="who">Barnacle Bob <small>Owner, Shrimp Shack</small></div><p class="say">${l}</p><p class="say"><b>${dl(j)}</b></p><button class="go" data-take="1">Got it</button>`)}
 function sheetTalk(h){const e=$('#talk');e.innerHTML=h;e.hidden=false}
 function takeOrder(){$('#talk').hidden=true;B.stage=2;mode='walk';B.cam=Math.atan2(F.x-B.x,-(F.z-B.z));hint('Carry the cooler to your plane');chime()}
-function board(){mode='fly';document.body.className='';$('#talk').hidden=true;cam=null;stick=null;$('#stick').style.display='none';In.x=In.y=0;F.t=0;burstN(.5,.2,300);radio(W.from==='isl'?draw1('st',ATC.start.isl):draw1('sa',ATC.start.any));msg(PL[W.to].n,dl(F.job))}
+function board(){mode='fly';document.body.className='';$('#talk').hidden=true;cam=null;stick=null;$('#stick').style.display='none';In.x=In.y=0;F.t=0;burstN(.5,.2,300);radio(W.from==='isl'?draw1('st',ATC.start.isl):draw1('sa',ATC.start.any));F.job.free?msg('Just fly','No delivery. No clock'):msg(PL[W.to].n,dl(F.job))}
 
 /* ===== loop ===== */
 function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;sndTick();return}let dt=last?Math.min(.08,(t-last)/1000):.016;last=t;

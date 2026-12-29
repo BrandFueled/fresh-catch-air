@@ -8,12 +8,12 @@ const STOP={
  boat:{n:'Ice for a charter boat',go:'Charter boat',it:'crate',wet:1,yes:'Back to fishing'},
  bar:{n:'Lunch for the sandbar',go:'Sandbar',it:'crate',wet:1,yes:'The whole sandbar is cheering'}};
 const stopsOn=g=>g.wx==='marine'||g.wx==='hurr'?0:2;
-function placeStops(){W.stops=F.stops=[];F.dropN=0;if(F.job.quick||W.wxk==='marine'||W.wxk==='hurr')return;
+function placeStops(){W.stops=F.stops=[];F.dropN=0;if(F.job.quick||W.job.free||W.wxk==='marine'||W.wxk==='hurr')return;
  const sd=W.i*31+(F.job.seed||0)%50,fs=W.st?(W.dir>0?W.st:W.st.map(f=>f==='pad'?f:Array.isArray(f)?[1-f[0],f[1]]:1-f).reverse()):W.X.twister?[.24,.42]:[.31,.57];
  fs.forEach((f0,n)=>{let kd='';if(Array.isArray(f0)){kd=f0[1];f0=f0[0]}if(f0==='pad'){const q=W.passes.find(q=>q[3]),x=ax(q[2]),z=az(ridgeZ(q[2],q[0]));if(z-W.ap[1].z>F.apD+260)W.stops.push({k:'stop',st:STOP.camp,id:'camp',x,z,y:height(x,z),left:2,items:[],ok:0});return}
   const flip=hs(sd,n+3)<.5?1:-1;let best=null,bs=1e9;
   for(let i=0;i<90;i++){const f=f0+(hs(i,n+sd)-.5)*(W.st?.03:.09),z=-W.L*f,x=(i%5===4?-1:1)*flip*(n?-1:1)*(130+hs(sd+i,n)*330);if(z-W.ap[1].z<F.apD+260)continue;
-   const h=height(x,z),lk=lakeAt(x,z,2.4),b=biomeHere(x,z);let k,s;
+   if(padAt(x,z,90))continue;const h=height(x,z),lk=lakeAt(x,z,2.4),b=biomeHere(x,z);let k,s;
    if(!lk&&h<seaAt(x,z)-.5&&b!=='glades'){let ok=1;for(const[a,c]of[[30,0],[-30,0],[0,30],[0,-30]])if(height(x+a,z+c)>-.4)ok=0;if(!ok)continue;k=b==='keys'||b==='city'?(n%2?'bar':'boat'):n%2?'boat':'bar';s=hs(i,9)*.1}
    else{if(lk||h<seaAt(x,z)+1.2||b==='city'||b==='keys'||W.riv&&Math.abs(ax(x)-rvx(az(z)))<75||W.tel&&h<-100&&Math.abs(x-tvx(az(z)))<75||W.river&&Math.abs(az(z)-riverZ(ax(x)))<290)continue;s=steep(x,z)+steep(x+24,z)*.6+steep(x,z+24)*.6+steep(x-24,z-24)*.6;if(s>.75)continue;s+=h>190?.5:0;k=n%2&&!(W.st&&ALP[b])?'camp':ALP[b]?(b==='range'?'bison':'elk'):b==='farm'||b==='plains'?'cow':b==='coast'||b==='glades'?'camp':'elk';if(kd)k=kd}
    if(s<bs){bs=s;best={k:'stop',st:k==='camp'&&(b==='coast'||b==='glades')?STOP.fcamp:STOP[k],id:k,x,z,y:STOP[k].wet?0:h,left:2,items:[],ok:0}}}
