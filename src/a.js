@@ -1,0 +1,125 @@
+'use strict';
+/* ============================================================
+   FRESH CATCH AIR
+   1 helpers  2 world data + terrain  3 scenery + landmarks  4 airplanes + people
+   5 renderer  6 flight model  7 words  8 sound  9 game (bar, HUD, menus)
+   ============================================================ */
+const cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,v)=>{const t=cl((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+const mix3=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
+const hs=(x,y)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
+const ns=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hs(i,j),hs(i+1,j),u),mix(hs(i,j+1),hs(i+1,j+1),u),v)};
+const fbm=(x,y)=>ns(x,y)*.6+ns(x*2.1+7,y*2.1+3)*.28+ns(x*4.3+1,y*4.3+9)*.12;
+const LS={get(k,d){try{const v=localStorage.getItem('ff-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ff-'+k,JSON.stringify(v))}catch(e){}}};
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const bags={};/* draws every line once before any repeats */
+const draw1=(k,a)=>{if(!bags[k]||!bags[k].length)bags[k]=a.map((_,i)=>i).sort(()=>Math.random()-.5);return a[bags[k].pop()]};
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+
+/* ===== places and routes ===== */
+const PL={
+ isl:{n:'Islamorada',s:'Florida Keys',alt:0},kw:{n:'Key West',s:'Florida Keys',alt:0},mia:{n:'Miami',s:'Florida',alt:0},ilm:{n:'Wilmington',s:'North Carolina',alt:0},
+ stl:{n:'St. Louis',s:'Missouri',alt:450},ks:{n:'Wichita',s:'Kansas',alt:1300},co:{n:'Golden',s:'Colorado',alt:5600},
+ myr:{n:'Myrtle Beach',s:'South Carolina',alt:0},mur:{n:'Murrells Inlet',s:'South Carolina',alt:0},nj:{n:'the Jersey Shore',s:'New Jersey',alt:0},mv:{n:"Martha's Vineyard",s:'Massachusetts',alt:0},vail:{n:'Vail',s:'Colorado',alt:7800},sf:{n:'San Francisco',s:'California',alt:0}};
+/* airport extras: runway number, other traffic (0 to 3), big terminal */
+const APT={isl:{rw:'05'},kw:{rw:'09',tr:1,term:1},mia:{rw:'08',tr:3,term:2},ilm:{rw:'06',tr:1,term:1},stl:{rw:'30',tr:2,term:2},ks:{rw:'19',tr:1,term:1},co:{rw:'29'},myr:{rw:'18',tr:1,term:1},mur:{rw:'02'},nj:{rw:'13',tr:2,term:2},mv:{rw:'24',tr:1},vail:{rw:'25'},sf:{rw:'28',tr:3,term:2}};
+/* time of day: 0 night, 1 dawn, 2 day, 3 golden hour, 4 dusk, 5 night. t0 to t1 plays out over the flight */
+const LEGS=[
+ {a:'isl',b:'kw',L:6600,fish:'yellowtail',pay:900,seg:[[0,'keys']],wind:[2,0],t0:2.6,t1:3.7,wx:'clear',brief:'Follow the Overseas Highway down to Key West and beat the sunset.'},
+ {a:'isl',b:'mia',L:7400,fish:'mahi',pay:1400,seg:[[0,'keys'],[.3,'glades'],[.66,'city']],wind:[4,1],t0:3.2,t1:4.45,wx:'squall',brief:'Squalls over the Everglades, then the Miami skyline lighting up.'},
+ {a:'isl',b:'ilm',L:20000,fish:'grouper',pay:3400,seg:[[0,'keys'],[.2,'sea'],[.46,'coast']],wind:[-6,2],t0:2.8,t1:3.65,wx:'overcast',brief:'The long haul home. It is pouring down here, so punch up through the clouds and ride the sunshine to Carolina.'},
+ {a:'ilm',b:'stl',L:15000,fish:'wahoo',pay:3200,seg:[[0,'coast'],[.16,'forest'],[.55,'farm']],river:.83,wind:[7,1],t0:1.9,t1:2.2,wx:'rain',brief:'Rain the whole way under the clouds. There is blue sky on top of them.'},
+ {a:'stl',b:'ks',L:13000,fish:'stonecrab',pay:3800,seg:[[0,'farm'],[.3,'plains']],river:.09,wind:[-10,2],t0:2.3,t1:3.5,wx:'windy',brief:'Big wheat, big wind, and a tornado watch.'},
+ {a:'ks',b:'co',L:14500,fish:'hogfish',pay:6000,seg:[[0,'plains'],[.36,'foothill'],[.52,'mtn']],wind:[7,3],t0:2.7,t1:3.9,wx:'snow',brief:'Into the Rockies in the snow. It is 14 degrees. Pack more than flip flops.'},
+ {a:'ilm',b:'myr',L:7200,fish:'lobster',pay:1900,seg:[[0,'coast']],wind:[5,-2],t0:1.1,t1:1.9,wx:'squall',brief:'A quick sunrise hop down the beach. Lobster Kyle wants lobster. Nobody is surprised.'},
+ {a:'isl',b:'mur',L:17500,fish:'pinkshrimp',pay:3300,seg:[[0,'keys'],[.2,'sea'],[.44,'coast']],wind:[-5,1],t0:4.55,t1:5,wx:'clear',brief:'An all-nighter under the moon. Follow the city lights up the coast.'},
+ {a:'ilm',b:'nj',L:15000,fish:'sword',pay:4400,seg:[[0,'coast'],[.45,'sea'],[.68,'coast']],wind:[8,2],t0:.75,t1:1.8,wx:'overcast',brief:"Steph's parents want swordfish. The weather wants a fight. Sunrise is waiting on top."},
+ {a:'nj',b:'mv',L:11000,fish:'tuna',pay:4600,seg:[[0,'coast'],[.22,'sea'],[.72,'coast']],wind:[-11,2],t0:2.4,t1:3.4,wx:'windy',brief:'Big crosswind, whitecaps and a waterspout wandering around like it owns the place.'},
+ {a:'co',b:'vail',L:13000,fish:'tilefish',pay:7500,seg:[[0,'foothill'],[.14,'mtn']],pass:.42,wind:[11,2],t0:2,t1:2.5,wx:'snow',brief:'Over the Continental Divide. Get high early, stay off the back side of the ridges, and do not trust the clouds.'},
+ {a:'vail',b:'sf',L:21000,fish:'kingfish',pay:12000,seg:[[0,'mtn'],[.22,'desert'],[.52,'mtn'],[.72,'bay']],wind:[7,2],t0:2.5,t1:3.7,wx:'marine',brief:'Mountains, red desert, more mountains, then a runway hiding under an ocean of fog. The big one.'}];
+/* the order missions unlock */
+const ORD=[0,1,2,6,7,8,9,3,4,5,10,11];
+const openPos=()=>{let i=0;while(i<ORD.length-1&&SAVE.best[ORD[i]])i++;return i},isOpen=l=>SAVE.best[l]||ORD.indexOf(l)<=openPos();
+/* cov: cloud cover, deck: cloud height in meters, st: storm cells */
+const WX={
+ clear:{n:'Clear',i:'☀️',cov:.22,deck:1150,gray:0,rain:0,st:0,gust:.6,wm:.7,pay:1},
+ squall:{n:'Squalls',i:'🌦️',cov:.5,deck:1000,gray:.12,rain:0,st:4,gust:1.5,wm:1,pay:1.15},
+ rain:{n:'Rain',i:'🌧️',cov:.95,deck:620,gray:.85,rain:.75,st:3,gust:2.2,wm:1,pay:1.25},
+ storm:{n:'Thunderstorms',i:'⛈️',cov:.62,deck:850,gray:.4,rain:.25,st:8,gust:2.5,wm:1,pay:1.4},
+ windy:{n:'High wind',i:'🌪️',cov:.4,deck:1100,gray:.12,rain:0,st:3,gust:3.3,wm:1.1,twister:1,pay:1.35},
+ overcast:{n:'Rain below, sun on top',i:'🌥️',cov:.97,deck:820,gray:.88,rain:.75,st:2,gust:1.7,wm:1,pay:1.3},
+ marine:{n:'Sea of fog',i:'🌁',cov:.96,deck:215,gray:.6,rain:0,st:0,gust:1.2,wm:.8,pay:1.35},
+ hurr:{n:'Hurricane hunt',i:'🌀',cov:.97,deck:640,gray:.92,rain:1,st:0,gust:3,wm:1,hurr:1,pay:2.6},
+ snow:{n:'Snow',i:'❄️',cov:.9,deck:760,gray:.5,rain:0,snow:1,st:3,gust:2.6,wm:1,pay:1.35}};
+const PLANES=[
+ {id:'cub',n:'Piper Super Cub',d:'Slow, forgiving, lands on a napkin.',price:0,thr:6,vmax:57,vs:18.5,turn:1.15,hold:1,float:0,tough:1.25,st:[2,2,5]},
+ {id:'c172',n:'Cessna 172',d:'Quicker, steadier in wind, better cooler.',price:4000,thr:6.7,vmax:72,vs:22.5,turn:1,hold:1.3,float:0,tough:1.05,st:[3,3,4]},
+ {id:'bvr',n:'DHC-2 Beaver',d:'Floats with wheels. Water or runway. Pays 15% more.',price:12000,thr:7.1,vmax:69,vs:21.5,turn:.92,hold:1.6,float:1,tough:1.35,load:1.15,st:[3,4,4]},
+ {id:'goose',n:'Grumman Goose',d:'Twin engine flying boat. The king of the Keys. Pays 35% more.',price:45000,thr:8.4,vmax:88,vs:24.5,turn:.86,hold:2,float:1,tough:1.3,load:1.35,st:[5,5,3]}];
+const PAINT=[{id:'cubyel',n:'Cub Yellow',a:[1,.76,.14],b:[.09,.15,.30],c:[.96,.95,.90],p:0},{id:'conch',n:'Conch White',a:[.97,.96,.93],b:[.11,.29,.70],c:[.42,.70,.95],p:0},{id:'reef',n:'Reef Teal',a:[.04,.6,.62],b:[1,.92,.74],p:800},{id:'coral',n:'Sunset Coral',a:[1,.4,.29],b:[1,.93,.78],p:800},{id:'mahi',n:'Mahi Green',a:[.36,.74,.18],b:[.02,.36,.66],p:1500},{id:'marlin',n:'Marlin Blue',a:[.03,.2,.52],b:[.55,.9,.95],p:1500},{id:'gold',n:'Diamond Shrimp Gold',a:[1,.74,.16],b:[1,.97,.86],c:[.55,.95,1],p:0,lock:1}];
+const UPG=[
+ {id:'ice',n:'Bigger ice box',d:'Fish stay fresh longer',p:[1200,3500,8000]},
+ {id:'eng',n:'Engine tune',d:'Shorter takeoff, faster climb',p:[1500,4000,9000]},
+ {id:'tire',n:'Tundra tires',d:'Forgives harder landings',p:[1000,3000,7000]},
+ {id:'radar',n:'Weather radar',d:'See storms from farther out',p:[1200,3000,6500]},
+ {id:'wick',n:'Lightning wicks',d:'Strikes do less damage',p:[1000,3000,7000]}];
+const upg=id=>(SAVE.upg&&SAVE.upg[id])||0;
+
+/* ===== the current flight's world ===== */
+const RW={len:640,w:40,y:2.4};
+let W=null;
+/* job: {leg, dir (1 or -1), t0,t1, wx, fish, pay, mod, free, story} */
+function setWorld(job){const g=LEGS[job.leg],d=job.dir||1,x=WX[job.wx||g.wx];
+ W={...g,job,dir:d,i:job.leg,from:d>0?g.a:g.b,to:d>0?g.b:g.a,t0:job.t0??g.t0,t1:job.t1??g.t1,wxk:job.wx||g.wx,X:x,wind:[g.wind[0]*x.wm*d*(job.wm??1),g.wind[1]*x.wm*(job.wm??1)],gust:x.gust*(job.gm??1),L:job.L||g.L,snow:x.snow||0,rain:x.rain,cov:x.cov,deck:x.deck};
+ W.ap=[{z:0,id:W.from},{z:-W.L,id:W.to}]}
+/* reversed routes are the same land turned around */
+const ax=x=>W.dir>0?x:-x,az=z=>W.dir>0?z:-W.L-z;
+function biomeAt(z){z=az(z);const p=cl(-z/W.L,0,1),s=W.seg;let k=0;while(k<s.length-1&&p>=s[k+1][0])k++;
+ const d=k?(p-s[k][0])*W.L:1e9;return d<600?[s[k-1][1],s[k][1],d/600]:[s[k][1],s[k][1],1]}
+/* the Keys: a chain of islands with the highway running down it, reef on the ocean side */
+const chain=z=>430+120*Math.sin(z/1100);
+function keysLand(z){const f=-z/W.L;let l=ns(z*.0017+4,5.5);if(W.i===0)l*=1-sm(.4,.43,f)*(1-sm(.6,.63,f));return l}
+const riverZ=x=>-W.L*W.river-220*Math.sin(x/620)-90*Math.sin(x/230);
+function bh(b,x,z){
+ if(b==='keys'){const d=Math.abs(x-chain(z)),w=sm(.3,.55,keysLand(z))*330-100,e=(w-d)/70+(fbm(x*.007,z*.007)-.5)*2.2;
+  let h=-3.2+7*sm(-1.4,1,e)-14*sm(300,1500,chain(z)-x-380)-6*sm(900,2600,x-chain(z));
+  const m=fbm(x*.0034+31,z*.0034);h+=sm(.62,.74,m)*(x<250?7+Math.min(0,h+3)*-1:4.4);return Math.min(h,4.6)}
+ if(b==='sea')return -22;
+ if(b==='glades')return (fbm(x*.007,z*.007)-.42)*9;
+ if(b==='city'){const c=820+90*Math.sin(z/600);if(x>c){if(x>c+520&&x<c+820)return 2.6;return x>c+820?-9:-3.6}return 3}
+ if(b==='coast'){const c=330+260*fbm(z*.0016,3)-130;return x>c?Math.max(-16,-(x-c)*.05-.5):Math.min(3+fbm(x*.008,z*.008)*9,(c-x)*.05+.4)}
+ if(b==='forest')return 3+fbm(x*.0022,z*.0022)*150*(.25+.75*sm(120,800,Math.abs(x)));
+ if(b==='farm')return 3+fbm(x*.0024,z*.0024)*18;
+ if(b==='plains')return 4+fbm(x*.0018,z*.0018)*9;
+ if(b==='desert'){const n=fbm(x*.0017,z*.0017),m=fbm(x*.0017+40,z*.0017);return 5+n*14+(sm(.55,.585,m)*70+sm(.63,.655,m)*55)*sm(140,340,Math.abs(x))}
+ if(b==='bay'){const n=fbm(x*.0011+3,z*.0011);return Math.min(240,(n-.46)*330*(.4+.6*sm(150,900,Math.abs(x)))+2)}
+ if(b==='foothill')return 4+Math.pow(fbm(x*.0022,z*.0022),2)*190*(.35+.65*sm(150,700,Math.abs(x)));
+ const r=1-Math.abs(fbm(x*.0011+9,z*.0011)*2-1),side=sm(200,1300,Math.abs(x+180*Math.sin(z/900)));
+ return 12+fbm(x*.004,z*.004)*55+side*Math.pow(r,2.2)*820}
+function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,Z):mix(bh(a,X,Z),bh(b,X,Z),sm(0,1,t));
+ if(W.river){const d=Math.abs(Z-riverZ(X));if(d<260)h=mix(-7,h,sm(150,260,d))}
+ if(W.pass){const d=Math.abs(Z+W.L*W.pass+90*Math.sin(X/400));if(d<900)h=Math.max(h,sm(900,60,d)*(430+fbm(X*.004,Z*.004)*120+430*sm(90,700,Math.abs(X-60))))}
+ for(const A of W.ap){const dz=z-A.z,out=Math.max(dz,-RW.len-dz);
+  if(out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+sm(150,480,Math.abs(x))*600);
+  if(dz>520||dz<-1140)continue;
+  const ox=Math.max(-90-x,x-240,0),oz=Math.max(dz-150,-780-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
+  const wx=Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
+ return h}
+const onRunway=(x,z)=>W.ap.find(A=>Math.abs(x)<RW.w/2+2&&z<A.z+24&&z>A.z-RW.len-24);
+const nearAp=(x,z)=>W.ap.some(A=>x>-230&&x<250&&z<A.z+180&&z>A.z-840);
+const inCorridor=(x,z)=>W.ap.some(A=>Math.abs(x)<230&&z<A.z+1900&&z>A.z-RW.len-1500);
+
+/* ===== light for any time of day ===== */
+const TK=[
+ {top:[.012,.028,.085],hor:[.05,.10,.20],sc:[.30,.38,.60],amb:.56,el:.5,n:1},
+ {top:[.27,.42,.70],hor:[1,.74,.58],sc:[1,.70,.48],amb:.80,el:.17,n:.12},
+ {top:[.09,.38,.78],hor:[.70,.88,.95],sc:[1,.95,.84],amb:1,el:.78,n:0},
+ {top:[.15,.38,.72],hor:[1,.80,.54],sc:[1,.76,.44],amb:.92,el:.27,n:0},
+ {top:[.13,.14,.38],hor:[1,.45,.30],sc:[1,.42,.24],amb:.80,el:.055,n:.6},
+ {top:[.012,.028,.085],hor:[.05,.10,.20],sc:[.30,.38,.60],amb:.56,el:.5,n:1}];
+function skyAt(t,above){t=cl(t,0,5);const i=Math.min(4,Math.floor(t)),f=t-i,A=TK[i],B=TK[i+1];
+ let top=mix3(A.top,B.top,f),hor=mix3(A.hor,B.hor,f),sc=mix3(A.sc,B.sc,f),amb=mix(A.amb,B.amb,f),n=mix(A.n,B.n,f),el=mix(A.el,B.el,f),az_=W.dir>0?-.35:.4,moon=0;
+ if(i===4){if(f<.5){el=mix(.055,-.1,f*2);sc=B.sc.map((_,k)=>TK[4].sc[k]*(1-f*2))}else{moon=1;sc=TK[5].sc.map(v=>v*(f-.5)*2)}}
+ if(i===0){if(f<.5){moon=1;sc=TK[0].sc.map(v=>v*(1-f*2))}else{el=mix(-.05,.17,f*2-1);sc=TK[1].sc.map(v=>v*(f*2-1))}}
+ if(moon){el=.55;az_=-az_*1.6}
+ const g=W.X.gray*(1-above),l=.25+.75*amb;top=mix3(top,[.36*l,.42*l,.50*l],g*.85);hor=mix3(hor,[.62*l,.67*l,.72*l],g*.85);sc=sc.map(v=>v*(1-g*.8));
+ return{top,hor,sc,amb,n,sun:nrm([Math.sin(az_),el,-Math.cos(az_)]),moon}}
