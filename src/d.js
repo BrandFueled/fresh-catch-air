@@ -45,8 +45,12 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
    F.rec+=(I.y<-.15||I.x*F.sp<-.2)?dt:-dt*.3;F.rec=Math.max(0,F.rec);F.d=nrm([f[0]*.4,-.85,f[2]*.4]);if(F.rec>.9){F.sp=0;F.rec=0;F.V=vs*1.2;F.d=f.slice();ev('recover')}}
   else{
    const rm=2.5*(p.turn>1?1.1:p.turn)*(low?.26:mix(1,.62,fl)),pm=Math.min(mix(1.25,.44,fl)*(low?.85:1),4.7*9.8/Math.max(F.V,20));
+   /* hold it over for a steep, steady turn. flick the same way twice for a barrel roll, which finishes itself */
+   {const s=Math.sign(I.x),k=F.fk||(F.fk={s:0,t:-9,up:1});if(Math.abs(I.x)<.35)k.up=1;else if(Math.abs(I.x)>.75&&k.up){k.up=0;if(k.s===s&&F.t-k.t<.65&&agl>40&&!F.brl&&u[1]>.2){F.brl={s,a:0,t:0};k.t=-9}else{k.s=s;k.t=F.t}}}
+   const B_=F.brl;if(B_){B_.t+=dt;B_.a+=Math.abs(F.wp)*dt;if(B_.a>5.2&&u[1]>.75||B_.t>5||F.stall)F.brl=null;else I={...I,x:B_.s,y:Math.max(I.y,u[1]>.3?.22:0)}}
+   const bk=Math.atan2(-r[1]*Math.sign(I.x||1),u[1]),hold=B_||u[1]<=0||bk<0?1:1-sm(.80,1.28,bk);
    const bump=(Math.random()-.5)*tb*2.4;
-   F.wp+=(I.x*rm*auth+r[1]*1.55*(u[1]<0&&Math.abs(I.x)>.5?.3:1)+bump-F.wp)*Math.min(1,dt*7);F.wq+=(I.y*pm*auth-F.wq)*Math.min(1,dt*6);
+   F.wp+=(I.x*rm*auth*hold+r[1]*1.55*(u[1]<0&&Math.abs(I.x)>.5?.3:1)+bump-F.wp)*Math.min(1,dt*7);F.wq+=(I.y*pm*auth-F.wq)*Math.min(1,dt*6);
    if(!isFinite(F.wp))F.wp=0;
    all(f,F.wp*dt);all(r,F.wq*dt);
    const h=crs(f,[0,1,0]),hl=Math.hypot(...h);
@@ -54,7 +58,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
    /* the last few feet: the stick works like rudder pedals, so you can kick the nose straight */
    if(agl<7&&u[1]>.7)all([0,1,0],-I.x*.95*(1-agl/9)*dt);
    if(u[1]>0)all([0,1,0],-9.8*cl(-r[1]/Math.max(.4,u[1]),-2,2)/Math.max(F.V,18)*1.35*p.turn*hl*dt);
-   if(F.V<vs*1.16&&I.y>.45&&Math.abs(I.x)>.45&&agl>90){F.spT+=dt;if(F.spT>.55){F.sp=Math.sign(I.x);F.spT=0;ev('spin')}}else F.spT=Math.max(0,F.spT-dt);
+   if(F.V<vs*1.06&&!B_&&I.y>.45&&Math.abs(I.x)>.45&&agl>90){F.spT+=dt;if(F.spT>.55){F.sp=Math.sign(I.x);F.spT=0;ev('spin')}}else F.spT=Math.max(0,F.spT-dt);
    const sink=Math.max(0,(vs*1.22-F.V)/vs)*(agl<8?.14:.34)+(u[1]<0?-u[1]*.16:0),t=nrm([f[0],f[1]-sink,f[2]]),k=Math.min(1,dt*2.7*cl(F.V/vs/1.2,.35,1.5)),od=F.d;
    F.d=nrm([od[0]+(t[0]-od[0])*k,od[1]+(t[1]-od[1])*k,od[2]+(t[2]-od[2])*k]);
    const dd=[0,1,2].map(i=>(F.d[i]-od[i])/dt*F.V/9.8),G=dot(dd,u)+u[1];F.g+=(G-F.g)*Math.min(1,dt*6);

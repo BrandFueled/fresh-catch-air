@@ -816,8 +816,12 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
    F.rec+=(I.y<-.15||I.x*F.sp<-.2)?dt:-dt*.3;F.rec=Math.max(0,F.rec);F.d=nrm([f[0]*.4,-.85,f[2]*.4]);if(F.rec>.9){F.sp=0;F.rec=0;F.V=vs*1.2;F.d=f.slice();ev('recover')}}
   else{
    const rm=2.5*(p.turn>1?1.1:p.turn)*(low?.26:mix(1,.62,fl)),pm=Math.min(mix(1.25,.44,fl)*(low?.85:1),4.7*9.8/Math.max(F.V,20));
+   /* hold it over for a steep, steady turn. flick the same way twice for a barrel roll, which finishes itself */
+   {const s=Math.sign(I.x),k=F.fk||(F.fk={s:0,t:-9,up:1});if(Math.abs(I.x)<.35)k.up=1;else if(Math.abs(I.x)>.75&&k.up){k.up=0;if(k.s===s&&F.t-k.t<.65&&agl>40&&!F.brl&&u[1]>.2){F.brl={s,a:0,t:0};k.t=-9}else{k.s=s;k.t=F.t}}}
+   const B_=F.brl;if(B_){B_.t+=dt;B_.a+=Math.abs(F.wp)*dt;if(B_.a>5.2&&u[1]>.75||B_.t>5||F.stall)F.brl=null;else I={...I,x:B_.s,y:Math.max(I.y,u[1]>.3?.22:0)}}
+   const bk=Math.atan2(-r[1]*Math.sign(I.x||1),u[1]),hold=B_||u[1]<=0||bk<0?1:1-sm(.80,1.28,bk);
    const bump=(Math.random()-.5)*tb*2.4;
-   F.wp+=(I.x*rm*auth+r[1]*1.55*(u[1]<0&&Math.abs(I.x)>.5?.3:1)+bump-F.wp)*Math.min(1,dt*7);F.wq+=(I.y*pm*auth-F.wq)*Math.min(1,dt*6);
+   F.wp+=(I.x*rm*auth*hold+r[1]*1.55*(u[1]<0&&Math.abs(I.x)>.5?.3:1)+bump-F.wp)*Math.min(1,dt*7);F.wq+=(I.y*pm*auth-F.wq)*Math.min(1,dt*6);
    if(!isFinite(F.wp))F.wp=0;
    all(f,F.wp*dt);all(r,F.wq*dt);
    const h=crs(f,[0,1,0]),hl=Math.hypot(...h);
@@ -825,7 +829,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
    /* the last few feet: the stick works like rudder pedals, so you can kick the nose straight */
    if(agl<7&&u[1]>.7)all([0,1,0],-I.x*.95*(1-agl/9)*dt);
    if(u[1]>0)all([0,1,0],-9.8*cl(-r[1]/Math.max(.4,u[1]),-2,2)/Math.max(F.V,18)*1.35*p.turn*hl*dt);
-   if(F.V<vs*1.16&&I.y>.45&&Math.abs(I.x)>.45&&agl>90){F.spT+=dt;if(F.spT>.55){F.sp=Math.sign(I.x);F.spT=0;ev('spin')}}else F.spT=Math.max(0,F.spT-dt);
+   if(F.V<vs*1.06&&!B_&&I.y>.45&&Math.abs(I.x)>.45&&agl>90){F.spT+=dt;if(F.spT>.55){F.sp=Math.sign(I.x);F.spT=0;ev('spin')}}else F.spT=Math.max(0,F.spT-dt);
    const sink=Math.max(0,(vs*1.22-F.V)/vs)*(agl<8?.14:.34)+(u[1]<0?-u[1]*.16:0),t=nrm([f[0],f[1]-sink,f[2]]),k=Math.min(1,dt*2.7*cl(F.V/vs/1.2,.35,1.5)),od=F.d;
    F.d=nrm([od[0]+(t[0]-od[0])*k,od[1]+(t[1]-od[1])*k,od[2]+(t[2]-od[2])*k]);
    const dd=[0,1,2].map(i=>(F.d[i]-od[i])/dt*F.V/9.8),G=dot(dd,u)+u[1];F.g+=(G-F.g)*Math.min(1,dt*6);
@@ -1105,7 +1109,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.29.0603',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.29.0617',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1684,7 +1688,7 @@ function hangarTab(){const p=PLANES[SAVE.sel],bar=(n,v)=>`<div class="stat"><spa
 function logTab(){const L=ORD.filter(l=>SAVE.sb['L'+l]);return`<div class="tiles"><div><b>${ORD.filter(i=>SAVE.best[i]).length}/${ORD.length}</b>missions</div><div><b>${SAVE.n}</b>deliveries</div><div><b>${SAVE.butter}</b>butter landings</div></div><h3>Best landings</h3>${L.length?L.map(l=>`<div class="rw"><span>${PL[LEGS[l].b].n}</span><b>${SAVE.sb['L'+l]}</b></div>`).join(''):'<p class="fine">Land your first mission and your score shows up here.</p>'}${guideUI()}`}
 const opt=(k,n,v)=>`<button class="row_" data-opt="${k}"><span class="mid"><b>${n}</b></span><strong>${v}</strong></button>`;
 const opts=()=>opt('sound','Sound',sound?'On':'Off')+opt('voice','Radio chatter sounds',voice?'On':'Off')+opt('music','Island music',music?'On':'Off')+opt('inv','To climb',inv?'Pull down':'Push up');
-function setTab(){return`${acctSet()}<h3>Settings</h3>${opts()}<h3>How to fly</h3><p class="brief"><b>A little drag</b> banks and climbs. <b>A full drag</b> keeps going: rolls, loops and dives. Let go and she levels out.<br><br><b>Look around:</b> while you steer, drag a second finger. The camera button switches between close, far and the cockpit.<br><br><b>Getting down fast:</b> power to zero, push the nose over, and start pulling out early. With power on in a dive you will tear the wings off.<br><br><b>Stall:</b> nose down, power up. <b>Spin:</b> push down and stop turning. <b>Mountains:</b> the back side of a ridge pushes you down.<br><br><b>Landing:</b> full flaps make the controls gentle. Line up early, cut the power over the runway, ease back.</p><p class="fine">Version ${BUILD}</p>`}
+function setTab(){return`${acctSet()}<h3>Settings</h3>${opts()}<h3>How to fly</h3><p class="brief"><b>Drag</b> to bank and climb. A full drag left or right holds a hard turn. Let go and she levels out.<br><br><b>Barrel roll:</b> flick left or right twice, fast. <b>Loop:</b> hold the climb.<br><br><b>Look around:</b> while you steer, drag a second finger. The camera button switches between close, far and the cockpit.<br><br><b>Getting down fast:</b> power to zero, push the nose over, and start pulling out early. With power on in a dive you will tear the wings off.<br><br><b>Stall:</b> nose down, power up. <b>Spin:</b> push down and stop turning. <b>Mountains:</b> the back side of a ridge pushes you down.<br><br><b>Landing:</b> full flaps make the controls gentle. Line up early, cut the power over the runway, ease back.</p><p class="fine">Version ${BUILD}</p>`}
 function fixPlane(){if(!SAVE.own.includes(PLANES[SAVE.sel].id))SAVE.sel=0}
 /* walk=true starts at the Shrimp Shack. Everything else starts right in the plane */
 function begin(j,walk){if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));fixPlane();sndStart();loadWorld(j);F.job={...j};F.free=false;acc=0;loaded='x';$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;if(walk&&W.from==='isl')startWalk();else board()}
