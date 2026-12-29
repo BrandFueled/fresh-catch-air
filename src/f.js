@@ -14,7 +14,7 @@ function once(k,fn,gap=1e9){const t=F.t;if(F.said[k]==null||t-F.said[k]>gap){F.s
 const line=k=>draw1(k,ATC[k]);
 function ev(n,d){
  if(n==='lift'){}
- else if(n==='approach'){F.task=null;F.skm=false;if(!F.job.quick)radio(draw1('ap'+W.to,ATC.approach[W.to]))}
+ else if(n==='approach'){F.task=null;F.skm=false;if(!F.job.quick)radio(W.cwk>=8?`Wind is ${W.cwk} knots from the ${W.cw>0?'left':'right'}. ${W.icy?'Runway is icy. ':''}Nose into it, then straighten out at the bottom.`:draw1('ap'+W.to,ATC.approach[W.to]))}
  else if(n==='ontop'){}
  else if(n==='cruise'){if(!LS.get('looked',0))F.cap={t:'Drag a second finger to look around',u:F.t+7};else if(!LS.get('ckd',0))F.cap={t:'Tap the camera for the cockpit',u:F.t+7}}
  else if(n==='storm')once('storm',()=>radio(line('storm')),20);
@@ -86,7 +86,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
   const sk=RM?0:Math.min(1.2,F.turb*.9)+(F.shk||0)*.5+(F.done===2?Math.max(0,1-F.endT)*2:0)+(!F.air?F.rpm*.02+F.V*.0022:0),R=()=>(Math.random()-.5)*sk;ex=[cam[0]+R(),Math.max(cam[1],Math.max(0,height(cam[0],cam[2]))+2)+R(),cam[2]+R()];at=[F.x+cf[0]*ah+cu[0]*1.2,F.y+cf[1]*ah+cu[1]*1.2,F.z+cf[2]*ah+cu[2]*1.2];upv=cu;
   if(CK){planeM();const m=F.PM,E=EYE[F.p.id],o=[0,1,2].map(i=>m[i]*E[0]+m[4+i]*E[1]+m[8+i]*E[2]+m[12+i]),rr=[m[0],m[1],m[2]],uu=[m[4],m[5],m[6]];let f=[-m[8],-m[9],-m[10]];f=rot(f,uu,-LK.y);const r=nrm(crs(f,uu));f=nrm(rot(f,r,-LK.p-.10));ex=o.map(v=>v+R()*.012);at=ex.map((v,i)=>v+f[i]*10);upv=nrm(crs(r,f))}}
  const Fw=nrm([at[0]-ex[0],at[1]-ex[1],at[2]-ex[2]]),R=nrm(crs(Fw,upv)),U=crs(R,Fw);
- const fov=(CK?(asp<1?1.44:1.12):asp<1?(menu||walk?1.05:1.22):.95)+(F.air?sm(30,90,F.V)*.08:0),tn=Math.tan(fov/2),nr=walk||menu?.3:mix(1.1,4,sm(60,400,F.y)),fr=46000;
+ const fov=(CK?(asp<1?1.50:1.20):asp<1?(menu||walk?1.05:1.22):.95)+(F.air?sm(30,90,F.V)*.08:0),tn=Math.tan(fov/2),nr=walk||menu?.3:mix(1.1,4,sm(60,400,F.y)),fr=46000;
  const Pm=new Float32Array([1/(tn*asp),0,0,0,0,1/tn,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]),Pc=CK?new Float32Array([1/(tn*asp),0,0,0,0,1/tn,0,0,0,0,40.05/(.05-40),-1,0,0,2*40*.05/(.05-40),0]):null,V=new Float32Array([R[0],U[0],-Fw[0],0,R[1],U[1],-Fw[1],0,R[2],U[2],-Fw[2],0,-dot(R,ex),-dot(U,ex),dot(Fw,ex),1]),VP=mul(Pm,V);
  /* light: time of day, storms, breaking out on top of the clouds */
  let gloom=0;for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);if(F.y<s.top)gloom=Math.max(gloom,sm(s.r*2.4,s.r*.6,d))}
@@ -162,7 +162,7 @@ function placeLabels(v,list,maxD){let i=0;const L=$('#labels').children;for(cons
 function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,1),gnd=mix(PL[W.from].alt,PL[W.to].alt,pr);
  document.body.classList.toggle('ck',inCk());F.altFt=(F.y-gearH()-RW.y)*3.281+gnd;put_('#spd b',''+Math.round(F.V*1.944));put_('#alt b',(Math.max(0,Math.round(((F.y-gearH()-RW.y)*3.281+gnd)/10)*10)).toLocaleString('en-US'));
  $('#spd').classList.toggle('bad',F.stall||(F.air&&F.V<p.vs*1.08));
- const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',PL[W.to].n+' '+(dd/1852).toFixed(1)+' nm');
+ const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',PL[W.to].n+' '+(dd/1852).toFixed(1)+' nm');{const on=F.phase==='approach'&&W.cwk>=6,c=W.cw>0;put_('#wind',on?(c?'→ ':'')+W.cwk+' kt crosswind'+(c?'':' ←'):'')}
  $('#dmg i').style.width=(100-F.dmg*100)+'%';$('#dmg').style.display=F.dmg>.12?'':'none';
  /* coach */
  let tip='',hot=0;const lane=W.float?'the buoy lane':'the runway',lx=W.float?-145:0,dT=F.z-(W.ap[1].z-90);
@@ -177,8 +177,8 @@ function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,
  else if(F.ice>.35)tip='Ice! Climb or drop out of the cloud';
  else if(F.turb>.25)tip='Rough air. Turn out of the dark cloud';
  else if(F.phase==='cruise'){if(F.flap&&agl>40&&!qk)tip='Flaps up',hot=1;else if(dT>0&&F.y>300&&F.y>dT*.30)tip='Start down. Power off and dive';else if(T0)tip=taskTip(T0);}
- else if(F.phase==='approach'&&F.air){const d=dT,hi=F.y-glide(F.z);tip=F.y<RW.y+12&&d<160?'Power off. Gently pull up':d<-RW.len?'Missed it. Climb and come back around':F.V>p.vs*(d<(qk?750:1200)?1.65:3)?'Too fast. Power back':F.flap<2&&d<(qk?800:1500)?(hot=1,F.flap?'Flaps to FULL':'Flaps to HALF'):hi>45?'A bit high':hi<-32?'Too low, add power':Math.abs(F.x)>30&&d<1400?(F.x>0?'Come left':'Come right'):''}
- else if(F.phase==='approach')tip=F.V>2?'Hold BRAKE':'';
+ else if(F.phase==='approach'&&F.air){const d=dT,hi=F.y-glide(F.z);tip=F.y<RW.y+gearH()+5&&d<120&&Math.abs(F.ps)>.13&&!W.float?'Straighten the nose':F.y<RW.y+12&&d<160?'Power off. Gently pull up':d<-RW.len?'Missed it. Climb and come back around':F.V>p.vs*(d<(qk?750:1200)?1.65:3)?'Too fast. Power back':F.flap<2&&d<(qk?800:1500)?(hot=1,F.flap?'Flaps to FULL':'Flaps to HALF'):hi>45?'A bit high':hi<-32?'Too low, add power':Math.abs(F.x-lx)>(d<700?13:30)&&d<1400?(F.x>lx?'Come left':'Come right')+(W.cwk>=8&&(F.x-lx)*W.cw>0?'. Point the nose into the wind':''):''}
+ else if(F.phase==='approach')tip=F.V>2?(F.icy?'Ice! Brake early, steer gently':'Hold BRAKE'):'';
  if(!tip&&F.cap&&F.t<F.cap.u)tip=F.cap.t;
  put_('#tip',tip);$('#tip').style.display=tip?'':'none';
  put_('#flap b',FL[In.flap]);$('#flap').classList.toggle('hot',!!hot);$('#flap').dataset.f=In.flap;$('#knob').style.bottom=(In.thr*100)+'%';put_('#thrv',Math.round(In.thr*100)+'%');$('#brake').style.display=!F.air||(F.phase==='approach'&&agl<14)?'':'none';

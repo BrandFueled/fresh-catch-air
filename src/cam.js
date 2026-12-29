@@ -1,47 +1,59 @@
 /* ===== looking around, the cockpit, and one particular charter boat ===== */
-let look=null,ctlNext=null;const LK={y:0,p:0,h:0},EYE={cub:[0,1.02,-.30],c172:[0,1.04,-.25],bvr:[0,1.20,-.40],goose:[0,1.38,-1.15]};
+let look=null,ctlNext=null;const LK={y:0,p:0,h:0},EYE={cub:[0,1.13,-.30],c172:[0,1.15,-.25],bvr:[0,1.32,-.40],goose:[0,1.50,-1.15]};
 const inCk=()=>view===2&&(mode==='fly'||mode==='pause')&&F.done!==2&&F.done!==4;
 /* second finger down anywhere: drag to look, let go and it drifts home */
 function lookStart(e){look={id:e.pointerId,x:e.clientX,y:e.clientY};LS.set('looked',1)}
-function lookMove(e){const c=view===2;LK.y=cl(LK.y-(e.clientX-look.x)*.0085,c?-2:-3.6,c?2:3.6);LK.p=cl(LK.p+(e.clientY-look.y)*.006,c?-.9:-.6,c?.8:1.25);look.x=e.clientX;look.y=e.clientY;LK.h=.35}
+function lookMove(e){const c=view===2;LK.y=cl(LK.y-(e.clientX-look.x)*.0085,c?-2.7:-3.6,c?2.7:3.6);LK.p=cl(LK.p+(e.clientY-look.y)*.006,c?-.9:-.6,c?1.15:1.25);look.x=e.clientX;look.y=e.clientY;LK.h=.35}
 function lookEase(dt){if(look)return;if((LK.h-=dt)>0)return;const k=Math.exp(-dt*4);LK.y*=k;LK.p*=k;if(Math.abs(LK.y)+Math.abs(LK.p)<.002)LK.y=LK.p=0}
 /* ask once, before the first flight on this phone */
 function withCtl(fn){if(LS.get('ctl',0))return fn();ctlNext=fn;card(`<div class="sheet end"><h2>How do you want to climb?</h2><button class="go" data-ctl="pull">Pull down<small>Like a real plane</small></button><button data-ctl="push">Push up<small>Point where you want to go</small></button><p class="fine">You can switch any time in Settings.</p></div>`,'mid')}
 function setCtl(v){inv=v==='pull';LS.set('inv',inv);LS.set('ctl',1);const f=ctlNext;ctlNext=null;if(f)f()}
 /* ---- cockpit: everything is measured from the pilot's eyes, nose to -z ---- */
-const GA=[[-.078,'KNOTS'],[.112,'FEET']],GY=-.395,GR=.088,GZ=-.742;
+const GA=[[-.078,'KNOTS'],[.112,'FEET']],GB=[[-.268,-.475,.080,'RPM'],[.302,-.475,.080,'CLIMB'],[-.078,-.664,.080,'HEADING'],[.112,-.664,.080,''],[.302,-.664,.080,'G']],GY=-.475,GR=.088,GZ=-.742;
 function dial(M,x,y,r,n,z=GZ){const f=(R,c,d)=>{for(let i=0;i<30;i++){const a=i/30*6.2832,b=(i+1)/30*6.2832;M.tri([x,y,z+d],[x+Math.cos(a)*R,y+Math.sin(a)*R,z+d],[x+Math.cos(b)*R,y+Math.sin(b)*R,z+d],c,2)}};f(r*1.10,[.42,.44,.46],0);f(r,[.035,.045,.055],.002);
  for(let i=0;i<=n;i++){const a=3.927-i/n*4.712,c=Math.cos(a),s=Math.sin(a),l=i%2?.86:.80,w=r*.022;M.quad([x+c*r*l-s*w,y+s*r*l+c*w,z+.004],[x+c*r*l+s*w,y+s*r*l-c*w,z+.004],[x+c*r*.95+s*w,y+s*r*.95-c*w,z+.004],[x+c*r*.95-s*w,y+s*r*.95+c*w,z+.004],[.92,.94,.92],2)}}
 function buildCockpit(p,paint){const M=MB(),O=MB(),S=SPEC[p.id],st=FUS[p.id],c=paint.a,ac=paint.b,g=p.id==='goose',w=g?.80:p.id==='bvr'?.70:.58,pan=[.17,.18,.20],trim=[.86,.80,.68],dk=[.10,.11,.12];
  /* dash */
- M.quad([-w,-1.1,-.75],[w,-1.1,-.75],[w,-.268,-.75],[-w,-.268,-.75],pan);M.quad([-w,-.272,-.70],[w,-.272,-.70],[w*.96,-.245,-1.12],[-w*.96,-.245,-1.12],dk);M.quad([-w,-.29,-.70],[w,-.29,-.70],[w,-.272,-.70],[-w,-.272,-.70],[ac[0]*.9,ac[1]*.9,ac[2]*.9]);M.quad([-w,-.29,-.75],[w,-.29,-.75],[w,-.29,-.70],[-w,-.29,-.70],dk);
+ M.quad([-w,-1.1,-.75],[w,-1.1,-.75],[w,-.362,-.75],[-w,-.362,-.75],pan);M.quad([-w,-.364,-.70],[w,-.364,-.70],[w*.96,-.338,-1.12],[-w*.96,-.338,-1.12],dk);M.quad([-w,-.380,-.70],[w,-.380,-.70],[w,-.364,-.70],[-w,-.364,-.70],[ac[0]*.9,ac[1]*.9,ac[2]*.9]);M.quad([-w,-.380,-.75],[w,-.380,-.75],[w,-.380,-.70],[-w,-.380,-.70],dk);
  for(const q of GA){dial(M,q[0],GY,GR,q[1]==='KNOTS'?8:10);txt(M,q[1],[q[0],GY-GR*.80,GZ+.006],[1,0,0],[0,1,0],.0115,[.62,.70,.70],2)}
- dial(M,.265,-.345,.042,6);dial(M,.265,-.445,.042,6);dial(M,-.235,-.345,.042,6);dial(M,-.235,-.445,.042,6);for(const s of[-1,1])for(let k=0;k<2;k++)M.quad([s*.25+.013-.02,-.345-k*.1-.004,GZ+.006],[s*.25+.013+.02,-.345-k*.1+.012,GZ+.006],[s*.25+.013+.02,-.345-k*.1+.016,GZ+.006],[s*.25+.013-.02,-.345-k*.1,GZ+.006],[1,.55,.2],2);
- txt(M,'NO FISHING FROM THE WING',[.02,-.515,GZ+.006],[1,0,0],[0,1,0],.0135,[.9,.86,.72],2);
- for(let k=0;k<5;k++)M.box(-.10+k*.055,-.575,-.735,.012,.024,.02,[.75,.77,.79]);
+ /* the rest of the panel, all of it live */
+ for(const q of GB){dial(M,q[0],q[1],q[2],6);txt(M,q[3],[q[0],q[1]-q[2]*.80,GZ+.006],[1,0,0],[0,1,0],.0105,[.62,.70,.70],2)}
+ for(const q of[[.47,-.47],[.47,-.66]])dial(M,q[0],q[1],.052,6);M.box(-.45,-.72,-.745,.17,.26,.02,[.10,.11,.12]);M.quad([-.52,-.56,-.732],[-.38,-.56,-.732],[-.38,-.51,-.732],[-.52,-.51,-.732],[.10,.42,.40],2);txt(M,'122.8',[-.45,-.535,-.730],[1,0,0],[0,1,0],.024,[.75,1,.85],2);
+ for(let k=0;k<3;k++)M.cone(-.50+k*.05,-.64,-.725,.012,.012,.02,8,[.75,.77,.79]);txt(M,'NO FISHING FROM THE WING',[.02,-.785,GZ+.006],[1,0,0],[0,1,0],.0135,[.9,.86,.72],2);
  /* frame, roof, doors */
  const tb=(a,b,r,k=trim)=>M.bar(a,b,r,k);
- for(const s of[-1,1]){tb([s*w,-.26,-.86],[s*w*.86,.40,-.42],.017);tb([s*w*.62,-.24,-1.02],[s*w*.40,.41,-.50],.0095);tb([s*w,-.24,-.8],[s*w,-.24,.95],.022);tb([s*w*.86,.40,-.42],[s*w*.90,.40,.95],.022);tb([s*w,-.24,.38],[s*w*.88,.40,.42],.017);
-  M.quad([s*w,-1,-.95],[s*w,-1,1],[s*w,-.24,1],[s*w,-.24,-.95],[c[0]*.80,c[1]*.80,c[2]*.80]);M.box(s*(w-.03),-.44,-.1,.05,.05,.42,dk)}
+ for(const s of[-1,1]){tb([s*w,-.35,-.86],[s*w*.86,.40,-.42],.017);tb([s*w*.86,-.34,-1.02],[s*w*.66,.41,-.50],.009);tb([s*w,-.34,-.8],[s*w,-.34,.95],.022);tb([s*w*.86,.40,-.42],[s*w*.90,.40,.95],.022);tb([s*w,-.34,.38],[s*w*.88,.40,.42],.017);
+  M.quad([s*w,-1,-.95],[s*w,-1,1],[s*w,-.34,1],[s*w,-.34,-.95],[c[0]*.80,c[1]*.80,c[2]*.80]);M.box(s*(w-.03),-.52,.1,.05,.05,.42,dk)}
  M.quad([-w*.86,.41,-.46],[w*.86,.41,-.46],[w*.9,.42,1],[-w*.9,.42,1],[.88,.85,.78]);tb([-w*.86,.40,-.45],[w*.86,.40,-.45],.024);M.quad([-w,-1,1],[w,-1,1],[w,.42,1],[-w,.42,1],[.30,.31,.33]);M.quad([-w,-1,-.95],[w,-1,-.95],[w,-1,1],[-w,-1,1],[.22,.21,.20]);
  /* what you see of your own airplane */
- O.loft(st.slice(0,S.cab[0]+1),26,(i,s)=>s>.80?[[.15,.17,.19],0]:[ac,11],0,.84);
+ const nz=st.slice(0,S.cab[0]+1),ne=nz[nz.length-1];O.loft([[st[0][0]-.02,.01,.01,st[0][3]],...nz,[ne[0]+.02,.01,.01,ne[3]]],26,(i,s)=>s>.80?[[.15,.17,.19],0]:[ac,11],0,.84);
  for(const s of[-1,1]){foil(O,[s*w*1.06,S.y,S.le,S.ch],[s*S.s*.80,S.y+.02,S.le,S.ch],.22,0,1,c,mix3(c,[1,1,1],.35));foil(O,[s*S.s*.80,S.y+.02,S.le,S.ch],[s*S.s,S.y+.02,S.le+.1,S.ch*.9],.22,0,1,ac,ac);O.box(s*S.s,S.y,S.le+S.ch*.3,.16,.12,.3,s<0?[1,.12,.1]:[.1,1,.35],12);
   if(S.strut){const r=st[5][1],q=S.s*.57;O.bar([s*r*1.0,-.4,-.8],[s*q,S.y-.03,S.le+.5],.07,c,11);O.bar([s*r*1.0,-.4,-.62],[s*q,S.y-.03,S.le+S.ch*.62],.055,c,11)}
   if(g){O.loft([[-3.4,.40,.40,S.y+.02],[-3.2,.64,.64,S.y+.02],[-2.3,.66,.66,S.y+.02],[-1.6,.5,.5,S.y],[-.3,.06,.12,S.y+.06]],18,(i)=>i<1?[[.68,.71,.75],11]:i<2?[ac,11]:[c,11],s*2.2);O.loft([[-1.7,.04,.04,.15],[-1.2,.26,.24,.05],[.2,.28,.24,.05],[1.2,.05,.06,.2]],12,()=>[c,11],s*5.6);for(const z of[-.7,.3])O.bar([s*5.6,.25,z],[s*5.6,S.y,z],.05,c)}}
  const N=MB();N.tri([-.0045,-.016,0],[.0045,-.016,0],[0,GR*.80,0],[1,.48,.16],2);N.quad([-.007,-.007,.001],[.007,-.007,.001],[.007,.007,.001],[-.007,.007,.001],[.85,.87,.88],2);
- return{in:M.o,out:O.o,ndl:N.o}}
-function loadCockpit(p,paint){const b=buildCockpit(p,paint);for(const k of['ckI','ckO','ckN','ckD'])free(meshes[k]);meshes.ckI=mesh(b.in);meshes.ckO=mesh(b.out);meshes.ckN=mesh(b.ndl);meshes.ckD=null;F.dg=''}
+ /* look down: seat, your own two legs, flip flops on the pedals */
+ const sk=[.84,.60,.44],sh_=[.80,.72,.56],ff=[1,.45,.30];M.box(0,-.98,.12,.56,.16,.60,[.42,.27,.17]);M.box(0,-.90,.46,.56,.40,.10,[.42,.27,.17]);for(const s of[-1,1]){const x=s*.15;M.bar([s*.10,-.76,.22],[x,-.70,-.16],.082,sh_);M.bar([x,-.70,-.14],[x,-.68,-.32],.062,sk);M.blob(x,-.68,-.34,.066,.066,.066,sk,8,6);M.bar([x,-.70,-.34],[x,-1.02,-.68],.047,sk);M.box(x,-1.05,-.74,.10,.03,.24,ff);M.blob(x,-1.00,-.76,.045,.035,.09,sk,8,5);M.bar([x-.035,-.99,-.70],[x,-.985,-.82],.008,[.06,.5,.52]);M.bar([x+.035,-.99,-.70],[x,-.985,-.82],.008,[.06,.5,.52]);M.box(x,-1.02,-.90,.13,.15,.03,[.55,.57,.60])}
+ M.box(-w+.075,-.60,-.36,.07,.20,.30,dk);M.box(.33,-.99,-.10,.05,.10,.24,dk);txt(M,'POWER',[-w+.112,-.46,-.36],[0,0,-1],[0,1,0],.018,[.9,.86,.72],2);
+ /* look back: the whole point of the trip */
+ M.box(0,-.86,.80,.62,.40,.34,[1,.42,.30]);M.box(0,-.46,.80,.66,.07,.38,[.97,.97,.95]);M.tri([.05,-.41,.72],[.16,-.22,.70],[.02,-.28,.70],[.10,.45,.75]);M.tri([.05,-.41,.72],[.22,-.30,.70],[.12,-.38,.70],[.10,.45,.75]);txt(M,'FRESH',[0,-.66,.628],[-1,0,0],[0,1,0],.09,[1,.97,.9],0,1.1);
+ const K_=MB();K_.bar([0,0,0],[0,.30,-.02],.012,[.62,.64,.67]);K_.bar([0,.30,-.02],[0,.42,0],.021,[.10,.10,.11]);K_.blob(0,.43,0,.024,.02,.024,[.12,.12,.13],8,5);K_.box(0,.40,.02,.014,.014,.012,[.9,.15,.1]);const T_=MB();T_.bar([0,0,0],[0,.22,0],.008,[.75,.77,.79]);T_.blob(0,.24,0,.027,.027,.027,[1,.72,.16],10,6);const L_=MB();L_.bar([0,0,0],[0,.24,0],.009,[.75,.77,.79]);L_.box(0,.23,0,.05,.05,.018,[.95,.95,.92]);
+ return{in:M.o,out:O.o,ndl:N.o,stk:K_.o,thr:T_.o,flp:L_.o}}
+function loadCockpit(p,paint){const b=buildCockpit(p,paint);for(const k of['ckI','ckO','ckN','ckD','ckK','ckT','ckL'])free(meshes[k]);meshes.ckK=mesh(b.stk);meshes.ckT=mesh(b.thr);meshes.ckL=mesh(b.flp);meshes.ckI=mesh(b.in);meshes.ckO=mesh(b.out);meshes.ckN=mesh(b.ndl);meshes.ckD=null;F.dg=''}
 /* drawn last, on top of the finished outside world, with its own close-up lens */
 function drawCockpit(U1,VPc,shut,amb,wetK,snowK,dt){const m=F.PM,E=EYE[F.p.id],e=mul(m,rotX(0,E[0],E[1],E[2])),kt=Math.round(F.V*1.944),ft=Math.max(0,F.altFt||0);
  gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);attr(4);U1(P1);gl.uniformMatrix4fv(P1.u.VP,false,VPc);gl.uniform1f(P1.u.uShOn,0);
  put(P1,meshes.ckO,m);if(F.rpm<.3)for(const p of meshes.props)put(P1,meshes.prop,mul(m,rotZ(F.spin||0,p[0],p[1],p[2])));put(P1,meshes.ckI,e);
- const nd=(x,t)=>put(P1,meshes.ckN,mul(e,rotZ(-(t*4.712-2.356),x,GY,GZ+.009)));nd(GA[0][0],cl(kt/(F.p.vmax*1.944*1.35),0,1.02));nd(GA[1][0],(ft%1000)/1000);
- const dg=kt+'|'+Math.round(ft/10)*10;if(dg!==F.dg&&frameN%4===0||!meshes.ckD){F.dg=dg;free(meshes.ckD);const M=MB(),[a,b]=dg.split('|');txt(M,a,[GA[0][0],GY-GR*.52,GZ+.006],[1,0,0],[0,1,0],.027,[1,.80,.32],2,1.1);txt(M,b,[GA[1][0],GY-GR*.52,GZ+.006],[1,0,0],[0,1,0],b.length>4?.022:.026,[1,.80,.32],2,1.1);meshes.ckD=mesh(M.o)}put(P1,meshes.ckD,e);
+ const W_=(F.p.id==='goose'?.80:F.p.id==='bvr'?.70:.58),nd=(x,y,t,k=1)=>put(P1,meshes.ckN,mul(mul(e,rotZ(-(cl(t,-.02,1.03)*4.712-2.356),x,y,GZ+.012)),new Float32Array([k,0,0,0,0,k,0,0,0,0,1,0,0,0,0,1])));nd(GA[0][0],GY,kt/(F.p.vmax*1.944*1.35));nd(GA[1][0],GY,(ft%1000)/1000);nd(GB[0][0],GB[0][1],F.rpm*.92+.04,.86);nd(GB[1][0],GB[1][1],.5+cl(F.vsi/30,-.5,.5),.86);nd(GB[4][0],GB[4][1],cl((F.g+2)/8,0,1),.86);
+ /* stick, throttle and flap lever move with your hands */
+ put(P1,meshes.ckK,mul(mul(e,rotX(F.inp.y*.30,0,-1.02,-.36)),rotZ(-F.inp.x*.34,0,0,0)));put(P1,meshes.ckT,mul(e,rotX(.55-F.thr*1.25,-W_+.075,-.46,-.36)));put(P1,meshes.ckL,mul(e,rotX(-.75+F.flapA*.42,.33,-.92,-.10)));
+ if(frameN%2===0||!meshes.ckD){free(meshes.ckD);const M=MB(),z=GZ+.006,X=[1,0,0],Y=[0,1,0],c=[1,.80,.32],b=String(Math.round(ft/10)*10),hd=(((+(APT[W.from]||{}).rw||0)*10+Math.round(F.ps*57.3))%360+360)%360||360;txt(M,String(kt),[GA[0][0],GY-GR*.52,z],X,Y,.027,c,2,1.1);txt(M,b,[GA[1][0],GY-GR*.52,z],X,Y,b.length>4?.022:.026,c,2,1.1);txt(M,String(hd).padStart(3,'0'),[GB[2][0],GB[2][1]+.004,z],X,Y,.040,c,2,1.1);
+  /* attitude ball */
+  {const[x,y,r_]=GB[3],r=r_*.93,a=-F.ph,o=cl(-F.th*.9,-.86,.86)*r,n=[-Math.sin(a),Math.cos(a)],t=[Math.cos(a),Math.sin(a)],P=(q,v)=>[x+q*t[0]+v*n[0],y+q*t[1]+v*n[1]],N=22;for(let k=0;k<N;k++){const A=k/N*6.2832,B=(k+1)/N*6.2832,f=(l,h,col)=>{const p=[A,B].map(g=>[Math.cos(g)*r,cl(Math.sin(g)*r,l,h)]);const cx=0,cy=cl(0,l,h),q=(u,v)=>[...P(u,v),z];M.tri(q(cx,cy),q(...p[0]),q(...p[1]),col,2)};f(o,r,[.20,.55,.86]);f(-r,o,[.50,.33,.18])}const hw=Math.sqrt(Math.max(0,r*r-o*o)),q=(u,v)=>[...P(u,v),z+.002];M.quad(q(-hw,o-.0012),q(hw,o-.0012),q(hw,o+.0012),q(-hw,o+.0012),[1,1,1],2);for(const s of[-1,1])M.quad([x+s*.022,y-.002,z+.004],[x+s*.050,y-.002,z+.004],[x+s*.050,y+.002,z+.004],[x+s*.022,y+.002,z+.004],[1,.62,.12],2);M.quad([x-.003,y-.003,z+.004],[x+.003,y-.003,z+.004],[x+.003,y+.003,z+.004],[x-.003,y+.003,z+.004],[1,.62,.12],2)}
+  meshes.ckD=mesh(M.o)}put(P1,meshes.ckD,e);
  /* a lucky mahi on a string, because of course */
  const T0=performance.now()/1000,L=F.lure||(F.lure={a:0,v:0});L.v+=(-(L.a+cl(F.ph,-1.1,1.1))*16-L.v*2.2+(Math.random()-.5)*(F.turb*60+F.rpm*1.2))*Math.min(dt,.04);L.a=cl(L.a+L.v*Math.min(dt,.04),-1.3,1.3);const h=mul(e,rotZ(L.a,.155,.395,-.60));put(P1,meshes.ckS,h);put(P1,meshes.lure,mul(mul(h,rotY(Math.sin(T0*.7)*.35,0,-.115,0)),new Float32Array([.68,0,0,0,0,.68,0,0,0,0,.68,0,0,0,0,1])));
  /* rain on the glass, blown up and out by the wind */
- const q=[],T=performance.now()/1000,n=Math.round(70*Math.min(1,wetK)+(snowK?45:0)),v=F.air?1:.25;for(let i=0;i<n;i++){const lf=.5+hs(i,7)*.9,t=T/lf+hs(i,3),j=Math.floor(t),u=t-j,x0=(hs(i,j%97)-.5)*1.1,y0=-.17+hs(j%89,i)*.5,x=x0*(1+u*.35*v),y=y0+u*u*.16*v,z=-1.0+(y+.2)*.62,r=.0035+hs(i,5)*.0045,s=snowK?1:1+u*3*v,p=(a,b,c)=>[e[0]*a+e[4]*b+e[8]*c+e[12],e[1]*a+e[5]*b+e[9]*c+e[13],e[2]*a+e[6]*b+e[10]*c+e[14]],o=p(x,y,z),k=(snowK?.75:.42)*(1-u);
+ const q=[],T=performance.now()/1000,n=Math.round(70*Math.min(1,wetK)+(snowK?45:0)),v=F.air?1:.25;for(let i=0;i<n;i++){const lf=.5+hs(i,7)*.9,t=T/lf+hs(i,3),j=Math.floor(t),u=t-j,x0=(hs(i,j%97)-.5)*1.1,y0=-.26+hs(j%89,i)*.58,x=x0*(1+u*.35*v),y=y0+u*u*.16*v,z=-1.0+(y+.2)*.62,r=.0035+hs(i,5)*.0045,s=snowK?1:1+u*3*v,p=(a,b,c)=>[e[0]*a+e[4]*b+e[8]*c+e[12],e[1]*a+e[5]*b+e[9]*c+e[13],e[2]*a+e[6]*b+e[10]*c+e[14]],o=p(x,y,z),k=(snowK?.75:.42)*(1-u);
   q.push({x:o[0],y:o[1],z:o[2],a:[e[0]*r,e[1]*r,e[2]*r],b:[e[4]*r*s+e[0]*x0*r*s,e[5]*r*s+e[1]*x0*r*s,e[6]*r*s+e[2]*x0*r*s],c:snowK?[amb,amb,amb,k]:[.62*amb+.2,.70*amb+.2,.78*amb+.22,k]})}
  gl.enable(gl.BLEND);gl.depthMask(false);shut(q,VPc)}
 /* ---- Got Fishues ---- */

@@ -82,6 +82,8 @@ button{font-family:inherit;color:inherit}
 .sm i{font-style:normal;font-size:23px;width:32px;text-align:center;flex:none}.pays{margin:8px 0 4px}.top_ .cash{margin-left:auto}.top_>b{font:400 22px var(--d);color:var(--sand)}
 @media (orientation:landscape) and (max-height:520px){#cue{top:calc(var(--t) + 14px)}.mcard .post{display:none}.mb .go{margin-top:8px!important}}
 #panel .go[data-next]{font-size:21px}
+#wind{color:#ffe08a}
+.sheet.hangar .top_,.sheet.fly .top_,.sheet.log .top_,.sheet.set .top_{position:sticky;top:-16px;z-index:4;margin:-16px -16px 10px;padding:13px 16px 9px;background:#075a72;box-shadow:0 6px 10px -4px #00202e80}
 /* menus */
 #panel{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center}
 #panel.home{justify-content:flex-end}#panel.mid{justify-content:center;background:#04263a80;padding:calc(var(--t) + 12px) 12px calc(var(--b) + 12px)}
@@ -120,7 +122,7 @@ nav{width:100%;max-width:480px;display:flex;background:#032537;padding:6px 6px c
  <div class="g fl" id="spd"><small>Speed kt</small><b>0</b></div>
  <div class="g fl" id="alt"><small>Altitude ft</small><b>0</b></div>
  <div class="top"><button id="cam" class="fl" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 11l7-4v10l-7-4z"/></svg></button><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
- <div id="nav" class="fl"><div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z"/></svg></div><div><span id="dist"></span></div></div>
+ <div id="nav" class="fl"><div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z"/></svg></div><div><span id="dist"></span><div id="wind"></div></div></div>
  <div id="bars" class="fl"><div id="dmg">Airplane<div class="bar"><i></i></div></div></div>
  <div id="radio" class="fl"><b></b><span></span></div>
  <div id="cue" class="fl" style="display:none"></div>
