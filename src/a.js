@@ -19,9 +19,9 @@ const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const PL={
  isl:{n:'Islamorada',s:'Florida Keys',alt:0},kw:{n:'Key West',s:'Florida Keys',alt:0},mia:{n:'Miami',s:'Florida',alt:0},ilm:{n:'Wilmington',s:'North Carolina',alt:0},
  stl:{n:'St. Louis',s:'Missouri',alt:450},ks:{n:'Wichita',s:'Kansas',alt:1300},co:{n:'Golden',s:'Colorado',alt:5600},
- myr:{n:'Myrtle Beach',s:'South Carolina',alt:0},mur:{n:'Murrells Inlet',s:'South Carolina',alt:0},nj:{n:'the Jersey Shore',s:'New Jersey',alt:0},mv:{n:"Martha's Vineyard",s:'Massachusetts',alt:0},vail:{n:'Vail',s:'Colorado',alt:7800},sf:{n:'San Francisco',s:'California',alt:0},den:{n:'Denver',s:'Colorado',alt:5300},mso:{n:'Missoula',s:'Montana',alt:3200}};
+ myr:{n:'Myrtle Beach',s:'South Carolina',alt:0},mur:{n:'Murrells Inlet',s:'South Carolina',alt:0},nj:{n:'the Jersey Shore',s:'New Jersey',alt:0},mv:{n:"Martha's Vineyard",s:'Massachusetts',alt:0},vail:{n:'Vail',s:'Colorado',alt:7800},sf:{n:'San Francisco',s:'California',alt:0},den:{n:'Denver',s:'Colorado',alt:5300},mso:{n:'Missoula',s:'Montana',alt:3200},tel:{n:'Telluride',s:'Colorado',alt:9070}};
 /* airport extras: runway number, other traffic (0 to 3), big terminal */
-const APT={isl:{rw:'05'},kw:{rw:'09',tr:1,term:1},mia:{rw:'08',tr:3,term:2},ilm:{rw:'06',tr:1,term:1},stl:{rw:'30',tr:2,term:2},ks:{rw:'19',tr:1,term:1},co:{rw:'29'},myr:{rw:'18',tr:1,term:1},mur:{rw:'02'},nj:{rw:'13',tr:2,term:2},mv:{rw:'24',tr:1},vail:{rw:'25'},sf:{rw:'28',tr:3,term:2},den:{rw:'34',tr:2,term:2},mso:{rw:'30',term:1}};
+const APT={isl:{rw:'05'},kw:{rw:'09',tr:1,term:1},mia:{rw:'08',tr:3,term:2},ilm:{rw:'06',tr:1,term:1},stl:{rw:'30',tr:2,term:2},ks:{rw:'19',tr:1,term:1},co:{rw:'29'},myr:{rw:'18',tr:1,term:1},mur:{rw:'02'},nj:{rw:'13',tr:2,term:2},mv:{rw:'24',tr:1},vail:{rw:'25'},sf:{rw:'28',tr:3,term:2},den:{rw:'34',tr:2,term:2},mso:{rw:'30',term:1},tel:{rw:'09'}};
 /* time of day: 0 night, 1 dawn, 2 day, 3 golden hour, 4 dusk, 5 night. t0 to t1 plays out over the flight */
 const LEGS=[
  {a:'isl',b:'kw',L:6600,fish:'yellowtail',pay:900,seg:[[0,'keys']],wind:[2,0],t0:2.6,t1:3.7,wx:'clear',brief:'Follow the Overseas Highway down to Key West and beat the sunset.'},
@@ -36,9 +36,10 @@ const LEGS=[
  {a:'nj',b:'mv',L:11000,fish:'tuna',pay:4600,seg:[[0,'coast'],[.22,'sea'],[.72,'coast']],wind:[-11,2],t0:2.4,t1:3.4,wx:'windy',brief:'Big crosswind, whitecaps and a waterspout wandering around like it owns the place.'},
  {a:'co',b:'vail',L:13000,fish:'tilefish',pay:7500,seg:[[0,'foothill'],[.14,'mtn']],pass:.42,wind:[11,2],t0:2,t1:2.5,wx:'snow',brief:'Over the Continental Divide. Get high early, stay off the back side of the ridges, and do not trust the clouds.'},
  {a:'vail',b:'sf',L:21000,fish:'kingfish',pay:12000,seg:[[0,'mtn'],[.22,'desert'],[.52,'mtn'],[.72,'bay']],wind:[7,2],t0:2.5,t1:3.7,wx:'marine',brief:'Mountains, red desert, more mountains, then a runway hiding under an ocean of fog. The big one.'},
- {a:'den',b:'mso',L:11900,fish:'mahi',pay:5200,seg:[[0,'front'],[.15,'rock'],[.43,'range'],[.64,'mont']],riv:1,wind:[4,1],t0:2.3,t1:3.62,wx:'alpine',brief:'Up the Front Range, across Wyoming and down a river valley into Montana. Keep your eyes open.'}];
+ {a:'den',b:'mso',L:11900,fish:'mahi',pay:5200,seg:[[0,'front'],[.15,'rock'],[.43,'range'],[.64,'mont']],riv:1,wind:[4,1],t0:2.3,t1:3.62,wx:'alpine',brief:'Up the Front Range, across Wyoming and down a river valley into Montana. Keep your eyes open.'},
+ {a:'vail',b:'tel',L:8500,fish:'hogfish',pay:4800,seg:[[0,'mtn'],[.34,'rock'],[.62,'box']],wind:[4,1],t0:2.35,t1:3.35,wx:'alpine',brief:'A runway on top of a cliff. The air sinks right before the edge, so come in a little high.'}];
 /* the order missions unlock */
-const ORD=[0,1,2,6,7,8,9,3,4,5,10,11,12];
+const ORD=[0,1,2,6,7,8,9,3,4,5,10,11,12,13];
 const openPos=()=>{let i=0;while(i<ORD.length-1&&SAVE.best[ORD[i]])i++;return i},isOpen=l=>SAVE.best[l]||ORD.indexOf(l)<=openPos();
 /* cov: cloud cover, deck: cloud height in meters, st: storm cells */
 const WX={
@@ -73,8 +74,8 @@ let W=null;
 function setWorld(job){const g=LEGS[job.leg],d=job.dir||1,x=WX[job.wx||g.wx];
  W={...g,job,dir:d,i:job.leg,from:d>0?g.a:g.b,to:d>0?g.b:g.a,t0:job.t0??g.t0,t1:job.t1??g.t1,wxk:job.wx||g.wx,X:x,wind:[g.wind[0]*x.wm*d*(job.wm??1),g.wind[1]*x.wm*(job.wm??1)],gust:x.gust*(job.gm??1),L:job.L||g.L,snow:x.snow||0,rain:x.rain,cov:x.cov,deck:x.deck};
  /* crosswind on the runway, in knots, by where you land. it blows harder in rough weather */
- {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.icy=!!W.snow&&(W.to==='co'||W.to==='vail')}
- W.alp=[5,10,11,12].includes(W.i);W.lakes=W.alp?makeLakes():[];
+ {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
+ W.alp=[5,10,11,12,13].includes(W.i);W.tel=W.i===13;W.lakes=W.alp?makeLakes():[];
  W.ap=[{z:0,id:W.from},{z:-W.L,id:W.to}]}
 /* reversed routes are the same land turned around */
 const ax=x=>W.dir>0?x:-x,az=z=>W.dir>0?z:-W.L-z;
@@ -97,6 +98,7 @@ function bh(b,x,z){
  if(b==='plains')return 4+fbm(x*.0018,z*.0018)*9;
  if(b==='desert'){const n=fbm(x*.0017,z*.0017),m=fbm(x*.0017+40,z*.0017);return 5+n*14+(sm(.55,.585,m)*70+sm(.63,.655,m)*55)*sm(140,340,Math.abs(x))}
  if(b==='bay'){const n=fbm(x*.0011+3,z*.0011);return Math.min(240,(n-.46)*330*(.4+.6*sm(150,900,Math.abs(x)))+2)}
+ if(b==='box')return alp(x,z,1.3,450,1250)*1.02-180;
  if(b==='mtn')return alp(x,z,1,200,1300);
  if(b==='rock')return alp(x,z,1.12,170,1150);
  if(b==='mont')return alp(x,z,1.05,300,1500);
@@ -111,25 +113,35 @@ function alp(x,z,k,v0,v1){const c=W.riv?rvx(z):-180*Math.sin(z/900),wx=x+(ns(x*.
 /* the river wanders down the valley and swings wide of the runways */
 const rvx=z=>{const n=Math.max(sm(1900,1000,-z),sm(1900,1000,z+W.L+640));return mix(70*Math.sin(z/720)+105*Math.sin(z/275+1)+36*Math.sin(z/113)-30,-365+28*Math.sin(z/150),n)};
 /* lakes sit at their own height. g: 0 deep blue, 1 milky glacier turquoise */
-function makeLakes(){const L=W.L,o=(x,f,rx,rz,lv,g)=>({x,z:-L*f,rx,rz,lv,g});if(W.i===12)return[o(-420,.215,170,250,2,.15),o(520,.285,120,160,150,.55),o(-900,.27,95,120,360,.05),o(430,.385,150,210,2,.3),o(620,.55,170,240,3,.1),o(470,.735,215,270,34,1),o(-480,.80,150,320,2,.35),o(1050,.67,140,180,210,.9)];const a=[];for(let k=0;k<16&&a.length<5;k++){const f=.1+.8*(k+hs(k,W.i))/16,b=biomeAt(az(-L*f))[0];if(b!=='mtn')continue;const s=hs(k,3)<.5?-1:1;a.push(o(s*(330+hs(k,5)*380),f,110+hs(k,6)*90,140+hs(k,7)*120,k%2?2:60+hs(k,8)*150,hs(k,9)))}return a}
+function makeLakes(){const L=W.L,o=(x,f,rx,rz,lv,g)=>({x,z:-L*f,rx,rz,lv,g});if(W.i===13)return[o(-330,.33,115,165,3,.35),o(520,.20,110,150,120,.5),o(390,.47,120,170,2,.2),o(ax(-430),.735,125,210,-169,.7)];if(W.i===12)return[o(-420,.215,170,250,2,.15),o(520,.285,120,160,150,.55),o(-900,.27,95,120,360,.05),o(430,.385,150,210,2,.3),o(620,.55,170,240,3,.1),o(470,.735,215,270,34,1),o(-480,.80,150,320,2,.35),o(1050,.67,140,180,210,.9)];const a=[];for(let k=0;k<16&&a.length<5;k++){const f=.1+.8*(k+hs(k,W.i))/16,b=biomeAt(az(-L*f))[0];if(b!=='mtn')continue;const s=hs(k,3)<.5?-1:1;a.push(o(s*(330+hs(k,5)*380),f,110+hs(k,6)*90,140+hs(k,7)*120,k%2?2:60+hs(k,8)*150,hs(k,9)))}return a}
 const lakeD=(l,x,z)=>{const X=ax(x),Z=az(z);return Math.hypot((X-l.x)/l.rx,(Z-l.z)/l.rz)+(fbm(X*.008,Z*.008)-.5)*.5};
 const lakeAt=(x,z,m=1.9)=>{if(!W.lakes.length)return null;const X=ax(x),Z=az(z);for(const l of W.lakes)if(((X-l.x)/l.rx)**2+((Z-l.z)/l.rz)**2<m)return l;return null};
+/* Telluride: a mesa with the runway on top, a deep canyon on three sides, and a wall of mountain where the valley ends */
+const tvx=Z=>-440+46*Math.sin(Z/310)+20*Math.sin(Z/97);
+const seaAt=(x,z)=>!W.tel||W.ap.some(A=>Math.abs(x+145)<72&&z<A.z+50&&z>A.z-RW.len-34)?0:-999;
+const gnd=(x,z)=>Math.max(seaAt(x,z),height(x,z));
+function mesa(h,x,dz){const ox=Math.max(-238-x,x-900,0),oz=Math.max(dz-64,-RW.len-46-dz,0),T=RW.y-.2;let d=Math.hypot(ox,oz);if(d>0)d=Math.max(.1,d+(ns(x*.022,dz*.022)-.5)*24*sm(0,30,d));
+ const top=T+sm(270,800,x)*(26+fbm(x*.006,dz*.006)*40),m=d<=0?top:d<34?mix(top,T-88,Math.pow(d/34,.8)):T-88-84*sm(34,210,d);if(d<120)h=Math.min(h,mix(T+sm(250,760,x)*640,h,sm(0,120,d)));return Math.max(h,m)}
 function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,Z):mix(bh(a,X,Z),bh(b,X,Z),sm(0,1,t));
  /* hand-placed mountains: the wooded ridge under the Flatirons, and the big horn above the turquoise lake */
  if(W.i===12||W.i===10){const zc=-W.L*(W.i===12?.115:.07),u=(X+700)/210,v=(Z-zc)/340,q=u*u+v*v;if(q<6)h+=215*Math.exp(-q)*(1+.25*(ns(X*.02,Z*.02)-.5))}
  if(W.i===12){const u=X-930,v=Z+W.L*.752,d=Math.hypot(u,v);if(d<620){const an=Math.atan2(v,u),r=1-d/620;h=Math.max(h,34+Math.pow(r,1.25)*(690+130*rdg(ns(an*1.6+4,d*.004))-90*ns(an*4.5,d*.012)))}}
+ if(W.tel){for(const s of[-1,1]){const d=Math.hypot(X+790,Z+W.L*.33+s*165);if(d<520)h=Math.max(h,16+Math.pow(1-d/520,1.2)*(s>0?690:640)*(1+.10*(rdg(ns(X*.012,Z*.012))-.5)))}
+  const D=-Z-W.L-640;if(D>1500)h=Math.max(h,-172+sm(1950,2330,D)*(430+190*ns(X*.0032,4))+sm(2250,3600,D)*330*rdg(ns(X*.0016,Z*.0016)));
+  if(Z<-W.L*.62-600&&D<1960){const d=Math.abs(x-tvx(Z));if(d<120)h=mix(-171,h,sm(20,120,d))}}
  if(W.riv){const d=Math.abs(X-rvx(Z));if(d<360){h=mix(Math.min(h,1.1+d*.010),h,sm(80,360,d));if(d<32)h=mix(-2.6,h,sm(13,32,d))}}
  for(const l of W.lakes){const u=(X-l.x)/l.rx,v=(Z-l.z)/l.rz,q=u*u+v*v;if(q<6){const d=Math.sqrt(q)+(fbm(X*.008,Z*.008)-.5)*.5;h=d<1?l.lv-.25-(1-d)*(1-d*.3)*11:mix(l.lv+.7,h,sm(1,2.2,d))}}
  if(W.river){const d=Math.abs(Z-riverZ(X));if(d<260)h=mix(-7,h,sm(150,260,d))}
  if(W.pass){const d=Math.abs(Z+W.L*W.pass+90*Math.sin(X/400));if(d<900)h=Math.max(h,sm(900,60,d)*(430+fbm(X*.004,Z*.004)*120+430*sm(90,700,Math.abs(X-60))))}
  for(const A of W.ap){const dz=z-A.z,out=Math.max(dz,-RW.len-dz);
-  if(out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+sm(150,480,Math.abs(x))*600);
+  if(!(A.id==='tel'&&dz<0)&&out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+sm(150,480,Math.abs(x))*600);
   if(dz>520||dz<-1140)continue;
+  if(A.id==='tel'){h=mesa(h,x,dz);const wd=Math.max(Math.abs(x+145)-48,dz-20,-RW.len-4-dz);if(wd<30)h=mix(-6,h,sm(0,30,wd));continue}
   const ox=Math.max(-90-x,x-240,0),oz=Math.max(dz-150,-780-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
   const wx=Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
  return h}
 const onRunway=(x,z)=>W.ap.find(A=>Math.abs(x)<RW.w/2+2&&z<A.z+24&&z>A.z-RW.len-24);
-const nearAp=(x,z)=>W.ap.some(A=>x>-230&&x<250&&z<A.z+180&&z>A.z-840);
+const nearAp=(x,z)=>W.ap.some(A=>x>-230&&x<250&&z<A.z+(A.id==='tel'?70:180)&&z>A.z-(A.id==='tel'?700:840));
 const inCorridor=(x,z)=>W.ap.some(A=>Math.abs(x)<230&&z<A.z+1900&&z>A.z-RW.len-1500);
 
 /* ===== light for any time of day ===== */

@@ -11,7 +11,7 @@ function newFlight(job,plane){const p=PLANES[plane],w=W.float,ps=w?-.9:-1.5708;
  Object.assign(q,axes(ps,0,0));q.d=q.f.slice();return q}
 const syncAng=()=>{F.ps=Math.atan2(F.f[0],-F.f[2]);F.th=Math.asin(cl(F.f[1],-1,1));const r0=[Math.cos(F.ps),0,Math.sin(F.ps)],u0=crs(r0,F.f);F.ph=Math.atan2(-dot(F.r,u0),dot(F.r,r0))};
 function makeStorms(){if(W.job.quick)return[];const a=[],n=Math.round(W.X.st*cl(W.L/9000,1,1.9)),sd=W.i*7+(W.job.seed||0);for(let i=0;i<n;i++){const f=.2+.6*(i+.5)/n;a.push({x:i%3===2?(hs(i,sd)-.5)*160:(i%2?1:-1)*(170+hs(i,sd+5)*330),z:-W.L*f+(hs(i,sd+3)-.5)*200,base:360+hs(i,sd)*140,top:1500+hs(i,sd+9)*1000,r:150+hs(sd,i+2)*95,v:hs(i,sd+7)})}return a}
-function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(h<0)return{y:0,k:'water'};return{y:h,k:'ground'}}
+function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(h<seaAt(x,z))return{y:0,k:'water'};return{y:h,k:'ground'}}
 /* winds aloft: the weather desk can hand you a table, otherwise it just gets stronger up high */
 const ALO=[914,1829,2743];
 function tailAt(y){const a=F&&F.al;if(!a)return 22*sm(800,2600,y);const w=a.w;if(y<ALO[0])return w[0]*sm(250,ALO[0],y);if(y<ALO[1])return mix(w[0],w[1],sm(ALO[0]+250,ALO[1]-250,y));return mix(w[1],w[2],sm(ALO[1]+250,ALO[2]-250,y))}
@@ -30,11 +30,12 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  if(!F.air){const water=sf.k==='water';
   acc-=F.V>.2||F.rpm>.12?(water?.18+F.V*.018:sf.k==='ground'?.75:.22):0;if(I.brake)acc-=water?4:W.icy&&F.z<-W.L*.5?1.9:6.5;
   if(F.job.quick&&F.grade){I={...I,x:I.x*.5,y:0};In.thr=0;acc=Math.min(acc,0)-8.5}F.V=Math.max(0,F.V+acc*dt);
+  if(W.tel&&sf.y<-7){crash('That was the end of the runway. Also the end of the mesa.');return}
   if(water&&!p.float){crash('You put wheels in the ocean. The fish are delighted.');return}
   {const far=F.z>-1500?.35:1,ice=W.icy&&F.z<-W.L*.5&&!water;F.ps+=I.x*dt*1.05*cl(F.V/5,0,1)*(F.V>16?16/F.V:1)+(W.cw*far*.0085*sm(6,16,F.V))*dt*(water?.4:1);F.icy=ice}F.ph+=(0-F.ph)*Math.min(1,dt*6);
   const w=F.V>vs*.8?cl(I.y,0,1)*.2:0;F.th+=(w-F.th)*Math.min(1,dt*3);Object.assign(F,axes(F.ps,F.th,F.ph));{const g=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(F.V>4&&F.grade&&!water){const k=1-Math.exp(-dt*(F.icy?.9:5));F.d=nrm([mix(F.d[0],g[0],k),0,mix(F.d[2],g[2],k)]);const sl=Math.abs(F.d[0]*g[2]-F.d[2]*g[0]);if(sl>.10&&Math.random()<.5)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*4,1,(Math.random()-.5)*4,F.icy?[.95,.97,1,.7]:[.8,.8,.82,.5],.6,1,1,3)}else F.d=g}F.wp=F.wq=0;F.g=1;F.grey=Math.max(0,F.grey-dt);
   if(F.V>vs*1.12&&F.th>.035){F.air=true;F.gam=.03;F.d=nrm([F.d[0],.03,F.d[2]]);F.y=floor+.2;if(F.grade){F.grade='';F.score=0;F.said.down=0}ev('lift')}
-  else{F.y=floor;if(F.V>12&&sf.k==='ground'&&steep(F.x,F.z)>.32){crash('Off the runway and into the scenery.');return}}
+  else{F.y=floor;if(F.V>12&&sf.k==='ground'&&steep(F.x,F.z)>.32){crash(W.tel?'You ran out of runway. Then you ran out of mesa.':'Off the runway and into the scenery.');return}}
   F.x+=F.d[0]*F.V*dt;F.z+=F.d[2]*F.V*dt;F.vsi=0;F.stall=false;
  }else{const w=windAt(F.t,F.y),agl=agl0,low=agl<9,fl=F.flapA/2;
   F.stall=F.V<vs&&agl>3;const auth=cl((F.V/vs)*(F.V/vs)*.9-.2,.12,1),tb=F.turb+W.gust*.045*(1-sm(1200,2200,F.y)*.7);
@@ -68,6 +69,8 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   if(Math.abs(F.rollA)>6.1){F.rollA=0;ev('trick','roll')}if(F.loopA>6.0){F.loopA=0;ev('trick','loop')}
   /* air moving up and down over ridges: rising on the windy side, sinking behind them */
   let av=0;const bi=biomeAt(F.z);if((bi[0]==='mtn'||bi[1]==='mtn'||bi[1]==='foothill')&&agl<900){const sl=(height(F.x+70,F.z)-height(F.x-70,F.z))/140;av=cl(w[0]*sl*2.1,-15,10)*(1-sm(200,900,agl));F.turb=Math.max(F.turb,(W.snow?.34:.2)*(1-sm(120,520,agl))*sm(3,9,Math.abs(w[0]))*sm(60,140,agl));if(av<-6)ev('sinkair')}
+  /* the cliff edge: wind spills over the lip and takes the air down with it */
+  if(W.to==='tel'){const q=F.z-W.ap[1].z;if(q>50&&q<560&&F.y<170){av-=2.6*sm(50,150,q)*sm(560,380,q);if(q<430)ev('lip')}}
   F.airv+=(av-F.airv)*Math.min(1,dt*1.6);
   const lift=1+1.05*sm(50,260,agl);let vy=F.V*F.d[1]*lift+(Math.sin(F.t*7.3)*7+Math.sin(F.t*3.1)*5)*F.turb+F.airv;if(F.task&&F.task.k==='skim'&&sf.k==='water'&&agl<4.5&&vy<0)vy*=Math.max(p.float?.3:.10,agl/4.5);F.vsi=vy;
   const wk=.3+.7*sm(2,80,agl);F.drift=w[0]*mix(.85,1,sm(2,80,agl));F.x+=(F.d[0]*F.V+F.drift)*dt;F.z+=(F.d[2]*F.V+w[1]*wk)*dt;F.y+=vy*dt;if(F.y>CEIL)F.y=CEIL;F.maxAlt=Math.max(F.maxAlt,F.y);
@@ -98,7 +101,7 @@ function touchdown(s,down,floor){const p=F.p,tol=p.tough*(1+.12*upg('tire'))*(W.
  if(Math.abs(F.ph)>.45)return crash('Wingtip hit first.');
  if(F.th<-.22)return crash('Nose first. Pull up a little before you touch.');
  if(down>6.4*tol)return crash('Way too hard. Ease up just before you touch.');
- if(s.k==='ground'&&steep(F.x,F.z)>.22)return crash('That hill is not a landing strip.');
+ if(s.k==='ground'&&steep(F.x,F.z)>.22)return crash((W.tel&&F.y<0&&F.z-W.ap[1].z<160&&F.z-W.ap[1].z>0?'You found the cliff. The runway is on top of it.':'That hill is not a landing strip.'));
  F.y=floor;if(down>4.7*tol){F.air=true;F.y+=.5;F.d=nrm([F.d[0],.06,F.d[2]]);F.bounces++;F.dmg=Math.min(.9,F.dmg+.12);F.fresh=Math.max(0,F.fresh-6);ev('bounce');return}
  const yaw=Math.abs(Math.atan2(Math.sin(F.ps),Math.cos(F.ps)));F.d=nrm([F.d[0]+F.drift/Math.max(F.V,8),0,F.d[2]]);
  F.air=false;F.sp=0;F.gam=0;F.th=Math.max(0,F.th*.5);F.V*=.96;
