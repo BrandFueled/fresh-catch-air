@@ -72,4 +72,6 @@ addEventListener('online',()=>sendComments());setTimeout(()=>sendComments(),4000
 
 /* ===== the note on the very first open ===== */
 const welcome=()=>card(`<div class="sheet end hi"><h2>Welcome to Fresh Catch Air!</h2><p>Your lovely brother built this for you.</p><p>Note that anything can be added, changed, or removed so just let Kyle know in the "Comments" part of the Pause menu and he'll get right on it!</p><button class="go" data-hi="1">Let's fly</button></div>`,'mid');
-function extraTick(dt){exTick(dt);rideTick(dt);chaseTick(dt)}
+/* one nudge to go see the good side of the clouds */
+function topTick(){if(F.la==null&&F.air)F.la=F.t;if(F.phase!=='cruise'||!F.air||F.y>W.deck||F.t-(F.la||0)<32||radioT>0||ASK||F.job.quick||!topSide())return;once('topside',()=>radio(line('top').replace('{a}',(Math.ceil(((W.deck+110-RW.y)*3.281+mix(PL[W.from].alt,PL[W.to].alt,cl(-F.z/W.L,0,1)))/500)*500).toLocaleString('en-US'))))}
+function extraTick(dt){topTick();exTick(dt);rideTick(dt);chaseTick(dt)}
