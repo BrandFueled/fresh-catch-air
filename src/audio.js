@@ -1,7 +1,7 @@
 /* ===== recorded sound: the menu tune, takeoff songs, the mountain tune, waves, gulls, tower chatter, cabin and thunder =====
    small files in audio/, fetched after the first tap. until one arrives (or if it never does) the built in sounds carry on alone.
    number = loop length in seconds. every loop file runs half a second past its end, so the seam never shows */
-const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0,summit:0,storm:0,cgtheme:0,cgrescue:0,cgdown:0,'cg-squall':13,'cg-rain':10,'cg-rotor':10,'cg-thunder':0,'cg-release':0},AB={},AL={},AF={};let themed=0;
+const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0,summit:0,storm:0,cgtheme:0,cgrescue:0,cgdown:0,'cg-squall':13,'cg-rain':10,'cg-rotor':10,'cg-thunder':0,'cg-release':0,'cg-mayday':0},AB={},AL={},AF={};let themed=0;
 function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/menu|mountain|theme|chill|water|above|summit|storm|cgrescue|cgdown/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,/^cg/.test(k)?24000:32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
 const auBad=k=>!HOSTED||!AB[k]&&AF[k]&&AF[k]<1e15;
 /* a loop that starts when it is wanted and is put away once it has faded out */
@@ -46,7 +46,7 @@ function auTick(on,T,V,qk){const c=snd.c,t=c.currentTime,q=mode==='pause'||mode=
  const cg=cgmTick();dutySnd();const th=snd.th&&snd.th.on;lay('menu',!cg&&music&&gd&&!(mt&&AB.mountain)?(mode==='menu'||mode==='end'?.62:.34):0,1,gd?.9:1.3);
  /* Colorado and Montana have their own tune: on foot, through the takeoff, then it drifts off as you climb away */
  if(on&&F.air&&F.la==null)F.la=F.t;lay('mountain',!cg&&music&&!th&&mt&&!F.job.quick?(gd?.42:on&&F.phase!=='approach'&&F.z>-W.L/2&&(F.la==null||F.t-F.la<24)?.46:0):0,1,on&&F.air?4:.9);
- lay('waves',gd&&sea?(mode==='menu'?.16:.30):low?.26*(1-agl/70):0,1,1);
+ lay('waves',gd&&sea?(mode==='menu'?.16:.30):low?.26*(1-agl/70)*(1+SEA.k*1.3):0,1,1);
  /* gulls come and go, only by salt water */
  if(sea&&(gd||on&&F.y<90)){if(!(snd.gn>0))snd.gn=t+5+Math.random()*8;if(t>snd.gn){const g=once_('gulls',mode==='menu'?.13:gd?.24:.12,Math.random()*1.2-.6);if(g){snd.gl=g;snd.gn=t+38+Math.random()*45}}}else{hush(snd.gl,1);if(snd.gn<t+3)snd.gn=t+6}
  /* the other pilots on the radio, faint, at both ends of the trip */

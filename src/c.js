@@ -140,7 +140,7 @@ function clearWorld(){JETS=[];for(const s of[chunks,fars,huge]){for(const c of s
 /* the big ones that are not made of houses: half width, half depth, top */
 const BIGHIT={cruise:[13,74,34],ncship:[8,88,24],liberty:[12,12,60],staug:[7,7,68],hatteras:[7,7,68],hatt2:[7,7,68],lookout:[6,6,62],peach:[13,14,58],catsup:[10,10,74],launch:[24,8,90],montauk:[8,8,40]};
 function loadFixed(){OB=W.solid=[];for(const A of W.ap){const a=buildAirport(A);apMesh.push({m:mesh(a.m),z:A.z});labels.push(...a.labels)}
- for(const l of LMK)if(l.leg===W.i){const[x,z]=landmarkPos(l),M=MB(),y=gnd(x,z);l.b(M,x,y,z);{const b=BIGHIT[l.id];if(b)hit(x,z,b[0],b[1],y+b[2])}lmMesh.push({m:mesh(M.o),x,z,l});if(l.n)labels.push({x,y:y+70,z,t:l.n,lm:l})}barMesh=mesh(buildBar());OB=null}
+ for(const l of LMK)if(l.leg===W.i){const[x,z]=landmarkPos(l),of_=-az(z)/W.L;if(W.open&&of_>.02&&of_<.93)continue;const M=MB(),y=gnd(x,z);l.b(M,x,y,z);{const b=BIGHIT[l.id];if(b)hit(x,z,b[0],b[1],y+b[2])}lmMesh.push({m:mesh(M.o),x,z,l});if(l.n)labels.push({x,y:y+70,z,t:l.n,lm:l})}barMesh=mesh(buildBar());OB=null}
 function stream(px,pz,max){const R=6;let left=max;
  for(const[store,size,Rr,F_]of[[chunks,CH,R,0],[fars,FS_,5,1],[huge,6400,4,2]]){const cx=Math.floor(px/size),cz=Math.floor(pz/size),want=[],keep=new Set();
   for(let j=-Rr;j<=Rr;j++)for(let i=-Rr;i<=Rr;i++){const d=Math.hypot(i,j);if(d>Rr+.3)continue;const k=(cx+i)+','+(cz+j);keep.add(k);const step=F_===2?640:F_?160:d<2.3?20:d<4.3?40:80,c=store.get(k);if(!c||step<c.step||step>c.step*2)want.push({k,x:cx+i,z:cz+j,step,d:c?d+4:d})}

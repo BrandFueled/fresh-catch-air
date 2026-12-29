@@ -2,15 +2,15 @@
    every incident works two ways. come down and drop a pack, or stay up and hold the signal. either one brings the crew in */
 const CGI=PLANES.findIndex(p=>p.duty);ENG.cg={...ENG.porter,un:1,v:(ENG.porter.v||.1)*1.05};CAB.cg=.76;
 const DUTY={
- last:{n:'Last known position',e:'🚤',d:'Find a missing skiff and guide the cutter to it',b:'Two people on a white skiff, overdue since this morning',pay:1800,leg:14,L:11500,wx:'squall',wm:.8,gm:.8,t0:2,t1:2.7,
+ last:{n:'Last known position',e:'🚤',d:'Find a missing skiff and guide the cutter to it',b:'Two people on a white skiff, overdue since this morning',pay:1800,leg:14,L:11500,wx:'gale',wm:.9,gm:.8,t0:2,t1:2.7,
   call:'Rescue 2305, two people overdue in a white skiff off the Banks. We have a weak beacon and not much else. Go find them.',
-  q:[{h:'skiff',go:'the skiff',f:.45,x:[900,1300],n:2,by:'cutter',dr:1}],
+  q:[{h:'skiff',go:'the skiff',f:.45,x:[360,700],n:2,by:'cutter',dr:1}],
   got:'Cutter has both of them. Cold, soaked and very happy to see a boat.'},
- drift:{n:'The long drift',e:'🟠',d:'A raft, a strong current and three people aboard',b:'Find a drifting life raft with three people aboard',pay:2200,leg:9,L:11500,wx:'rain',wm:1,gm:1,t0:2.3,t1:3,
+ drift:{n:'The long drift',e:'🟠',d:'A raft, a strong current and three people aboard',b:'Find a drifting life raft with three people aboard',pay:2200,leg:9,L:11500,wx:'gale',wm:1,gm:1,t0:2.3,t1:3,
   call:'Rescue 2305, sailboat went down overnight. Three in a raft, drifting fast. The beacon is moving, so trust the signal and not the map.',
   q:[{h:'raft',go:'the raft',f:.45,x:[260,620],n:3,by:'helo',dr:3.2}],
   got:'Three aboard. One of them is still holding the cooler.'},
- radio:{n:'Broken radio',e:'📡',d:'Fly above the storm and relay a disabled sailboat',b:'Hold above the clouds and relay two bearings on a sailboat',pay:2600,leg:8,L:13500,wx:'overcast',wm:1,gm:1,t0:2.9,t1:3.6,
+ radio:{n:'Broken radio',e:'📡',d:'Fly above the storm and relay a disabled sailboat',b:'Hold above the clouds and relay two bearings on a sailboat',pay:2600,leg:8,L:13500,wx:'gale',wm:1,gm:1,t0:2.9,t1:3.6,
   call:'Rescue 2305, a sailboat lost its mast and most of its radio. We only hear them from on top. Climb above the clouds and be our ears.',
   q:[{h:'sail',go:'the sailboat',f:.50,x:[200,480],n:2,by:'helo',dr:1,up:1}],
   got:'Two aboard, and a very wet dog. Nobody mentioned a dog.'},
@@ -26,10 +26,12 @@ const DUTY={
   call:'Rescue 2305, two crews are down in this thing. One outside the wall, one drifting in the eye. Nobody will blame you for turning around.',
   q:[{h:'raft',go:'the first raft',f:.27,x:[260,560],n:3,by:'helo',dr:2.2},{h:'sail',go:'the crew in the eye',f:.5,x:[60,260],n:2,by:'helo',dr:.6}],
   got:'Five people are going home tonight. That was some flying.'}};
-const DORD=Object.keys(DUTY).filter(k=>!DUTY[k].hide),cgOpen=k=>{const i=DORD.indexOf(k);return!i||!!(SAVE.cg&&SAVE.cg.d&&SAVE.cg.d[DORD[i-1]])},cgUnlocked=()=>Object.keys(SAVE.best).length>=3||!!SAVE.cg;
+const DORD=Object.keys(DUTY).filter(k=>!DUTY[k].hide),cgOpen=k=>{const i=DORD.indexOf(k);return!i||!!CG_ONLY||!!(SAVE.cg&&SAVE.cg.d&&SAVE.cg.d[DORD[i-1]])},
+ /* still being built: only Kyle's account sees it, and he gets every rescue open. to let everyone in, set CG_ONLY to '' */
+ CG_ONLY='kginth',cgMine=()=>!CG_ONLY||Cloud.in_&&String(Cloud.s.name||'').toLowerCase()===CG_ONLY,cgUnlocked=()=>cgMine()&&(!!CG_ONLY||Object.keys(SAVE.best).length>=3||!!SAVE.cg);
 const dutyJob=k=>{const D=DUTY[k];return{duty:k,leg:D.leg,dir:1,L:D.L,wx:D.wx,wm:D.wm,gm:D.gm,t0:D.t0,t1:D.t1,fish:'yellowtail',lb:0,mod:'',seed:rnd(999),pay:D.pay,rev:0}};
 const dutyRow=()=>{if(!cgUnlocked())return'';const n=DORD.filter(k=>SAVE.cg&&SAVE.cg.d&&SAVE.cg.d[k]).length;return`<button class="row_ sm" data-fv="cg"><i>🛟</i><span class="mid"><b>Coast Guard</b><small>${n?`${SAVE.cg.ppl||0} people brought home. ${n} of ${DORD.length} rescues`:'Bad weather, people in the water, and a loaner plane'}</small></span><strong>›</strong></button>`};
-const dutyUI=()=>`<div class="cgw"><div class="cgh"><button class="cgb" data-fv="home" aria-label="Back">‹ Back</button><b>COAST GUARD</b><small>Rescue 2305${SAVE.cg&&SAVE.cg.ppl?` · ${SAVE.cg.ppl} people home safe`:''}</small></div><p>Watch the fuel. The white mark is what it takes to get home. Stay past it and you might be the next one in the water.</p>${DORD.map((k,i)=>{const D=DUTY[k],o=cgOpen(k),dn=SAVE.cg&&SAVE.cg.d&&SAVE.cg.d[k];return`<button class="cgr ${dn?'dn':''}" data-cg="${k}" ${o?'':'disabled'}><em>${dn?'✓':i+1}</em><span><b>${D.n}</b><small>${o?D.d:'Finish the one before it'}</small></span><strong>${money(D.pay)}</strong></button>`}).join('')}</div>`;
+const dutyUI=()=>`<div class="cgw"><div class="cgh"><button class="cgb" data-fv="home" aria-label="Back">‹ Back</button><b>COAST GUARD</b><small>Rescue 2305${SAVE.cg&&SAVE.cg.ppl?` · ${SAVE.cg.ppl} people home safe`:''}</small></div><p>Watch the fuel. The white mark is what it takes to get home. Stay past it and you might be the next one in the water.</p>${CG_ONLY?`<p><b>Test mode. Only your account sees this.</b>${PSW?'':` The storm sea did not start on this phone. Send Claude this: ${String(SEA.err||'no detail').replace(/[<>&]/g,'').slice(0,160)}`}</p>`:''}${DORD.map((k,i)=>{const D=DUTY[k],o=cgOpen(k),dn=SAVE.cg&&SAVE.cg.d&&SAVE.cg.d[k];return`<button class="cgr ${dn?'dn':''}" data-cg="${k}" ${o?'':'disabled'}><em>${dn?'✓':i+1}</em><span><b>${D.n}</b><small>${o?D.d:'Finish the one before it'}</small></span><strong>${money(D.pay)}</strong></button>`}).join('')}</div>`;
 /* ----- where everybody is ----- */
 function placeDuty(){F.duty=null;const k=F.job.duty;if(!k)return;const D=DUTY[k],sd=(F.job.seed||0)+W.i*17,Q=[];
  D.q.forEach((o,n)=>{let b=null;for(let i=0;i<900&&!b;i++){const f=o.f+(hs(i,sd+n)-.5)*(o.h==='camp'?.22:.05),z=-W.L*f;
@@ -113,7 +115,7 @@ function drawDuty(P,sd){const D=F.duty;if(!D||mode==='walk'||mode==='talk')retur
   for(const o of q.dc)if(Math.hypot(o.x-F.x,o.z-F.z)<far)put(P,meshes.cbuoy,IA(o.x,swell(o.x,o.z),o.z,0,Math.sin(t*1.3)*.16,Math.cos(t*1.1)*.16,1.5));
   for(const p of q.items){const by=p.dn&&p.wet?swell(p.x,p.z):0,A=p.dn?IA(p.x,p.y+by,p.z,.6,0,0,1.9):IA(p.x,p.y,p.z,0,Math.sin(p.r*.6)*.25,0,2.5);put(P,meshes.crate,A);if(!p.dn&&p.a>.35)put(P,meshes.chute,mul(A,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,.6,0,1])))}
   if(!sd&&F.task===q&&q.can&&!q.ass&&!q.done){const d=stopD(q);if(d<3000){const s=1+d*.0011;for(let j=0;j<12;j++){const a=j/12*6.283+t*.12,x=q.x+Math.cos(a)*36,z=q.z+Math.sin(a)*36;put(P,meshes.mark,IA(x,q.st.wet?swell(x,z):height(x,z)+.4,z,0,0,0,s))}}}
-  const r=q.r;if(r&&r.out<60&&Math.hypot(r.x-F.x,r.z-F.z)<far*1.2){if(r.k==='cutter')put(P,meshes.sc_cutter,IA(r.x,swell(r.x,r.z)*.6,r.z,r.ps,r.v>10?.05:0,Math.sin(t)*.05,2.3));
+  const r=q.r;if(r&&r.out<60&&Math.hypot(r.x-F.x,r.z-F.z)<far*1.2){if(r.k==='cutter'){oceanMesh('cut');const o=oRide({dk:1},r.x,r.z,r.ps,42,11,1);put(P,meshes.oc_cut,IA(r.x,o.y-.8,r.z,r.ps,o.th+(r.v>10?.03:0),o.ph*.8,.95))}
    else{const m=IA(r.x,r.y,r.z,r.ps,-cl(r.v/95,0,1)*.24+.03,Math.sin(t*.8)*.03,1.9);put(P,meshes.helo,m);put(P,meshes.hrot,mul(m,rotY(t*23,0,2.32,-.2)));put(P,meshes.htail,mul(m,rotX(t*31,.34,2.9,8.7)));
     if(r.at&&r.up<1){const n=q.n,u=r.up*n,f=u%1,h=(f<.5?1-f*2:(f-.5)*2),top=r.y-2.4,b=mix(q.y+1.2,top,cl(h*1.15-.05,0,1)),bx=r.x+Math.cos(r.ps)*2,bz=r.z+Math.sin(r.ps)*2;put(P,meshes.basket,IA(bx,b,bz,r.ps,0,Math.sin(t*1.4)*.08,1.5));put(P,meshes.cable,basis([1,0,0],[0,Math.max(.1,top+1.4-b-.8),0],[0,0,-1],[bx,b+.8,bz]));if(f>.5&&!sd)person(P,[meshes.reg1,meshes.reg2,meshes.keep][Math.floor(u)%3],bx,b-.5,bz,r.ps,{sit:1,arm:1.2,arm2:1.2})}}}}}
 function dutySprites(spr,glow,ex,amb,night,T){const D=F.duty;if(!D)return;stormSprites(spr,glow,ex,amb,night,T);const t=F.t,k0=.45+.55*amb,flat=(x,y,z,r,c)=>spr(x,y,z,1,c,1,[[r,0,0],[0,0,r]]);

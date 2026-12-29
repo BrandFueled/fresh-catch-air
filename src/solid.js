@@ -7,7 +7,7 @@ function dynSolids(){DYN.length=0;const add=(k,x,z,ps,s)=>{const b=BSZ[k];if(!b|
  for(const T of W.stops||[])if(T.st.wet)for(const[m,x,z,r,s]of FLOAT[T.sc]||FLOAT.cc)add(m,T.x+x,T.z+z,r,s);
  for(const b of LV.boats||[]){const u=F.t*b.w+b.ph,q=b.at(u);if(Math.abs(q[0]-F.x)>90||Math.abs(q[1]-F.z)>90)continue;const n=b.at(u+.02);add('lb'+b.m,q[0],q[1],Math.atan2(n[0]-q[0],-(n[1]-q[1])),1.28)}
  if(F.duty)for(const q of F.duty.q){if(q.h==='skiff')add('lb1',q.x,q.z,q.a+F.t*.03,1.25);if(q.h==='sail')add('wreck',q.x,q.z,q.a+F.t*.03,1.35);if(q.r&&q.r.k==='cutter')add('sc_cutter',q.r.x,q.r.z,q.r.ps||0,2.3)}
- return DYN}
+ oceanSolids(add);return DYN}
 /* are we inside this one? gives back how far in, measured in its own directions */
 const inSolid=(o,x,z,pad)=>{const dx=x-o.x,dz=z-o.z;if(Math.abs(dx)>o.r+pad||Math.abs(dz)>o.r+pad)return null;const a=dx*o.c-dz*o.s,c=dx*o.s+dz*o.c,p=o.hw+pad-Math.abs(a),q=o.hd+pad-Math.abs(c);return p>0&&q>0?[p,q,a,c]:null};
 function eachSolid(x,z,fn){for(const o of W.solid||[])if(fn(o))return o;for(const c of chunks.values()){if(!c.obs.length||x<c.x*CH-40||x>c.x*CH+CH+40||z<c.z*CH-40||z>c.z*CH+CH+40)continue;for(const o of c.obs)if(fn(o))return o}return null}
