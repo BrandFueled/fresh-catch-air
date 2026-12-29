@@ -43,14 +43,14 @@ let fishT=2;
 function updateFish(dt){fishT-=dt;if(!fish.length&&fishT<0&&F.y<260&&mode!=='menu'){const a=F.ps+(Math.random()-.5)*1.8,d=60+Math.random()*260,x=F.x+Math.sin(a)*d,z=F.z-Math.cos(a)*d;
   if(height(x,z)<-1.4){const big=Math.random()<.18,school=1,h=Math.random()*6.28;fishT=2.5+Math.random()*5;for(let i=0;i<school;i++)fish.push({x:x+i*5-4,z:z+i*3,y:-.4,vx:Math.sin(h)*9,vz:-Math.cos(h)*9,vy:(big?11:8)+Math.random()*4,s:big?3:1.5+Math.random(),big,ps:h,d:i*.18,up:0})}}
  for(const f of fish){if(f.d>0){f.d-=dt;continue}if(!f.up){f.up=1;splash(f.x,0,f.z,true)}f.x+=f.vx*dt;f.z+=f.vz*dt;f.y+=f.vy*dt;f.vy-=14*dt;if(f.y<-1){f.dead=1;splash(f.x,0,f.z,true)}}fish=fish.filter(f=>!f.dead);
- if(!birds.length&&Math.random()<dt*.08&&F.y<400&&mode==='fly'&&F.phase==='cruise'){const s=Math.random()<.5?1:-1,x=F.x+s*(70+Math.random()*90),z=F.z-500,y=Math.max(18,F.y-20);for(let i=0;i<7;i++){const k=i-3;birds.push({x:x+k*7,z:z+Math.abs(k)*6,y:y+Math.abs(k)*.6,ph:i*.7})}}
+ if(!WL&&!birds.length&&Math.random()<dt*.08&&F.y<400&&mode==='fly'&&F.phase==='cruise'){const s=Math.random()<.5?1:-1,x=F.x+s*(70+Math.random()*90),z=F.z-500,y=Math.max(18,F.y-20);for(let i=0;i<7;i++){const k=i-3;birds.push({x:x+k*7,z:z+Math.abs(k)*6,y:y+Math.abs(k)*.6,ph:i*.7})}}
  for(const b of birds){b.z-=(b.vz??13)*dt;b.x+=(b.vx||0)*dt;b.y+=(b.vy||0)*dt;if(b.vy)b.vy=Math.max(0,b.vy-dt*2.5)}{const c=F.ch;if(c&&c.w&&!c.g&&F.z-c.z<420&&mode==='fly'){c.g=1;for(let i=0;i<11;i++)birds.push({x:c.x+16+hs(i,3)*30,z:c.z-60+hs(i,5)*70,y:.6+hs(i,7),ph:i,vx:-6+hs(i,9)*18,vy:6+hs(i,2)*5,vz:4+hs(i,4)*9})}}birds=birds.filter(b=>b.z<F.z+120)}
 
 /* ===== render ===== */
 function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*c.size-F.z);
  if(sd)for(const c of chunks.values())if(near(c)<sd+300&&(!sd||c.step<=40))put(P,c.m);
  for(const a of apMesh)if(Math.abs(a.z-F.z)<(sd?1400:7500))put(P,a.m);
- for(const l of lmMesh)if(Math.hypot(l.x-F.x,l.z-F.z)<(sd?700:6500))put(P,l.m);
+ for(const l of lmMesh)if(Math.hypot(l.x-F.x,l.z-F.z)<(sd?700:l.l.id==='emm2'?1000:6500))put(P,l.m);
  if(Math.abs(F.z)<1500)put(P,barMesh);
  const far_=sd?500:3800,jm=(k,x,y,z,ps,th,s)=>{if(Math.hypot(x-F.x,z-F.z)<far_){const a=axes(ps,th||0,0);put(P,k,basis(a.r,a.u,a.f,[x,y,z],s||1))}};for(const q of F.tr)if(q.on)jm(meshes.jets[q.k],q.x,q.y,q.z,q.ps,q.th);for(const q of JETS)jm(meshes.jets[q[4]%3],q[0],q[1],q[2],q[3]);
  for(const a of W.ap){jm(meshes.gaA,70,RW.y+1.95,a.z-58,-.5);jm(meshes.gaB,100,RW.y+1.95,a.z-56,.4)}
@@ -59,7 +59,7 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
   if(C_.k==='skim'&&!sd)for(let k=-6;k<7;k++)for(const s of[-1,1])jm(meshes.buoy,C_.x+s*20,Math.sin(F.t*1.6+k)*.15,C_.z+k*32,0)}
  if(C_&&C_.k==='balloon'&&!C_.ok)jm(meshes.gbal,C_.x,C_.y+Math.sin(F.t*.8)*1.5,C_.z,F.t*.15);
  const T_=F.task;if(T_&&(T_.k==='drop'||T_.k==='qdrop')){if(T_.w&&!C_)jm(meshes.dboat,T_.x,T_.y,T_.z,.6);if(T_.p){const m=basis([1,0,0],[0,1,0],[0,0,-1],[T_.p.x,T_.p.y,T_.p.z],3.4);put(P,meshes.cooler,mul(m,rotX(F.t*5,0,0,0)))}}
- drawFishues(P,sd);if(F.done!==2){planeM();if(sd||!inCk())drawPlane(P)}if(mode==='walk'||mode==='talk')drawPeople(P)}
+ drawFishues(P,sd);drawWild(P,sd);if(F.done!==2){planeM();if(sd||!inCk())drawPlane(P)}if(mode==='walk'||mode==='talk')drawPeople(P)}
 function planeM(){const A=F.air?{f:F.f,r:F.r,u:F.u}:axes(F.ps,F.th+(F.air||F.p.id!=='cub'?0:.13*(1-sm(8,20,F.V))),F.ph),m=basis(A.r,A.u,A.f,[F.x,F.y-(F.p.id==='cub'&&!F.air?.12*(1-sm(8,20,F.V)):0),F.z]),d=meshes;F.PM=m;F.spin=(F.spin||0)+(F.rpm>.02||F.V>3?.25+F.rpm*.9:0)}
 function drawPlane(P){const m=F.PM,d=meshes;put(P,d.body,m);
  put(P,d.flap,mul(m,rotX(F.flapA*.34,0,d.hinge[0],d.hinge[1])));const a=F.inp.x*.38;put(P,d.ail[0],mul(m,rotX(-a,0,d.hinge[0],d.hinge[1])));put(P,d.ail[1],mul(m,rotX(a,0,d.hinge[0],d.hinge[1])));
@@ -122,8 +122,11 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  /* puffy clouds around the deck */
  for(let i=Math.floor((-F.z-4200)/300);i<(-F.z+4200)/300;i++)for(const sd of(cov>.9&&ex[1]>W.deck-60?[0,1,2,3,4]:[0,1])){if(hs(i,W.i*9+1+sd*50)>cov*.85+.12)continue;if(F.hu&&Math.hypot((hs(i,3+sd*9)-.5)*5200-F.hu.x,-i*300-F.hu.z)<1000)continue;const x=(hs(i,3+sd*9)-.5)*5200,z=-i*300,y=W.deck+20+hs(i,5+sd)*90,r=55+hs(i,4+sd)*85,dd=Math.hypot(x-F.x,z-F.z),fa=sm(4200,2600,dd)*sm(40,170,Math.hypot(x-ex[0],y-ex[1],z-ex[2]));if(fa<=0)continue;
   for(let k=0;k<7;k++)spr(x+(hs(i,k+11)-.5)*r*3,y+(hs(k,i+7)-.25)*r*.8,z+(hs(i+k,13)-.5)*r*2,r*(.55+hs(k,i)*.5),[...cc,.62*fa],.72)}
+ /* cloud hanging on the ridges, and mist where the falls land */
+ if(WL){for(let i=0;i<WL.mist.length;i++){const g=WL.mist[i],d=Math.hypot(g[0]-ex[0],g[2]-ex[2]);if(d>3400)continue;const fa=sm(3400,2500,d)*sm(110,330,d)*(.30+.22*Math.min(1,cov));for(let k=0;k<5;k++)spr(g[0]+(hs(i,k)-.5)*g[3]*3.4+Math.sin(T*.05+i+k)*22,g[1]+(hs(k,i)-.5)*g[3]*.6,g[2]+(hs(i+k,3)-.5)*g[3]*3.2,g[3]*(.7+hs(k,i+4)*.6),[...cc,fa],.42)}
+  if(W.i===12){const l=lmMesh.find(q=>q.l.id==='horn');if(l){const d=Math.hypot(l.x-ex[0],l.z-ex[2]);if(d<1500){const bx=l.x-225*W.dir;for(let k=0;k<9;k++)spr(bx+(hs(k,1)-.5)*34,Math.max(34,height(bx,l.z))+3+((T*.35+hs(k,2))%1)*26,l.z+14+(hs(k,3)-.5)*34,12+((T*.35+hs(k,2))%1)*16,[.9*amb,.94*amb,.98*amb,.30*(1-((T*.35+hs(k,2))%1))*sm(1500,900,d)])}}}}
  for(const s of F.storms){const d=Math.hypot(s.x-F.x,s.z-F.z);if(d>5200)continue;const fa=sm(5200,3600,d),lit=Math.sin(T*1.7+s.v*40)*Math.sin(T*9.1+s.v*9)>.86,H=s.top-s.base;
-  for(let k=0;k<40;k++){const lv=k<15?hs(k,4)*.16:(k-14)/26,a=k*2.39,wide=k<15?1:lv>.86?.95:.42,rr=(k<15?Math.sqrt((k+.5)/15):Math.sqrt(hs(k,3)))*s.r*wide,g=lit?.75:mix(.17,.62,lv*lv)*(.35+.65*amb)+hs(k,5)*.05,tn_=lit?[g,g*1.03,g*1.15]:[g+sc[0]*.16*lv,g+sc[1]*.15*lv,g*1.12+sc[2]*.16*lv];spr(s.x+Math.cos(a)*rr,s.base+lv*H+Math.sin(a*1.7)*30,s.z+Math.sin(a)*rr*.8,s.r*(.62+hs(k,s.v*99|0)*.26+(lv>.86?.25:0)),[...tn_,.9*fa*sm(20,120,d+Math.abs(F.y-s.base-lv*H)*.5)],.9)}
+  for(let k=0;k<40;k++){const lv=k<15?hs(k,4)*.16:(k-14)/26,a=k*2.39,wide=k<15?1:lv>.86?.95:.42,rr=(k<15?Math.sqrt((k+.5)/15):Math.sqrt(hs(k,3)))*s.r*wide,g=lit?.75:(W.snow?mix(.50,.80,lv):mix(.30,.72,lv))*(.35+.65*amb)+hs(k,5)*.05,tn_=lit?[g,g*1.03,g*1.15]:[g+sc[0]*.16*lv,g+sc[1]*.15*lv,g*1.12+sc[2]*.16*lv];spr(s.x+Math.cos(a)*rr,s.base+lv*H+Math.sin(a*1.7)*30,s.z+Math.sin(a)*rr*.8,s.r*(.62+hs(k,s.v*99|0)*.26+(lv>.86?.25:0)),[...tn_,.9*fa*sm(20,120,d+Math.abs(F.y-s.base-lv*H)*.5)],.9)}
   for(let k=0;k<30;k++){const x=s.x+(hs(k,5)-.5)*s.r*1.7,z=s.z+(hs(k,9)-.5)*s.r*1.3,yy=s.base*(1-((T*.9+hs(k,2))%1));spr(x,yy,z,1,[.5*amb+.06,.57*amb+.06,.66*amb+.08,.17*fa],1,[[R[0]*4,R[1]*4,R[2]*4],[-6,-60,0]])}
   if(lit){let x=s.x+(s.v-.5)*80,y=s.base+20,z=s.z;for(let k=0;k<8;k++){const nx=x+(Math.random()-.5)*70,ny=y-(s.base+20)/8,dx=(nx-x)/2,dy=(ny-y)/2;spr(x+dx,y+dy,z,1,[.9,.94,1,fa],1,[[R[0]*4,R[1]*4,R[2]*4],[dx*1.5,dy*1.5,0]]);x=nx;y=ny}glow(s.x,s.base,s.z,s.r*2.4,[.6,.7,1],.5*fa)}}
  if(F.hu&&hd<9000)for(let k=0;k<170;k++){const a=k*2.399+T*.02,q_=hs(k,3),rr=930+q_*q_*1500,H=mix(2500,1100,q_),lv=hs(k,5),x=F.hu.x+Math.cos(a)*rr*(1+lv*.12),z=F.hu.z+Math.sin(a)*rr*(1+lv*.12),y=300+lv*H,g=mix(.20,.80,lv)*(.4+.6*amb),d=Math.hypot(x-ex[0],y-ex[1],z-ex[2]);spr(x,y,z,250+hs(k,7)*170,[g+sc[0]*.12*lv,g+sc[1]*.12*lv,g*1.07+sc[2]*.12*lv,.8*sm(60,420,d)*sm(9000,7000,d)],.8)}
@@ -204,7 +207,7 @@ function board(){mode='fly';document.body.className='';$('#talk').hidden=true;ca
 
 /* ===== loop ===== */
 function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;sndTick();return}let dt=last?Math.min(.08,(t-last)/1000):.016;last=t;
- if(mode==='fly')fishuesTick();
+ if(mode==='fly'){fishuesTick();wildTick(dt)}
  In.x=K.arrowleft||K.a?-1:K.arrowright||K.d?1:stick?stick.ix:0;In.y=(K.arrowup?1:K.arrowdown?-1:stick?stick.iy:0)*(inv?-1:1);
  if(mode==='walk')walkStep(dt);
  if(mode==='fly'){if(K.w)In.thr=Math.min(1,In.thr+dt*.6);if(K.s)In.thr=Math.max(0,In.thr-dt*.6);In.brake=K.brake||K.b?1:0;
@@ -221,4 +224,4 @@ const LOOK={me:{shirt:[.50,.84,.86],pants:[.80,.72,.56],cap:[.97,.96,.93],shades
 function bake(b){const o=[...b.body],mv=(a,y,z)=>{for(let i=0;i<a.length;i+=10)o.push(a[i],a[i+1]+y,a[i+2]+z,a[i+3],a[i+4],a[i+5],a[i+6],a[i+7],a[i+8],a[i+9])};mv(b.flap,...b.hinge);b.ail.forEach(a=>mv(a,...b.hinge));mv(b.elev,...b.eh);mv(b.rud,...b.rh);for(const p of b.props)mv(b.prop,p[1],p[2]);return o}
 function loadWorld(job){setWorld(job);W.float=seaplane();clearWorld();const p=PLANES[SAVE.sel],b=buildPlane(p,PAINT.find(q=>q.id===(SAVE.paint[p.id]||'conch')));
  for(const k of['body','flap','elev','rud','prop'])free(meshes[k]);if(meshes.ail)meshes.ail.forEach(free);for(const k of['body','flap','elev','rud','prop'])meshes[k]=mesh(b[k]);meshes.ail=b.ail.map(mesh);Object.assign(meshes,{props:b.props,gear:b.gear,hinge:b.hinge,eh:b.eh,rh:b.rh,R:b.R});
- F=newFlight(job,SAVE.sel);loadCockpit(p,PAINT.find(q=>q.id===(SAVE.paint[p.id]||'conch')));LK.y=LK.p=0;look=null;placeFishues();F.y=surface(F.x,F.z).y+gearH();loadFixed();cam=null;flash=0;radioT=0;parts=[];fish=[];birds=[];closeAsk();Object.assign(In,{x:0,y:0,thr:0,flap:0,brake:0});stream(F.x,F.z,999)}
+ F=newFlight(job,SAVE.sel);loadCockpit(p,PAINT.find(q=>q.id===(SAVE.paint[p.id]||'conch')));LK.y=LK.p=0;look=null;placeFishues();loadWild();F.y=surface(F.x,F.z).y+gearH();loadFixed();cam=null;flash=0;radioT=0;parts=[];fish=[];birds=[];closeAsk();Object.assign(In,{x:0,y:0,thr:0,flap:0,brake:0});stream(F.x,F.z,999)}
