@@ -89,7 +89,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  /* weather */
  let t=0,rainy=0;if(F.air){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);if(d>s.r*1.3)continue;const k=sm(s.r*1.3,s.r*.5,d);
    if(F.y<s.base){t=Math.max(t,k*.38);rainy=Math.max(rainy,k)}else if(F.y<s.top){t=Math.max(t,k);if(k>.5&&Math.random()<dt*.16)bolt();if(F.done)return}}
-  const q=F.tw;if(q){q.x=Math.sin(F.t*.11)*260;const dx=q.x-F.x,dz=q.z-F.z,d=Math.hypot(dx,dz);if(d<q.r*2&&F.y<900){const k=sm(q.r*2,40,d);t=Math.max(t,k*1.3);F.x+=(dx/d*14-dz/d*18)*k*dt;F.z+=(dz/d*14+dx/d*18)*k*dt;F.dmg=Math.min(1,F.dmg+k*k*dt*.10);if(F.dmg>=1)return crash(q.wet?'The waterspout won. They usually do.':'The tornado won. They usually do.');if(k>.2)ev('tornado')}}
+  const q=F.tw;if(q){q.x=Math.sin(F.t*.11)*(F.job.chase?70:260);const dx=q.x-F.x,dz=q.z-F.z,d=Math.hypot(dx,dz);{const l=F.y/(W.deck*.96);if(l<1&&d<twR(l))return crash(q.wet?'You flew straight into the waterspout.':'You flew straight into the tornado.')}if(d<q.r*2&&F.y<900){const k=sm(q.r*2,40,d);t=Math.max(t,k*1.3);F.x+=(dx/d*14-dz/d*18)*k*dt;F.z+=(dz/d*14+dx/d*18)*k*dt;F.dmg=Math.min(1,F.dmg+k*k*dt*.10);if(F.dmg>=1)return crash(q.wet?'The waterspout won. They usually do.':'The tornado won. They usually do.');if(k>.2)ev('tornado')}}
   const H=F.hu;if(H){const dx=F.x-H.x,dz=F.z-H.z,d=Math.hypot(dx,dz)||1,k=sm(2500,1700,d)*sm(760,1050,d);if(k>0){t=Math.max(t,k*.95);rainy=Math.max(rainy,k);F.x+=dz/d*24*k*dt;F.z-=dx/d*24*k*dt;if(k>.8&&Math.random()<dt*.07)bolt();if(F.done)return;ev('wall')}if(d<700&&!F.eye){F.eye=1;ev('eye')}}
   const inDeck=W.cov>.6&&Math.abs(F.y-W.deck)<110;if(W.snow&&inDeck){F.ice=Math.min(1,F.ice+dt*.07);if(F.ice>.35)ev('ice')}else F.ice=Math.max(0,F.ice-dt*.05);
   if(W.cov>.45&&!F.over&&F.y>W.deck+160){F.over=true;ev('ontop')}}
@@ -100,9 +100,11 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  /* phases */
  const dest=W.ap[1];if(F.phase==='taxi'&&F.V>13)F.phase='roll';
  if((F.phase==='taxi'||F.phase==='roll')&&F.air&&(agl0>45||F.z<-(F.job.quick?420:900))){F.phase='cruise';ev('cruise')}
- if(F.phase==='cruise'&&!F.arr&&F.z<dest.z+F.apD){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
+ if(F.phase==='cruise'&&!F.arr&&F.z<dest.z+F.apD&&!(F.cq&&!F.cq.done)){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
  if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<330){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'){F.done=1;F.dead=1;ev('arrive')}}
 }
+/* how wide the funnel is at your height: skinny at the bottom, fat at the top */
+const twR=l=>F.tw.wet?26+l*14+Math.pow(l,3)*150:34+l*l*120;
 function bolt(){F.dmg=Math.min(1,F.dmg+.13*(1-.2*upg('wick')));F.zaps++;ev('zap');if(F.dmg>=1)crash('Lightning got the last word.')}
 function touchdown(s,down,floor){const p=F.p,tol=p.tough*(1+.12*upg('tire'))*(W.gust>2.4?1.12:1);
  if(s.k==='water'&&!p.float)return crash('Splash. Wheels and water do not mix.');

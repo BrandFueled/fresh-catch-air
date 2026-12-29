@@ -23,9 +23,10 @@ function exTick(dt){if(!F.looks||F.phase!=='cruise'||!F.air)return;for(const q o
 const lookLabs=()=>(F.looks||[]).filter(q=>q.said&&!q.done&&stopAhead(q)&&!(q.cyn&&q.t>0)&&Math.hypot(q.x-F.x,q.z-F.z)<3400).slice(0,1).map(q=>({x:q.x,y:q.y+(q.cyn?90:70),z:q.z,t:q.cyn?q.n:Cap(q.n),go:1,see:1}));
 
 /* ===== fly a friend ===== */
-function mkRide(){const op=ORD.filter(i=>isOpen(i)&&i!==11),kyle=!SAVE.rides||Math.random()<.5,w=kyle?'kyle':pick(Object.keys(RIDERS).filter(k=>k!=='kyle')),sky=pick([[2,2.4],[2.8,3.5],[1,1.6]]);
- if(kyle&&SAVE.rides&&Math.random()<.4){const leg=pick(op.filter(i=>[0,1,2,6,8].includes(i)));return{leg,dir:1,ride:{w,storm:1,n:'a big thunderstorm'},wx:'squall',wm:.7,gm:.6,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),t0:2.7,t1:3.5,pay:Math.round(LEGS[leg].pay*.06)*10}}
- const c=LMK.filter(l=>op.includes(l.leg)&&SEE[l.id]&&!NOSEE.includes(l.id)&&typeof l.f==='number'&&l.f>.1&&l.f<.76),l=pick(c)||LMK.find(l=>l.id==='seven'),alp=[5,10,12,13].includes(l.leg);
+/* every photo trip is Kyle */
+function mkRide(){const op=ORD.filter(i=>isOpen(i)&&i!==11),w='kyle',sky=pick([[2,2.4],[2.8,3.5],[1,1.6]]);
+ if(SAVE.rides&&Math.random()<.25){const leg=pick(op.filter(i=>[0,1,2,6,8].includes(i)));return{leg,dir:1,ride:{w,storm:1,n:'a big thunderstorm'},wx:'squall',wm:.7,gm:.6,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),t0:2.7,t1:3.5,pay:Math.round(LEGS[leg].pay*.06)*10}}
+ const c=LMK.filter(l=>op.includes(l.leg)&&SEE[l.id]&&!NOSEE.includes(l.id)&&typeof l.f==='number'&&l.f>.1&&l.f<.76),l=(c.length?c[draw1('see'+c.length,c.map((_,i)=>i))]:null)||LMK.find(l=>l.id==='seven'),alp=[5,10,12,13].includes(l.leg);
  return{leg:l.leg,dir:1,ride:{w,id:l.id,n:SEE[l.id]},wx:alp?'alpine':pick(['clear','clear','squall']),fish:'yellowtail',lb:0,mod:'',seed:rnd(99),t0:sky[0],t1:sky[1],pay:Math.round(LEGS[l.leg].pay*.06)*10}}
 /* he can lean out either side, so it only has to be off the nose or a wing, with no hill in between */
 const clearView=(q,d)=>{if(((q.x-F.x)*F.f[0]+(q.z-F.z)*F.f[2])/d<-.15)return false;for(let k=1;k<7;k++){const t=k/8;if(height(mix(F.x,q.x,t),mix(F.z,q.z,t))>mix(F.y,q.y,t)+(BIG[q.r.id]?70:12))return false}return true};
@@ -40,9 +41,15 @@ function rideTick(dt){const q=F.rq;if(!q)return;const w=q.r.w,n=RIDERS[w].n;if(F
 
 /* ===== storm chasing: hang around near the scary thing until the gauge fills ===== */
 const chaseJob=()=>SAVE.chN%2?{leg:4,dir:1,chase:'cell',wx:'windy',wm:.6,gm:.5,L:9500,t0:2.7,t1:3.4,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:2200}:{leg:0,dir:1,chase:'spout',wx:'windy',wm:.5,gm:.4,t0:2.7,t1:3.5,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:1500};
-function placeChase(){if(!F.job.chase)return;F.tw={x:0,z:-W.L*.49,r:F.job.chase==='spout'?170:215,wet:F.job.chase==='spout'};F.cq={k:'chase',x:0,y:150,z:F.tw.z,n:0}}
-function chaseTick(dt){const q=F.cq;if(!q||q.done)return;q.x=F.tw.x;if(F.phase==='cruise'&&F.air&&!F.task)F.task=q;if(!F.air)return;const d=Math.hypot(q.x-F.x,q.z-F.z),a=Math.floor(q.n*5);q.d=d;q.n=Math.min(1,q.n+sm(1250,430,d)*.13*dt);if(Math.floor(q.n*5)>a)beep(520+a*110,.12,.07,'triangle');
- if(q.n>=1){q.done=1;F.task=null;F.won=1;cash(600,'Storm reading');msg('Got the reading','Now get out of there and land');cheer()}else if(F.z<q.z-1900||F.phase==='approach'){q.done=-1;F.task=null;msg('It got away','Land and we will try another one')}}
+/* two laps: a wide one, then a close one. only real circling counts, and turning back unwinds it */
+function placeChase(){if(!F.job.chase)return;const wet=F.job.chase==='spout',r=wet?170:205,k=F.p.vmax>100?1.45:1;F.tw={x:0,z:-W.L*.49,r,wet};F.cq={k:'chase',x:0,y:150,z:F.tw.z,lap:0,sw:0,p:0,lim:[r*5.6*k,r*3.6*k],R:[r*3.7*k,r*2.75*k]}}
+function chaseTick(dt){const q=F.cq;if(!q||q.done)return;q.x=F.tw.x;if(F.phase==='cruise'&&F.air&&!F.task)F.task=q;if(!F.air)return;const dx=F.x-q.x,dz=F.z-q.z,d=q.d=Math.hypot(dx,dz),a=Math.atan2(dx,dz);
+ if(q.a!=null&&d<q.lim[q.lap]){const b=Math.floor(q.p*6),e=Math.atan2(Math.sin(a-q.a),Math.cos(a-q.a));q.sw+=e;q.p=Math.min(1,Math.abs(q.sw)/6.283);if(Math.floor(q.p*6)>b)beep(520+Math.floor(q.p*6)*80,.12,.07,'triangle')}q.a=a;
+ if(q.p>=1){if(!q.lap){q.lap=1;q.sw=q.p=0;cash(250,'First lap');msg('One more, closer','Tighten up. Do not touch it')}else{q.done=1;F.task=null;F.won=1;cash(600,'Storm reading');msg('Got the reading','Now get out of there and land');cheer()}}
+ else if(F.z<q.z-2300){q.done=-1;F.task=null;msg('It got away','Land and we will try another one')}}
+const chaseTip=q=>{const n=F.tw.wet?'waterspout':'tornado',r=F.tw.r;return q.d<r*1.75?'Too close! Turn away':q.d<q.lim[q.lap]?(q.p<.06&&!q.lap?'Turn and fly a circle around it':'Keep circling'):q.d<q.lim[q.lap]+900?(q.lap?'Closer. Tighten your circle':q.p>.02?'Too wide. Come back in':''):q.p>.02||q.lap?'Turn back to the '+n:''};
+/* a ring of buoys shows about where to fly */
+function drawChase(P,sd){const q=F.cq;if(!q||q.done||sd||mode==='walk'||mode==='talk')return;const R=q.R[q.lap],n=16;for(let k=0;k<n;k++){const a=k/n*6.283,x=Math.sin(a)*R,z=q.z+Math.cos(a)*R,d=Math.hypot(x-F.x,z-F.z);if(d>3000)continue;const h=height(x,z),y=h<0?Math.sin(F.t*1.5+k)*.3:h+.3;put(P,meshes.mark,basis([1,0,0],[0,1,0],[0,0,-1],[x,y,z],2.4+d*.0012))}}
 
 /* ===== photos ===== */
 let PH=null,PM_={y:.7,p:.18,d:24},PIC=null;
