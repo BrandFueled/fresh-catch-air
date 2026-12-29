@@ -13,7 +13,7 @@ function once_(k,v,pan=0){if(!AB[k]){auLoad(k);return null}const c=snd.c,s=c.cre
 const hush=(o,tc=.35)=>{if(!o||!o.on)return;o.on=0;const t=snd.c.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,tc);o.s.stop(t+tc*7)};
 /* the in flight songs. one at a time, they fade into each other and pick up where they left off */
 const SONG={cur:null,at:{},end:{},gap:0};
-const isWater=()=>[0,1,2,6,7,8,9].includes(W.i);
+const isWater=()=>[0,1,2,6,7,8,9,14].includes(W.i);
 /* a low sun over a real layer of cloud: worth climbing for */
 const sunLow=()=>{const p=cl(-F.z/W.L,0,1),t=mix(W.t0,W.t1,p);return t>2.72&&t<4.45||t>.72&&t<1.7},topSide=()=>W.cov>.6&&!W.X.hurr&&sunLow(),
  /* any cloud layer you climb out on top of gets the song, once a flight. sea fog is on the ground, so that one waits for the sunset */
