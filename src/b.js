@@ -31,12 +31,12 @@ function palm(M,x,y,z,k){const l=(hs(x|0,z|0)-.5)*2.4*k;M.cone(x,y,z,.5*k,.34*k,
 const pine=(M,x,y,z,k,c)=>{M.cone(x,y,z,.4*k,.3*k,2*k,4,[.34,.24,.16]);for(let i=0;i<3;i++)M.cone(x,y+(1.4+i*2.2)*k,z,(2.7-i*.72)*k,i===2?0:.5*k,(i===2?3.6:2.9)*k,6,sh(c,.82+i*.16),0,i)};
 const tree=(M,x,y,z,k,c)=>{M.cone(x,y,z,.45*k,.3*k,3*k,4,[.36,.27,.18]);const j=hs(x*3|0,z*3|0);M.blob(x,y+4.6*k,z,2.9*k,2.6*k,2.9*k,c,6,4,0,.5);M.blob(x+1.7*k*(j-.3),y+3.9*k,z+1.6*k*(.6-j),2.1*k,1.8*k,2.1*k,sh(c,1.12),6,3,0,.5)};
 const shrub=(M,x,y,z,k,c)=>M.blob(x,y+.5*k,z,2.6*k,1.7*k,2.6*k,c,6,3,0,.5);
-function house(M,x,y,z,w,d,h,wall,roof,ry=0){M.box(x,y,z,w,h,d,wall,0,ry);const C=Math.cos(ry),S=Math.sin(ry),P=(a,b,c)=>[x+a*C+c*S,y+b,z-a*S+c*C],a=w/2+.7,c=d/2+.7,t=h+Math.min(w,d)*.42;
+function house(M,x,y,z,w,d,h,wall,roof,ry=0){hit(x,z,w/2,d/2,y+h+Math.min(w,d)*.36,ry);M.box(x,y,z,w,h,d,wall,0,ry);const C=Math.cos(ry),S=Math.sin(ry),P=(a,b,c)=>[x+a*C+c*S,y+b,z-a*S+c*C],a=w/2+.7,c=d/2+.7,t=h+Math.min(w,d)*.42;
  M.quad(P(-a,h,c),P(a,h,c),P(a,t,0),P(-a,t,0),roof);M.quad(P(a,h,-c),P(-a,h,-c),P(-a,t,0),P(a,t,0),sh(roof,.92));M.tri(P(a,h,c),P(a,h,-c),P(a,t,0),wall);M.tri(P(-a,h,-c),P(-a,h,c),P(-a,t,0),wall);
  for(const s of[-1,1]){const q=s*(d/2+.06);for(const u of[-.3,.3])M.quad(P(w*u-w*.09,h*.38,q),P(w*u+w*.09,h*.38,q),P(w*u+w*.09,h*.8,q),P(w*u-w*.09,h*.8,q),[.2,.3,.38],10);const r=s*(w/2+.06);M.quad(P(r,h*.38,-d*.12),P(r,h*.38,d*.12),P(r,h*.8,d*.12),P(r,h*.8,-d*.12),[.2,.3,.38],10)}
  M.quad(P(-w*.06,0,d/2+.07),P(w*.06,0,d/2+.07),P(w*.06,h*.72,d/2+.07),P(-w*.06,h*.72,d/2+.07),sh(roof,.7))}
-const tower=(M,x,y,z,w,h,c,top)=>{M.box(x,y,z,w,h,w,c,3);if(top||h>70){M.box(x,y+h,z,w*.62,h*.1+3,w*.62,sh(c,.9),3);if(h>95)M.cone(x,y+h*1.1+3,z,.5,.1,h*.18,4,[.8,.82,.86])}else M.box(x+w*.15,y+h,z-w*.1,w*.3,2.4,w*.25,[.6,.62,.65])};
-function boat(M,x,z,ry,hull,k=1){const C=Math.cos(ry),S=Math.sin(ry),P=(a,b,c)=>[x+(a*C+c*S)*k,b*k,z+(-a*S+c*C)*k],dk=[.95,.95,.92];
+const tower=(M,x,y,z,w,h,c,top)=>{hit(x,z,w/2,w/2,y+h);M.box(x,y,z,w,h,w,c,3);if(top||h>70){M.box(x,y+h,z,w*.62,h*.1+3,w*.62,sh(c,.9),3);if(h>95)M.cone(x,y+h*1.1+3,z,.5,.1,h*.18,4,[.8,.82,.86])}else M.box(x+w*.15,y+h,z-w*.1,w*.3,2.4,w*.25,[.6,.62,.65])};
+function boat(M,x,z,ry,hull,k=1){hit(x,z+0,2*k,6*k,4.2*k,ry,'boat');const C=Math.cos(ry),S=Math.sin(ry),P=(a,b,c)=>[x+(a*C+c*S)*k,b*k,z+(-a*S+c*C)*k],dk=[.95,.95,.92];
  M.quad(P(-2,1.3,5),P(2,1.3,5),P(2,1.3,-2),P(-2,1.3,-2),dk);M.tri(P(-2,1.3,-2),P(2,1.3,-2),P(0,1.6,-7),dk);
  for(const s of[-1,1]){M.quad(P(s*1.4,-.2,5),P(s*2,1.3,5),P(s*2,1.3,-2),P(s*1.4,-.2,-2),hull);M.tri(P(s*1.4,-.2,-2),P(s*2,1.3,-2),P(0,1.6,-7),hull)}
  M.quad(P(-1.4,-.2,5),P(1.4,-.2,5),P(2,1.3,5),P(-2,1.3,5),hull);const b=P(0,1.3,1.2),t=P(0,4,1.6);M.box(b[0],b[1],b[2],2.4*k,1.6*k,2.6*k,[1,1,1],0,ry);M.box(b[0],b[1]+.7*k,b[2],2.45*k,.7*k,2.65*k,[.12,.2,.28],13,ry);M.box(t[0],t[1],t[2],2.9*k,.2*k,2.8*k,hull,0,ry);
@@ -119,7 +119,7 @@ function buildChunk(cx,cz,step,size=CH){
  return{m:M.o,w:Wt.o,obs}}
 
 /* ===== airports ===== */
-function lighthouse(M,x,y,z,h,c1,c2,n=6){for(let k=0;k<n;k++){const a=k/n,b=(k+1)/n;M.cone(x,y+h*a,z,h*.12*(1-a*.42),h*.12*(1-b*.42),h/n,12,k%2?c2:c1)}M.cone(x,y+h,z,h*.1,h*.1,.8,12,[.15,.16,.18]);M.cone(x,y+h+.8,z,h*.05,h*.05,h*.09,8,[1,.92,.6],12);M.cone(x,y+h*1.09+.8,z,h*.065,0,h*.07,8,[.7,.12,.1])}
+function lighthouse(M,x,y,z,h,c1,c2,n=6){hit(x,z,h*.11,h*.11,y+h*1.12,0,'lighthouse');for(let k=0;k<n;k++){const a=k/n,b=(k+1)/n;M.cone(x,y+h*a,z,h*.12*(1-a*.42),h*.12*(1-b*.42),h/n,12,k%2?c2:c1)}M.cone(x,y+h,z,h*.1,h*.1,.8,12,[.15,.16,.18]);M.cone(x,y+h+.8,z,h*.05,h*.05,h*.09,8,[1,.92,.6],12);M.cone(x,y+h*1.09+.8,z,h*.065,0,h*.07,8,[.7,.12,.1])}
 /* a mountain lake with a dock and a boathouse. no runway, no terminal, just a good place to land */
 function buildLake(A){const M=MB(),z=A.z,y=RW.y,L=[],log=[.48,.32,.20],W_=[.62,.47,.31];
  for(let k=-7;k<9;k++){M.box(-93-k*3,.75,z-30,3.1,.35,6,sh(W_,.92+(k&1)*.12));if(k%3===0&&k>-4)for(const s of[-1,1])M.cone(-93-k*3,-4,z-30+s*3,.3,.3,6.4,5,[.42,.31,.21])}
@@ -177,9 +177,11 @@ function buildAirport(A){if(A.lake)return buildLake(A);const M=MB(),z=A.z,y=RW.y
  if(id==='nj'){for(let k=0;k<30;k++)M.box(170+k*4,y+.4,z-420,3.8,.4,16,k%2?[.66,.52,.38]:[.6,.47,.34]);const X=230,Y=y+24;for(let k=0;k<20;k++){const a=k/20*6.283,b=(k+1)/20*6.283;M.bar([X+Math.cos(a)*21,Y+Math.sin(a)*21,z-420],[X+Math.cos(b)*21,Y+Math.sin(b)*21,z-420],.5,[.95,.95,.97]);M.bar([X,Y,z-420],[X+Math.cos(a)*21,Y+Math.sin(a)*21,z-420],.12,[.85,.87,.9]);M.blob(X+Math.cos(a)*22,Y+Math.sin(a)*22-1,z-420,1.2,1.3,1.2,pick3(k*.13,[[1,.4,.3],[.1,.65,.68],[1,.78,.2]]),6,4)}L.push({x:X,y:Y+30,z:z-420,t:'The boardwalk'});spot(178,-250,"Steph's parents",[.96,.95,.9],[.34,.42,.5],20)}
  if(id==='mv'){lighthouse(M,215,y,z-300,24,[.62,.30,.24],[.62,.30,.24],3);L.push({x:215,y:y+34,z:z-300,t:'Lighthouse'});spot(178,-190,"Emily's parents",[.70,.68,.62],[.42,.42,.42],22);for(let k=0;k<8;k++)house(M,170+k%2*30,y,z-420-Math.floor(k/2)*24,13,10,5.5,pick3(k*.2,[[1,.80,.82],[.80,.92,.88],[.98,.93,.76]]),[.5,.5,.52],.2*k)}
  if(id==='myr'){for(let k=0;k<7;k++)tower(M,196+(k%2)*42,y,z-170-k*56,26,34+hs(k,3)*56,pick3(k*.3,[[1,.90,.78],[.80,.93,.94],[1,.80,.74]]));spot(172,-130,"Lobster Kyle's",[.86,.24,.18],[.95,.94,.9],20)}
+ if(id==='wb')beachTown(M,L,y,z,spot);
  if(id==='obx')banksTown(M,L,y,z,spot);
  if(id==='mur'){spot(178,-150,"Anthony's dock",[.55,.72,.70],[.86,.86,.84],20);for(let k=0;k<10;k++)M.box(160+k*7,y+.3,z-330,6.8,.4,8,[.62,.5,.38]);for(let k=0;k<4;k++)house(M,166+k*20,y+.6,z-346,14,10,5,pick3(k*.27,[[.95,.6,.45],[.5,.76,.8],[1,.86,.55]]),[.8,.82,.84]);L.push({x:196,y:18,z:z-340,t:'The MarshWalk'})}
  L.push({x:0,y:30,z:z,t:PL[id].n,ap:1});
+ hit(108,z-140,3,3,y+34);if(ap.term)hit(118,z-560+(ap.term>1?0:20),13,35*ap.term,y+10);if(id==='ks')hit(203,z-320,40,6,y+48);if(id==='ilm')hit(190,z-220,35,12,y+20);
  return{m:M.o,labels:L}}
 let JETS=[];
 

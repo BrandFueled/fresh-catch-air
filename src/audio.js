@@ -2,7 +2,7 @@
    small files in audio/, fetched after the first tap. until one arrives (or if it never does) the built in sounds carry on alone.
    number = loop length in seconds. every loop file runs half a second past its end, so the seam never shows */
 const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0},AB={},AL={},AF={};let themed=0;
-function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?3:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/menu|mountain|theme|chill|water|above/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
+function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/menu|mountain|theme|chill|water|above/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
 const auBad=k=>!HOSTED||!AB[k]&&AF[k]&&AF[k]<1e15;
 /* a loop that starts when it is wanted and is put away once it has faded out */
 function lay(k,v,rate=1,tc=.6){const c=snd.c,t=c.currentTime;let L=AL[k];if(!AB[k]){if(v>0)auLoad(k);return 0}
@@ -13,7 +13,7 @@ function once_(k,v,pan=0){if(!AB[k]){auLoad(k);return null}const c=snd.c,s=c.cre
 const hush=(o,tc=.35)=>{if(!o||!o.on)return;o.on=0;const t=snd.c.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,tc);o.s.stop(t+tc*7)};
 /* the in flight songs. one at a time, they fade into each other and pick up where they left off */
 const SONG={cur:null,at:{},end:{},gap:0};
-const isWater=()=>[0,1,2,6,7,8,9,14].includes(W.i);
+const isWater=()=>[0,1,2,6,7,8,9,14,15].includes(W.i);
 /* a low sun over a real layer of cloud: worth climbing for */
 const sunLow=()=>{const p=cl(-F.z/W.L,0,1),t=mix(W.t0,W.t1,p);return t>2.72&&t<4.45||t>.72&&t<1.7},topSide=()=>W.cov>.6&&!W.X.hurr&&sunLow(),
  /* any cloud layer you climb out on top of gets the song, once a flight. sea fog is on the ground, so that one waits for the sunset */
@@ -51,7 +51,7 @@ function auTick(on,T,V,qk){const c=snd.c,t=c.currentTime,q=mode==='pause'||mode=
  /* the roll: an airplane getting going, and the first time after opening the game, a tune to go with it */
  const roll=on&&!F.air&&In.thr>.45&&F.V>3&&F.phase!=='approach'&&!F.done;if(roll&&!F.tkS&&F.p.id!=='jet'){const o=once_('takeoff',.42);if(o){F.tkS=1;snd.tk=o}}if(on&&!F.air&&F.V<2)F.tkS=0;
  /* the big song gets the first takeoff of the day. after that a mellow one, except in the mountains, which have their own */
- if(roll&&music&&!F.job.quick&&!F.muS&&!(snd.th&&snd.th.on)){let o=themed?null:once_('theme',.66);if(o)themed=1;else if(!(mt&&AB.mountain)&&t>(snd.mz||0))o=once_('chill',.60);if(o){F.muS=1;snd.th=o;snd.mz=t+100}else if(mt&&themed)F.muS=1}
+ if(roll&&music&&!F.job.quick&&!F.muS&&!(snd.th&&snd.th.on)){let o=themed?null:once_('theme',.56);if(o)themed=1;else if(!(mt&&AB.mountain)&&t>(snd.mz||0))o=once_('chill',.60);if(o){F.muS=1;snd.th=o;snd.mz=t+100}else if(mt&&themed)F.muS=1}
  /* that other airplane, timed so the loudest part lands as it goes by */
  {const p=LV.pl;if(on&&F.air&&p&&!F.fb&&F.t>25){const k=F.t-25,x=p.x+p.vx*k-F.x,z=p.z+p.vz*k-F.z,vx=p.vx-F.d[0]*F.V,vz=p.vz-F.d[2]*F.V,s=-(x*vx+z*vz)/(vx*vx+vz*vz+1),m=Math.hypot(x+vx*s,z+vz*s,p.y-F.y);if(s>0&&s<4.9&&m<800){const o=once_('flyby',.55*(1-m/950),x+vx*(s+2)>0?.5:-.5);if(o){F.fb=1;snd.fb=o}}}
   if((mode==='walk')&&!mt&&(APT[A.id]||{}).tr&&t>(snd.fz||(snd.fz=t+6))){if(once_('flyby',.22,.3))snd.fz=t+70}}

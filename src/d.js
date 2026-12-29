@@ -85,7 +85,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   const s2=surface(F.x,F.z);if(F.y<=s2.y+gh)touchdown(s2,-vy,s2.y+gh);if(F.done)return;
   if(agl<34&&F.phase==='cruise')F.low+=dt;
  }
- for(const c of chunks.values())for(const o of c.obs)if(Math.abs(F.x-o[0])<o[2]&&Math.abs(F.z-o[1])<o[2]&&F.y<o[3])return crash('That was a building.');
+ if(solidStep(dt))return;
  /* weather */
  let t=0,rainy=0;if(F.air){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);if(d>s.r*1.3)continue;const k=sm(s.r*1.3,s.r*.5,d);
    if(F.y<s.base){t=Math.max(t,k*.38);rainy=Math.max(rainy,k)}else if(F.y<s.top){t=Math.max(t,k);if(k>.5&&Math.random()<dt*.16)bolt();if(F.done)return}}

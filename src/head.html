@@ -54,6 +54,8 @@ button{font-family:inherit;color:inherit}
 #panel .go small,#panel button[data-ctl] small{display:block;font:800 13px ui-rounded,system-ui;opacity:.85;margin-top:2px}#panel button[data-ctl]{min-height:64px}
 @media (orientation:portrait){.ck #spd,.ck #alt{display:none}.ck #nav{top:calc(var(--t) + 14px)}.ck #radio,.ck #ask{top:calc(var(--t) + 62px)}}
 /* the bar */
+#pad{position:fixed;left:calc(var(--l,0px) + 18px);bottom:calc(var(--b) + 22px);width:138px;height:138px;border-radius:50%;border:2px solid #ffffff4d;background:#06364a80;pointer-events:none}#pad i{position:absolute;left:41px;top:41px;width:52px;height:52px;border-radius:50%;background:linear-gradient(#ffd27a,#ffb52e);box-shadow:0 4px 0 #c98618}#pad b{position:absolute;font-size:13px;color:#ffffffb0;width:20px;text-align:center;line-height:20px}#pad b:nth-child(1){left:57px;top:8px}#pad b:nth-child(2){left:57px;bottom:8px}#pad b:nth-child(3){left:8px;top:57px}#pad b:nth-child(4){right:8px;top:57px}.talking #pad,.talking #wa{display:none!important}
+#wa{position:fixed;top:44%;border:0;border-radius:16px;padding:12px 14px;font-family:inherit;font-weight:800;font-size:15px;background:var(--reef);color:#fff;box-shadow:0 3px 12px #0006}#wa.l{left:10px}#wa.r{right:10px}
 #walk{display:none}.walking #walk{display:block}.walking .fl{display:none!important}
 #goal{position:absolute;left:60px;right:60px;top:calc(var(--t) + 40px);text-align:center;font:400 22px/1.1 var(--d);color:var(--sand);text-shadow:0 2px 0 #04263a,0 0 14px #04263a;pointer-events:none}#barname{position:absolute;left:0;right:0;top:calc(var(--t) + 18px);text-align:center;font-weight:800;font-size:13px;color:var(--aqua);pointer-events:none}
 #skip{position:absolute;right:calc(var(--r) + 14px);bottom:calc(var(--b) + 16px);min-height:44px;border-radius:22px;padding:0 18px;background:#04263ab0;border:1px solid #5fe0d64d;font-weight:800;font-size:14px}
@@ -137,7 +139,7 @@ nav{width:100%;max-width:480px;display:flex;background:#032537;padding:6px 6px c
  <div id="throttle" class="fl">Power<div id="track"><div id="knob"></div></div><div id="thrv">0%</div></div>
  <button id="brake" class="fl">BRAKE</button>
  <div id="vig" class="fl"></div><button id="drop" class="fl" style="display:none">DROP</button><div id="ask" hidden></div><div id="pops"></div>
- <div id="walk"><div id="barname"></div><div id="goal"></div><button id="skip">Skip to plane</button></div>
+ <div id="walk"><div id="barname"></div><div id="goal"></div><div id="pad"><b>▲</b><b>▼</b><b>◀</b><b>▶</b><i></i></div><button id="wa" hidden></button><button id="skip">Skip to plane</button></div>
  <div id="talk" hidden></div>
  <div id="stick"><i></i></div>
 </div>

@@ -1,6 +1,6 @@
 /* ===== the Outer Banks run: sportfishing boats, the Morehead City docks and the lights up the coast ===== */
 /* a Carolina sportfish. bow to -z before turning. o.lo skips the small stuff, o.troll spreads the outriggers, o.name goes on the transom */
-function sportfish(M,x,y0,z,ry,hull,k=1,o={}){const C=Math.cos(ry),S=Math.sin(ry),P=(a,b,c)=>[x+(a*C+c*S)*k,y0+b*k,z+(-a*S+c*C)*k],W_=[.97,.97,.95],TK=[.70,.50,.30],GL=[.06,.09,.12],AL=[.86,.88,.90];
+function sportfish(M,x,y0,z,ry,hull,k=1,o={}){hit(x,z,2.6*k,8.7*k,y0+7*k,ry,'boat');const C=Math.cos(ry),S=Math.sin(ry),P=(a,b,c)=>[x+(a*C+c*S)*k,y0+b*k,z+(-a*S+c*C)*k],W_=[.97,.97,.95],TK=[.70,.50,.30],GL=[.06,.09,.12],AL=[.86,.88,.90];
  const face=(p,out,col,m=0)=>{const a=p.map(q=>P(...q)),u=a[1].map((v,i)=>v-a[0][i]),w=a[2].map((v,i)=>v-a[0][i]),n=crs(u,w),O=[out[0]*C+out[2]*S,out[1],-out[0]*S+out[2]*C];if(dot(n,O)<0)a.reverse();a.length>3?M.quad(...a,col,m):M.tri(...a,col,m)},
  bx=(a,b,c,w,h,d,col,m=0)=>{const q=P(a,b,c);M.box(q[0],q[1],q[2],w*k,h*k,d*k,col,m,ry)},br=(a,b,t,col=AL)=>M.bar(P(...a),P(...b),t*k,col);
  /* hull: z, half width at the deck, at the waterline, deck height. the bow flares out hard */

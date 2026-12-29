@@ -59,17 +59,17 @@ function climbTick(dt){const q=F.climb;if(!q||q.done)return;if(F.phase==='approa
  if(a>9500)q.hi=1;if(!q.top&&a>=1e4){q.top=1;msg('10,000 feet','Level off and enjoy it');chime()}
  if(q.top&&a>9750)q.t+=dt;if(q.t>=q.hold){q.done=1;F.task=null;F.fresh=Math.min(100,F.fresh+8);cash(400,'Top of the world');radio(line('clbok'))}}
 function placeStops(){W.stops=F.stops=[];F.dropN=0;F.climb=null;if(F.job.quick||W.job.free||F.job.duty||F.job.ride||F.job.chase||W.wxk==='marine'||W.wxk==='hurr')return;
- const sd=W.i*31+(F.job.seed||0)%50,clb=climbOn(F.job)||!F.job.story&&CLB.includes(W.i)&&!W.X.twister&&Math.random()<.4,fs=clb?[W.i===2?.16:.19]:W.st?(W.dir>0?W.st:W.st.map(f=>f==='pad'?f:Array.isArray(f)?[1-f[0],f[1]]:1-f).reverse()):W.X.twister?[.24,.42]:[.31,.57];
+ const sd=W.i*31+(F.job.seed||0)%50,clb=climbOn(F.job)||!F.job.story&&CLB.includes(W.i)&&!W.X.twister&&Math.random()<.4,fs=F.job.er?ERR[F.job.er].st:clb?[W.i===2?.16:.19]:W.st?(W.dir>0?W.st:W.st.map(f=>f==='pad'?f:Array.isArray(f)?[1-f[0],f[1]]:1-f).reverse()):W.X.twister?[.24,.42]:[.31,.57];
  if(clb)F.climb={k:'climb',hold:cl(880/F.p.vmax,8,14),t:0,a:0,a0:0};
  /* seaplanes hand one over in person now and then */
- const hand=W.float&&!W.alp&&(F.job.hand||Math.random()<.65)?Math.floor(Math.random()*2):-1;
+ const hand=W.float&&!W.alp&&!F.job.er&&(F.job.hand||Math.random()<.65)?Math.floor(Math.random()*2):-1;
  fs.forEach((f0,n)=>{let kd='';if(Array.isArray(f0)){kd=f0[1];f0=f0[0]}if(f0==='pad'){const q=W.passes.find(q=>q[3]),x=ax(q[2]),z=az(ridgeZ(q[2],q[0]));if(z-W.ap[1].z>F.apD+260){const k=kindFor('mtn',{pad:1})||'camp';W.stops.push({k:'stop',st:STOP[k],id:k,x,z,y:height(x,z),left:2,items:[],ok:0})}return}
   if(W.alp&&!kd&&Math.random()<.34){const l=W.lakes.find(l=>Math.abs(-l.z/W.L-f0)<.1&&l.lv<220&&Math.abs(l.x)<640&&-l.z<W.L-F.apD-300);const k=l&&kindFor(biomeHere(ax(l.x),az(l.z)),{wet:1,lake:1});if(k){W.stops.push({k:'stop',st:STOP[k],id:k,x:ax(l.x),z:az(l.z),y:l.lv,left:2,items:[],ok:0});return}}
   if(n===hand||hand>=0&&n===1&&!W.stops.some(T=>T.land)){let bx=null;for(let i=0;i<150;i++){const f=f0+(hs(i,n+sd)-.5)*.24,z=-W.L*f,x=(i%2?-1:1)*(90+hs(sd+i,n)*1000);if(bx&&Math.abs(x)>Math.abs(bx[0])||z-W.ap[1].z<F.apD+500||z>-1500||W.stops.some(T=>Math.abs(T.z-z)<1000)||!longWet(x,z))continue;bx=[x,z]}const k=bx&&kindFor(biomeHere(bx[0],bx[1]),{wet:1});if(k){W.stops.push({k:'stop',land:1,st:STOP[k],id:k,x:bx[0],z:bx[1],y:0,left:1,items:[],ok:0});return}}
   const flip=hs(sd,n+3)<.5?1:-1,wide=W.alp||F.p.vmax>100?330:560;let best=null,bs=1e9;
-  for(let i=0;i<110;i++){const f=f0+(hs(i,n+sd)-.5)*(W.st?.03:.09),z=-W.L*f,x=(i%5===4?-1:1)*flip*(n?-1:1)*(130+hs(sd+i,n)*wide);if(z-W.ap[1].z<F.apD+260)continue;
+  for(let i=0;i<110;i++){const f=f0+(hs(i,n+sd)-.5)*(W.st||F.job.er?.05:.09),z=-W.L*f,x=(i%5===4?-1:1)*flip*(n?-1:1)*(130+hs(sd+i,n)*wide);if(z-W.ap[1].z<F.apD+260)continue;
    if(padAt(x,z,90)||cynD(x,z)<230)continue;const h=height(x,z),lk=lakeAt(x,z,2.4),b=biomeHere(x,z);let s,wet=0;
-   if(!lk&&h<seaAt(x,z)-.5&&b!=='glades'){let ok=1;for(const[a,c]of[[30,0],[-30,0],[0,30],[0,-30]])if(height(x+a,z+c)>-.4)ok=0;if(!ok)continue;wet=1;s=hs(i,9)*.1+(x*flip*(n?-1:1)>250?0:.12)}
+   if(!lk&&h<seaAt(x,z)-.5&&b!=='glades'){if(kd&&STOP[kd]&&!STOP[kd].wet)continue;let ok=1;for(const[a,c]of[[30,0],[-30,0],[0,30],[0,-30]])if(height(x+a,z+c)>-.4)ok=0;if(!ok)continue;wet=1;s=hs(i,9)*.1+(x*flip*(n?-1:1)>250?0:.12)}
    else{if(kd&&STOP[kd]&&STOP[kd].wet||lk||h<seaAt(x,z)+1.2||b==='city'||W.riv&&Math.abs(ax(x)-rvx(az(z)))<75||W.tel&&h<-100&&Math.abs(x-tvx(az(z)))<75||W.river&&Math.abs(az(z)-riverZ(ax(x)))<290||b==='keys')continue;s=steep(x,z)+steep(x+24,z)*.6+steep(x,z+24)*.6+steep(x-24,z-24)*.6;if(s>.75)continue;s+=h>190?.5:0}
    if(s<bs){bs=s;best={x,z,y:wet?0:h,b,wet}}}
   if(best){const k=(kd&&STOP[kd]&&(kd==='bison'||!!STOP[kd].wet===!!best.wet)&&kd)||kindFor(best.b,{wet:best.wet})||(best.wet?'boat':ALP[best.b]?'elk':'fcamp');W.stops.push({k:'stop',st:STOP[k],id:k,x:best.x,z:best.z,y:best.y,left:2,items:[],ok:0})}});
