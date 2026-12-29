@@ -23,15 +23,15 @@ const ENG={cub:{f:25,k:44,v:.2,r:1.507,lp:230,lk:420,g:.050,gk:.045,lf:8,lfk:24,
  jet:{f:62,k:40,v:.05,r:2.01,lp:160,lk:200,g:.006,gk:.008,lf:30,lfk:20,d:.02,dk:.5,jet:1,wf:2300,wk:2600,t1:'sine',t2:'sine',rf:380,rk:1500,rg:.09,rgk:.20}};
 function sndTick(){if(!snd)return;if(F&&F.p){const w=mode==='fly'&&!F.done&&!F.air&&F.V>5&&surface(F.x,F.z).k==='water'?Math.min(1,F.V/24):0;F.spray=(F.spray||0)+(w-(F.spray||0))*(w>(F.spray||0)?.12:.03)}const c=snd.c,t=c.currentTime,on=mode==='fly'&&F&&F.done!==2,T=on?F.rpm:0,V=on?F.V:0,E=ENG[F&&F.p?F.p.id:'cub']||ENG.cub,ck=on&&inCk(),opn=on&&SPEC[F.p.id].open===2,f=E.f+T*E.k+V*E.v,isl=mode==='menu'||mode==='walk'||mode==='end';
  /* settle into the cruise: after a quarter minute of steady flying the engine drops back and lets the wind have it. move the power, dive or hit weather and it comes right back */
- if(!on||!F.air||F.t<(snd.ft||0)||Math.abs(In.thr-(snd.lt??0))>.16||F.turb>.35||F.V>F.p.vmax*1.1||F.sp||F.phase==='approach'&&!snd.ap){snd.lt=In.thr;snd.lo=t}snd.ap=on&&F.phase==='approach';snd.ft=on?F.t:0;const qn=on?sm(13,22,t-(snd.lo??t)):0,qk=1-.72*qn;
- if(snd.o1.type!==E.t1)snd.o1.type=E.t1;if(snd.o2.type!==E.t2)snd.o2.type=E.t2;snd.roar.fl.frequency.setTargetAtTime((E.rf+T*E.rk)*(ck&&!opn?.6:1)*(1-.35*qn),t,.12);snd.roar.g.gain.setTargetAtTime(on?(E.rg+T*E.rgk)*qk:0,t,.2);
- snd.o1.frequency.setTargetAtTime(f,t,.06);snd.o2.frequency.setTargetAtTime(f*E.r,t,.06);snd.o3.frequency.setTargetAtTime(f*(E.r3||1),t,.06);snd.g3.gain.setTargetAtTime(E.r3?.8:0,t,.1);snd.lp.frequency.setTargetAtTime((E.lp+T*E.lk)*(ck&&!opn?.72:1)*(1-.25*qn),t,.08);snd.eg.gain.setTargetAtTime(on?(E.g+T*E.gk)*qk:0,t,qn>0&&qn<1?.6:.1);
+ if(!on||!F.air||F.t<(snd.ft||0)||Math.abs(In.thr-(snd.lt??0))>.16||F.turb>.35||F.V>F.p.vmax*1.1||F.sp||F.phase==='approach'&&!snd.ap){snd.lt=In.thr;snd.lo=t}snd.ap=on&&F.phase==='approach';snd.ft=on?F.t:0;const qn=on?sm(13,22,t-(snd.lo??t)):0,qk=1-.72*qn,rc=AL.cabin?.72:1,thk=snd.th&&snd.th.on?.7:1;auTick(on,T,V,qk);
+ if(snd.o1.type!==E.t1)snd.o1.type=E.t1;if(snd.o2.type!==E.t2)snd.o2.type=E.t2;snd.roar.fl.frequency.setTargetAtTime((E.rf+T*E.rk)*(ck&&!opn?.6:1)*(1-.35*qn),t,.12);snd.roar.g.gain.setTargetAtTime(on?(E.rg+T*E.rgk)*qk*rc*thk:0,t,.2);
+ snd.o1.frequency.setTargetAtTime(f,t,.06);snd.o2.frequency.setTargetAtTime(f*E.r,t,.06);snd.o3.frequency.setTargetAtTime(f*(E.r3||1),t,.06);snd.g3.gain.setTargetAtTime(E.r3?.8:0,t,.1);snd.lp.frequency.setTargetAtTime((E.lp+T*E.lk)*(ck&&!opn?.72:1)*(1-.25*qn),t,.08);snd.eg.gain.setTargetAtTime(on?(E.g+T*E.gk)*qk*rc*thk:0,t,qn>0&&qn<1?.6:.1);
  /* the lope: how uneven it sounds, mostly at idle */snd.lf.frequency.setTargetAtTime(E.lf+T*E.lfk,t,.08);snd.ld.gain.setTargetAtTime(on?E.d*(1-T*E.dk)*(E.un&&T<.4?.7+.6*hs(Math.floor(t*9),3):1):0,t,.05);
  snd.whine.fl.frequency.setTargetAtTime((E.wf||1500)+T*(E.wk||2600),t,.25);snd.whine.g.gain.setTargetAtTime(on&&E.jet?(.02+T*.07)*E.jet*qk:0,t,.25);
- snd.wind.g.gain.setTargetAtTime(on&&F.air?(1-.35*qn)*(Math.min(.24,V*.0011+Math.max(0,V/F.p.vmax-.85)*.26)+Math.min(.1,F.turb*.13))*(opn?1.9:ck?.42:1):0,t,.15);const under=on&&F.y<W.deck?1:.1;snd.rain.g.gain.setTargetAtTime(on?(W.rain*.045*under)+(F.wet||0)*.08+(F.skm?.16:0)+(F.spray||0)*.17:0,t,.2);
- snd.sea.g.gain.setTargetAtTime(isl?.05+.035*Math.sin(t*.7):0,t,.4);
+ snd.wind.g.gain.setTargetAtTime(on&&F.air?(1-.35*qn)*(Math.min(.24,V*.0011+Math.max(0,V/F.p.vmax-.85)*.26)+Math.min(.1,F.turb*.13))*(opn?1.9:ck?.42:1):0,t,.15);const under=on&&F.y<W.deck?1:.1;snd.rain.g.gain.setTargetAtTime(on?((W.rain*.045*under)+(F.wet||0)*.08)*(AL.thunder?.5:1)+(F.skm?.16:0)+(F.spray||0)*.17:0,t,.2);
+ snd.sea.g.gain.setTargetAtTime(isl&&!AL.waves?.05+.035*Math.sin(t*.7):0,t,.4);
  if(on&&F.stall&&t>snd.next){beep(880,.18,.08,'square');snd.next=t+.32}
- snd.mg.gain.setTargetAtTime(isl&&music?1:0,t,.5);if(!isl||!music)return;
+ {const pan=isl&&music&&auBad('menu');snd.mg.gain.setTargetAtTime(pan?1:0,t,.5);if(!pan)return}
  /* steel pan over a lazy bass */
  const ch=[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],bt=60/92/2;if(snd.at<t-1)snd.at=t+.1;while(snd.at<t+.25){const s=snd.st++,a=snd.at-t,q=ch[(s>>3)%4],r=130.8,N=(k,d,v,y,m=1)=>beep(r*m*Math.pow(2,k/12),d,v,y,a,0,snd.mg);
   if(s%8===0||s%8===3||s%8===6)N(q[0]-12,.34,.075,'triangle');if(s%2===1)burstN(.04,.012,7000,'highpass',a,snd.mg);

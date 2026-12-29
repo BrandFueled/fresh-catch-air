@@ -7,4 +7,4 @@ self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method
   const net=fetch(new Request(self.registration.scope,{cache:'no-store'})).then(async x=>{if(x.ok){await c.put('./',x.clone());return x}throw 0});
   if(!old)return net;e.waitUntil(net.catch(()=>{}));
   return Promise.race([net.catch(()=>old),new Promise(s=>setTimeout(()=>s(old),5000))])})());return}
- if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)||(u.origin===location.origin&&/\.(png|webmanifest)$/.test(u.pathname)))e.respondWith((async()=>{const c=await caches.open(C),h=await c.match(r);if(h)return h;const x=await fetch(r);if(x.ok||x.type==='opaque')c.put(r,x.clone());return x})())});
+ if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)||(u.origin===location.origin&&/\.(png|webmanifest|mp3)$/.test(u.pathname)))e.respondWith((async()=>{const c=await caches.open(C),h=await c.match(r);if(h)return h;const x=await fetch(r);if(x.ok||x.type==='opaque')c.put(r,x.clone());return x})())});
