@@ -59,7 +59,7 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
   if(C_.k==='skim'&&!sd)for(let k=-6;k<7;k++)for(const s of[-1,1])jm(meshes.buoy,C_.x+s*20,Math.sin(F.t*1.6+k)*.15,C_.z+k*32,0)}
  if(C_&&C_.k==='balloon'&&!C_.ok)jm(meshes.gbal,C_.x,C_.y+Math.sin(F.t*.8)*1.5,C_.z,F.t*.15);
  const T_=F.task;if(T_&&(T_.k==='drop'||T_.k==='qdrop')){if(T_.w&&!C_)jm(meshes.dboat,T_.x,T_.y,T_.z,.6);if(T_.p){const m=basis([1,0,0],[0,1,0],[0,0,-1],[T_.p.x,T_.p.y,T_.p.z],3.4);put(P,meshes.cooler,mul(m,rotX(F.t*5,0,0,0)))}}
- drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);if(F.done!==2){planeM();if(sd||!inCk())drawPlane(P)}if(mode==='walk'||mode==='talk')drawPeople(P)}
+ drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);drawLive(P,sd);if(F.done!==2){planeM();if(sd||!inCk())drawPlane(P)}if(mode==='walk'||mode==='talk')drawPeople(P)}
 /* wings bend a little in rough air, the gear squats when you land, and clouds bump you on the way through */
 function feelTick(dt){const tg=RM||!F.air?0:cl((F.g-1)*.010,-.02,.035)+(Math.sin(F.t*17)*.5+Math.sin(F.t*11.3)*.5)*Math.min(.02,F.turb*.05+W.gust*.0012);F.flex=(F.flex||0)+(tg-(F.flex||0))*Math.min(1,dt*9);
  if(F.susV||F.sus){const n=Math.min(4,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){F.susV+=(-(F.sus||0)*190-F.susV*15)*h;F.sus=cl((F.sus||0)+F.susV*h,-.03,.20)}if(Math.abs(F.sus)+Math.abs(F.susV)<.004)F.sus=F.susV=0;if(F.air)F.sus*=.8}
@@ -127,6 +127,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  for(let i=Math.floor((-F.z-4200)/300);i<(-F.z+4200)/300;i++)for(const sd of(cov>.9&&ex[1]>W.deck-60?[0,1,2,3,4]:[0,1])){if(hs(i,W.i*9+1+sd*50)>cov*.85+.12)continue;if(F.hu&&Math.hypot((hs(i,3+sd*9)-.5)*5200-F.hu.x,-i*300-F.hu.z)<1000)continue;const x=(hs(i,3+sd*9)-.5)*5200,z=-i*300,y=W.deck+20+hs(i,5+sd)*90,r=55+hs(i,4+sd)*85,dd=Math.hypot(x-F.x,z-F.z),fa=sm(4200,2600,dd)*sm(40,170,Math.hypot(x-ex[0],y-ex[1],z-ex[2]));if(fa<=0)continue;
   for(let k=0;k<7;k++)spr(x+(hs(i,k+11)-.5)*r*3,y+(hs(k,i+7)-.25)*r*.8,z+(hs(i+k,13)-.5)*r*2,r*(.55+hs(k,i)*.5),[...cc,.62*fa],.72)}
  /* cloud hanging on the ridges, and mist where the falls land */
+ F.vp=VP;F.ex=ex;if(mode==='fly'||mode==='pause')liveSprites(spr,glow,ex,amb,night,T);
  if(WL){for(let i=0;i<WL.mist.length;i++){const g=WL.mist[i],d=Math.hypot(g[0]-ex[0],g[2]-ex[2]);if(d>3400)continue;const fa=sm(3400,2500,d)*sm(110,330,d)*(.30+.22*Math.min(1,cov));for(let k=0;k<5;k++)spr(g[0]+(hs(i,k)-.5)*g[3]*3.4+Math.sin(T*.05+i+k)*22,g[1]+(hs(k,i)-.5)*g[3]*.6,g[2]+(hs(i+k,3)-.5)*g[3]*3.2,g[3]*(.7+hs(k,i+4)*.6),[...cc,fa],.42)}
   if(W.tel){const l=lmMesh.find(q=>q.l.id==='veil');if(l){const d=Math.hypot(l.x-ex[0],l.z-ex[2]);if(d<3200){const bz=az(-W.L-640-1925);for(let k=0;k<10;k++){const u=(T*.3+hs(k,2))%1;spr(l.x+(hs(k,1)-.5)*50,height(l.x,bz)+4+u*34,bz+(hs(k,3)-.5)*30*1,16+u*22,[.9*amb,.94*amb,.98*amb,.26*(1-u)*sm(3200,2200,d)])}}}}
   if(W.i===12){const l=lmMesh.find(q=>q.l.id==='horn');if(l){const d=Math.hypot(l.x-ex[0],l.z-ex[2]);if(d<1500){const bx=l.x-225*W.dir;for(let k=0;k<9;k++)spr(bx+(hs(k,1)-.5)*34,Math.max(34,height(bx,l.z))+3+((T*.35+hs(k,2))%1)*26,l.z+14+(hs(k,3)-.5)*34,12+((T*.35+hs(k,2))%1)*16,[.9*amb,.94*amb,.98*amb,.30*(1-((T*.35+hs(k,2))%1))*sm(1500,900,d)])}}}}
@@ -188,6 +189,7 @@ function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,
  else if(F.stall)tip='STALL! Nose down, full power';
  else if(F.ice>.35)tip='Ice! Climb or drop out of the cloud';
  else if(F.turb>.25)tip='Rough air. Turn out of the dark cloud';
+ else if(F.phase==='cruise'&&!F.air)tip=F.V>2&&F.rpm<.25?'Hold BRAKE':F.V<=2?'Full power when you are ready':F.V>p.vs*1.12?(inv?'Pull down to lift off':'Push up to lift off'):'';
  else if(F.phase==='cruise'){if(F.flap&&agl>40&&!qk)tip='Flaps up',hot=1;else if(T0&&T0.k==='stop'&&taskTip(T0))tip=taskTip(T0);else if(dT>0&&F.y>300&&F.y>dT*.30&&!nextStop())tip='Start down. Power off and dive';else if(T0)tip=taskTip(T0);}
  else if(F.phase==='approach'&&F.air){const d=dT,hi=F.y-glide(F.z);tip=F.y<RW.y+gearH()+5&&d<120&&Math.abs(F.ps)>.13&&!W.float?'Straighten the nose':F.y<RW.y+12&&d<160?'Power off. Gently pull up':d<-RW.len?'Missed it. Climb and come back around':F.V>p.vs*(d<(qk?750:1200)?1.65:3)?'Too fast. Power back':F.flap<2&&d<(qk?800:1500)?(hot=1,F.flap?'Flaps to FULL':'Flaps to HALF'):hi>45?'A bit high':hi<-32?'Too low, add power':Math.abs(F.x-lx)>(d<700?13:30)&&d<1400?(F.x>lx?'Come left':'Come right')+(W.cwk>=8&&(F.x-lx)*W.cw>0?'. Point the nose into the wind':''):''}
  else if(F.phase==='approach')tip=F.V>2?(F.icy?'Ice! Brake early, steer gently':'Hold BRAKE'):'';
@@ -230,4 +232,4 @@ const LOOK={me:{shirt:[.50,.84,.86],pants:[.80,.72,.56],cap:[.97,.96,.93],shades
 function bake(b){const o=[...b.body,...b.wing[0],...b.wing[1]],mv=(a,y,z)=>{for(let i=0;i<a.length;i+=10)o.push(a[i],a[i+1]+y,a[i+2]+z,a[i+3],a[i+4],a[i+5],a[i+6],a[i+7],a[i+8],a[i+9])};mv(b.flap,...b.hinge);b.ail.forEach(a=>mv(a,...b.hinge));mv(b.elev,...b.eh);mv(b.rud,...b.rh);for(const p of b.props)mv(b.prop,p[1],p[2]);return o}
 function loadWorld(job){setWorld(job);W.float=seaplane();clearWorld();const p=PLANES[SAVE.sel],b=buildPlane(p,paintOf(p),0,SAVE.upg);
  for(const k of['body','flap','elev','rud','prop'])free(meshes[k]);if(meshes.ail)meshes.ail.forEach(free);if(meshes.pw)meshes.pw.forEach(free);meshes.pw=b.wing.map(mesh);meshes.wy=b.wy;for(const k of['body','flap','elev','rud','prop'])meshes[k]=mesh(b[k]);meshes.ail=b.ail.map(mesh);Object.assign(meshes,{props:b.props,gear:b.gear,hinge:b.hinge,eh:b.eh,rh:b.rh,R:b.R});
- F=newFlight(job,SAVE.sel);loadCockpit(p,paintOf(p));LK.y=LK.p=0;look=null;placeFishues();loadWild();placeStops();F.y=surface(F.x,F.z).y+gearH();loadFixed();cam=null;flash=0;radioT=0;parts=[];fish=[];birds=[];closeAsk();Object.assign(In,{x:0,y:0,thr:0,flap:0,brake:0});stream(F.x,F.z,999)}
+ F=newFlight(job,SAVE.sel);loadCockpit(p,paintOf(p));LK.y=LK.p=0;look=null;placeFishues();loadWild();placeStops();placeLive();F.y=surface(F.x,F.z).y+gearH();loadFixed();cam=null;flash=0;radioT=0;parts=[];fish=[];birds=[];closeAsk();Object.assign(In,{x:0,y:0,thr:0,flap:0,brake:0});stream(F.x,F.z,999)}

@@ -11,7 +11,7 @@ function newFlight(job,plane){const p=PLANES[plane],w=W.float,ps=w?-.9:-1.5708;
  Object.assign(q,axes(ps,0,0));q.d=q.f.slice();return q}
 const syncAng=()=>{F.ps=Math.atan2(F.f[0],-F.f[2]);F.th=Math.asin(cl(F.f[1],-1,1));const r0=[Math.cos(F.ps),0,Math.sin(F.ps)],u0=crs(r0,F.f);F.ph=Math.atan2(-dot(F.r,u0),dot(F.r,r0))};
 function makeStorms(){if(W.job.quick)return[];const a=[],n=Math.round(W.X.st*cl(W.L/9000,1,1.9)),sd=W.i*7+(W.job.seed||0);for(let i=0;i<n;i++){const f=.2+.6*(i+.5)/n;a.push({x:i%3===2?(hs(i,sd)-.5)*160:(i%2?1:-1)*(170+hs(i,sd+5)*330),z:-W.L*f+(hs(i,sd+3)-.5)*200,base:360+hs(i,sd)*140,top:1500+hs(i,sd+9)*1000,r:150+hs(sd,i+2)*95,v:hs(i,sd+7)})}return a}
-function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(h<seaAt(x,z))return{y:0,k:'water'};return{y:h,k:'ground'}}
+function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(h<seaAt(x,z))return{y:0,k:'water'};{const q=padAt(x,z,4);if(q)return{y:h,k:'grass'}}return{y:h,k:'ground'}}
 /* winds aloft: the weather desk can hand you a table, otherwise it just gets stronger up high */
 const ALO=[914,1829,2743];
 function tailAt(y){const a=F&&F.al;if(!a)return 22*sm(800,2600,y);const w=a.w;if(y<ALO[0])return w[0]*sm(250,ALO[0],y);if(y<ALO[1])return mix(w[0],w[1],sm(ALO[0]+250,ALO[1]-250,y));return mix(w[1],w[2],sm(ALO[1]+250,ALO[2]-250,y))}
@@ -74,7 +74,8 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   if(Math.abs(I.x)>.45)F.rollA+=F.wp*dt;else F.rollA*=1-Math.min(1,dt*2.5);if(I.y>.4)F.loopA+=F.wq*dt;else F.loopA*=1-Math.min(1,dt*3);
   if(Math.abs(F.rollA)>6.1){F.rollA=0;ev('trick','roll')}if(F.loopA>6.0){F.loopA=0;ev('trick','loop')}
   /* air moving up and down over ridges: rising on the windy side, sinking behind them */
-  let av=0;const bi=biomeAt(F.z);if((bi[0]==='mtn'||bi[1]==='mtn'||bi[1]==='foothill')&&agl<900){const sl=(height(F.x+70,F.z)-height(F.x-70,F.z))/140;av=cl(w[0]*sl*2.1,-15,10)*(1-sm(200,900,agl));F.turb=Math.max(F.turb,(W.snow?.34:.2)*(1-sm(120,520,agl))*sm(3,9,Math.abs(w[0]))*sm(60,140,agl));if(av<-6)ev('sinkair')}
+  let av=0;const bi=biomeAt(F.z);const gn=bi[0]==='mtn'||bi[1]==='mtn'||bi[1]==='foothill'?1:ALP[bi[0]]||ALP[bi[1]]?.5:0;if(gn&&agl<900){const sl=(height(F.x+70,F.z)-height(F.x-70,F.z))/140;av=gn*cl(w[0]*sl*2.1,-15,10)*(1-sm(200,900,agl));F.turb=Math.max(F.turb,gn*(W.snow?.34:.2)*(1-sm(120,520,agl))*sm(3,9,Math.abs(w[0]))*sm(60,140,agl));if(av<-6)ev('sinkair')}
+  av+=thermal();
   /* the cliff edge: wind spills over the lip and takes the air down with it */
   if(W.to==='tel'){const q=F.z-W.ap[1].z;if(q>50&&q<560&&F.y<170){av-=2.6*sm(50,150,q)*sm(560,380,q);if(q<430)ev('lip')}}
   F.airv+=(av-F.airv)*Math.min(1,dt*1.6);
@@ -91,6 +92,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   const H=F.hu;if(H){const dx=F.x-H.x,dz=F.z-H.z,d=Math.hypot(dx,dz)||1,k=sm(2500,1700,d)*sm(760,1050,d);if(k>0){t=Math.max(t,k*.95);rainy=Math.max(rainy,k);F.x+=dz/d*24*k*dt;F.z-=dx/d*24*k*dt;if(k>.8&&Math.random()<dt*.07)bolt();if(F.done)return;ev('wall')}if(d<700&&!F.eye){F.eye=1;ev('eye')}}
   const inDeck=W.cov>.6&&Math.abs(F.y-W.deck)<110;if(W.snow&&inDeck){F.ice=Math.min(1,F.ice+dt*.07);if(F.ice>.35)ev('ice')}else F.ice=Math.max(0,F.ice-dt*.05);
   if(W.cov>.45&&!F.over&&F.y>W.deck+160){F.over=true;ev('ontop')}}
+ {const q=liveStep(dt,F.air);rainy=Math.max(rainy,q[0]);t=Math.max(t,q[1])}bushTick();
  F.wet=rainy;F.turb+=(t*.75-F.turb)*Math.min(1,dt*(t*.75>F.turb?3:1.2));if(t>.42)ev('storm');
  if(F.phase!=='taxi'&&!F.free){const cold=1-.6*sm(300,2600,F.y);F.fresh=Math.max(0,F.fresh-dt*(.13*cold*cl(9000/W.L,.45,1)+Math.min(.6,F.turb)*.95)/(p.hold*(1+.22*upg('ice'))))}
  for(const m of lmMesh)if(F.air&&F.y<1300&&!F.stamps.includes(m.l.id)&&Math.hypot(F.x-m.x,F.z-m.z)<430){F.stamps.push(m.l.id);ev('stamp',m.l)}
@@ -126,8 +128,8 @@ function bot(alt=260){const I={x:0,y:0,thr:1,flap:0,brake:0},dest=W.ap[1],lane=W
  const fin=()=>{if(F.air){if(tb!=null)I.x=cl((tb-F.ph)*.9+Math.sin(F.ph)*.62,-.6,.6);if(tt!=null)I.y=cl((tt-F.th)*1.8+Math.sin(F.th)*Math.cos(F.th)*(F.flapA>1?2.2:.8),-.8,.8)}return I};
  if(F.phase==='taxi'||F.phase==='roll'){if(!F.air){if(Math.abs(F.x-lane)>5&&F.V<14){aim(lane,F.z-14);I.thr=F.V<5?.35:0}else{aim(lane,F.z-90,3);I.thr=(Math.abs(I.x)<.4||F.V>14)?1:.25}I.flap=1;if(F.V>F.p.vs*1.15)I.y=.7}else{aim(lane,F.z-500);tt=.2;I.flap=F.y>25?0:1}return fin()}
  const thr=dest.z-90,dist=F.z-thr,hold=(y,g=170)=>tt=cl((y-F.y)/g-F.vsi*.008,-.4,.42);
- {const T=nextStop();if(T&&!(F.tw&&Math.abs(F.z-F.tw.z)<1500)&&F.phase==='cruise'&&F.air&&F.z>T.z-20&&F.z<T.z+2600){{const q=Math.max(0,F.z-T.z)/Math.max(F.V,20);aim(T.x-(F.drift||0)*q*1.05,T.z-(q<8?60:0),3)}let a=0;const D=stopD(T);for(let d=0;d<1100;d+=70)a=Math.max(a,height(F.x+Math.sin(F.ps)*d,F.z-Math.cos(F.ps)*d)-d*.12);hold(Math.max(T.y+80,a+(D<700?50:90)),120);if(F.task===T){const s=splashAt(T.y);if(Math.abs(s[1]-T.z)<8&&Math.abs(s[0]-T.x)<60)useBtn()}I.thr=F.V>F.p.vmax*.8?.4:1;return fin()}}
- if(F.phase==='cruise'&&dist>(F.job.quick?760:Math.min(2300,F.apD-100))){let tx=0;for(const s of F.storms){const dz=F.z-s.z;if(dz>-s.r&&dz<1100&&Math.abs(F.x-s.x)<s.r*1.6)tx=s.x+(F.x>=s.x?1:-1)*s.r*1.75}if(F.tw&&Math.abs(F.z-F.tw.z)<1500)tx=F.tw.x>0?-600:600;aim(tx,F.z-500);let ah=0;for(let d=0;d<1500;d+=150)ah=Math.max(ah,height(F.x+Math.sin(F.ps)*d,F.z-Math.cos(F.ps)*d));hold(Math.max(Math.min(alt,150+Math.max(0,dist-1200)*.16),ah+130));return fin()}
+ {const T=nextStop();if(T&&!(F.tw&&Math.abs(F.z-F.tw.z)<1500)&&F.phase==='cruise'&&F.air&&F.z>T.z-20&&F.z<T.z+2600){{const q=Math.max(0,F.z-T.z)/Math.max(F.V,20);aim(T.x-(F.drift||0)*q*1.05,T.z-(q<8?60:0),3)}let a=0;const D=stopD(T);for(let d=0;d<1100*Math.max(1,F.V/58);d+=70)a=Math.max(a,height(F.x+Math.sin(F.ps)*d,F.z-Math.cos(F.ps)*d)-d*.12);hold(Math.max(T.y+80,a+(D<700?50:90)),120);if(F.task===T){const s=splashAt(T.y);if(Math.abs(s[1]-T.z)<8&&Math.abs(s[0]-T.x)<60)useBtn()}I.thr=F.V>F.p.vmax*.8?.4:1;return fin()}}
+ if(F.phase==='cruise'&&dist>(F.job.quick?760:Math.min(2300,F.apD-100))){let tx=0;for(const s of F.storms){const dz=F.z-s.z;if(dz>-s.r&&dz<1100&&Math.abs(F.x-s.x)<s.r*1.6)tx=s.x+(F.x>=s.x?1:-1)*s.r*1.75}if(F.tw&&Math.abs(F.z-F.tw.z)<1500)tx=F.tw.x>0?-600:600;aim(tx,F.z-500);let ah=0;for(let d=0;d<1500*Math.max(1,F.V/58);d+=150)ah=Math.max(ah,height(F.x+Math.sin(F.ps)*d,F.z-Math.cos(F.ps)*d));hold(Math.max(Math.min(alt,150+Math.max(0,dist-1200)*.16),ah+130));return fin()}
  const w=windAt(F.t,F.y);
  if(F.air){const lk=Math.max(160,Math.min(400,dist));if(F.y-RW.y-gearH()<2.2&&dist<90)aim(F.x,F.z-100,2.5);else aim(F.x-(F.x)*lk/220-(F.drift||0)/Math.max(F.V,12)*lk*1.05,F.z-lk,3.2);let want=(glide(F.z)-F.y)*.35-(dist>0?F.V*GS():1.6);if(dist<=0&&F.y>RW.y+gearH()+6)want=-2.6;
   tt=cl((want-F.vsi)*.035+F.th,-.3,.3);if(F.y-RW.y-gearH()<5&&dist<80)tt=cl((-1.2-F.vsi)*.05+F.th,-.06,.2);

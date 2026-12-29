@@ -60,7 +60,7 @@ function highway(M,x0,z0,size){if(!W.seg.some(s=>s[1]==='keys'))return;const seg
   for(const s of[-1,1]){M.quad([xa+s*w,ya+1,z],[xb+s*w,yb+1,z+seg],[xb+s*w,yb-1.2,z+seg],[xa+s*w,ya-1.2,z],[.78,.78,.74])}
   M.quad([xa-.2,ya+.06,z+6],[xb-.2,yb+.06,z+seg-14],[xb+.2,yb+.06,z+seg-14],[xa+.2,ya+.06,z+6],[1,.82,.2]);
   if(ya>5.5)for(const s of[-1,1])M.box(xa+s*3.6,-6,z,1.6,ya+5,2.4,[.7,.7,.66]);
-  if(size<500){const r=hs(z|0,7);if(r<.55){const s=r<.28?-1:1,c=pick3(r*31,[[.85,.2,.16],[.95,.95,.95],[.15,.4,.7],[.95,.75,.2],[.2,.22,.25]]);M.box(xa+s*3,ya+.3,z+8,2,1,4.6,c);M.box(xa+s*3,ya+1.3,z+8.2,1.7,.7,2.4,[.12,.18,.24],13);M.box(xa+s*3,ya+.6,z+8+s*2.35,1.7,.35,.1,s>0?[1,.95,.8]:[1,.15,.1],12)}}}}
+  if(0){const r=hs(z|0,7);if(r<.55){const s=r<.28?-1:1,c=pick3(r*31,[[.85,.2,.16],[.95,.95,.95],[.15,.4,.7],[.95,.75,.2],[.2,.22,.25]]);M.box(xa+s*3,ya+.3,z+8,2,1,4.6,c);M.box(xa+s*3,ya+1.3,z+8.2,1.7,.7,2.4,[.12,.18,.24],13);M.box(xa+s*3,ya+.6,z+8+s*2.35,1.7,.35,.1,s>0?[1,.95,.8]:[1,.15,.1],12)}}}}
 
 /* step 20/40/80 for near tiles, size 1600 for the far view */
 /* what kind of water: [tropical, exposed]. bay side of the Keys, marinas and rivers stay calm */
@@ -81,7 +81,7 @@ function buildChunk(cx,cz,step,size=CH){
  if(!near){/* far skyline */if(size===1600&&biomeHere(x0+800,z0+800)==='city')for(let q=0;q<40;q++){const x=x0+hs(cx*7+q,cz)*size,z=z0+hs(cx,cz*9+q)*size;if(inCorridor(x,z)||height(x,z)<1)continue;const g=hs(q,cx+cz*3);tower(M,x,2,z,34,14+g*g*g*110,pick3(g*13,[[.95,.78,.72],[.72,.84,.9],[.95,.93,.86],[.66,.72,.78]]))}
   return{m:M.o,w:Wt.o,obs}}
  const alpB=ALP[biomeHere(x0+size/2,z0+size/2)]&&biomeHere(x0+size/2,z0+size/2)!=='foothill',cnt=alpB?(step<=20?290:step<=40?170:80):step<=20?74:step<=40?46:20;
- for(let q=0;q<cnt;q++){const r=hs(cx*131+q,cz*71+q*7),x=x0+hs(cx*17+q,cz+q*31)*CH,z=z0+hs(cx+q*53,cz*29+q)*CH;if(nearAp(x,z)||W.stops&&W.stops.some(T=>Math.abs(T.x-x)<46&&Math.abs(T.z-z)<46))continue;const h=height(x,z),b=biomeHere(x,z),k=.8+r*.9;
+ for(let q=0;q<cnt;q++){const r=hs(cx*131+q,cz*71+q*7),x=x0+hs(cx*17+q,cz+q*31)*CH,z=z0+hs(cx+q*53,cz*29+q)*CH;if(nearAp(x,z)||padAt(x,z,16)||W.stops&&W.stops.some(T=>Math.abs(T.x-x)<46&&Math.abs(T.z-z)<46))continue;const h=height(x,z),b=biomeHere(x,z),k=.8+r*.9;
   if((b==='keys')&&Math.abs(ax(x)-chain(az(z)))<13)continue;
   if(h<seaAt(x,z)-.3){if((b==='keys'||b==='coast'||b==='sea')&&q<3&&r<.5&&h<-1.5)boat(M,x,z,r*12,pick3(r,[[.1,.3,.6],[.75,.12,.1],[.1,.5,.45],[.95,.95,.95]]));if(b==='glades'&&r<.4&&h>-2)shrub(M,x,-.4,z,k,[.3,.46,.2]);continue}
   if(b==='keys'||b==='sea'){if(r<.5)palm(M,x,h-.4,z,.8+r);else if(r<.8){shrub(M,x,h-.3,z,1.5,[.18,.42,.22]);shrub(M,x+3,h-.4,z+2,1.1,[.24,.5,.25])}else if(h>1.8){const c=pick3(r*7,[[1,.66,.62],[.6,.86,.84],[1,.88,.6],[.98,.97,.93]]);house(M,x,h,z,10,8,4.4,c,[.90,.92,.94],r*9);if(r>.92)M.box(x+9,h+.05,z,5,.12,8,[.15,.75,.85],13)}}
