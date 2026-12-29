@@ -1200,17 +1200,21 @@ const hush=(o,tc=.35)=>{if(!o||!o.on)return;o.on=0;const t=snd.c.currentTime;o.g
 const SONG={cur:null,at:{},end:{},gap:0};
 const isWater=()=>[0,1,2,6,7,8,9].includes(W.i);
 /* a low sun over a real layer of cloud: worth climbing for */
-const sunLow=()=>{const p=cl(-F.z/W.L,0,1),t=mix(W.t0,W.t1,p);return t>2.72&&t<4.45||t>.72&&t<1.7},topSide=()=>W.cov>.6&&!W.X.hurr&&sunLow();
+const sunLow=()=>{const p=cl(-F.z/W.L,0,1),t=mix(W.t0,W.t1,p);return t>2.72&&t<4.45||t>.72&&t<1.7},topSide=()=>W.cov>.6&&!W.X.hurr&&sunLow(),
+ /* any cloud layer you climb out on top of gets the song, once a flight. sea fog is on the ground, so that one waits for the sunset */
+ overIt=()=>!W.X.hurr&&(W.wxk!=='marine'||sunLow());
 function songTick(on,th,st){const c=snd.c,t=c.currentTime,S=SONG;if(S.f!==F){S.f=F;S.at={};S.end={};S.gap=0;F.sg=null}/* after a takeoff song, a while of nothing but airplane */if(th)S.gap=t+45;
+ const up=on&&music&&overIt()&&!S.end.above&&F.air&&F.phase==='cruise'&&F.la!=null&&F.t-F.la>18&&F.y>W.deck+(S.cur&&S.cur.k==='above'?-40:110);
+ if(up&&th&&AB.above){hush(snd.th,1.6);th=false}
  let w=null,v=0;if(on&&music&&!th&&!F.job.quick&&F.done!==2&&(F.air||F.V<4&&F.phase==='cruise')&&F.la!=null&&F.t-F.la>7){
-  const up=topSide()&&F.y>W.deck+(S.cur&&S.cur.k==='above'?-40:110);if(up&&!S.end.above){w='above';v=.62}
+  if(up){w='above';v=.62}
   else if(isWater()&&!(mtnNow()&&AL.mountain)){if(!F.sg){F.sg='water'+(1+(LS.get('sg',0)&1));LS.set('sg',LS.get('sg',0)+1)}if(S.end[F.sg]&&t>S.gap){const o=F.sg==='water1'?'water2':'water1';if(!S.end[o])F.sg=o}if(!S.end[F.sg]&&t>S.gap){w=F.sg;v=.50}}
   if(F.phase==='approach')v*=.6;v*=(radioT>0?.75:1)*(1-Math.min(.6,st*1.2))}
  /* have the next one ready before it is needed, and let go of what is not */
- if(on&&F.air&&music){if(topSide()&&F.y>W.deck*.45&&!S.end.above)auLoad('above');if(F.sg&&!S.end[F.sg])auLoad(F.sg)}
+ if(on&&F.air&&music){if(overIt()&&F.y>W.deck*.45&&!S.end.above)auLoad('above');if(F.sg&&!S.end[F.sg])auLoad(F.sg)}
  if(!on)for(const k of['water1','water2','above'])if(AB[k]&&!(S.cur&&S.cur.k===k)){AB[k]=null;AF[k]=0}
  const q=S.cur;if(q&&q.k!==w){S.at[q.k]=q.off+t-q.t0;hush(q,F.done||!on?.5:1.5);S.cur=null}
- if(w&&!S.cur){if(!AB[w])auLoad(w);else{const s=c.createBufferSource(),g=c.createGain(),off=S.at[w]||0;s.buffer=AB[w];g.gain.value=0;s.connect(g);g.connect(snd.m);const o={k:w,s,g,on:1,off,t0:t,f:F};s.onended=()=>{if(o.on){o.on=0;if(S.f===o.f){S.end[w]=1;S.gap=snd.c.currentTime+18}if(S.cur===o)S.cur=null;if(AB[w]){AB[w]=null;AF[w]=0}}};s.start(0,Math.min(off,AB[w].duration-1));S.cur=o}}
+ if(w&&!S.cur){if(!AB[w])auLoad(w);else{const s=c.createBufferSource(),g=c.createGain(),off=S.at[w]||0;s.buffer=AB[w];g.gain.value=0;s.connect(g);g.connect(snd.m);const o={k:w,s,g,on:1,off,t0:t,f:F};s.onended=()=>{if(o.on){o.on=0;if(S.f===o.f){S.end[w]=1;S.gap=snd.c.currentTime+45}if(S.cur===o)S.cur=null;if(AB[w]){AB[w]=null;AF[w]=0}}};s.start(0,Math.min(off,AB[w].duration-1));S.cur=o}}
  if(S.cur)S.cur.g.gain.setTargetAtTime(v,t,S.cur.k==='above'?2.2:1.6)}
 const mtnNow=()=>AL.mountain&&snd.c.currentTime-AL.mountain.q<.2;
 const CAB={cub:1.06,c172:1,bvr:.80,goose:.85,porter:1.2,extra:1.28,stear:.72};
@@ -1301,7 +1305,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.29.1813',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.29.1843',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
