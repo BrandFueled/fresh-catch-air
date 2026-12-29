@@ -5,7 +5,7 @@ const store=()=>{LS.set('save',SAVE);Cloud.touch()};if(!Array.isArray(SAVE.boxes
 const RANKS=[[0,'Bait Runner'],[400,'Deckhand'],[1200,'First Mate'],[2800,'Captain'],[5500,'Commodore'],[10000,'Legend of the Keys']];
 const rankOf=xp=>{let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][0])i++;return i};
 const In={x:0,y:0,thr:0,flap:0,brake:0},K={};
-let mode='menu',last=0,acc=0,cam=null,parts=[],fish=[],flash=0,view=0,meshes={},stick=null,radioT=0,inv=LS.get('inv',false),rings=false,Q=1,ft=16,slow=0,qTry=null,B=null,frameN=0;
+let mode='menu',last=0,acc=0,cam=null,parts=[],fish=[],flash=0,view=LS.get('view',0),meshes={},stick=null,radioT=0,inv=LS.get('inv',false),rings=false,Q=1,ft=16,slow=0,qTry=null,B=null,frameN=0;
 
 function radio(text,who){$('#radio b').textContent=who||(F&&F.phase==='approach'?PL[W.to].n+' tower':PL[W.from].n+' tower');$('#radio span').textContent=text;if(ASK)return;$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075);squelch(text.length)}
 function msg(t,s){const e=$('#msg');e.innerHTML=t+(s?`<small>${s}</small>`:'');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
@@ -16,11 +16,12 @@ function ev(n,d){
  if(n==='lift'){}
  else if(n==='approach'){F.task=null;F.skm=false;if(!F.job.quick)radio(draw1('ap'+W.to,ATC.approach[W.to]))}
  else if(n==='ontop'){}
+ else if(n==='cruise'){if(!LS.get('looked',0))F.cap={t:'Drag a second finger to look around',u:F.t+7};else if(!LS.get('ckd',0))F.cap={t:'Tap the camera for the cockpit',u:F.t+7}}
  else if(n==='storm')once('storm',()=>radio(line('storm')),20);
  else if(n==='tornado')F.twisted=1,once('torn',()=>{msg('TORNADO','Turn away');radio(line('tornado'))},25);
  else if(n==='ice')once('ice',()=>radio(line('ice')),30);
  else if(n==='trick'){F.stunts++;const p=d==='loop'?120:70;msg(d==='loop'?'LOOP!':'BARREL ROLL!','');if(!F.free&&F.stuntPay<560){F.stuntPay+=p;cash(p,'Showing off')}}
- else if(n==='spin'){msg('SPIN!','Push down and stop turning');radio(line('spin'))}
+ else if(n==='spin'){msg('SPIN!','Nose down and stop turning');radio(line('spin'))}
  else if(n==='recover'){msg('Saved it');}
  else if(n==='eye'){msg('The eye','Dead calm. Enjoy it');cash(1500,'Hurricane hunter')}
  else if(n==='twist'){}
@@ -57,11 +58,12 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
   if(C_.k==='skim'&&!sd)for(let k=-6;k<7;k++)for(const s of[-1,1])jm(meshes.buoy,C_.x+s*20,Math.sin(F.t*1.6+k)*.15,C_.z+k*32,0)}
  if(C_&&C_.k==='balloon'&&!C_.ok)jm(meshes.gbal,C_.x,C_.y+Math.sin(F.t*.8)*1.5,C_.z,F.t*.15);
  const T_=F.task;if(T_&&(T_.k==='drop'||T_.k==='qdrop')){if(T_.w&&!C_)jm(meshes.dboat,T_.x,T_.y,T_.z,.6);if(T_.p){const m=basis([1,0,0],[0,1,0],[0,0,-1],[T_.p.x,T_.p.y,T_.p.z],3.4);put(P,meshes.cooler,mul(m,rotX(F.t*5,0,0,0)))}}
- if(F.done!==2)drawPlane(P);if(mode==='walk'||mode==='talk')drawPeople(P)}
-function drawPlane(P){const A=F.air?{f:F.f,r:F.r,u:F.u}:axes(F.ps,F.th+(F.air||F.p.id!=='cub'?0:.13*(1-sm(8,20,F.V))),F.ph),m=basis(A.r,A.u,A.f,[F.x,F.y-(F.p.id==='cub'&&!F.air?.12*(1-sm(8,20,F.V)):0),F.z]),d=meshes;F.PM=m;put(P,d.body,m);
+ drawFishues(P,sd);if(F.done!==2){planeM();if(sd||!inCk())drawPlane(P)}if(mode==='walk'||mode==='talk')drawPeople(P)}
+function planeM(){const A=F.air?{f:F.f,r:F.r,u:F.u}:axes(F.ps,F.th+(F.air||F.p.id!=='cub'?0:.13*(1-sm(8,20,F.V))),F.ph),m=basis(A.r,A.u,A.f,[F.x,F.y-(F.p.id==='cub'&&!F.air?.12*(1-sm(8,20,F.V)):0),F.z]),d=meshes;F.PM=m;F.spin=(F.spin||0)+(F.rpm>.02||F.V>3?.25+F.rpm*.9:0)}
+function drawPlane(P){const m=F.PM,d=meshes;put(P,d.body,m);
  put(P,d.flap,mul(m,rotX(F.flapA*.34,0,d.hinge[0],d.hinge[1])));const a=F.inp.x*.38;put(P,d.ail[0],mul(m,rotX(-a,0,d.hinge[0],d.hinge[1])));put(P,d.ail[1],mul(m,rotX(a,0,d.hinge[0],d.hinge[1])));
  put(P,d.elev,mul(m,rotX(-F.inp.y*.35,0,d.eh[0],d.eh[1])));put(P,d.rud,mul(m,rotY(-F.inp.x*.3,0,d.rh[0],d.rh[1])));
- F.spin=(F.spin||0)+(F.rpm>.02||F.V>3?.25+F.rpm*.9:0);for(const p of d.props)put(P,d.prop,mul(m,rotZ(F.spin,p[0],p[1],p[2])));if(F.tag)put(P,meshes.gtag,mul(m,rotX(.25+Math.sin(performance.now()/160)*.2,0,SPEC[F.p.id].ty+.2,SPEC[F.p.id].tail+.8)))}
+ for(const p of d.props)put(P,d.prop,mul(m,rotZ(F.spin,p[0],p[1],p[2])));if(F.tag)put(P,meshes.gtag,mul(m,rotX(.25+Math.sin(performance.now()/160)*.2,0,SPEC[F.p.id].ty+.2,SPEC[F.p.id].tail+.8)))}
 function person(P,h,x,y,z,yaw,o={}){const A=axes(yaw,o.lean||0,o.sway||0),bob=Math.abs(Math.cos(o.ph||0))*(o.amp||0)*.04,m=basis(A.r,A.u,A.f,[x,y+bob,z]),s=Math.sin(o.ph||0)*(o.amp||0),c=Math.cos(o.ph||0)*(o.amp||0);put(P,h.body,m);
  const leg=(q,s,c)=>{const t=mul(m,rotX(s*.62+(o.sit?1.35:0),q*.115,.84,0));put(P,h.leg,t);put(P,h.shin,mul(t,rotX(-Math.max(0,.12*(o.amp||0)-c*.85)-(o.sit?1.35:0),0,-.41,0)))};leg(-1,s,c);leg(1,-s,-c);
  const arm=(q,a,b,out)=>{const w=q*.292*(h.wide||1),t=mul(mul(m,rotX(a,w,1.44,0)),rotZ(q*(out||.07),0,0,0));put(P,h.arm,t);put(P,h.fore,mul(t,rotX(b,0,-.285,0)))};
@@ -74,17 +76,18 @@ function drawPeople(P){const[bx,bz]=barZ(),t=performance.now()/1000,y=RW.y,tk=mo
  person(P,meshes.me,B.x,B.y,B.z,B.yaw,{ph:B.ph,amp:B.v,carry:B.stage>=2})}
 let SKY_=null;
 function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const asp=w/h;
- const menu=mode==='menu'||mode==='end',T=performance.now()/1000,walk=mode==='walk'||mode==='talk';let ex,at,upv=[0,1,0];
+ const menu=mode==='menu'||mode==='end',T=performance.now()/1000,walk=mode==='walk'||mode==='talk';let ex,at,upv=[0,1,0];const CK=inCk();
  if(menu){const a=T*.10+.5,r=asp<1?20:17;ex=[F.x+Math.sin(a)*r,F.y+2.6,F.z+Math.cos(a)*r];at=asp<1?[F.x,F.y-(mode==='end'?.5:5.2),F.z]:[F.x,F.y,F.z]}
  else if(walk){const tk=mode==='talk',f=[Math.sin(B.cam),-Math.cos(B.cam)];let tx=B.x-f[0]*6.2,tz=B.z-f[1]*6.2,ty=B.y+3.1,lk=[B.x+f[0]*3,B.y+1.5,B.z+f[1]*3];if(tk){const d=nrm([B.bob[0]-B.x,0,B.bob[1]-B.z]);tx=B.bob[0]-d[0]*2.75-d[2]*.9;tz=B.bob[1]-d[2]*2.75+d[0]*.9;ty=RW.y+1.9;lk=[B.bob[0],RW.y+(asp<1?.72:1.4),B.bob[1]]}
   if(!cam){cam=[tx,ty,tz];cam.l=lk}const k=1-Math.exp(-dt*6);for(let i=0;i<3;i++){cam[i]+=([tx,ty,tz][i]-cam[i])*k;cam.l[i]+=(lk[i]-cam.l[i])*k}ex=[cam[0],Math.max(cam[1],RW.y+.8),cam[2]];at=cam.l}
- else{const big=F.p.id==='goose'?1.3:1,back=[17.5,34,10][view]*big,upk=[4.5,10,2.5][view]*big,lv=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(!F.cf||!cam){F.cf=F.air?F.f.slice():lv;F.cu=[0,1,0];cam=[0,0,0]}
+ else{const big=F.p.id==='goose'?1.3:1,back=[17.5,34,17.5][view]*big,upk=[4.5,10,4.5][view]*big,lv=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(!F.cf||!cam){F.cf=F.air?F.f.slice():lv;F.cu=[0,1,0];cam=[0,0,0]}
   const st=F.air?Math.max(sm(.60,.92,Math.abs(F.f[1])),sm(.30,-.15,F.u[1])):0,tf=F.air?nrm(mix3(F.f,F.d,.5)):lv,tu=nrm(mix3([0,1,0],F.u,Math.max(st,.20)));if(F.done!==2){F.cf=nrm(mix3(F.cf,tf,1-Math.exp(-dt*4.4)));F.cu=nrm(mix3(F.cu,tu,1-Math.exp(-dt*4)));}
-  const cf=F.cf,cu=nrm([0,1,2].map(i=>F.cu[i]-cf[i]*dot(F.cu,cf)));if(F.done!==2)for(let i=0;i<3;i++)cam[i]=[F.x,F.y,F.z][i]-cf[i]*back+cu[i]*upk;
-  const sk=RM?0:Math.min(1.2,F.turb*.9)+(F.shk||0)*.5+(F.done===2?Math.max(0,1-F.endT)*2:0)+(!F.air?F.rpm*.02+F.V*.0022:0),R=()=>(Math.random()-.5)*sk;ex=[cam[0]+R(),Math.max(cam[1],Math.max(0,height(cam[0],cam[2]))+2)+R(),cam[2]+R()];at=[F.x+cf[0]*16+cu[0]*1.2,F.y+cf[1]*16+cu[1]*1.2,F.z+cf[2]*16+cu[2]*1.2];upv=cu}
+  let cf=F.cf,cu=nrm([0,1,2].map(i=>F.cu[i]-cf[i]*dot(F.cu,cf)));lookEase(dt);if(LK.y||LK.p){cf=rot(cf,cu,-LK.y);const r=nrm(crs(cf,cu));cf=nrm(rot(cf,r,-LK.p));cu=nrm(crs(r,cf))}const lk=sm(0,1,Math.abs(LK.y)+Math.abs(LK.p)),ah=mix(16,2,lk);if(F.done!==2)for(let i=0;i<3;i++)cam[i]=[F.x,F.y,F.z][i]-cf[i]*back+cu[i]*upk;
+  const sk=RM?0:Math.min(1.2,F.turb*.9)+(F.shk||0)*.5+(F.done===2?Math.max(0,1-F.endT)*2:0)+(!F.air?F.rpm*.02+F.V*.0022:0),R=()=>(Math.random()-.5)*sk;ex=[cam[0]+R(),Math.max(cam[1],Math.max(0,height(cam[0],cam[2]))+2)+R(),cam[2]+R()];at=[F.x+cf[0]*ah+cu[0]*1.2,F.y+cf[1]*ah+cu[1]*1.2,F.z+cf[2]*ah+cu[2]*1.2];upv=cu;
+  if(CK){planeM();const m=F.PM,E=EYE[F.p.id],o=[0,1,2].map(i=>m[i]*E[0]+m[4+i]*E[1]+m[8+i]*E[2]+m[12+i]),rr=[m[0],m[1],m[2]],uu=[m[4],m[5],m[6]];let f=[-m[8],-m[9],-m[10]];f=rot(f,uu,-LK.y);const r=nrm(crs(f,uu));f=nrm(rot(f,r,-LK.p-.10));ex=o.map(v=>v+R()*.012);at=ex.map((v,i)=>v+f[i]*10);upv=nrm(crs(r,f))}}
  const Fw=nrm([at[0]-ex[0],at[1]-ex[1],at[2]-ex[2]]),R=nrm(crs(Fw,upv)),U=crs(R,Fw);
- const fov=(asp<1?(menu||walk?1.05:1.22):.95)+(F.air?sm(30,90,F.V)*.08:0),tn=Math.tan(fov/2),nr=walk||menu?.3:mix(1.1,4,sm(60,400,F.y)),fr=46000;
- const Pm=new Float32Array([1/(tn*asp),0,0,0,0,1/tn,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]),V=new Float32Array([R[0],U[0],-Fw[0],0,R[1],U[1],-Fw[1],0,R[2],U[2],-Fw[2],0,-dot(R,ex),-dot(U,ex),dot(Fw,ex),1]),VP=mul(Pm,V);
+ const fov=(CK?(asp<1?1.44:1.12):asp<1?(menu||walk?1.05:1.22):.95)+(F.air?sm(30,90,F.V)*.08:0),tn=Math.tan(fov/2),nr=walk||menu?.3:mix(1.1,4,sm(60,400,F.y)),fr=46000;
+ const Pm=new Float32Array([1/(tn*asp),0,0,0,0,1/tn,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]),Pc=CK?new Float32Array([1/(tn*asp),0,0,0,0,1/tn,0,0,0,0,40.05/(.05-40),-1,0,0,2*40*.05/(.05-40),0]):null,V=new Float32Array([R[0],U[0],-Fw[0],0,R[1],U[1],-Fw[1],0,R[2],U[2],-Fw[2],0,-dot(R,ex),-dot(U,ex),dot(Fw,ex),1]),VP=mul(Pm,V);
  /* light: time of day, storms, breaking out on top of the clouds */
  let gloom=0;for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);if(F.y<s.top)gloom=Math.max(gloom,sm(s.r*2.4,s.r*.6,d))}
  const hd=F.hu?Math.hypot(ex[0]-F.hu.x,ex[2]-F.hu.z):1e9,inEye=1-sm(560,980,hd),above=Math.max(inEye,sm(W.deck-40,W.deck+160,ex[1])),prog_=cl(-F.z/W.L,0,1),L=SKY_=skyAt(mix(W.t0,W.t1,menu?0:prog_),above),gk=1-gloom*.5,cov=W.cov,night=L.n;
@@ -128,7 +131,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  /* the airplane: prop blur, spray, trails, night lights */
  if(F.done!==2&&F.PM){const m=F.PM,off=(x,y,z)=>[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
   if(F.rpm>.15)for(const p of meshes.props){const o=off(...p),k=meshes.R*1.02;spr(...o,1,[.55*amb,.56*amb,.58*amb,.13],1,[[m[0]*k,m[1]*k,m[2]*k],[m[4]*k,m[5]*k,m[6]*k]])}
-  const s=SPEC[F.p.id].s,sy=SPEC[F.p.id].y;if(night>.1||gloom>.3){const n_=Math.max(night,gloom);glow(...off(-s,sy,-.8),1.3,[1,.12,.1],.8*n_);glow(...off(s,sy,-.8),1.3,[.1,1,.3],.8*n_);if(T%1.1<.12)glow(...off(0,sy+.3,-.6),4,[1,1,1],.9*n_);if(F.phase!=='cruise'&&!menu&&!walk)glow(...off(0,.2,-5),2.4,[1,.95,.8],.5*n_)}
+  const s=SPEC[F.p.id].s,sy=SPEC[F.p.id].y;if(!CK&&(night>.1||gloom>.3)){const n_=Math.max(night,gloom);glow(...off(-s,sy,-.8),1.3,[1,.12,.1],.8*n_);glow(...off(s,sy,-.8),1.3,[.1,1,.3],.8*n_);if(T%1.1<.12)glow(...off(0,sy+.3,-.6),4,[1,1,1],.9*n_);if(F.phase!=='cruise'&&!menu&&!walk)glow(...off(0,.2,-5),2.4,[1,.95,.8],.5*n_)}
   const sf=surface(F.x,F.z);if(!F.air&&sf.k==='water'&&F.V>2)for(const k of[-1.5,1.5]){const o=off(k,-1.5,-2+Math.random()*4);if(Math.random()<.8)add(o[0],.2,o[2],(Math.random()-.5)*2+m[0]*k*F.V*.12,1+F.V*.10,(Math.random()-.5)*2+m[2]*k*F.V*.12,[.95,.99,1,.55],.35,.8,7,2.2)}
   if(F.air&&F.y<14&&sf.k==='water'&&Math.random()<.5)add(F.x,.3,F.z,(Math.random()-.5)*6,2,(Math.random()-.5)*6,[.95,.99,1,.3],1,.8,3,3);
   if(F.air&&(Math.abs(F.ph)>.6||F.stall||Math.abs(F.g)>2.6))for(const k of[-s,s]){const o=off(k,sy,.3);add(...o,0,0,0,[1,1,1,.26],.12,.8,0,.5)}
@@ -147,9 +150,9 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  if(T_&&(T_.k==='drop'||T_.k==='qdrop')&&!T_.p)for(let j=0;j<22;j++){const a=j/22*6.283+T*.4;glow(T_.x+Math.cos(a)*26,T_.y+2+Math.sin(T*3)*.6,T_.z+Math.sin(a)*26,3,[1,.55,.3],.95)}if(F.eng==='dead'&&Math.random()<.5&&F.PM)add(F.x,F.y+.4,F.z,0,1.5,0,[.2,.2,.22,.4],.5,1.4,-1,2)}
  if(walk){const[bx,bz]=barZ();if(night>.1)for(let k=0;k<5;k++)glow(bx+2+k*1.1,RW.y+3.1,bz-2-k*1.4,1.8,[1,.75,.4],.5*night);const g=B.stage<1?[B.bob[0],RW.y+2.45,B.bob[1]]:[F.x,F.y+4.2,F.z];if(mode==='walk'){const b=Math.sin(T*4)*.18;glow(g[0],g[1]+b,g[2],.8+(B.stage?.8:0),[1,.72,.2],.95)}}
  if(F.done!==2&&shOn<.35){const s=surface(F.x,F.z),ha=F.y-s.y;if(ha<150){const k=.42*(1-ha/150),a=axes(F.ps,0,0);spr(F.x,s.y+.3,F.z,1,[0,0,0,k],1,[[a.r[0]*7,0,a.r[2]*7],[a.f[0]*4.5,0,a.f[2]*4.5]])}}
- q.sort((a,b)=>b.d-a.d);const n=q.length,buf=new Float32Array(n*54);let o=0;const C=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
+ q.sort((a,b)=>b.d-a.d);const shut=(q,VP)=>{const n=q.length,buf=new Float32Array(n*54);let o=0;const C=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
  for(const e of q)for(const[i,j]of C){buf[o++]=e.x+e.a[0]*i+e.b[0]*j;buf[o++]=e.y+e.a[1]*i+e.b[1]*j;buf[o++]=e.z+e.a[2]*i+e.b[2]*j;buf[o++]=i;buf[o++]=j;buf[o++]=e.c[0];buf[o++]=e.c[1];buf[o++]=e.c[2];buf[o++]=e.c[3]}
- gl.useProgram(P3.p);attr(3);gl.uniformMatrix4fv(P3.u.VP,false,VP);gl.bindBuffer(gl.ARRAY_BUFFER,sprB);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,36,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,36,20);gl.drawArrays(gl.TRIANGLES,0,n*6);gl.depthMask(true);
+ gl.useProgram(P3.p);attr(3);gl.uniformMatrix4fv(P3.u.VP,false,VP);gl.bindBuffer(gl.ARRAY_BUFFER,sprB);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,36,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,36,20);gl.drawArrays(gl.TRIANGLES,0,n*6);gl.depthMask(true)};shut(q,VP);if(CK)drawCockpit(U1,mul(Pc,V),shut,amb,wet,snowy,dt);
  return{VP,ex}}
 const HUGM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-14,0,1]);const FARM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-5,0,1]);
 
@@ -157,7 +160,7 @@ const HUGM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-14,0,1]);const FARM=new 
 const FL=['UP','HALF','FULL'],put_=(s,t)=>{const e=$(s);if(e._t!==t){e._t=t;e.textContent=t}};
 function placeLabels(v,list,maxD){let i=0;const L=$('#labels').children;for(const l of list){const m=v.VP,w=m[3]*l.x+m[7]*l.y+m[11]*l.z+m[15],d=Math.hypot(l.x-F.x,l.z-F.z);if(w<=1||(d>(l.lm?2600:l.ap?3500:900)&&!l.go)||i>=L.length)continue;const x=(m[0]*l.x+m[4]*l.y+m[8]*l.z+m[12])/w,y=(m[1]*l.x+m[5]*l.y+m[9]*l.z+m[13])/w;if(Math.abs(x)>.82||y>.52||y<-.8)continue;const e=L[i++];e.textContent=l.t;e.className=l.lm?(SAVE.stamps[l.lm.id]?'':'new'):l.go?'go':'';e.style.display='block';e.style.left=(x*50+50)+'%';e.style.top=(50-y*50)+'%'}for(;i<L.length;i++)L[i].style.display='none'}
 function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,1),gnd=mix(PL[W.from].alt,PL[W.to].alt,pr);
- put_('#spd b',''+Math.round(F.V*1.944));put_('#alt b',(Math.max(0,Math.round(((F.y-gearH()-RW.y)*3.281+gnd)/10)*10)).toLocaleString('en-US'));
+ document.body.classList.toggle('ck',inCk());F.altFt=(F.y-gearH()-RW.y)*3.281+gnd;put_('#spd b',''+Math.round(F.V*1.944));put_('#alt b',(Math.max(0,Math.round(((F.y-gearH()-RW.y)*3.281+gnd)/10)*10)).toLocaleString('en-US'));
  $('#spd').classList.toggle('bad',F.stall||(F.air&&F.V<p.vs*1.08));
  const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',PL[W.to].n+' '+(dd/1852).toFixed(1)+' nm');
  $('#dmg i').style.width=(100-F.dmg*100)+'%';$('#dmg').style.display=F.dmg>.12?'':'none';
@@ -165,11 +168,11 @@ function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,
  let tip='',hot=0;const lane=W.float?'the buoy lane':'the runway',lx=W.float?-145:0,dT=F.z-(W.ap[1].z-90);
  const T0=F.task,qk=F.job.quick;if(qk&&In.flap===1&&F.phase==='cruise'&&agl>16&&!F.fu){F.fu=1;In.flap=0}
  if(F.phase==='taxi')tip=Math.abs(F.x-lx)>14?`Add a little power and taxi to ${lane}`:Math.abs(Math.sin(F.ps))>.2||Math.cos(F.ps)<0?'Turn to line up with the '+(W.float?'buoys':'runway'):F.flap?'Full power. Let the speed build':(hot=1,'Flaps to HALF, then full power');
- else if(F.sp)tip='SPIN! Push down, stop turning';
+ else if(F.sp)tip='SPIN! Nose down, stop turning';
  else if(F.eng==='dead'&&F.air)tip='Glide at '+Math.round(p.vs*1.45*1.944)+' kt. '+(W.float?'Water or flat ground':'Find flat ground');
  else if(F.shk)tip='Too fast! Power off, pull gently';
  else if(F.airv<-4)tip='Sinking air. Turn away from the ridge';
- else if(F.phase==='roll'&&!F.air)tip=F.V>p.vs*(qk?1.02:1.12)?'Drag up to lift off':'Picking up speed. Lift off at '+Math.round(p.vs*1.12*1.944)+' kt';
+ else if(F.phase==='roll'&&!F.air)tip=F.V>p.vs*(qk?1.02:1.12)?(inv?'Pull down to lift off':'Push up to lift off'):'Picking up speed. Lift off at '+Math.round(p.vs*1.12*1.944)+' kt';
  else if(F.stall)tip='STALL! Nose down, full power';
  else if(F.ice>.35)tip='Ice! Climb or drop out of the cloud';
  else if(F.turb>.25)tip='Rough air. Turn out of the dark cloud';
@@ -198,6 +201,7 @@ function board(){mode='fly';document.body.className='';$('#talk').hidden=true;ca
 
 /* ===== loop ===== */
 function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;sndTick();return}let dt=last?Math.min(.08,(t-last)/1000):.016;last=t;
+ if(mode==='fly')fishuesTick();
  In.x=K.arrowleft||K.a?-1:K.arrowright||K.d?1:stick?stick.ix:0;In.y=(K.arrowup?1:K.arrowdown?-1:stick?stick.iy:0)*(inv?-1:1);
  if(mode==='walk')walkStep(dt);
  if(mode==='fly'){if(K.w)In.thr=Math.min(1,In.thr+dt*.6);if(K.s)In.thr=Math.max(0,In.thr-dt*.6);In.brake=K.brake||K.b?1:0;
@@ -214,4 +218,4 @@ const LOOK={me:{shirt:[.50,.84,.86],pants:[.80,.72,.56],cap:[.97,.96,.93],shades
 function bake(b){const o=[...b.body],mv=(a,y,z)=>{for(let i=0;i<a.length;i+=10)o.push(a[i],a[i+1]+y,a[i+2]+z,a[i+3],a[i+4],a[i+5],a[i+6],a[i+7],a[i+8],a[i+9])};mv(b.flap,...b.hinge);b.ail.forEach(a=>mv(a,...b.hinge));mv(b.elev,...b.eh);mv(b.rud,...b.rh);for(const p of b.props)mv(b.prop,p[1],p[2]);return o}
 function loadWorld(job){setWorld(job);W.float=seaplane();clearWorld();const p=PLANES[SAVE.sel],b=buildPlane(p,PAINT.find(q=>q.id===(SAVE.paint[p.id]||'conch')));
  for(const k of['body','flap','elev','rud','prop'])free(meshes[k]);if(meshes.ail)meshes.ail.forEach(free);for(const k of['body','flap','elev','rud','prop'])meshes[k]=mesh(b[k]);meshes.ail=b.ail.map(mesh);Object.assign(meshes,{props:b.props,gear:b.gear,hinge:b.hinge,eh:b.eh,rh:b.rh,R:b.R});
- F=newFlight(job,SAVE.sel);F.y=surface(F.x,F.z).y+gearH();loadFixed();cam=null;flash=0;radioT=0;parts=[];fish=[];birds=[];closeAsk();Object.assign(In,{x:0,y:0,thr:0,flap:0,brake:0});stream(F.x,F.z,999)}
+ F=newFlight(job,SAVE.sel);loadCockpit(p,PAINT.find(q=>q.id===(SAVE.paint[p.id]||'conch')));LK.y=LK.p=0;look=null;placeFishues();F.y=surface(F.x,F.z).y+gearH();loadFixed();cam=null;flash=0;radioT=0;parts=[];fish=[];birds=[];closeAsk();Object.assign(In,{x:0,y:0,thr:0,flap:0,brake:0});stream(F.x,F.z,999)}

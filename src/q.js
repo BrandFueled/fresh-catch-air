@@ -1,7 +1,7 @@
 /* ===== challenges: a rolling start, one thing to pull off, one landing ===== */
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const CHAL={skim:{n:'Skim the water',d:'Stay right on the surface for 3 seconds',e:'🌊',dir:1,t0:3,t1:3.6,wx:'clear',wm:.4,gm:.4,pay:300},
- qdrop:{n:'Bait drop',d:'Drop bait on a charter boat',e:'🎯',dir:-1,t0:1,t1:1.45,wx:'clear',wm:.5,gm:.5,pay:350},
+ qdrop:{n:'Bait drop',d:'Drop bait on the Got Fishues',e:'🎯',dir:-1,t0:1,t1:1.45,wx:'clear',wm:.5,gm:.5,pay:350},
  balloon:{n:'Golden balloon',d:'Fly through the balloon',e:'🎈',dir:1,t0:2,t1:2.3,wx:'clear',wm:.8,gm:.6,pay:300}};
 const chJob=k=>{const c=CHAL[k];return{quick:1,bet:k,leg:0,dir:c.dir,t0:c.t0,t1:c.t1,wx:c.wx,wm:c.wm,gm:c.gm,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:c.pay}};
 const quickJob=j=>({...j,L:Math.round(2600*Math.pow(PLANES[SAVE.sel].vmax/57,.8))});
