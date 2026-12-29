@@ -62,9 +62,11 @@ const PLANES=[
  {id:'porter',n:'Pilatus Porter',d:'Bush plane. Lands and leaves in half the space of a Cub.',price:18000,thr:8.6,vmax:63,vs:15.6,turn:1.05,hold:1.5,float:0,tough:1.6,load:1.15,pt:'coral',st:[2,4,4]},
  {id:'extra',n:'Extra 300',d:'Aerobatic. Snaps into rolls, loops tight, loves being upside down.',price:26000,thr:10.4,vmax:92,vs:23.5,turn:1.1,roll:1.75,pit:1.3,hold:.9,float:0,tough:1.1,pt:'marlin',st:[4,1,2]},
  {id:'stear',n:'Stearman Biplane',d:'Open cockpit, two wings, loud wind. In no hurry at all.',price:8000,thr:6.4,vmax:54,vs:18,turn:1.12,roll:1.1,hold:1.05,float:0,tough:1.3,pt:'biplane',st:[1,2,4]},
- {id:'jet',n:'Citation Jet',d:'Small private jet. Long trips get short. Start down early.',price:90000,thr:9.6,vmax:132,vs:29,turn:.95,hold:1.9,float:0,tough:1.15,load:1.5,pt:'conch',st:[5,4,2]}];
+ {id:'jet',n:'Citation Jet',d:'Small private jet. Long trips get short. Start down early.',price:90000,thr:9.6,vmax:132,vs:29,turn:.95,hold:1.9,float:0,tough:1.15,load:1.5,pt:'conch',st:[5,4,2]},
+ /* on loan from the Coast Guard, only for rescue flights. never for sale */
+ {id:'cg',n:'Rescue Plane',d:'Twin turboprop search plane.',price:1e9,duty:1,thr:9,vmax:92,vs:20.5,turn:.98,hold:2,float:0,tough:1.9,pnt:{id:'cg',a:[.97,.97,.96],b:[.91,.25,.09],c:[.09,.20,.44]},st:[4,4,5]}];
 /* in the hangar they line up by price */
-const PORD=PLANES.map((_,i)=>i).sort((a,b)=>PLANES[a].price-PLANES[b].price);
+const PORD=PLANES.map((_,i)=>i).filter(i=>!PLANES[i].duty).sort((a,b)=>PLANES[a].price-PLANES[b].price);
 const PAINT=[{id:'biplane',n:'Barnstormer',a:[.80,.12,.10],b:[.97,.93,.80],c:[.12,.20,.42],p:0},{id:'cubyel',n:'Cub Yellow',a:[1,.76,.14],b:[.09,.15,.30],c:[.96,.95,.90],p:0},{id:'conch',n:'Conch White',a:[.97,.96,.93],b:[.11,.29,.70],c:[.42,.70,.95],p:0},{id:'reef',n:'Reef Teal',a:[.04,.6,.62],b:[1,.92,.74],p:800},{id:'coral',n:'Sunset Coral',a:[1,.4,.29],b:[1,.93,.78],p:800},{id:'mahi',n:'Mahi Green',a:[.36,.74,.18],b:[.02,.36,.66],p:1500},{id:'marlin',n:'Marlin Blue',a:[.03,.2,.52],b:[.55,.9,.95],p:1500},{id:'gold',n:'Diamond Shrimp Gold',a:[1,.74,.16],b:[1,.97,.86],c:[.55,.95,1],p:0,lock:1}];
 const UPG=[
  {id:'ice',n:'Bigger ice box',d:'Fish stay fresh longer',p:[1200,3500,8000]},
@@ -199,4 +201,4 @@ function skyAt(t,above){t=cl(t,0,5);const i=Math.min(4,Math.floor(t)),f=t-i,A=TK
  const g=W.X.gray*(1-above),l=.25+.75*amb;top=mix3(top,[.36*l,.42*l,.50*l],g*.85);hor=mix3(hor,[.62*l,.67*l,.72*l],g*.85);sc=sc.map(v=>v*(1-g*.8));
  return{top,hor,sc,amb,n,sun:nrm([Math.sin(az_),el,-Math.cos(az_)]),moon}}
 
-const paintOf=p=>PAINT.find(q=>q.id===(SAVE.paint[p.id]||p.pt||'conch'))||PAINT[0];
+const paintOf=p=>p.pnt||PAINT.find(q=>q.id===(SAVE.paint[p.id]||p.pt||'conch'))||PAINT[0];

@@ -1,5 +1,5 @@
 /* ===== the extras: folding wheels, sights off the route, friends who want a lift, storm chasing, photos, comments ===== */
-const RGP=p=>p.id==='c172'||p.id==='jet';
+const RGP=p=>p.id==='c172'||p.id==='jet'||p.id==='cg';
 function gearTap(){if(!F||!RGP(F.p)||!F.air||F.belly)return;F.gd=F.gd?0:1;beep(F.gd?170:240,1.3,.03,'sawtooth',0,F.gd?115:320);setTimeout(()=>burstN(.08,.28,420),1500)}
 /* turn a part around a hinge that is not at the middle */
 const hinge=(ax_,a,p)=>{const m=ax_===2?rotZ(a,0,0,0):rotX(a,0,0,0),q=[0,1,2].map(i=>m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]);m[12]=p[0]-q[0];m[13]=p[1]-q[1];m[14]=p[2]-q[2];return m};
@@ -13,7 +13,7 @@ const SEE={cruise:'the cruise ships',bison:'the bison herd',balloon:'the balloon
 const Cap=s=>s[0].toUpperCase()+s.slice(1),NOSEE=['talus','teltown','veil','msotown','gondola','ski','divide','reef2','reef7'],/* how high to aim and how far back to stand for the big ones */BIG={tower:[95,640],bells:[330,1500],horn:[230,1150],wheel:[52,430],peach:[40,380],denver:[70,900],denver2:[70,900],liberty:[60,420]};
 {const r=LMK.find(l=>l.id==='reef');for(const[k,f]of[[1,.125],[2,.05],[7,.056]])LMK.push({...r,id:'reef'+k,leg:k,f})}
 const sideOf=(x,z)=>((x-F.x)*Math.cos(F.ps)+(z-F.z)*Math.sin(F.ps))>0?'right':'left';
-function placeLooks(){F.looks=[];if(F.job.quick||F.job.ride||F.job.chase)return;const c=[];for(const l of lmMesh){const id=l.l.id;if(!SEE[id]||Math.abs(l.x)<85||l.z>-450||l.z<W.ap[1].z+F.apD+150||(W.stops||[]).some(T=>Math.abs(T.z-l.z)<420))continue;c.push({x:l.x,z:l.z,y:gnd(l.x,l.z),n:SEE[id],id})}
+function placeLooks(){F.looks=[];if(F.job.quick||F.job.ride||F.job.chase||F.job.duty)return;const c=[];for(const l of lmMesh){const id=l.l.id;if(!SEE[id]||Math.abs(l.x)<85||l.z>-450||l.z<W.ap[1].z+F.apD+150||(W.stops||[]).some(T=>Math.abs(T.z-l.z)<420))continue;c.push({x:l.x,z:l.z,y:gnd(l.x,l.z),n:SEE[id],id})}
  c.sort(()=>Math.random()-.5);F.looks=c.slice(0,2);if(W.cyn){const Z=W.cyn.z+(W.dir>0?1:-1)*(W.cyn.hl+60),x=ax(cynX(Z)),z=az(Z);F.looks.push({cyn:1,x,z,y:60,n:W.cyn.n,t:0})}}
 function exTick(dt){if(!F.looks||F.phase!=='cruise'||!F.air)return;for(const q of F.looks){if(q.done)continue;const d=Math.hypot(q.x-F.x,q.z-F.z),ah=stopAhead(q);
   if(!q.said&&ah&&d<(q.cyn?3600:2300)&&!ASK&&!(F.task&&(F.task.k==='climb'||stopD(F.task)<900)))once('look',()=>{q.said=1;radio(draw1(q.cyn?'cyn':'look',ATC[q.cyn?'canyon':'look']).replace('{n}',q.n).replace('{s}',sideOf(q.x,q.z)).replace(/^./,m=>m.toUpperCase()))},22);
@@ -54,10 +54,10 @@ function drawChase(P,sd){const q=F.cq;if(!q||q.done||sd||mode==='walk'||mode==='
 /* ===== photos ===== */
 let PH=null,PM_={y:.7,p:.18,d:24},PIC=null;
 /* Kyle leans out the window: one frame from just behind the airplane, looking at whatever he asked for */
-function snapShot(q){const dx=q.x-F.x,dz=q.z-F.z,d=Math.hypot(dx,dz)||1,f=[dx/d,0,dz/d],k=F.p.id==='goose'||F.p.id==='jet'?1.35:1;PH={ex:[F.x-f[0]*40*k-f[2]*6,Math.max(F.y+9,gnd(F.x-f[0]*40,F.z-f[2]*40)+3),F.z-f[2]*40*k+f[0]*6],at:[q.x,mix(F.y-4,q.y,q.r.storm||(BIG[q.r.id]||[0])[0]>200?.5:.8),q.z],fov:q.r.storm?1.25:.86,z:q.r.storm};draw(0);F.photo=grab(720,540);PH=null;flash=.9;burstN(.05,.35,3800,'highpass');setTimeout(()=>burstN(.05,.25,2600,'highpass'),70)}
+function snapShot(q){const dx=q.x-F.x,dz=q.z-F.z,d=Math.hypot(dx,dz)||1,f=[dx/d,0,dz/d],k=F.p.id==='goose'||F.p.id==='jet'||F.p.id==='cg'?1.35:1;PH={ex:[F.x-f[0]*40*k-f[2]*6,Math.max(F.y+9,gnd(F.x-f[0]*40,F.z-f[2]*40)+3),F.z-f[2]*40*k+f[0]*6],at:[q.x,mix(F.y-4,q.y,q.r.storm||(BIG[q.r.id]||[0])[0]>200?.5:.8),q.z],fov:q.r.storm?1.25:.86,z:q.r.storm};draw(0);F.photo=grab(720,540);PH=null;flash=.9;burstN(.05,.35,3800,'highpass');setTimeout(()=>burstN(.05,.25,2600,'highpass'),70)}
 function grab(w,h){const c=$('#cv'),o=document.createElement('canvas'),A=w?w/h:c.width/c.height,sw=Math.min(c.width,c.height*A),sh_=sw/A;o.width=w||c.width;o.height=h||c.height;const x=o.getContext('2d');x.drawImage(c,(c.width-sw)/2,(c.height-sh_)/2,sw,sh_,0,0,o.width,o.height);const z=o.width/390;x.font=`800 ${13*z}px ui-rounded,system-ui,sans-serif`;x.textAlign='right';x.shadowColor='#0008';x.shadowBlur=6*z;x.fillStyle='#fffd';x.fillText('Fresh Catch Air',o.width-12*z,o.height-12*z);return o.toDataURL('image/jpeg',.88)}
 async function savePic(url){const b=atob(url.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const f=new File([u],'fresh-catch-air.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=url;a.download='fresh-catch-air.jpg';document.body.appendChild(a);a.click();a.remove()}
-function photoMode(){mode='photo';PM_={y:F.ps+Math.PI-.75,p:.16,d:F.p.id==='goose'||F.p.id==='jet'?28:21};$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#photo').hidden=false}
+function photoMode(){mode='photo';PM_={y:F.ps+Math.PI-.75,p:.16,d:F.p.id==='goose'||F.p.id==='jet'||F.p.id==='cg'?28:21};$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#photo').hidden=false}
 function photoCam(){const c=Math.cos(PM_.p)*PM_.d,x=F.x+Math.sin(PM_.y)*c,z=F.z-Math.cos(PM_.y)*c,y=F.y+Math.sin(PM_.p)*PM_.d;PH={ex:[x,Math.max(y,gnd(x,z)+1.2),z],at:[F.x,F.y+.4,F.z],fov:1.0};draw(0);PH=null}
 function photoEnd(){$('#photo').hidden=true;$('#ui').hidden=false;mode='pause';cam=null;pauseUI()}
 function photoTake(){photoCam();PIC=grab();burstN(.05,.35,3800,'highpass');$('#photo').hidden=true;mode='pause';card(`<div class="sheet end"><h2>Nice shot</h2><img class="pic" alt="Your photo" src="${PIC}"><button class="go" data-pic="save">Save photo</button><button data-pic="again">Take another</button><button data-pic="done">Done</button></div>`,'mid')}
@@ -81,4 +81,4 @@ addEventListener('online',()=>sendComments());setTimeout(()=>sendComments(),4000
 const welcome=()=>card(`<div class="sheet end hi"><h2>Welcome to Fresh Catch Air!</h2><p>Your lovely brother built this for you.</p><p>Note that anything can be added, changed, or removed so just let Kyle know in the "Comments" part of the Pause menu and he'll get right on it!</p><button class="go" data-hi="1">Let's fly</button></div>`,'mid');
 /* one nudge to go see the good side of the clouds */
 function topTick(){if(F.la==null&&F.air)F.la=F.t;if(F.phase!=='cruise'||!F.air||F.y>W.deck||F.t-(F.la||0)<32||radioT>0||ASK||F.job.quick||F.climb||!topSide())return;once('topside',()=>radio(line('top').replace('{a}',(Math.ceil(((W.deck+110-RW.y)*3.281+mix(PL[W.from].alt,PL[W.to].alt,cl(-F.z/W.L,0,1)))/500)*500).toLocaleString('en-US'))))}
-function extraTick(dt){topTick();exTick(dt);rideTick(dt);chaseTick(dt)}
+function extraTick(dt){if(F.duty)return dutyTick(dt);topTick();exTick(dt);rideTick(dt);chaseTick(dt)}
