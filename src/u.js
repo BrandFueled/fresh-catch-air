@@ -47,8 +47,8 @@ function card(h,cls=''){const e=$('#panel');const s=e.querySelector('.sheet'),y=
 const curJob=()=>storyJobs[sel.i]||(storyJobs[sel.i]=storyJob(sel.i));
 let storyJobs={},loaded='';
 const top_=()=>`<div class="top_"><b>${{fly:'',hangar:'Hangar',log:'Logbook',set:'Settings'}[tab]}</b><div class="cash">${money(SAVE.cash)}</div></div>`;
-function menu(){if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap;store()}if(!SAVE.ride||!LEGS[SAVE.ride.leg]||SAVE.ride.ride.w!=='kyle'){SAVE.ride=mkRide();store()}if(Cloud.wait){mode='menu';$('#ui').hidden=true;if(cloudAsk())return}Upd.check();mode='menu';document.body.className='';$('#toasts').replaceChildren();$('#ui').hidden=true;$('#talk').hidden=true;$('#radio').classList.remove('on');stopSpeak();
- if(Object.keys(SAVE.best).length&&(!SAVE.board||SAVE.board.some(b=>!b.to||b.mod)))mkBoard();sel={k:'story',i:homeStory()};const j=curJob(),key=[j.leg,SAVE.sel,SAVE.paint[PLANES[SAVE.sel].id],JSON.stringify(SAVE.upg||{})].join();if(key!==loaded||!F||F.phase!=='taxi'||F.done||F.V>0||F.x!==(W.float?-124:84)){loadWorld(j);loaded=key}
+function menu(){downClear();if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap;store()}if(!SAVE.ride||!LEGS[SAVE.ride.leg]||SAVE.ride.ride.w!=='kyle'){SAVE.ride=mkRide();store()}if(Cloud.wait){mode='menu';$('#ui').hidden=true;if(cloudAsk())return}Upd.check();mode='menu';document.body.className='';$('#toasts').replaceChildren();$('#ui').hidden=true;$('#talk').hidden=true;$('#radio').classList.remove('on');stopSpeak();
+ if(Object.keys(SAVE.best).length&&(!SAVE.board||SAVE.board.some(b=>!b.to||b.mod)))mkBoard();sel={k:'story',i:homeStory()};if(tab==='fly'&&fv==='cg'){if(loaded!=='cg')cgScene()}else{const j=curJob(),key=[j.leg,SAVE.sel,SAVE.paint[PLANES[SAVE.sel].id],JSON.stringify(SAVE.upg||{})].join();if(key!==loaded||!F||F.phase!=='taxi'||F.done||F.V>0||F.x!==(W.float?-124:84)){loadWorld(j);loaded=key}}
  const body={fly:flyTab,hangar:hangarTab,log:logTab,set:setTab}[tab]();
  card(`${tab==='fly'?LOGO:''}<div class="sheet ${tab}">${top_()}${body}</div><nav>${[['fly','Fly','M2 14l20-9-7 17-3-7z'],['hangar','Hangar','M3 21V10l9-6 9 6v11h-5v-7H8v7z'],['log','Logbook','M5 3h12a2 2 0 012 2v16H7a2 2 0 01-2-2zM9 8h6M9 12h6'],['set','Settings','M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4']].map(([k,n,d])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join('')}</nav>`,'home')}
 const back=t=>`<div class="bk"><button data-fv="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
@@ -70,7 +70,7 @@ const opts=()=>opt('music','Music',music?'On':'Off')+opt('sound','All sound',sou
 function setTab(){return`<h3>Sound and controls</h3>${opts()}${acctSet()}<button class="row_" data-cm="set"><span class="mid"><b>Comments</b><small>Tell Kyle what to add, change or fix</small></span></button><h3>How to fly</h3><p class="brief"><b>Drag</b> to bank and climb. A full drag left or right holds a hard turn. Let go and she levels out.<br><br><b>Drops:</b> fly at the orange smoke and tap DROP when it counts down to zero. You can drop from high up.<br><br><b>Wheels:</b> the Cessna and the Citation have a GEAR button. Up after takeoff, down before you land.<br><br><b>Barrel roll:</b> flick left or right twice, fast. <b>Upside down:</b> do the same but hold the second flick. Let go to roll upright. <b>Loop:</b> hold the climb.<br><br><b>Look around:</b> while you steer, drag a second finger. The camera button switches between close, far and the cockpit.<br><br><b>Getting down fast:</b> power to zero, push the nose over, and start pulling out early. With power on in a dive you will tear the wings off.<br><br><b>Stall:</b> nose down, power up. <b>Spin:</b> push down and stop turning. <b>Mountains:</b> the back side of a ridge pushes you down.<br><br><b>Landing:</b> full flaps make the controls gentle. Line up early, cut the power over the runway, ease back.</p><p class="fine">Version ${BUILD}</p>`}
 function fixPlane(){if(!SAVE.own.includes(PLANES[SAVE.sel].id))SAVE.sel=0}
 /* every job starts on foot: find the person with the cooler, then walk it to the plane. Just Fly starts in the plane */
-function begin(j,walk=true){if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();let sw=0;if(PLANES[SAVE.sel].float&&NOFLOAT.includes(j.leg)){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&!PLANES[i].float);SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=1}
+function begin(j,walk=true){downClear();if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();let sw=0;if(PLANES[SAVE.sel].float&&NOFLOAT.includes(j.leg)){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&!PLANES[i].float);SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=1}
  if(j.duty){if(SAVE.swap==null)SAVE.swap=SAVE.sel;SAVE.sel=CGI;sw=0;walk=false}
  j={...j};if(j.rev==null)j.rev=!j.free&&!j.chase&&SAVE.n>1&&REVOK.includes(j.leg)&&Math.random()<.34?1:0;$('#toasts').replaceChildren();if(sw)toast('🛞','No lake on this trip',`Taking the ${PLANES[SAVE.sel].n} instead`);sndStart();loadWorld(j);F.job={...j};F.free=!!j.free;acc=0;loaded='x';$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;if(walk)startWalk();else board();if(j.air)airStart()}
 /* ===== Just Fly: pick a place, a sky and a plane, and go nowhere in particular ===== */
@@ -82,7 +82,7 @@ function freeUI(){const f=ffGet(),g=LEGS[f.leg],a=f.dir>0?g.a:g.b,b=f.dir>0?g.b:
 function ffStep(k){const f=ffGet();if(k==='leg')f.leg=ORD[(ORD.indexOf(f.leg)+1)%ORD.length];else if(k==='dir')f.dir=-f.dir;else if(k==='air')f.air=f.air?0:1;else if(k==='t')f.t=(f.t+1)%FT.length;else if(k==='wx'){const w=ffWx(f);f.wx=w[(w.indexOf(f.wx)+1)%w.length]}else if(k==='pl'){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id));f.pl=o[(o.indexOf(f.pl)+1)%o.length]}SAVE.ff=f;store()}
 function airStart(){const z=-700,y=Math.max(gnd(0,z),gnd(0,z-500),gnd(0,z-1000))+190;Object.assign(F,{x:0,z,y,V:F.p.vmax*.8,ps:0,air:true,phase:'cruise',rpm:.8,flap:0,flapA:0,t:26});Object.assign(F,axes(0,0,0));F.d=F.f.slice();syncAng();Object.assign(In,{x:0,y:0,thr:.8,flap:0,brake:0});cam=null;F.cf=null;stream(F.x,F.z,99)}
 const BOBC=["The airplane was insured. Probably. By me. So no.","I've had worse Tuesdays.","Did the cooler make it? Asking for the cooler.","We'll tell people it was a bird. A big one.","Walk it off, Captain. Swim it off. Whatever applies.","That's a story now. Free drinks for a week."];
-function finish(){$('#toasts').replaceChildren();closeAsk();$('#cue').style.display='none';mode='end';$('#ui').hidden=true;cam=null;
+function finish(){if(F.down){F.down.over=1;mode='end';$('#ui').hidden=true;PH=null;cam=null;return downCard()}$('#toasts').replaceChildren();closeAsk();$('#cue').style.display='none';mode='end';$('#ui').hidden=true;cam=null;
  if(F.done===2){F.done=4;card(`<div class="sheet end"><h2>Well, that happened</h2><p>${F.crashed}</p>${F.snap?'<button class="go" data-app="1">Try the landing again</button>':''}<button class="${F.snap?'':'go'}" data-retry="1">Start over</button><button data-menu="1">Back to the Shack</button></div>`,'mid');return}
  if(F.done!==1)return;F.done=3;loaded='';card(`<div class="sheet end">${settle()}</div>`,'mid')}
 /* pay once, then point at the next mission */
@@ -101,10 +101,10 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(d.app)retryApproach();
  else if(d.ff){ffStep(d.ff);re()}
  else if(d.fly){const f=ffGet();SAVE.ff=f;SAVE.sel=f.pl;store();begin(ffJob(f),false)}
- else if(d.fv){fv=d.fv;menu()}
+ else if(d.fv){fv=d.fv;tab='fly';menu()}
  else if(d.mission||d.next){const i=+(d.mission||d.next);begin(storyJobs[i]||(storyJobs[i]=storyJob(i)))}
  else if(d.job)begin(SAVE.board[+d.job]);
- else if(d.cg)begin(dutyJob(d.cg));
+ else if(d.cg)begin(rescueJob(d.cg));
  else if(d.er)begin(errJob());
  else if(d.tel)begin(telJob());
  else if(d.wild)begin(wildJob());

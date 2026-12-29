@@ -7,7 +7,7 @@ const rankOf=xp=>{let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][0])i++;return i
 const In={x:0,y:0,thr:0,flap:0,brake:0},K={};
 let mode='menu',last=0,acc=0,cam=null,parts=[],fish=[],flash=0,view=LS.get('view',0),meshes={},stick=null,radioT=0,inv=LS.get('inv',false),rings=false,Q=1,ft=16,slow=0,qTry=null,B=null,frameN=0;
 
-function radio(text,who){$('#radio b').textContent=who||(F&&F.phase==='approach'?PL[W.to].n+' tower':PL[W.from].n+' tower');$('#radio span').textContent=text;if(ASK)return;$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075)}
+function radio(text,who){$('#radio b').textContent=who||(F&&F.phase==='approach'?PL[W.to].n+' tower':PL[W.from].n+' tower');$('#radio span').textContent=text;if(ASK)return;{const r=$('#radio');document.body.style.setProperty('--rb',r.offsetTop+r.offsetHeight+8+'px')}$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075)}
 function msg(t,s){const e=$('#msg');e.innerHTML=t+(s?`<small>${s}</small>`:'');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function toast(ic,t,s){const e=document.createElement('div');e.className='toast';e.innerHTML=`<i>${ic}</i><div><b>${t}</b><span>${s}</span></div>`;$('#toasts').replaceChildren(e);setTimeout(()=>e.remove(),6500)}
 function once(k,fn,gap=1e9){const t=F.t;if(F.said[k]==null||t-F.said[k]>gap){F.said[k]=t;fn()}}
@@ -63,7 +63,7 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
   if(C_.k==='skim'&&!sd)for(let k=-6;k<7;k++)for(const s of[-1,1])jm(meshes.buoy,C_.x+s*20,Math.sin(F.t*1.6+k)*.15,C_.z+k*32,0)}
  if(C_&&C_.list)for(let k=C_.i;k<Math.min(C_.list.length,C_.i+5);k++){const b=C_.list[k];jm(meshes.gbal,b.x,b.y+Math.sin(F.t*.8+b.ph)*1.2,b.z,F.t*.15+b.ph,1)}
  const T_=F.task;if(T_&&(T_.k==='drop'||T_.k==='qdrop')){if(T_.w&&!C_)jm(meshes.dboat,T_.x,T_.y,T_.z,.6);if(T_.p){const m=basis([1,0,0],[0,1,0],[0,0,-1],[T_.p.x,T_.p.y,T_.p.z],3.4);put(P,meshes.cooler,mul(m,rotX(F.t*5,0,0,0)))}}
- drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);drawChase(P,sd);drawDuty(P,sd);drawLive(P,sd);if(F.done!==2){planeM();if(sd||!inCk())drawPlane(P)}if(mode==='walk'||mode==='talk')drawPeople(P)}
+ drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);drawChase(P,sd);drawDuty(P,sd);drawLive(P,sd);if(F.done!==2||F.down){planeM();if(!(F.down&&(F.down.hi||F.down.t>15))&&(sd||!inCk()||F.down))drawPlane(P)}if(mode==='walk'||mode==='talk')drawPeople(P)}
 /* wings bend a little in rough air, the gear squats when you land, and clouds bump you on the way through */
 function feelTick(dt){const tg=RM||!F.air?0:cl((F.g-1)*.010,-.02,.035)+(Math.sin(F.t*17)*.5+Math.sin(F.t*11.3)*.5)*Math.min(.02,F.turb*.05+W.gust*.0012);F.flex=(F.flex||0)+(tg-(F.flex||0))*Math.min(1,dt*9);
  if(F.susV||F.sus){const n=Math.min(4,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){F.susV+=(-(F.sus||0)*190-F.susV*15)*h;F.sus=cl((F.sus||0)+F.susV*h,-.03,.20)}if(Math.abs(F.sus)+Math.abs(F.susV)<.004)F.sus=F.susV=0;if(F.air)F.sus*=.8}
@@ -85,8 +85,8 @@ function drawPeople(P){const[bx,bz]=barZ(),t=performance.now()/1000,y=RW.y,tk=mo
  person(P,meshes.me,B.x,B.y,B.z,B.yaw,{ph:B.ph,amp:B.v,carry:B.stage>=2&&!F.job.ride})}
 let SKY_=null;
 function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math.round((cv.clientWidth||innerWidth)*dpr),h=Math.round((cv.clientHeight||innerHeight)*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const asp=w/h;
- const menu=mode==='menu'||mode==='end',T=performance.now()/1000,walk=mode==='walk'||mode==='talk';let ex,at,upv=[0,1,0];const CK=inCk()&&!PH;
- if(menu){const a=T*.10+.5,r=asp<1?(mode==='end'?20:22.5):17;ex=[F.x+Math.sin(a)*r,F.y+2.6,F.z+Math.cos(a)*r];at=asp<1?[F.x,F.y-(mode==='end'?.5:5.55),F.z]:[F.x,F.y,F.z]}
+ const menu=mode==='menu'||mode==='end',T=performance.now()/1000,walk=mode==='walk'||mode==='talk';SEA.T=T;SEA.k+=((F&&F.duty?F.duty.sea||0:0)-SEA.k)*Math.min(1,dt*.5);let ex,at,upv=[0,1,0];const CK=inCk()&&!PH;
+ if(menu){const a=T*.10+.5,r=loaded==='cg'&&mode==='menu'?(asp<1?31:26):asp<1?(mode==='end'?20:22.5):17;ex=[F.x+Math.sin(a)*r,F.y+2.6,F.z+Math.cos(a)*r];at=asp<1?[F.x,F.y-(mode==='end'?.5:5.55),F.z]:[F.x,F.y,F.z]}
  else if(walk){const tk=mode==='talk',f=[Math.sin(B.cam),-Math.cos(B.cam)];const T_=B.tilt||0,R_=6.2*Math.cos(T_);let tx=B.x-f[0]*R_,tz=B.z-f[1]*R_,ty=B.y+3.1+Math.sin(T_)*6.2,lk=[B.x+f[0]*3,B.y+1.5,B.z+f[1]*3];if(tk){const d=nrm([B.bob[0]-B.x,0,B.bob[1]-B.z]);tx=B.bob[0]-d[0]*2.75-d[2]*.9;tz=B.bob[1]-d[2]*2.75+d[0]*.9;ty=RW.y+1.9;lk=[B.bob[0],RW.y+(asp<1?.72:1.4),B.bob[1]]}
   if(!cam){cam=[tx,ty,tz];cam.l=lk}const k=1-Math.exp(-dt*(B.lk?16:7));for(let i=0;i<3;i++){cam[i]+=([tx,ty,tz][i]-cam[i])*k;cam.l[i]+=(lk[i]-cam.l[i])*k}ex=[cam[0],Math.max(cam[1],RW.y+.8),cam[2]];at=cam.l}
  else{const big=F.p.id==='goose'?1.3:F.p.id==='cg'?1.72:1,back=[17.5,34,17.5][view]*big,upk=[4.5,10,4.5][view]*big,lv=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(!F.cf||!cam){F.cf=F.air?F.f.slice():lv;F.cu=[0,1,0];cam=[0,0,0]}
@@ -121,7 +121,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  for(const f of fish){if(f.d>0)continue;const a=axes(f.ps,Math.atan2(f.vy,9),f.big?0:.2);put(P1,f.m?meshes[f.m]:f.big?meshes.dolphin:meshes.fish,basis(a.r,a.u,a.f,[f.x,f.y,f.z],f.s))}
  for(const b of birds){const m=basis([1,0,0],[0,1,0],[0,0,-1],[b.x,b.y,b.z],1.5),k=Math.sin(T*5+b.ph)*.45;put(P1,meshes.bird,m);put(P1,meshes.wing,mul(m,rotZ(k,0,0,0)));put(P1,meshes.wing,mul(m,rotZ(3.1416-k,0,0,0)))}
  gl.uniform1f(P1.u.uFar,1850);gl.uniform1f(P1.u.uDrop,5);for(const c of farV)put(P1,c.m,FARM);gl.uniform1f(P1.u.uFar,6300);gl.uniform1f(P1.u.uDrop,14);for(const c of hugeV)put(P1,c.m,HUGM);
- U1(PW);for(const c of nearV)put(PW,c.w);gl.uniform1f(PW.u.uFar,1850);for(const c of farV)put(PW,c.w,FARM);gl.uniform1f(PW.u.uFar,6300);for(const c of hugeV)put(PW,c.w,HUGM);
+ if(seaOn()){drawSea(U1);U1(PW)}else{U1(PW);for(const c of nearV)put(PW,c.w)}gl.uniform1f(PW.u.uFar,1850);for(const c of farV)put(PW,c.w,FARM);gl.uniform1f(PW.u.uFar,6300);for(const c of hugeV)put(PW,c.w,HUGM);
  /* cloud deck */
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);if(cov>.15){U1(PL_);gl.uniform1f(PL_.u.uCov,cov);gl.uniform3f(PL_.u.uEye,F.hu?F.hu.x:0,F.hu?F.hu.z:0,F.hu?820:0);put(PL_,deckM,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,ex[0],W.deck,ex[2],1]))}
  /* sprites */
@@ -132,7 +132,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  for(let i=Math.floor((-F.z-4200)/300);i<(-F.z+4200)/300;i++)for(const sd of(cov>.9&&ex[1]>W.deck-60?[0,1,2,3,4]:[0,1])){if(hs(i,W.i*9+1+sd*50)>cov*.85+.12)continue;if(F.hu&&Math.hypot((hs(i,3+sd*9)-.5)*5200-F.hu.x,-i*300-F.hu.z)<1000)continue;const x=(hs(i,3+sd*9)-.5)*5200,z=-i*300,y=W.deck+20+hs(i,5+sd)*90,r=55+hs(i,4+sd)*85,dd=Math.hypot(x-F.x,z-F.z),fa=sm(4200,2600,dd)*sm(40,170,Math.hypot(x-ex[0],y-ex[1],z-ex[2]));if(fa<=0)continue;
   for(let k=0;k<7;k++)spr(x+(hs(i,k+11)-.5)*r*3,y+(hs(k,i+7)-.25)*r*.8,z+(hs(i+k,13)-.5)*r*2,r*(.55+hs(k,i)*.5),[...cc,.62*fa],.72)}
  /* cloud hanging on the ridges, and mist where the falls land */
- F.vp=VP;F.ex=ex;if(mode==='fly'||mode==='pause'||mode==='photo')liveSprites(spr,glow,ex,amb,night,T);
+ F.vp=VP;F.ex=ex;if(mode==='fly'||mode==='pause'||mode==='photo'||mode==='menu'&&loaded==='cg')liveSprites(spr,glow,ex,amb,night,T);
  if(WL){for(let i=0;i<WL.mist.length;i++){const g=WL.mist[i],d=Math.hypot(g[0]-ex[0],g[2]-ex[2]);if(d>3400)continue;const fa=sm(3400,2500,d)*sm(110,330,d)*(.30+.22*Math.min(1,cov));for(let k=0;k<5;k++)spr(g[0]+(hs(i,k)-.5)*g[3]*3.4+Math.sin(T*.05+i+k)*22,g[1]+(hs(k,i)-.5)*g[3]*.6,g[2]+(hs(i+k,3)-.5)*g[3]*3.2,g[3]*(.7+hs(k,i+4)*.6),[...cc,fa],.42)}
   if(W.tel){const l=lmMesh.find(q=>q.l.id==='veil');if(l){const d=Math.hypot(l.x-ex[0],l.z-ex[2]);if(d<3200){const bz=az(-W.L-640-1925);for(let k=0;k<10;k++){const u=(T*.3+hs(k,2))%1;spr(l.x+(hs(k,1)-.5)*50,height(l.x,bz)+4+u*34,bz+(hs(k,3)-.5)*30*1,16+u*22,[.9*amb,.94*amb,.98*amb,.26*(1-u)*sm(3200,2200,d)])}}}}
   if(W.i===12){const l=lmMesh.find(q=>q.l.id==='horn');if(l){const d=Math.hypot(l.x-ex[0],l.z-ex[2]);if(d<1500){const bx=l.x-225*W.dir;for(let k=0;k<9;k++)spr(bx+(hs(k,1)-.5)*34,Math.max(34,height(bx,l.z))+3+((T*.35+hs(k,2))%1)*26,l.z+14+(hs(k,3)-.5)*34,12+((T*.35+hs(k,2))%1)*16,[.9*amb,.94*amb,.98*amb,.30*(1-((T*.35+hs(k,2))%1))*sm(1500,900,d)])}}}}
@@ -224,7 +224,7 @@ function talk(){B.stage=1;B.lk=null;document.body.classList.add('talking');$('#p
 function order(l){const j=F.job,f=fishBy(j.fish);sheetTalk(`<div class="who">${B.H.n} <small>${B.H.sub}</small></div><p class="say">${l}</p><p class="say"><b>${dl(j)}</b></p><button class="go" data-take="1">Got it</button>`)}
 function sheetTalk(h){const e=$('#talk');e.innerHTML=h;e.hidden=false}
 function takeOrder(){document.body.classList.remove('talking');$('#talk').hidden=true;B.stage=2;mode='walk';B.cam=Math.atan2(F.x-B.x,-(F.z-B.z));hint((F.job.ride?'Walk '+B.H.n:'Carry the cooler')+(W.float?' down the dock to your plane':' to your plane'));chime()}
-function board(){mode='fly';document.body.className='';$('#talk').hidden=true;cam=null;stick=null;$('#stick').style.display='none';In.x=In.y=0;F.t=0;burstN(.5,.2,300);F.duty?radio(F.duty.D.call,'Coast Guard'):radio(W.from==='isl'?draw1('st',ATC.start.isl):W.from==='obx'&&Math.random()<.6?draw1('so',ATC.start.obx):draw1('sa',ATC.start.any));F.job.free?msg('Just fly','No delivery. No clock'):msg(F.duty?F.duty.D.n:F.job.er?ERR[F.job.er].n:Cap(W.ap[1].nm),dl(F.job));if(F.job.rev){revPlace();radio(line('rev'))}}
+function board(){mode='fly';document.body.className='';$('#talk').hidden=true;cam=null;stick=null;$('#stick').style.display='none';In.x=In.y=0;F.t=0;burstN(.5,.2,300);F.duty?radio(F.duty.D.call,F.duty.k==='kyle'?'Kyle':'Coast Guard'):radio(W.from==='isl'?draw1('st',ATC.start.isl):W.from==='obx'&&Math.random()<.6?draw1('so',ATC.start.obx):draw1('sa',ATC.start.any));F.job.free?msg('Just fly','No delivery. No clock'):msg(F.duty?F.duty.D.n:F.job.er?ERR[F.job.er].n:Cap(W.ap[1].nm),dl(F.job));if(F.job.rev){revPlace();radio(line('rev'))}}
 
 /* ===== loop ===== */
 function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;sndTick();return}if(mode==='photo'){last=0;photoCam();sndTick();return}let dt=last?Math.min(.08,(t-last)/1000):.016;last=t;
@@ -234,11 +234,12 @@ function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;snd
  if(mode==='fly'){if(K.w)In.thr=Math.min(1,In.thr+dt*.6);if(K.s)In.thr=Math.max(0,In.thr-dt*.6);In.brake=K.brake||K.b?1:0;
   acc+=dt;while(acc>=1/60){step(1/60,In);acc-=1/60}
   evTick(dt);
-  if(F.done&&F.endT>(F.done===2?1.8:F.job.quick?1.1:2.2))finish()}
+  if(F.down)downTick(dt);else if(F.done&&F.endT>(F.done===2?1.8:F.job.quick?1.1:2.2))finish()}
+ if(mode==='menu')cgMenuTick(dt);
  tick(dt);tuneQ(dt)}
 /* only drop sharpness if the phone is really struggling, and undo it if dropping did not help */
 function tuneQ(dt){ft+=(dt*1000-ft)*.03;if(qTry){if(--qTry.n<=0){if(ft>qTry.ft*.88){Q=qTry.q;slow=-1e9}qTry=null}return}if(ft>25&&Q>.62&&++slow>120){qTry={q:Q,ft,n:120};Q-=.14;slow=0}}
-function tick(dt){frameN++;flash=Math.max(0,flash-dt*2.4);stream(F.x,F.z,1);updateFish(dt);let v=draw(dt);if(F.snapQ){const q=F.snapQ;F.snapQ=null;snapShot(q);v=draw(0)}if(mode==='fly')hud(v);else if(mode==='walk')placeLabels(v,[B.stage<2?{x:B.bob[0],y:RW.y+3,z:B.bob[1],t:B.H.n,go:1}:{x:F.x,y:F.y+4.6,z:F.z,t:'Your plane',go:1}]);if(mode==='walk')walkArrow();sndTick();if(radioT>0&&(radioT-=dt)<=0)$('#radio').classList.remove('on')}
+function tick(dt){frameN++;flash=Math.max(0,flash-dt*2.4);stream(F.x,F.z,1);updateFish(dt);let v=draw(dt);if(F.snapQ){const q=F.snapQ;F.snapQ=null;snapShot(q);v=draw(0)}if(mode==='fly'){if(!F.down)hud(v);fuelHud()}else if(mode==='walk')placeLabels(v,[B.stage<2?{x:B.bob[0],y:RW.y+3,z:B.bob[1],t:B.H.n,go:1}:{x:F.x,y:F.y+4.6,z:F.z,t:'Your plane',go:1}]);if(mode==='walk')walkArrow();sndTick();if(radioT>0&&(radioT-=dt)<=0)$('#radio').classList.remove('on')}
 const LOOK={me:{shirt:[.50,.84,.86],pants:[.80,.72,.56],cap:[.97,.96,.93],shades:1,skin:[.84,.60,.44],hair:[.42,.28,.16],shoe:[.35,.25,.18],watch:1},
  bob:{shirt:[.10,.60,.64],print:[1,.55,.42],open:[.90,.60,.48],pants:[.76,.68,.52],capt:1,beard:[.94,.94,.92],skin:[.90,.58,.46],belly:.15,wide:1.16,tat:1,shk:1,apron:[.86,.12,.13],shoe:[.35,.25,.18],eye:[.16,.42,.62]},
  hunt:{shirt:[1,.42,.06],pants:[.42,.36,.24],cap:[1,.42,.06],skin:[.84,.60,.46],beard:[.32,.20,.12],shoe:[.25,.18,.12]},reg1:{shirt:[1,.84,.44],print:[.1,.5,.6],pants:[.24,.36,.48],hair:[.80,.64,.38],belly:.05},reg2:{shirt:[.14,.38,.54],pants:[.62,.56,.45],cap:[1,.45,.3],skin:[.55,.37,.26],belly:.08},keep:{shirt:[.96,.95,.92],pants:[.15,.17,.2],hair:[.17,.11,.08],skin:[.74,.52,.38],slacks:1,shk:1,apron:[.86,.12,.13]}};

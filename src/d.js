@@ -79,13 +79,13 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   av+=thermal();
   /* the cliff edge: wind spills over the lip and takes the air down with it */
   if(W.to==='tel'){const q=F.z-W.ap[1].z;if(q>50&&q<560&&F.y<170){av-=2.6*sm(50,150,q)*sm(560,380,q);if(q<430)ev('lip')}}
-  F.airv+=(av-F.airv)*Math.min(1,dt*1.6);
+  if(F.duty&&F.eng==='dead')av-=4.4;F.airv+=(av-F.airv)*Math.min(1,dt*1.6);
   const lift=1+1.05*sm(50,260,agl)+(F.climb&&!F.climb.top&&F.task===F.climb&&F.d[1]>0?.95*cl(p.vmax/60,1,2):0)+(F.climb&&F.climb.done>0&&F.d[1]<0?.95*cl(p.vmax/60,1,2)*sm(350,900,agl):0);let vy=F.V*F.d[1]*lift+(Math.sin(F.t*7.3)*7+Math.sin(F.t*3.1)*5)*F.turb+F.airv;if(F.task&&F.task.k==='skim'&&sf.k==='water'&&agl<4.5&&vy<0)vy*=Math.max(p.float?.3:.10,agl/4.5);F.vsi=vy;
   const wk=.3+.7*sm(2,80,agl);F.drift=w[0]*mix(.85,1,sm(2,80,agl));F.x+=(F.d[0]*F.V+F.drift)*dt;F.z+=(F.d[2]*F.V+w[1]*wk)*dt;F.y+=vy*dt;if(F.y>CEIL)F.y=CEIL;F.maxAlt=Math.max(F.maxAlt,F.y);
   const s2=surface(F.x,F.z);if(F.y<=s2.y+gh)touchdown(s2,-vy,s2.y+gh);if(F.done)return;
   if(agl<34&&F.phase==='cruise')F.low+=dt;
  }
- if(solidStep(dt))return;
+ if(solidStep(dt))return;if(F.duty){waveTick(dt);if(F.done)return}
  /* weather */
  let t=0,rainy=0;if(F.air){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);if(d>s.r*1.3)continue;const k=sm(s.r*1.3,s.r*.5,d);
    if(F.y<s.base){t=Math.max(t,k*.38);rainy=Math.max(rainy,k)}else if(F.y<s.top){t=Math.max(t,k);if(k>.5&&Math.random()<dt*.16)bolt();if(F.done)return}}
@@ -118,7 +118,7 @@ function touchdown(s,down,floor){const p=F.p,tol=p.tough*(1+.12*upg('tire'))*(W.
  const yaw=Math.abs(Math.atan2(Math.sin(F.ps),Math.cos(F.ps)));F.d=nrm([F.d[0]+F.drift/Math.max(F.V,8),0,F.d[2]]);
  F.air=false;F.susV=Math.min(3.4,.7+down*.55);F.sp=0;F.gam=0;F.th=Math.max(0,F.th*.5);F.V*=.96;
  let gi=down<1.4?0:down<2.6?1:down<3.9?2:3;if(F.belly)gi=3;const miss=s.k==='ground'&&F.phase==='approach'&&F.eng!=='dead';if(miss)gi=3;/* sideways tires squeal */if(s.k!=='water'&&F.phase==='approach'){if(yaw>.19)gi=Math.min(3,gi+1);if(yaw>.40)gi=3;if(yaw>.14){burstN(.35,.3,2600,'bandpass');for(let k=0;k<14;k++)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*6,1+Math.random(),(Math.random()-.5)*6,[.8,.8,.82,.5],.8,1.2,0,3)}}const g=['BUTTER','SMOOTH','FIRM','ROUGH'][gi];if((F.phase==='approach'||F.eng==='dead')&&!F.grade){F.grade=g;landScore(down,s.k==='water');if(F.belly){F.score=Math.min(F.score,35);F.nb=false;F.hint='The wheels were still up. There is a GEAR button.';radio(line('belly'))}else if(miss){F.score=Math.min(F.score,40);F.nb=false;F.hint='You landed on the grass. The runway was right there.'}if(g==='ROUGH')F.fresh=Math.max(0,F.fresh-6)}ev('down',g)}
-function crash(why){if(F.done)return;F.done=2;F.crashed=why;F.endT=0;ev('crash',why)}
+function crash(why){if(F.done)return;if(F.duty&&dutyDown(why))return;F.done=2;F.crashed=why;F.endT=0;ev('crash',why)}
 const GS=()=>F&&F.job.quick?.06:.095;
 const glide=z=>RW.y+gearH()+Math.max(0,z-(W.ap[1].z-90))*GS();
 
