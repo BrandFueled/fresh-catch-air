@@ -9,6 +9,7 @@ const SPEC_W={
  calf:{n:'Moose',e:'🫎',k:1.2,L:1.25,B:[.28,.33,.72],c:[.50,.31,.18],neck:[.46,.28,.17],rump:[.50,.31,.18],leg:[.55,.42,.32],snout:1.2,run:9,as:'moose'},
  deer:{n:'Mule deer',e:'🦌',k:1.55,L:.80,B:[.22,.26,.70],c:[.58,.47,.36],neck:[.50,.40,.31],rump:[.97,.95,.90],leg:[.42,.33,.25],ant:'deer',ears:1.7,run:13,bound:1},
  pron:{n:'Pronghorn',e:'🦌',k:1.5,L:.82,B:[.24,.28,.70],c:[.80,.58,.34],neck:[.93,.86,.74],rump:[1,.98,.94],leg:[.84,.70,.52],ant:'prong',run:17},
+ cow:{n:'Cattle',e:'🐄',k:1.7,L:.78,B:[.40,.44,1.0],c:[.36,.16,.09],neck:[.34,.15,.09],rump:[.36,.16,.09],leg:[.30,.14,.09],snC:[.92,.88,.82],tail:1,run:5},
  griz:{n:'Grizzly bear',e:'🐻',k:1.8,L:.56,B:[.46,.44,.92],c:[.45,.31,.18],neck:[.52,.37,.23],rump:[.36,.24,.14],leg:[.24,.16,.10],hump:.30,bear:1,run:9},
  black:{n:'Black bear',e:'🐻',k:1.5,L:.52,B:[.40,.40,.82],c:[.12,.11,.12],neck:[.13,.12,.13],rump:[.11,.10,.11],leg:[.09,.09,.09],bear:1,snC:[.55,.40,.26],run:9},
  cub:{n:'Grizzly bear',e:'🐻',k:.85,L:.52,B:[.38,.38,.68],c:[.50,.35,.21],neck:[.56,.40,.25],rump:[.42,.29,.17],leg:[.28,.19,.12],bear:1,run:9,as:'griz'},
@@ -76,9 +77,9 @@ function wakeUp(g){g.a=[];const o=g.o,mk=(sp,i,R)=>{for(let t=0;t<8;t++){const a
  const R=g.sp==='wolf'?16:g.n>3?14+g.n*1.7:7;for(let i=0;i<g.n;i++)mk(g.sp==='elk'&&(i%6===5)?'bull':g.sp,i,R);if(o.bull)mk('bull',90,R+16);if(o.calf)mk('calf',91,8);for(let i=0;i<(o.cubs||0);i++)mk('cub',92+i,6);if(o.big&&g.a[0])g.a[0].sc=1.45}
 function wildTick(dt){const w=WL;if(!w||mode!=='fly')return;const pd=(x,z)=>Math.hypot(x-F.x,z-F.z);
  for(const g of w.G){const d=pd(g.x,g.z);if(d>900)continue;if(!g.a)wakeUp(g);const low=F.air?F.y-height(g.x,g.z):0;
-  for(const a of g.a){const dd=pd(a.x,a.z),hr=dd<210&&low<115&&F.rpm>.12;if(hr&&!a.al){a.dl-=dt;a.st=0;if(a.dl<0){a.al=6+hs(a.ph*9,3)*6;a.to=Math.atan2(a.x-F.x,-(a.z-F.z))+(hs(a.ph*7,1)-.5)*1.1}}
+  for(const a of g.a){const dd=pd(a.x,a.z),hr=!g.o.tame&&dd<210&&low<115&&F.rpm>.12;if(hr&&!a.al){a.dl-=dt;a.st=0;if(a.dl<0){a.al=6+hs(a.ph*9,3)*6;a.to=Math.atan2(a.x-F.x,-(a.z-F.z))+(hs(a.ph*7,1)-.5)*1.1}}
    if(a.al>0){a.al-=dt;const S=SPEC_W[a.sp];a.v+=(S.run-a.v)*Math.min(1,dt*1.6);if(a.al<=0){a.al=0;a.dl=1+Math.random()*2;a.t=2}}
-   else{a.t-=dt;a.v+=((a.st===2?1.1:0)-a.v)*Math.min(1,dt*2);if(a.t<0){const r=Math.random();a.st=r<.55?1:r<.72?0:2;a.t=3+Math.random()*7;a.to=Math.random()*6.28;if(Math.hypot(a.x-g.x,a.z-g.z)>34)a.to=Math.atan2(g.x-a.x,-(g.z-a.z))}}
+   else{a.t-=dt;a.v+=((a.st===2?(g.o.feed?3.4:1.1):0)-a.v)*Math.min(1,dt*2);if(a.t<0){const r=Math.random();a.st=r<.55?1:r<.72?0:2;a.t=3+Math.random()*7;a.to=Math.random()*6.28;if(g.o.feed){const q=g.o.feed,d2=Math.hypot(a.x-q[0],a.z-q[1]);if(d2>7+hs(a.ph*9,5)*9){a.st=2;a.t=1.2;a.to=Math.atan2(q[0]-a.x,-(q[1]-a.z))}else a.st=1}else if(Math.hypot(a.x-g.x,a.z-g.z)>34)a.to=Math.atan2(g.x-a.x,-(g.z-a.z))}}
    if(a.v>.15&&!a.wade){let e=Math.atan2(Math.sin(a.to-a.yaw),Math.cos(a.to-a.yaw));a.yaw+=e*Math.min(1,dt*2.6);const nx=a.x+Math.sin(a.yaw)*a.v*dt,nz=a.z-Math.cos(a.yaw)*a.v*dt,h=height(nx,nz),up=(h-a.y)/(a.v*dt+.001);const bad=h<seaAt(nx,nz)+.3||W.tel&&Math.abs(nx-tvx(az(nz)))<22||up>1.15||up<-1.5||lakeAt(nx,nz,.95)||nearAp(nx,nz);if(bad){a.to=a.yaw+1.9;a.v*=.85}else{a.x=nx;a.z=nz;a.y=h}a.ph+=a.v*dt*(a.v>4?.62:1.5)}}
   if(d<360)spot(g.a[0]&&(SPEC_W[g.sp].as||g.sp),g,d,dt)}
  for(const b of w.BF){const T=F.t;if(b.t==='goose'){const u=((T*15.5+b.p)%3400)-1700;b.cx=b.x+u*b.d;b.cz=b.z+Math.sin(u*.0021+b.s)*150;b.cy=Math.max(b.lv,height(b.cx,b.cz)+58)}

@@ -17,14 +17,14 @@ function chWin(T){T.ok=1;F.task=null;cheer();winBet()}
 const cheer=()=>{for(let k=0;k<9;k++)burstN(.35,.05,900+k*160,'bandpass',k*.05);beep(784,.12,.05,'square',.05);beep(988,.2,.05,'square',.18)};
 const chMiss=t=>{F.task=null;msg(t,'Land and try again')};
 /* where a dropped cooler would land right now */
-function splashAt(){let x=F.x,y=F.y-1.6,z=F.z,vx=F.d[0]*F.V,vy=F.d[1]*F.V,vz=F.d[2]*F.V;for(let i=0;i<160&&y>.4;i++){const d=.06;vy-=9.8*d;x+=vx*d;y+=vy*d;z+=vz*d;vx*=1-d*.12;vz*=1-d*.12}return[x,z]}
+function splashAt(g=.4){let x=F.x,y=F.y-1.6,z=F.z,vx=F.d[0]*F.V+(F.drift||0),vy=F.d[1]*F.V,vz=F.d[2]*F.V;for(let i=0;i<200&&y>g+.3;i++){const d=.06;vy-=9.8*d;x+=vx*d;y+=vy*d;z+=vz*d;vx*=1-d*.12;vz*=1-d*.12}return[x,z]}
 function taskTick(T,dt){
  if(T.k==='skim'){const c=F.y-gearH();T.in=c<10.5&&height(F.x,F.z)<-.2&&Math.abs(F.x-T.x)<170&&Math.abs(F.z-T.z)<430&&(F.air||F.V>14);F.skm=T.in;if(T.in){const a=Math.floor(T.n);T.n+=dt;if(Math.floor(T.n)>a)beep(520+a*130,.12,.09,'triangle');if(T.n>=3){F.skm=false;chWin(T)}}else if(F.z<T.z-440){F.skm=false;chMiss('Skipped it','Maybe next time')}}
  else if(T.k==='balloon'){T.x+=T.s*1.6*dt;const d=Math.hypot(F.x-T.x,F.y-T.y,F.z-T.z);if(d<27){F.tag=1;burst(T.x,T.y,T.z,34,[1,.8,.25,-1],26,1.6);burstN(.2,.4,1800);chWin(T)}else if(F.z<T.z-60)chMiss('It floated off','Maybe next time')}}
-const cueFor=T=>T.k==='skim'?`Skim the water <i class="${T.n>=1?'on':''}"></i><i class="${T.n>=2?'on':''}"></i><i class="${T.n>=3?'on':''}"></i>`:T.k==='balloon'?'Snag the golden balloon':'Drop it on the boat';
-const taskLab=T=>({x:T.x,y:T.y+(T.k==='balloon'?16:22),z:T.z,t:{skim:'Skim here',balloon:'Snag it',drop:'Drop here',qdrop:'Drop here'}[T.k]});
-const dropNow=T=>{const s=splashAt();return Math.hypot(s[0]-T.x,s[1]-T.z-4)<17};
-const taskTip=T=>T.k==='skim'?(F.z-T.z>460?'Aim for the buoys':T.in?'Hold it...':'Lower. Easy does it'):T.k==='balloon'?'Fly right through it':F.y-T.y>260?'Get under 800 feet':T.k==='qdrop'?(F.z-T.z>520?'Aim over the boat':dropNow(T)?'DROP NOW!':'Wait for it...'):T.quickHint?'Tap DROP when the marker meets the boat':'Drop just before the ring';
+const cueFor=T=>T.k==='stop'?T.st.n+` <i class="${T.left>0?'on':''}"></i><i class="${T.left>1?'on':''}"></i>`:T.k==='skim'?`Skim the water <i class="${T.n>=1?'on':''}"></i><i class="${T.n>=2?'on':''}"></i><i class="${T.n>=3?'on':''}"></i>`:T.k==='balloon'?'Snag the golden balloon':'Drop it on the boat';
+const taskLab=T=>T.k==='stop'?{x:T.x,y:T.y+24,z:T.z,t:T.st.go}:({x:T.x,y:T.y+(T.k==='balloon'?16:22),z:T.z,t:{skim:'Skim here',balloon:'Snag it',drop:'Drop here',qdrop:'Drop here'}[T.k]});
+const dropNow=T=>{if(T.k==='stop'){const s=splashAt(T.y);return Math.hypot(s[0]-T.x,s[1]-T.z)<24}const s=splashAt();return Math.hypot(s[0]-T.x,s[1]-T.z-4)<17};
+const taskTip=T=>T.k==='stop'?stopTip(T):T.k==='skim'?(F.z-T.z>460?'Aim for the buoys':T.in?'Hold it...':'Lower. Easy does it'):T.k==='balloon'?'Fly right through it':F.y-T.y>260?'Get under 800 feet':T.k==='qdrop'?(F.z-T.z>520?'Aim over the boat':dropNow(T)?'DROP NOW!':'Wait for it...'):T.quickHint?'Tap DROP when the marker meets the boat':'Drop just before the ring';
 
 /* ===== landing score: how soft, how straight, how close to the mark ===== */
 const aimZ=w=>W.ap[1].z-(w?170:125),scoreKey=j=>j.quick?'c'+j.bet:'L'+j.leg+(j.dir>0?'':'r');

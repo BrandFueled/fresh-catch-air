@@ -69,7 +69,7 @@ function wat(x,z){if(W.riv&&ALP[biomeHere(x,z)])return[-.86,-1];const[a,b,t]=bio
 function buildChunk(cx,cz,step,size=CH){
  const M=MB(),Wt=MB(),obs=[],n=size/step,x0=cx*size,z0=cz*size,w=n+3,H=new Float32Array(w*w),near=size===CH;
  for(let j=0;j<w;j++)for(let i=0;i<w;i++)H[j*w+i]=height(x0+(i-1)*step,z0+(j-1)*step);
- const N=[],C=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const k=(j+1)*w+i+1;N.push(nrm([H[k-1]-H[k+1],2*step,H[k-w]-H[k+w]]));const x=x0+i*step,z=z0+j*step,[a,b,t]=biomeAt(z),v=.92+ns(x*.013,z*.013)*.16;let col=a===b?DRY[b]:mix3(DRY[a],DRY[b],t);const bb=t<.5?a:b;if(ALP[bb]){const h=H[k],st=Math.max(Math.abs(H[k-1]-H[k+1]),Math.abs(H[k-w]-H[k+w]))/2/step,f=wood(x,z,h,bb,st),fl=sm(.66,.78,ns(x*.021+60,z*.021));col=mix3(col,ns(x*.05,z*.05)<.5?[.66,.42,.52]:[.80,.70,.26],fl*.38*(1-sm(.3,.6,st)));col=mix3(col,[.115,.205,.125],f*.93)}else if(bb==='coast'&&H[k]>-.3&&H[k]<.72)col=[.45,.50,.17];C.push(sh(col,v))}
+ const N=[],C=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const k=(j+1)*w+i+1;N.push(nrm([H[k-1]-H[k+1],2*step,H[k-w]-H[k+w]]));const x=x0+i*step,z=z0+j*step,[a,b,t]=biomeAt(z),v=.92+ns(x*.013,z*.013)*.16;let col=a===b?DRY[b]:mix3(DRY[a],DRY[b],t);const bb=t<.5?a:b;if(ALP[bb]){const h=H[k],st=Math.max(Math.abs(H[k-1]-H[k+1]),Math.abs(H[k-w]-H[k+w]))/2/step,f=wood(x,z,h,bb,st),fl=sm(.66,.78,ns(x*.021+60,z*.021));if(!W.snow)col=mix3(col,mix3([.66,.42,.52],[.80,.70,.26],sm(.4,.6,ns(x*.012,z*.012))),fl*.38*(1-sm(.3,.6,st)));col=mix3(col,[.115,.205,.125],f*.93)}else if(bb==='coast'&&H[k]>-.3&&H[k]<.72)col=[.45,.50,.17];C.push(sh(col,v))}
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const c=j*(n+1)+i,id=[c,c+1,c+n+2,c+n+1],hh=[(j+1)*w+i+1,(j+1)*w+i+2,(j+2)*w+i+2,(j+2)*w+i+1].map(k=>H[k]),x=x0+i*step,z=z0+j*step,P=[[x,hh[0],z],[x+step,hh[1],z],[x+step,hh[2],z+step],[x,hh[3],z+step]],mx=Math.max(...hh);
   if(mx>-8||W.tel){let m=MAT[biomeHere(x+step/2,z+step/2)];if(m===6&&W.i>1&&mx<.72&&Math.min(...hh)>-3)m=9;for(const q of[0,2,1,0,3,2])M.v(P[q],N[id[q]],C[id[q]],m)}
   {const lk=lakeAt(x+step/2,z+step/2,1.9+step*.012),lv=lk?lk.lv:W.tel&&step>40?-999:seaAt(x+step/2,z+step/2);if(Math.min(...hh)<lv)for(const q of[0,2,1,0,3,2]){const[ty,xp]=lk?[-.5-.5*lk.g,.12]:wat(P[q][0],P[q][2]);Wt.o.push(P[q][0],lv,P[q][2],0,1,0,lk&&lakeD(lk,P[q][0],P[q][2])>1.12?-2:cl(lv-hh[q],-2,30),ty,xp,0)}}}
@@ -81,7 +81,7 @@ function buildChunk(cx,cz,step,size=CH){
  if(!near){/* far skyline */if(size===1600&&biomeHere(x0+800,z0+800)==='city')for(let q=0;q<40;q++){const x=x0+hs(cx*7+q,cz)*size,z=z0+hs(cx,cz*9+q)*size;if(inCorridor(x,z)||height(x,z)<1)continue;const g=hs(q,cx+cz*3);tower(M,x,2,z,34,14+g*g*g*110,pick3(g*13,[[.95,.78,.72],[.72,.84,.9],[.95,.93,.86],[.66,.72,.78]]))}
   return{m:M.o,w:Wt.o,obs}}
  const alpB=ALP[biomeHere(x0+size/2,z0+size/2)]&&biomeHere(x0+size/2,z0+size/2)!=='foothill',cnt=alpB?(step<=20?290:step<=40?170:80):step<=20?74:step<=40?46:20;
- for(let q=0;q<cnt;q++){const r=hs(cx*131+q,cz*71+q*7),x=x0+hs(cx*17+q,cz+q*31)*CH,z=z0+hs(cx+q*53,cz*29+q)*CH;if(nearAp(x,z))continue;const h=height(x,z),b=biomeHere(x,z),k=.8+r*.9;
+ for(let q=0;q<cnt;q++){const r=hs(cx*131+q,cz*71+q*7),x=x0+hs(cx*17+q,cz+q*31)*CH,z=z0+hs(cx+q*53,cz*29+q)*CH;if(nearAp(x,z)||W.stops&&W.stops.some(T=>Math.abs(T.x-x)<46&&Math.abs(T.z-z)<46))continue;const h=height(x,z),b=biomeHere(x,z),k=.8+r*.9;
   if((b==='keys')&&Math.abs(ax(x)-chain(az(z)))<13)continue;
   if(h<seaAt(x,z)-.3){if((b==='keys'||b==='coast'||b==='sea')&&q<3&&r<.5&&h<-1.5)boat(M,x,z,r*12,pick3(r,[[.1,.3,.6],[.75,.12,.1],[.1,.5,.45],[.95,.95,.95]]));if(b==='glades'&&r<.4&&h>-2)shrub(M,x,-.4,z,k,[.3,.46,.2]);continue}
   if(b==='keys'||b==='sea'){if(r<.5)palm(M,x,h-.4,z,.8+r);else if(r<.8){shrub(M,x,h-.3,z,1.5,[.18,.42,.22]);shrub(M,x+3,h-.4,z+2,1.1,[.24,.5,.25])}else if(h>1.8){const c=pick3(r*7,[[1,.66,.62],[.6,.86,.84],[1,.88,.6],[.98,.97,.93]]);house(M,x,h,z,10,8,4.4,c,[.90,.92,.94],r*9);if(r>.92)M.box(x+9,h+.05,z,5,.12,8,[.15,.75,.85],13)}}
@@ -102,7 +102,7 @@ function buildChunk(cx,cz,step,size=CH){
    else if((b==='range'||b==='mont'||b==='front')&&r>.915&&h<60&&st<.12){const X=x,Z=z;if(hs(q,cx+cz)<.35){house(M,X,h,Z,11,8,5,[.42,.28,.18],W.snow?[.95,.97,1]:[.30,.34,.32],r*60);if(b==='range')house(M,X+22,height(X+22,Z+8),Z+8,18,11,7,[.55,.16,.12],[.5,.5,.5],r*60)}}}
   else if(b==='foothill'){if(r<.55)pine(M,x,h-.5,z,.9+r,[.22,.36,.22]);else if(r<.7)M.blob(x,h,z,3*k,2*k,3*k,[.52,.38,.3],5,3)}
   else if(b==='mtn'){if(h<250)for(let t=0;t<(step<=20?3:2);t++){const X=x+(hs(q,t)-.5)*40,Z=z+(hs(t,q+3)-.5)*40;pine(M,X,height(X,Z)-1,Z,1.2+r,W.snow?[.32,.44,.40]:[.17,.32,.2])}}}
- if(step<=40&&hs(cx*7+3,cz*13+W.i)<.16){const s=hs(cx,cz)<.5?-1:1,x=x0+200+s*40,z=z0+210,b=biomeHere(x,z);if(Math.abs(x)<460&&!inCorridor(x,z)&&height(x,z)>1.5&&b!=='mtn'&&b!=='city')billboard(M,x,height(x,z),z,Math.floor(hs(cz,cx+W.i)*97))}
+ if(step<=40&&!W.alp&&hs(cx*7+3,cz*13+W.i)<.16){const s=hs(cx,cz)<.5?-1:1,x=x0+200+s*40,z=z0+210,b=biomeHere(x,z);if(Math.abs(x)<460&&!inCorridor(x,z)&&height(x,z)>1.5&&b!=='mtn'&&b!=='city')billboard(M,x,height(x,z),z,Math.floor(hs(cz,cx+W.i)*97))}
  return{m:M.o,w:Wt.o,obs}}
 
 /* ===== airports ===== */
