@@ -36,7 +36,7 @@ const LEGS=[
  {a:'nj',b:'mv',L:11000,fish:'tuna',pay:4600,seg:[[0,'coast'],[.22,'sea'],[.72,'coast']],wind:[-11,2],t0:2.4,t1:3.4,wx:'windy',brief:'Big crosswind, whitecaps and a waterspout wandering around like it owns the place.'},
  {a:'co',b:'vail',L:13000,fish:'tilefish',pay:7500,seg:[[0,'foothill'],[.10,'mtn']],passes:[[.20,235,-150,1],[.36,430,190],[.61,350,-120]],hi:70,st:['pad',.505],wind:[11,2],t0:2,t1:2.5,wx:'snow',brief:'Over the Continental Divide. Get high early, stay off the back side of the ridges, and do not trust the clouds.'},
  {a:'vail',b:'sf',L:21000,fish:'kingfish',pay:12000,seg:[[0,'mtn'],[.22,'desert'],[.52,'mtn'],[.72,'bay']],wind:[7,2],t0:2.5,t1:3.7,wx:'marine',brief:'Mountains, red desert, more mountains, then a runway hiding under an ocean of fog. The big one.'},
- {a:'den',b:'mso',L:11900,fish:'mahi',pay:5200,seg:[[0,'front'],[.15,'rock'],[.43,'range'],[.64,'mont']],riv:1,wind:[4,1],t0:2.3,t1:3.62,wx:'alpine',brief:'Up the Front Range, across Wyoming and down a river valley into Montana. Keep your eyes open.'},
+ {a:'den',b:'mso',L:11900,fish:'mahi',pay:5200,seg:[[0,'front'],[.15,'rock'],[.43,'range'],[.64,'mont']],riv:1,st:[[.27,'camp'],[.51,'bison']],wind:[4,1],t0:2.3,t1:3.62,wx:'alpine',brief:'Up the Front Range, across Wyoming and down a river valley into Montana. Keep your eyes open.'},
  {a:'vail',b:'tel',L:8500,fish:'hogfish',pay:4800,seg:[[0,'mtn'],[.34,'rock'],[.62,'box']],passes:[[.50,390,120,1]],st:[.29,'pad'],wind:[4,1],t0:2.35,t1:3.35,wx:'alpine',brief:'A runway on top of a cliff. The air sinks right before the edge, so come in a little high.'}];
 /* the order missions unlock */
 const ORD=[0,1,2,6,7,8,9,3,4,5,10,11,12,13];
@@ -57,14 +57,20 @@ const PLANES=[
  {id:'cub',n:'Piper Super Cub',d:'Slow, forgiving, lands on a napkin.',price:0,thr:6,vmax:57,vs:18.5,turn:1.15,hold:1,float:0,tough:1.25,st:[2,2,5]},
  {id:'c172',n:'Cessna 172',d:'Quicker, steadier in wind, better cooler.',price:4000,thr:6.7,vmax:72,vs:22.5,turn:1,hold:1.3,float:0,tough:1.05,st:[3,3,4]},
  {id:'bvr',n:'DHC-2 Beaver',d:'Floats with wheels. Water or runway. Pays 15% more.',price:12000,thr:7.1,vmax:69,vs:21.5,turn:.92,hold:1.6,float:1,tough:1.35,load:1.15,st:[3,4,4]},
- {id:'goose',n:'Grumman Goose',d:'Twin engine flying boat. The king of the Keys. Pays 35% more.',price:45000,thr:8.4,vmax:88,vs:24.5,turn:.86,hold:2,float:1,tough:1.3,load:1.35,st:[5,5,3]}];
-const PAINT=[{id:'cubyel',n:'Cub Yellow',a:[1,.76,.14],b:[.09,.15,.30],c:[.96,.95,.90],p:0},{id:'conch',n:'Conch White',a:[.97,.96,.93],b:[.11,.29,.70],c:[.42,.70,.95],p:0},{id:'reef',n:'Reef Teal',a:[.04,.6,.62],b:[1,.92,.74],p:800},{id:'coral',n:'Sunset Coral',a:[1,.4,.29],b:[1,.93,.78],p:800},{id:'mahi',n:'Mahi Green',a:[.36,.74,.18],b:[.02,.36,.66],p:1500},{id:'marlin',n:'Marlin Blue',a:[.03,.2,.52],b:[.55,.9,.95],p:1500},{id:'gold',n:'Diamond Shrimp Gold',a:[1,.74,.16],b:[1,.97,.86],c:[.55,.95,1],p:0,lock:1}];
+ {id:'goose',n:'Grumman Goose',d:'Twin engine flying boat. The king of the Keys. Pays 35% more.',price:45000,thr:8.4,vmax:88,vs:24.5,turn:.86,hold:2,float:1,tough:1.3,load:1.35,st:[4,5,3]},
+ {id:'porter',n:'Pilatus Porter',d:'Short-field bush plane. Stops in clearings nobody else can use.',price:18000,thr:8.6,vmax:63,vs:15.6,turn:1.05,hold:1.5,float:0,tough:1.6,load:1.15,pt:'coral',st:[2,4,4]},
+ {id:'extra',n:'Extra 300',d:'Aerobatic. Snaps into rolls, loops tight, loves being upside down.',price:26000,thr:10.4,vmax:92,vs:23.5,turn:1.1,roll:1.75,pit:1.3,hold:.9,float:0,tough:1.1,pt:'marlin',st:[4,1,2]},
+ {id:'stear',n:'Stearman Biplane',d:'Open cockpit, two wings, loud wind. In no hurry at all.',price:8000,thr:6.4,vmax:54,vs:18,turn:1.12,roll:1.1,hold:1.05,float:0,tough:1.3,pt:'biplane',st:[1,2,4]},
+ {id:'jet',n:'Citation Jet',d:'Small private jet. Long trips get short. Start down early.',price:90000,thr:9.6,vmax:132,vs:29,turn:.95,hold:1.9,float:0,tough:1.15,load:1.5,pt:'conch',st:[5,4,2]}];
+/* in the hangar they line up by price */
+const PORD=PLANES.map((_,i)=>i).sort((a,b)=>PLANES[a].price-PLANES[b].price);
+const PAINT=[{id:'biplane',n:'Barnstormer',a:[.80,.12,.10],b:[.97,.93,.80],c:[.12,.20,.42],p:0},{id:'cubyel',n:'Cub Yellow',a:[1,.76,.14],b:[.09,.15,.30],c:[.96,.95,.90],p:0},{id:'conch',n:'Conch White',a:[.97,.96,.93],b:[.11,.29,.70],c:[.42,.70,.95],p:0},{id:'reef',n:'Reef Teal',a:[.04,.6,.62],b:[1,.92,.74],p:800},{id:'coral',n:'Sunset Coral',a:[1,.4,.29],b:[1,.93,.78],p:800},{id:'mahi',n:'Mahi Green',a:[.36,.74,.18],b:[.02,.36,.66],p:1500},{id:'marlin',n:'Marlin Blue',a:[.03,.2,.52],b:[.55,.9,.95],p:1500},{id:'gold',n:'Diamond Shrimp Gold',a:[1,.74,.16],b:[1,.97,.86],c:[.55,.95,1],p:0,lock:1}];
 const UPG=[
  {id:'ice',n:'Bigger ice box',d:'Fish stay fresh longer',p:[1200,3500,8000]},
- {id:'eng',n:'Engine tune',d:'Shorter takeoff, faster climb',p:[1500,4000,9000]},
- {id:'tire',n:'Tundra tires',d:'Forgives harder landings',p:[1000,3000,7000]},
+ {id:'eng',n:'Engine tune',d:'Climbs harder. Chrome exhaust, then a bigger prop',p:[1500,4000,9000]},
+ {id:'tire',n:'Tundra tires',d:'Forgives hard landings. Fatter tires every time',p:[1000,3000,7000]},
  {id:'radar',n:'Weather radar',d:'See storms from farther out',p:[1200,3000,6500]},
- {id:'wick',n:'Lightning wicks',d:'Strikes do less damage',p:[1000,3000,7000]}];
+ {id:'wick',n:'Lightning wicks',d:'Strikes do less damage. Whiskers on the wings',p:[1000,3000,7000]}];
 const upg=id=>(SAVE.upg&&SAVE.upg[id])||0;
 
 /* ===== the current flight's world ===== */
@@ -163,3 +169,5 @@ function skyAt(t,above){t=cl(t,0,5);const i=Math.min(4,Math.floor(t)),f=t-i,A=TK
  if(moon){el=.55;az_=-az_*1.6}
  const g=W.X.gray*(1-above),l=.25+.75*amb;top=mix3(top,[.36*l,.42*l,.50*l],g*.85);hor=mix3(hor,[.62*l,.67*l,.72*l],g*.85);sc=sc.map(v=>v*(1-g*.8));
  return{top,hor,sc,amb,n,sun:nrm([Math.sin(az_),el,-Math.cos(az_)]),moon}}
+
+const paintOf=p=>PAINT.find(q=>q.id===(SAVE.paint[p.id]||p.pt||'conch'))||PAINT[0];
