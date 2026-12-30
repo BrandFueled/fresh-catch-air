@@ -1550,7 +1550,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.2221',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.2244',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -2512,7 +2512,7 @@ const DUTY={
   got:'Four aboard. All four. Go get some coffee.'},
  hurr:{n:'Hurricane window',e:'🌀',d:'Two crews, one hurricane. One of them is in the eye',b:'Get North Star a radio, then find South Wind in the eye',pay:4500,leg:9,L:23000,wx:'hurr',wm:1,gm:1,t0:2.4,t1:3.1,
   call:'Rescue 604, two crews are down in this thing. One outside the wall, one drifting in the eye. Nobody will blame you for turning around.',
-  q:[{h:'sail',go:'North Star',f:.27,x:[260,560],n:2,stay:1,by:'helo',dr:2.2},{h:'raft',go:'South Wind',f:.5,x:[60,260],n:2,by:'helo',dr:.6,call:'South Wind is still out there, somewhere in the eye.'}],
+  q:[{h:'sail',go:'North Star',f:.27,x:[260,560],n:2,stay:1,by:'helo',dr:2.2},{h:'raft',go:'South Wind',lost:1,f:.5,x:[60,260],n:2,by:'helo',dr:.6,call:'South Wind is still out there, somewhere in the eye.'}],
   got:'North Star has a radio and South Wind is going home. That was some flying.'},
  swell:{n:'Set it down',e:'🌊',d:'No helicopter can reach them. Land on the sea yourself',b:'Land on the open ocean, pull three aboard and take off again',pay:6000,leg:9,L:20000,wx:'gale',wm:.9,gm:.9,t0:2.2,t1:3,boat:1,
   call:'Rescue 604, three in a raft, too far out for the helicopter. We put a hull on your airplane. You are going to have to land out there and pull them in.',
@@ -2554,6 +2554,7 @@ function dutyTick(dt){fuelTick(dt);dutyWx(dt);dangerTick(dt);stormTakes(dt);if(F
  if(F.done)return;const q=D.q.find(q=>!q.done);if(!q){if(F.task&&F.task.k==='duty')F.task=null;return}
  if(F.phase==='approach'){for(const o of D.q)if(!o.done){if(o.ass){o.done=1;o.ok=1;D.ppl+=o.n}else o.done=-1}D.late=1;if(!D.all){D.all=1;cgSay(D.q.some(o=>o.ok)?D.D.got:'Another crew is taking it from here. Come on in and get some rest.')}return}
  if(!air&&!(F.wtr&&q.sea))return;F.task=q;const d=q.d=Math.hypot(q.x-F.x,q.z-F.z);
+ if(F.forced){for(const o of D.q)o.can=0;return}
  if(q.ass)return;
  if(F.z<q.z-1700)once('dpast'+D.q.indexOf(q),()=>vo('passed',q)||cgSay(q.h==='camp'?'You went past them. Turn around if you can.':q.seen?'Do not lose them. Come back around.':'Signal is behind you now. Turn around if you can.'),1e9);
  if(F.z<q.z-3600||F.z<W.ap[1].z+F.apD+60&&d>1500){q.done=-1;F.task=null;cgSay('We will send another crew to that one. Keep going.');if(D.q.every(q=>q.done))D.all=1;return}
@@ -2563,6 +2564,7 @@ function dutyTick(dt){fuelTick(dt);dutyWx(dt);dangerTick(dt);stormTakes(dt);if(F
   /* the beacon ticks faster and higher as you close in */
   if(s>.03&&radioT<=2.5){q.bt=(q.bt||0)-dt;if(q.bt<=0){q.bt=mix(2.2,.42,s);beep(480+s*520,.085,.03,'sine')}}
   if(d<3000)once('dsig'+D.q.indexOf(q),()=>cgSay(q.up&&F.y<W.deck?'We lose them down in the clouds. Climb on top and hold steady.':'Picking up a beacon. It gets faster as you get closer.'),1e9);
+  if(q.lost)return;
   if(q.up&&F.y>W.deck+40){/* on top of the weather: hold one spot in the sky, then another */
    const a=Math.atan2(F.x-q.x,F.z-q.z),far=!q.b1||Math.hypot(F.x-q.b1[0],F.z-q.b1[1])>800;q.msg=d>2300?'Get closer to the signal':q.rn&&!far?'Move along for a second bearing':'';if(q.rn&&!far)vo('move');if(d<2300&&far){q.rt=(q.rt||0)+dt;if(q.rt>3.5&&q.rn)vo('relay');if(q.rt>=9){q.rt=0;q.rn=(q.rn||0)+1;beep(880,.2,.06,'triangle');if(q.rn===1){q.b1=[F.x,F.z];vo('bearing',q)||cgSay("First bearing is good. Keep going, we need one more from another spot.")}else{q.fix=2;q.seen=1;q.can=1;dutyAssist(q,'relay');msg('Both bearings in','Helicopter is headed down to them')}}}return}
   /* a pass: the signal peaks, then drops off */
