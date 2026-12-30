@@ -92,7 +92,7 @@ button{font-family:inherit;color:inherit}
 .sheet .pick{text-align:left;padding:13px 16px;background:#0a5268;border:2px solid var(--teal)}.pick b{display:block;font:400 20px var(--d)}.pick small{color:var(--mut);font-weight:700}
 .mcard{background:#fff7e6;color:var(--ink);border-radius:22px;overflow:hidden}.mcard .post{display:block;width:100%;height:92px}.mb{padding:11px 16px 16px}.mb h2{margin:1px 0 3px!important;font:400 28px/1.1 var(--d)!important;color:var(--ink)!important;text-shadow:none!important;text-align:left}.mb p{margin:0!important;font-size:16px;line-height:1.35;font-weight:600;color:#23505d!important}.mb .mi{font-size:13.5px;margin-top:5px!important}.mb .mi b{color:#0a7f86}.mb .go{margin-top:11px!important}
 .sm i{font-style:normal;font-size:23px;width:32px;text-align:center;flex:none}.pays{margin:8px 0 4px}.top_ .cash{margin-left:auto}.top_>b{font:400 22px var(--d);color:var(--sand)}
-@media (orientation:landscape) and (max-height:520px){#cue{top:calc(var(--t) + 84px)}.mcard .post{display:none}.mb .go{margin-top:8px!important}}
+@media (orientation:landscape) and (max-height:520px){#cue{top:calc(var(--t) + 84px)}#radio.on+#cue{top:max(calc(var(--t) + 84px),var(--rb,0px))}.mcard .post{display:none}.mb .go{margin-top:8px!important}}
 #panel .go[data-next]{font-size:21px}
 #wind{color:#ffe08a}
 .sheet.hangar .top_,.sheet.fly .top_,.sheet.log .top_,.sheet.set .top_{position:sticky;top:-16px;z-index:4;margin:-16px -16px 10px;padding:13px 16px 9px;background:#075a72;box-shadow:0 6px 10px -4px #00202e80}
@@ -127,7 +127,7 @@ nav{width:100%;max-width:480px;display:flex;background:#032537;padding:6px 6px c
 .ef{display:flex;gap:12px;align-items:center;background:#fff7e6;color:var(--ink);border-radius:16px;padding:9px 12px;text-align:left}.ef .fsh{width:104px;flex:none}.ef b{font:400 17px var(--d);display:block}.ef em{font-style:normal;background:var(--coral);color:#fff;border-radius:7px;padding:2px 6px;font-size:12px}.ef small{font-weight:700;color:#3f6672}
 .rw{display:flex;justify-content:space-between;gap:14px;text-align:left;border-bottom:1px solid #ffffff1c;padding:7px 2px;font-size:14px;font-weight:600}.rw.bad b{color:#9cc3ca}.rw.tot{border:0;font:400 22px var(--d);color:var(--sun)}.up{background:var(--teal);border-radius:13px;padding:9px;font-weight:700;margin-top:8px}.unl{display:flex;gap:12px;align-items:center;background:#0a5268;border-radius:15px;padding:8px;margin-top:10px;text-align:left}.unl .post{width:110px;height:68px;border-radius:9px;flex:none}.unl b{display:block;font:400 19px var(--d);color:var(--sand)}.unl small{color:var(--aqua);font-weight:800}.unl.fin{padding:12px}
 @media (orientation:portrait){#panel.home .sheet.fly{max-height:min(calc(66vh - 62px),472px)}}
-@media (max-height:520px){#throttle{height:calc(100vh - 176px)}#flap{bottom:auto;top:calc(var(--t) + 118px);height:46px}#gear{left:calc(var(--l) + 84px);bottom:auto;top:calc(var(--t) + 118px);height:46px}#track{top:32px;bottom:34px}#thrv{bottom:4px}#radio,#ask{left:calc(var(--l) + 200px);right:calc(var(--r) + 124px);top:calc(var(--t) + 8px)}#msg{top:24%}#nav{top:calc(var(--t) + 76px)}#toasts{top:auto;bottom:70px}.sheet{max-height:62vh}.logo{width:190px;left:110px}}
+@media (max-height:520px){#throttle{top:calc(var(--t) + 170px);height:auto}#flap{bottom:auto;top:calc(var(--t) + 118px);height:46px}#gear{left:calc(var(--l) + 84px);bottom:auto;top:calc(var(--t) + 118px);height:46px}#track{top:32px;bottom:34px}#thrv{bottom:4px}#radio,#ask{left:calc(var(--l) + 200px);right:calc(var(--r) + 124px);top:calc(var(--t) + 8px)}#fuel:not([style*="none"])~#radio,#fuel:not([style*="none"])~#ask{left:calc(var(--l) + 276px)}#msg{top:24%}#nav{top:calc(var(--t) + 76px)}#toasts{top:auto;bottom:70px}.sheet{max-height:62vh}.logo{width:190px;left:110px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <canvas id="cv"></canvas>
@@ -1479,7 +1479,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.1716',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.1733',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
