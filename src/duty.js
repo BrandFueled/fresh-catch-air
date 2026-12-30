@@ -74,7 +74,7 @@ function dutyTick(dt){fuelTick(dt);dutyWx(dt);dangerTick(dt);stormTakes(dt);if(F
  for(const o of q.dc)if(!o.done){const e=Math.hypot(o.x-F.x,o.z-F.z);if(e<520&&F.y<760){o.t+=dt;if(o.t>.7){o.done=1;vo('buoy')||cgSay("That one's just a buoy. Keep looking.")}}}
  if(!q.seen){const s=cl(1-(d-150)/3000,0,1);q.fall=s<(q.sig||0)-1e-5?(q.fall||0)+dt:0;q.sig=s;
   /* the beacon ticks faster and higher as you close in */
-  if(s>.03&&radioT<=0){q.bt=(q.bt||0)-dt;if(q.bt<=0){q.bt=mix(2.2,.42,s);beep(480+s*520,.085,.03,'sine')}}
+  if(s>.03&&radioT<=2.5){q.bt=(q.bt||0)-dt;if(q.bt<=0){q.bt=mix(2.2,.42,s);beep(480+s*520,.085,.03,'sine')}}
   if(d<3000)once('dsig'+D.q.indexOf(q),()=>cgSay(q.up&&F.y<W.deck?'We lose them down in the clouds. Climb on top and hold steady.':'Picking up a beacon. It gets faster as you get closer.'),1e9);
   if(q.up&&F.y>W.deck+40){/* on top of the weather: hold one spot in the sky, then another */
    const a=Math.atan2(F.x-q.x,F.z-q.z),far=!q.b1||Math.hypot(F.x-q.b1[0],F.z-q.b1[1])>800;q.msg=d>2300?'Get closer to the signal':q.rn&&!far?'Move along for a second bearing':'';if(q.rn&&!far)vo('move');if(d<2300&&far){q.rt=(q.rt||0)+dt;if(q.rt>3.5&&q.rn)vo('relay');if(q.rt>=9){q.rt=0;q.rn=(q.rn||0)+1;beep(880,.2,.06,'triangle');if(q.rn===1){q.b1=[F.x,F.z];vo('bearing',q)||cgSay("First bearing is good. Keep going, we need one more from another spot.")}else{q.fix=2;q.seen=1;q.can=1;dutyAssist(q,'relay');msg('Both bearings in','Helicopter is headed down to them')}}}return}
@@ -92,7 +92,7 @@ function dutyLand(q,p){const d=Math.hypot(p.x-q.x,p.z-q.z),ft_=Math.round(d*3.28
 function respTick(q,dt){const r=q.r;if(!r)return;r.t=(r.t||0)+dt;
  if(r.k==='cutter'){if(!r.at){const dx=q.x-r.x,dz=q.z-r.z,d=Math.hypot(dx,dz)||1,v=Math.min(30,8+d*.12);r.ps=Math.atan2(dx,-dz);r.v=v;if(d<19){r.at=1;vo('arrive',q)}else{r.x+=dx/d*v*dt;r.z+=dz/d*v*dt}}else{r.v=0;r.up+=dt/11*(rogueH(q.x,q.z)>3?0:1);if(r.up>=1&&!r.dn){r.dn=1;dutyDone(q,1)}}return}
  if(!r.at){const dx=q.x-r.x,dz=q.z-r.z,d=Math.hypot(dx,dz)||1,v=Math.min(95,7+d*.22);r.ps=Math.atan2(dx,-dz);r.v=v;r.y=mix(r.y,q.y+34+rogueH(r.x,r.z)*1.1+Math.min(120,d*.16),Math.min(1,dt*1.6));if(d<3){r.at=1;vo('arrive',q)}else{r.x+=dx/d*v*dt;r.z+=dz/d*v*dt}}
- else if(r.up<1){r.v=0;{const g=rogueH(q.x,q.z);r.up+=g>2.5?0:dt/(8+q.n*4);if(g>2.5)vo('swell',q);else{if(r.up>.06)vo('up',q);if(q.n>=2&&r.up>=1/q.n&&r.up<.85&&!r.one){r.one=1;vo('one',q)}}r.y=mix(r.y,q.y+34+g*1.15+Math.sin(r.t)*.5,Math.min(1,dt*2.2))}r.x=q.x+Math.sin(r.t*.7)*.6;if(r.up>=1)dutyDone(q,1)}
+ else if(r.up<1){r.v=0;{const g=rogueH(q.x,q.z);r.up+=g>2.5||q.ho===1||!q.ho&&F.duty.lock&&F.duty.lock.q===q&&F.duty.lock.ev?0:dt/(8+q.n*4);if(g>2.5)vo('swell',q);else{if(r.up>.06)vo('up',q);if(q.n>=2&&r.up>=1/q.n&&r.up<.85&&!r.one){r.one=1;vo('one',q)}}r.y=mix(r.y,q.y+34+g*1.15+Math.sin(r.t)*.5,Math.min(1,dt*2.2))}r.x=q.x+Math.sin(r.t*.7)*.6;if(r.up>=1)dutyDone(q,1)}
  else{r.out+=dt;r.v=Math.min(70,r.out*9);const A=q.ea+1.1,want=Math.atan2(Math.cos(A),-Math.sin(A));r.ps+=Math.atan2(Math.sin(want-r.ps),Math.cos(want-r.ps))*Math.min(1,dt*.9);r.x+=Math.sin(r.ps)*r.v*dt;r.z-=Math.cos(r.ps)*r.v*dt;r.y+=Math.min(9,r.out*2)*dt}}
 /* ----- models ----- */
 function dutyMesh(){const w=[.97,.97,.96],o=[.92,.28,.08],n=[.09,.20,.44],g=[.07,.11,.15],dk=[.14,.15,.17];let M=MB();
@@ -127,7 +127,7 @@ function drawDuty(P,sd){const D=F.duty;if(!D||mode==='walk'||mode==='talk')retur
   const r=q.r;if(r&&r.out<60&&Math.hypot(r.x-F.x,r.z-F.z)<far*1.2){if(r.k==='cutter'){oceanMesh('cut');const o=oRide({dk:1},r.x,r.z,r.ps,42,11,1);put(P,meshes.oc_cut,IA(r.x,o.y-.8,r.z,r.ps,o.th+(r.v>10?.03:0),o.ph*.8,.95))}
    else{const m=IA(r.x,r.y,r.z,r.ps,-cl(r.v/95,0,1)*.24+.03,Math.sin(t*.8)*.03,1.9);put(P,meshes.helo,m);put(P,meshes.hrot,mul(m,rotY(t*23,0,2.32,-.2)));put(P,meshes.htail,mul(m,rotX(t*31,.34,2.9,8.7)));
     if(r.at&&r.up<1){const n=q.n,u=r.up*n,f=u%1,h=(f<.5?1-f*2:(f-.5)*2),top=r.y-2.4,b=mix(q.y+swell(q.x,q.z)+1.2,top,cl(h*1.15-.05,0,1)),bx=r.x+Math.cos(r.ps)*2,bz=r.z+Math.sin(r.ps)*2;put(P,meshes.basket,IA(bx,b,bz,r.ps,0,Math.sin(t*1.4)*.08,1.5));put(P,meshes.cable,basis([1,0,0],[0,Math.max(.1,top+1.4-b-.8),0],[0,0,-1],[bx,b+.8,bz]));if(f>.5&&!sd)person(P,[meshes.reg1,meshes.reg2,meshes.keep][Math.floor(u)%3],bx,b-.5,bz,r.ps,{sit:1,arm:1.2,arm2:1.2})}}}}}
-function dutySprites(spr,glow,ex,amb,night,T){const D=F.duty;if(!D)return;stormSprites(spr,glow,ex,amb,night,T);const t=F.t,k0=.45+.55*amb,flat=(x,y,z,r,c)=>spr(x,y,z,1,c,1,[[r,0,0],[0,0,r]]);
+function dutySprites(spr,glow,ex,amb,night,T){const D=F.duty;if(!D)return;stormSprites(spr,glow,ex,amb,night,T);if(mode==='hoist')return;const t=F.t,k0=.45+.55*amb,flat=(x,y,z,r,c)=>spr(x,y,z,1,c,1,[[r,0,0],[0,0,r]]);
  for(const q of D.q){const d=Math.hypot(q.x-ex[0],q.z-ex[2]),y=q.y+swell(q.x,q.z);
   if(q.h!=='camp'&&!q.done){/* strobes and flares, sized so they read from a long way up */
    if(((q.h==='swim'||q.h==='me')||q.sk||night>.3||W.X.gray>.6)&&d<4200)for(let k=0;k<((q.h==='swim'||q.h==='me')?q.n:1);k++)if((t*1.35+k*.27)%1<.13)glow(q.x+Math.cos(k*1.7+q.a)*(3+k),y+1.8,q.z+Math.sin(k*1.7+q.a)*(3+k),3.4+d*.019,[1,1,1],1);

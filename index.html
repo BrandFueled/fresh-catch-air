@@ -32,7 +32,7 @@ button{font-family:inherit;color:inherit}
 #rwy{position:absolute;right:calc(var(--r) + 8px);top:calc(var(--t) + 62px);min-width:92px;padding:4px 10px 5px;border-radius:15px;background:#04263ac8;border:2px solid #5fe0d680;font-weight:800;font-size:10.5px;color:var(--aqua);text-align:center;touch-action:none}#rwy b{display:block;font:400 18px/1.1 var(--d);color:#fff}#rwy i{display:block;font-style:normal;color:var(--sand)}#rwy.on{border-color:var(--sun);background:#0a5a70e0}@media (orientation:portrait){.ck #rwy{top:calc(var(--t) + 124px)}}
 #radio{position:absolute;left:calc(var(--l) + 10px);right:calc(var(--r) + 10px);max-width:400px;top:calc(var(--t) + 124px);background:#04263ae0;border:1px solid #5fe0d650;border-left:4px solid var(--aqua);border-radius:12px;padding:7px 11px 8px;font-weight:600;font-size:13px;line-height:1.34;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none}
 #radio.on{opacity:1;transform:none}#radio b{display:block;color:var(--aqua);font-size:11px;font-weight:800}
-#msg{position:absolute;left:0;right:0;top:35%;text-align:center;font:400 38px/1.05 var(--d);color:var(--sand);text-shadow:0 3px 0 #04263a,0 0 22px #04263a;pointer-events:none;opacity:0}#msg small{display:block;font:800 15px/1.4 ui-rounded,system-ui;color:#fff;margin-top:5px}#msg.on{animation:m 2.4s ease-out}
+#msg{position:absolute;left:0;right:0;top:35%;text-align:center;font:400 38px/1.05 var(--d);color:var(--sand);text-shadow:0 3px 0 #04263a,0 0 22px #04263a;pointer-events:none;opacity:0}#msg small{display:block;font:800 15px/1.4 ui-rounded,system-ui;color:#fff;margin-top:5px}#msg.on{animation:m 3.4s ease-out}
 @keyframes m{0%{opacity:0;transform:scale(.7)}10%{opacity:1;transform:scale(1.05)}20%{transform:none}80%{opacity:1}100%{opacity:0}}
 #tip{position:absolute;left:calc(var(--l) + 86px);right:calc(var(--r) + 100px);bottom:calc(var(--b) + 14px);margin:0 auto;width:fit-content;background:var(--sand);color:var(--ink);text-shadow:none;border-radius:13px;padding:8px 13px;font-weight:800;font-size:13.5px;line-height:1.25;text-align:center;pointer-events:none}
 #throttle{position:absolute;left:calc(var(--l) + 8px);bottom:calc(var(--b) + 10px);width:70px;height:min(226px,38vh);background:#04263ab0;border:1px solid #5fe0d64d;border-radius:20px;touch-action:none;text-align:center;font-weight:800;font-size:11px;color:var(--aqua);padding-top:7px}
@@ -46,7 +46,7 @@ button{font-family:inherit;color:inherit}
 #stick{position:fixed;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid #ffffff55;background:#5fe0d61c;display:none;pointer-events:none}#stick i{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:#ffffffa0}
 #labels div{position:absolute;transform:translate(-50%,-100%);font-weight:800;font-size:11.5px;background:#04263ac0;border-radius:9px;padding:4px 9px;white-space:nowrap;pointer-events:none;display:none}#labels .new{background:var(--sun);color:var(--ink);text-shadow:none}#labels .go{background:var(--coral);font-size:14px;padding:6px 12px}
 #toasts{position:fixed;left:12px;right:12px;top:calc(var(--t) + 234px);z-index:8;pointer-events:none;display:grid;gap:8px;justify-items:center}
-.toast{display:flex;gap:11px;align-items:center;max-width:380px;background:#fff7e6;color:var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px #001a2680;animation:ts 6.5s both;text-shadow:none}.toast i{font-style:normal;font-size:28px}.toast b{display:block;font:400 16px var(--d);color:#0a6f7c}.toast span{font-size:13px;line-height:1.35;font-weight:600}
+.toast{display:flex;gap:11px;align-items:center;max-width:380px;background:#fff7e6;color:var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px #001a2680;animation:ts 8.5s both;text-shadow:none}.toast i{font-style:normal;font-size:28px}.toast b{display:block;font:400 16px var(--d);color:#0a6f7c}.toast span{font-size:13px;line-height:1.35;font-weight:600}
 @keyframes ts{0%{opacity:0;transform:translateY(20px)}5%,92%{opacity:1;transform:none}100%{opacity:0}}
 #vig{position:fixed;left:0;right:0;top:0;height:var(--H,100%);background:radial-gradient(circle at 50% 50%,transparent 10%,#000 62%);opacity:0;pointer-events:none}
 #act{position:absolute;left:50%;bottom:calc(var(--b) + 86px);width:190px;height:104px;margin-left:-95px;border-radius:26px;border:3px solid #fff;background:linear-gradient(#ff8f6d,#e23d1c);color:#fff;font:400 33px/1 var(--d);touch-action:none;animation:pl .45s infinite alternate;z-index:3}#act small{display:block;font:800 16px ui-rounded,system-ui;margin-top:7px}#act.bad{background:linear-gradient(#ffd15e,#d98a00);color:#241300;border-color:#fff7da}#act:active{filter:brightness(1.25)}#lkx{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 22px);background:#04263ad9;border:2px solid #5fe0d6;border-radius:16px;padding:11px 20px;color:#fff;font:400 17px var(--d);touch-action:none}@media (orientation:landscape){body.lockd #cue{top:calc(var(--t) + 16px)}}body.lockd #flap,body.lockd #gear,body.lockd #throttle,body.lockd #drop,body.lockd #brake,body.lockd #tip,body.lockd #labels{display:none!important}#cue .tl{color:var(--sun);margin-left:6px;font-weight:400}#cue .tl.lo{color:#ff6b4a}
@@ -133,6 +133,9 @@ nav{width:100%;max-width:480px;display:flex;background:#032537;padding:6px 6px c
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (orientation:landscape){#hoist .hth{max-width:380px}#htR{left:12px!important;transform:none!important;width:230px!important;top:calc(env(safe-area-inset-top,0px) + 92px)!important}#htM{top:40%!important;font-size:24px!important}.htm{bottom:26px!important}#htW{width:100px!important;height:100px!important}}
 body.hoisting #cv{filter:brightness(1.3) saturate(1.08)}
+#htAsk{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:440px;margin:0 auto;z-index:4;background:#04263af2;border:2px solid #ff8a1e;border-radius:20px;padding:12px;color:#fff;text-align:center;overflow:hidden}
+#htAsk>b{display:block;font:400 19px/1.2 var(--d);margin-bottom:10px}#htAsk>div{display:flex;gap:8px}#htAsk button{flex:1;min-height:52px;border-radius:14px;border:1px solid #5fe0d64d;background:#0b3b55;color:#fff;font-weight:800;font-size:14px;padding:6px}#htAsk button.go{background:#ff7a1e;border-color:#fff}
+#htAsk>span{display:block;height:4px;margin-top:10px;background:#ffffff26;border-radius:3px}#htAsk>span i{display:block;height:100%;width:100%;background:#ff8a1e;border-radius:3px}
 #hoist{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#fff;font-family:inherit}
 #hoist .hth{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:10px;align-items:center;max-width:520px;margin:0 auto}
 #hoist .hth>div{flex:1;background:rgba(8,26,40,.72);border-radius:14px;padding:8px 12px}#hoist .hth b{font-size:17px}#hoist .hth small{display:block;font-size:11px;opacity:.75}
@@ -1536,7 +1539,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.1853',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.1932',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1990,9 +1993,9 @@ const rankOf=xp=>{let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][0])i++;return i
 const In={x:0,y:0,thr:0,flap:0,brake:0},K={};
 let mode='menu',last=0,acc=0,cam=null,parts=[],fish=[],flash=0,view=LS.get('view',0),meshes={},stick=null,radioT=0,inv=LS.get('inv',false),rings=false,Q=1,ft=16,slow=0,qTry=null,B=null,frameN=0;
 
-function radio(text,who){if(!VQ.own&&vBusy()&&F&&F.duty)return;{const n=PL[F&&F.phase==='approach'?W.to:W.from].n;$('#radio b').textContent=who||(n==='Clinton'?'Clinton radio':n+' tower')}$('#radio span').textContent=text;if(ASK)return;{const r=$('#radio');document.body.style.setProperty('--rb',r.offsetTop+r.offsetHeight+8+'px')}$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075)}
+function radio(text,who){if(!VQ.own&&vBusy()&&F&&F.duty)return;{const n=PL[F&&F.phase==='approach'?W.to:W.from].n;$('#radio b').textContent=who||(n==='Clinton'?'Clinton radio':n+' tower')}$('#radio span').textContent=text;if(ASK)return;{const r=$('#radio');document.body.style.setProperty('--rb',r.offsetTop+r.offsetHeight+8+'px')}$('#radio').classList.add('on');radioT=Math.max(7.5,text.length*.11)}
 function msg(t,s){const e=$('#msg');e.innerHTML=t+(s?`<small>${s}</small>`:'');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
-function toast(ic,t,s){const e=document.createElement('div');e.className='toast';e.innerHTML=`<i>${ic}</i><div><b>${t}</b><span>${s}</span></div>`;$('#toasts').replaceChildren(e);setTimeout(()=>e.remove(),6500)}
+function toast(ic,t,s){const e=document.createElement('div');e.className='toast';e.innerHTML=`<i>${ic}</i><div><b>${t}</b><span>${s}</span></div>`;$('#toasts').replaceChildren(e);setTimeout(()=>e.remove(),8500)}
 function once(k,fn,gap=1e9){const t=F.t;if(F.said[k]==null||t-F.said[k]>gap){F.said[k]=t;fn()}}
 const line=k=>draw1(k,ATC[k]);
 function ev(n,d){
@@ -2224,7 +2227,7 @@ function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;snd
   evTick(dt);
   if(F.down)downTick(dt);else if(F.done&&F.endT>(F.done===2?1.8:F.job.quick?1.1:2.2))finish()}
  if(mode==='menu')cgMenuTick(dt);
- if(mode==='hoist')htTick(dt);
+ if(mode==='hoist')htTick(dt);htAskTick(dt);
  tick(dt);tuneQ(dt)}
 /* only drop sharpness if the phone is really struggling, and undo it if dropping did not help */
 function tuneQ(dt){ft+=(dt*1000-ft)*.03;if(qTry){if(--qTry.n<=0){if(ft>qTry.ft*.88){Q=qTry.q;slow=-1e9}qTry=null}return}if(ft>25&&Q>.62&&++slow>120){qTry={q:Q,ft,n:120};Q-=.14;slow=0}}
@@ -2547,7 +2550,7 @@ function dutyTick(dt){fuelTick(dt);dutyWx(dt);dangerTick(dt);stormTakes(dt);if(F
  for(const o of q.dc)if(!o.done){const e=Math.hypot(o.x-F.x,o.z-F.z);if(e<520&&F.y<760){o.t+=dt;if(o.t>.7){o.done=1;vo('buoy')||cgSay("That one's just a buoy. Keep looking.")}}}
  if(!q.seen){const s=cl(1-(d-150)/3000,0,1);q.fall=s<(q.sig||0)-1e-5?(q.fall||0)+dt:0;q.sig=s;
   /* the beacon ticks faster and higher as you close in */
-  if(s>.03&&radioT<=0){q.bt=(q.bt||0)-dt;if(q.bt<=0){q.bt=mix(2.2,.42,s);beep(480+s*520,.085,.03,'sine')}}
+  if(s>.03&&radioT<=2.5){q.bt=(q.bt||0)-dt;if(q.bt<=0){q.bt=mix(2.2,.42,s);beep(480+s*520,.085,.03,'sine')}}
   if(d<3000)once('dsig'+D.q.indexOf(q),()=>cgSay(q.up&&F.y<W.deck?'We lose them down in the clouds. Climb on top and hold steady.':'Picking up a beacon. It gets faster as you get closer.'),1e9);
   if(q.up&&F.y>W.deck+40){/* on top of the weather: hold one spot in the sky, then another */
    const a=Math.atan2(F.x-q.x,F.z-q.z),far=!q.b1||Math.hypot(F.x-q.b1[0],F.z-q.b1[1])>800;q.msg=d>2300?'Get closer to the signal':q.rn&&!far?'Move along for a second bearing':'';if(q.rn&&!far)vo('move');if(d<2300&&far){q.rt=(q.rt||0)+dt;if(q.rt>3.5&&q.rn)vo('relay');if(q.rt>=9){q.rt=0;q.rn=(q.rn||0)+1;beep(880,.2,.06,'triangle');if(q.rn===1){q.b1=[F.x,F.z];vo('bearing',q)||cgSay("First bearing is good. Keep going, we need one more from another spot.")}else{q.fix=2;q.seen=1;q.can=1;dutyAssist(q,'relay');msg('Both bearings in','Helicopter is headed down to them')}}}return}
@@ -2565,7 +2568,7 @@ function dutyLand(q,p){const d=Math.hypot(p.x-q.x,p.z-q.z),ft_=Math.round(d*3.28
 function respTick(q,dt){const r=q.r;if(!r)return;r.t=(r.t||0)+dt;
  if(r.k==='cutter'){if(!r.at){const dx=q.x-r.x,dz=q.z-r.z,d=Math.hypot(dx,dz)||1,v=Math.min(30,8+d*.12);r.ps=Math.atan2(dx,-dz);r.v=v;if(d<19){r.at=1;vo('arrive',q)}else{r.x+=dx/d*v*dt;r.z+=dz/d*v*dt}}else{r.v=0;r.up+=dt/11*(rogueH(q.x,q.z)>3?0:1);if(r.up>=1&&!r.dn){r.dn=1;dutyDone(q,1)}}return}
  if(!r.at){const dx=q.x-r.x,dz=q.z-r.z,d=Math.hypot(dx,dz)||1,v=Math.min(95,7+d*.22);r.ps=Math.atan2(dx,-dz);r.v=v;r.y=mix(r.y,q.y+34+rogueH(r.x,r.z)*1.1+Math.min(120,d*.16),Math.min(1,dt*1.6));if(d<3){r.at=1;vo('arrive',q)}else{r.x+=dx/d*v*dt;r.z+=dz/d*v*dt}}
- else if(r.up<1){r.v=0;{const g=rogueH(q.x,q.z);r.up+=g>2.5?0:dt/(8+q.n*4);if(g>2.5)vo('swell',q);else{if(r.up>.06)vo('up',q);if(q.n>=2&&r.up>=1/q.n&&r.up<.85&&!r.one){r.one=1;vo('one',q)}}r.y=mix(r.y,q.y+34+g*1.15+Math.sin(r.t)*.5,Math.min(1,dt*2.2))}r.x=q.x+Math.sin(r.t*.7)*.6;if(r.up>=1)dutyDone(q,1)}
+ else if(r.up<1){r.v=0;{const g=rogueH(q.x,q.z);r.up+=g>2.5||q.ho===1||!q.ho&&F.duty.lock&&F.duty.lock.q===q&&F.duty.lock.ev?0:dt/(8+q.n*4);if(g>2.5)vo('swell',q);else{if(r.up>.06)vo('up',q);if(q.n>=2&&r.up>=1/q.n&&r.up<.85&&!r.one){r.one=1;vo('one',q)}}r.y=mix(r.y,q.y+34+g*1.15+Math.sin(r.t)*.5,Math.min(1,dt*2.2))}r.x=q.x+Math.sin(r.t*.7)*.6;if(r.up>=1)dutyDone(q,1)}
  else{r.out+=dt;r.v=Math.min(70,r.out*9);const A=q.ea+1.1,want=Math.atan2(Math.cos(A),-Math.sin(A));r.ps+=Math.atan2(Math.sin(want-r.ps),Math.cos(want-r.ps))*Math.min(1,dt*.9);r.x+=Math.sin(r.ps)*r.v*dt;r.z-=Math.cos(r.ps)*r.v*dt;r.y+=Math.min(9,r.out*2)*dt}}
 /* ----- models ----- */
 function dutyMesh(){const w=[.97,.97,.96],o=[.92,.28,.08],n=[.09,.20,.44],g=[.07,.11,.15],dk=[.14,.15,.17];let M=MB();
@@ -2600,7 +2603,7 @@ function drawDuty(P,sd){const D=F.duty;if(!D||mode==='walk'||mode==='talk')retur
   const r=q.r;if(r&&r.out<60&&Math.hypot(r.x-F.x,r.z-F.z)<far*1.2){if(r.k==='cutter'){oceanMesh('cut');const o=oRide({dk:1},r.x,r.z,r.ps,42,11,1);put(P,meshes.oc_cut,IA(r.x,o.y-.8,r.z,r.ps,o.th+(r.v>10?.03:0),o.ph*.8,.95))}
    else{const m=IA(r.x,r.y,r.z,r.ps,-cl(r.v/95,0,1)*.24+.03,Math.sin(t*.8)*.03,1.9);put(P,meshes.helo,m);put(P,meshes.hrot,mul(m,rotY(t*23,0,2.32,-.2)));put(P,meshes.htail,mul(m,rotX(t*31,.34,2.9,8.7)));
     if(r.at&&r.up<1){const n=q.n,u=r.up*n,f=u%1,h=(f<.5?1-f*2:(f-.5)*2),top=r.y-2.4,b=mix(q.y+swell(q.x,q.z)+1.2,top,cl(h*1.15-.05,0,1)),bx=r.x+Math.cos(r.ps)*2,bz=r.z+Math.sin(r.ps)*2;put(P,meshes.basket,IA(bx,b,bz,r.ps,0,Math.sin(t*1.4)*.08,1.5));put(P,meshes.cable,basis([1,0,0],[0,Math.max(.1,top+1.4-b-.8),0],[0,0,-1],[bx,b+.8,bz]));if(f>.5&&!sd)person(P,[meshes.reg1,meshes.reg2,meshes.keep][Math.floor(u)%3],bx,b-.5,bz,r.ps,{sit:1,arm:1.2,arm2:1.2})}}}}}
-function dutySprites(spr,glow,ex,amb,night,T){const D=F.duty;if(!D)return;stormSprites(spr,glow,ex,amb,night,T);const t=F.t,k0=.45+.55*amb,flat=(x,y,z,r,c)=>spr(x,y,z,1,c,1,[[r,0,0],[0,0,r]]);
+function dutySprites(spr,glow,ex,amb,night,T){const D=F.duty;if(!D)return;stormSprites(spr,glow,ex,amb,night,T);if(mode==='hoist')return;const t=F.t,k0=.45+.55*amb,flat=(x,y,z,r,c)=>spr(x,y,z,1,c,1,[[r,0,0],[0,0,r]]);
  for(const q of D.q){const d=Math.hypot(q.x-ex[0],q.z-ex[2]),y=q.y+swell(q.x,q.z);
   if(q.h!=='camp'&&!q.done){/* strobes and flares, sized so they read from a long way up */
    if(((q.h==='swim'||q.h==='me')||q.sk||night>.3||W.X.gray>.6)&&d<4200)for(let k=0;k<((q.h==='swim'||q.h==='me')?q.n:1);k++)if((t*1.35+k*.27)%1<.13)glow(q.x+Math.cos(k*1.7+q.a)*(3+k),y+1.8,q.z+Math.sin(k*1.7+q.a)*(3+k),3.4+d*.019,[1,1,1],1);
@@ -2875,7 +2878,7 @@ function lockFly(dt,I){const D=F.duty,L=D&&D.lock;if(!L)return false;const q=L.q
 const seaRawK=(x,z)=>SEA.k<.01?0:Math.max(0,seaY(x,z));
 /* ----- what goes wrong while you circle ----- */
 const actB=(t,s,c)=>{const e=$('#act');if(!t){e.style.display='none';e._h='';return}const h=t+(s?`<small>${s}</small>`:'');if(e._h!==h){e._h=h;e.innerHTML=h}e.style.display='';e.className='fl'+(c?' '+c:'')};
-function lockEv(dt,L,r){const D=F.duty;let v=L.ev;if(!v){L.rt+=r<LKO.R+60?dt:0;if(L.rt>2.6&&D.evq.length&&!(D.k==='hurr'&&D.eye>.4)&&!(L.q.r&&L.q.r.up>.8)){L.rt=-4;const k=D.evq.shift();v=L.ev={k,e:0,n:0};if(k==='rogue')rogue(L.q.x,L.q.z,15.5,22);else{const s=F.dmg;F.zaps++;F.dmg=Math.min(.94,F.dmg+.12);flash=1;burstN(1.6,.7,420);once_('cg-thunder',1.1);F.eng='dead';F.shk=1;D.lt&&(D.lt.t=SEA.T);msg('LIGHTNING STRIKE','Both engines quit');cgSay('Rescue 604, we just lost your engines on the scope. Get them back!');for(let i=0;i<24;i++)add(F.x+(Math.random()-.5)*8,F.y,F.z+(Math.random()-.5)*8,(Math.random()-.5)*22,(Math.random()-.5)*22,(Math.random()-.5)*22,[.8,.9,1,-1],.5,.7,6)}}return}
+function lockEv(dt,L,r){const D=F.duty;let v=L.ev;if(!v){L.rt+=r<LKO.R+60?dt:0;if(L.rt>2.6&&D.evq.length&&!(D.k==='hurr'&&D.eye>.4)&&!(L.q.r&&L.q.r.up>.8)&&!(L.q.by==='helo'&&L.q.ho!==2&&!L.q.stay&&L.q.r&&L.q.r.up<.6&&Math.hypot(L.q.r.x-L.q.x,L.q.r.z-L.q.z)<150)){L.rt=-4;const k=D.evq.shift();v=L.ev={k,e:0,n:0};if(k==='rogue')rogue(L.q.x,L.q.z,15.5,22);else{const s=F.dmg;F.zaps++;F.dmg=Math.min(.94,F.dmg+.12);flash=1;burstN(1.6,.7,420);once_('cg-thunder',1.1);F.eng='dead';F.shk=1;D.lt&&(D.lt.t=SEA.T);msg('LIGHTNING STRIKE','Both engines quit');cgSay('Rescue 604, we just lost your engines on the scope. Get them back!');for(let i=0;i<24;i++)add(F.x+(Math.random()-.5)*8,F.y,F.z+(Math.random()-.5)*8,(Math.random()-.5)*22,(Math.random()-.5)*22,(Math.random()-.5)*22,[.8,.9,1,-1],.5,.7,6)}}return}
  v.e+=dt;const e=v.e;
  if(v.k==='rogue'){if(e>6.6&&v.n<1){v.n=1;msg('ROGUE WAVE','Climb!');cgSay('That is a wall of water, and it is headed right at you. Climb!');[0,.2,.4,.6].forEach(a=>beep(880,.12,.07,'square',a))}
   if(v.n===1&&e<11.2){actB('CLIMB',(11.2-e).toFixed(0)+'','go')}
@@ -3099,9 +3102,9 @@ function vReset(){if(vBusy())hush(VQ.cur.o,.05);const k=F&&F.duty&&F.duty.k,set=
 function vsay(ids,o={}){if(!vLive())return false;if(VQ.F!==F)vReset();let any=false;for(const id of ids.split(' ')){if(!VC[id]||VQ.used[id]&&!o.again||VQ.q.some(i=>i.id===id))continue;VQ.used[id]=1;VQ.q.push({id,since:null,exp:VQ.t+(o.keep||30)});any=true}if(any)vPump();return any}
 function vtext(t,w){if(VQ.F!==F)vReset();VQ.q.push({t,w,exp:VQ.t+30});vPump()}
 function vPump(){if(VQ.cur||VQ.t<VQ.free||ASK||mode!=='fly')return;while(VQ.q.length&&VQ.q[0].exp<VQ.t)VQ.q.shift();const it=VQ.q[0];if(!it)return;
- if(!it.id){VQ.q.shift();VQ.own=1;radio(it.t,it.w);VQ.own=0;VQ.cur={o:null,it,end:VQ.t+Math.max(2.2,it.t.length*.055)};return}
+ if(!it.id){VQ.q.shift();VQ.own=1;radio(it.t,it.w);VQ.own=0;VQ.cur={o:null,it,end:VQ.t+Math.max(3.2,it.t.length*.075)};return}
  const n=vName(it.id),[who,sub,sec]=VC[it.id];if(vOK()&&!AB[n]&&!auBad(n)){auLoad(n);if(it.since==null)it.since=VQ.t;if(VQ.t<it.since+3)return}
- VQ.q.shift();const o=vOK()&&AB[n]?once_(n,1.3):null,dur=o?AB[n].duration:sec+.8;VQ.own=1;radio(sub,who);VQ.own=0;radioT=dur+.7;VQ.cur={o,it,end:VQ.t+dur}}
+ VQ.q.shift();const o=vOK()&&AB[n]?once_(n,1.3):null,dur=o?AB[n].duration:sec+.8;VQ.own=1;radio(sub,who);VQ.own=0;radioT=dur+2.8;VQ.cur={o,it,end:VQ.t+dur}}
 /* paused, or off to a card: stop talking. the line that was cut off gets said again */
 function vHold(){const c=VQ.cur;if(!c||!c.o)return;if(c.o.on){hush(c.o,.05);if(mode==='pause'||mode==='photo'){c.it.since=null;c.it.exp=VQ.t+30;VQ.q.unshift(c.it)}}VQ.cur=null}
 function vTick(dt){if(!vLive())return;if(VQ.F!==F)vReset();if(mode!=='fly')return;if(F.down){vHold();VQ.q=[];VQ.cur=null;return}VQ.t+=dt;const c=VQ.cur;
@@ -3432,14 +3435,16 @@ function tjPeople(P){const t=performance.now()/1000,[x,z]=B.bob,tk=mode==='talk'
  person(P,B.who,x,1.1,z,B.bobYaw,{sway:Math.sin(t*1.7)*.09,lean:Math.sin(t*.9)*.03,arm:.9+Math.sin(t*3)*.6,el:1.2+Math.sin(t*4.2)*.4,out:.35,arm2:B.gave?1.5:.5,el2:B.gave?1.6:.5,out2:.2});
  if(B.gave)put(P,meshes.cooler,basis([0,0,1],[0,1,0],[-1,0,0],[x+.9,1.1,z-1.2],1.3));
  if(F.job.buddy)person(P,hostMesh('kyle'),x-1.5,1.1,z+1.15,B.bobYaw+.35,{sway:Math.sin(t*1.3)*.05,arm:1.15,el:1.5,arm2:1.1,el2:1.5})}
-/* ===== basket crew. a private test: you run the hoist off the helicopter in a bad sea.
-   drag to steer, hold the button to lower, let go to bring it up. only one account sees it ===== */
+/* ===== the basket. you take the helicopter and run the hoist in a bad sea: drag to fly, hold to lower, let go to bring it up.
+   in a Coast Guard rescue you are offered it when the helicopter shows up. there is also a practice run only one account sees ===== */
 const HT_USER='kginth',htMine=()=>!!(Cloud.in_&&String(Cloud.s.name||'').toLowerCase()===HT_USER);
-const htRow=()=>`<button class="row_ sm" data-ht="1"><i>🚁</i><span class="mid"><b>Basket crew (test)</b><small>Only you can see this one</small></span><strong>›</strong></button>`;
-const HT_UP=22,HT_STAGES=[
- {who:'reg1',at:[-7,-5],cold:45,gust:1,title:'Man in the water',sub:'Drag to steer. Hold to go down, let go to come up',vo:'041'},
- {who:'htgal',at:[30,-32],cold:46,gust:1.5,shark:1,raft:1,her:1,title:'Next: the raft',sub:'Drag toward the arrow and hold to fly',vo:''},
- {who:'keep',at:[-16,-60],cold:50,gust:1.9,rogue:1,title:'Last one',sub:'Drag toward the arrow and hold to fly',vo:''}];
+const htRow=()=>`<button class="row_ sm" data-ht="1"><i>🚁</i><span class="mid"><b>Basket crew (practice)</b><small>Only you can see this one</small></span><strong>›</strong></button>`;
+const HT_UP=22,HT_POS=[[-7,-5],[30,-32],[-16,-60]],HT_KIND={
+ man:{who:'reg1',cold:45,gust:1,title:'Man in the water',vo:'041'},
+ raft:{who:'htgal',cold:46,gust:1.5,shark:1,raft:1,her:1,title:'Next: the raft',vo:''},
+ last:{who:'keep',cold:50,gust:1.9,rogue:1,title:'Last one',vo:''}};
+/* who goes where. the first is right under you, the rest are a few seconds' flying apart */
+const htList=(kinds,over)=>kinds.map((k,i)=>({...HT_KIND[k],at:HT_POS[i],sub:i?'Drag toward the arrow and hold to fly':'Drag to steer. Hold to go down, let go to come up',...(i||k!=='raft'?{}:{title:'SHARK',sub:'Your swimmer is going in. Get her out of there'}),...(i?{}:over)}));
 let HT=null;
 /* the second one has a raft, a shark, and your own rescue swimmer going out the door after her */
 LOOK.htgal={...LOOK.gal,shades:0,long:1};
@@ -3449,15 +3454,35 @@ const HT_TALL=1.9;
 const htSay=id=>{const c=VC[id];if(!c)return;const k=vName(id);if(voice&&AB[k])once_(k,1);else if(voice)auLoad(k);const e=$('#htR');if(e){e.innerHTML=`<b>${c[0]}</b>${c[1]}`;e.className='on';HT.rT=c[2]+1.6}};
 const htMsg=(t,s,sec=2.4,bad=0)=>{const e=$('#htM');if(!e)return;e.innerHTML=t+(s?`<small>${s}</small>`:'');e.className='on'+(bad?' bad':'');HT.mT=sec};
 const htBeeps=()=>[0,.22,.44,.66].forEach(a=>beep(880,.12,.08,'square',a));
-function htStart(){const s=SAVE.sel;SAVE.sel=CGI;const j=rescueJob('drift');j.t0=2.7;j.t1=2.7;loadWorld(j);SAVE.sel=s;loaded='hoist';W.X={...W.X,gray:W.X.gray*.4};F.duty.menu=1;const q=F.duty.q[0],x0=q.x+650,z0=q.z+200;
- Object.assign(F,{air:true,phase:'cruise',V:0,rpm:0,gr:0,gd:0,x:x0,z:z0,y:30,t:60,la:5},axes(0,0,0));F.d=F.f.slice();SEA.k=F.duty.sea=.82;F.duty.band=.6;stream(x0,z0,80);
- mode='hoist';sndStart();$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#radio').classList.remove('on');document.body.className='hoisting';htMeshes();htUI();
- HT={x0,z0,hx:x0,hz:z0,vx:0,vz:0,tx:x0,tz:z0,bx:x0,bz:z0,bvx:0,bvz:0,len:4,by:HT_UP-5,hold:0,n:0,saved:0,dunks:0,t:0,cx:x0,cz:z0,flashT:6};
+function htStart(){const s=SAVE.sel;SAVE.sel=CGI;const j=rescueJob('drift');j.t0=2.7;j.t1=2.7;loadWorld(j);SAVE.sel=s;loaded='hoist';F.duty.menu=1;const q=F.duty.q[0];
+ Object.assign(F,{air:true,phase:'cruise',V:0,rpm:0,gr:0,gd:0,t:60,la:5},axes(0,0,0));F.d=F.f.slice();sndStart();htBegin({list:htList(['man','raft','last']),x0:q.x+650,z0:q.z+200})}
+/* from the plane: remember exactly where everything was, so you can drop straight back into your seat */
+function htTake(q){const D=F.duty,n=Math.min(3,q.n),me=q.h==='me';htAskOff();q.ho=2;if(vBusy())hush(VQ.cur.o,.05);
+ const snap={F:{...F},k:SEA.k,sea:D.sea,band:D.band,X:W.X,loaded,cls:document.body.className,ui:$('#ui').hidden};
+ const kinds=n>=3?['man','raft','last']:n===2?(q.h==='swim'?['man','last']:['raft','last']):['man'];
+ htBegin({list:htList(kinds,me?{who:'me',title:'There is the captain'}:{}),x0:q.x+7,z0:q.z+5,mission:{q,snap},boat:q.h==='skiff'?'lb1':q.h==='sail'?'wreck':''})}
+function htBegin(cfg){const{x0,z0}=cfg;W.X={...W.X,gray:(cfg.mission?cfg.mission.snap.X:W.X).gray*.4};Object.assign(F,{x:x0,z:z0,y:30});SEA.rg=null;SEA.k=F.duty.sea=.82;F.duty.band=.6;stream(x0,z0,80);
+ mode='hoist';$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#radio').classList.remove('on');document.body.className='hoisting';htMeshes();
+ HT={cfg,list:cfg.list,mission:cfg.mission,x0,z0,hx:x0,hz:z0,vx:0,vz:0,tx:x0,tz:z0,bx:x0,bz:z0,bvx:0,bvz:0,len:4,by:HT_UP-5,hold:0,n:0,saved:0,dunks:0,t:0,cx:x0,cz:z0,flashT:6};htUI();
  for(const id of['041','042','043','044','045','046','047','048','049','050'])auLoad(vName(id));auLoad('cg-thunder');htStage(0)}
-function htStage(n){const S=HT_STAGES[n],H=HT;Object.assign(H,{n,sx:H.x0+S.at[0],sz:H.z0+S.at[1],cold:S.cold,grab:0,on:0,clear:0,strain:0,over:0,next:0,st:0,shR:14,bit:0,rg:S.rogue?2.5:1e9,tried:0,far:n>0?1:0});
+/* back in the plane. if you got them all it counts, if not the crew finishes the job */
+function htBack(){const H=HT,m=H.mission,o=m.snap,win=H.won;htRemove();HT=null;PH=null;flash=0;Object.assign(F,o.F);SEA.rg=null;SEA.k=o.k;F.duty.sea=o.sea;F.duty.band=o.band;W.X=o.X;loaded=o.loaded;document.body.className=o.cls;$('#ui').hidden=o.ui;mode='fly';cam=null;parts=[];if(F.duty.lock)F.duty.lock.rt=-6;
+ if(win){const q=m.q,r=q.r;if(r){Object.assign(r,{at:1,x:q.x,z:q.z,y:q.y+34,up:1,v:0})}dutyDone(q,1)}}
+/* the offer, when the helicopter comes into view. ignore it and you stay where you are */
+let HTA=null;
+function htAskOff(){if(HTA){HTA.el.remove();HTA=null}}
+function htStay(){const q=HTA.q;htAskOff();q.ho=2;if(F.duty&&F.duty.lock)F.duty.lock.rt=0}
+function htAskOn(q){q.ho=1;const el=document.createElement('div');el.id='htAsk';el.innerHTML=`<b>Helicopter is on scene</b><div><button data-a="stay">Stay in the plane</button><button class="go" data-a="fly">Fly the helicopter</button></div><span><i></i></span>`;
+ for(const k of['pointerdown','touchstart','mousedown'])el.addEventListener(k,e=>e.stopPropagation(),{passive:true});
+ el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!HTA||mode!=='fly')return;tap();b.dataset.a==='fly'?htTake(HTA.q):htStay()});
+ document.body.appendChild(el);HTA={q,el,t:0};beep(660,.12,.05,'triangle');beep(990,.12,.05,'triangle',.12)}
+function htAskTick(dt){const D=F&&F.duty,L=D&&D.lock;
+ if(HTA){const q=HTA.q;if(!D||!D.q.includes(q)||q.done||F.down||F.done||mode!=='fly'){htAskOff();q.ho=0;return}if(!L||L.q!==q){htAskOff();q.ho=2;return}HTA.t+=dt;HTA.el.querySelector('i').style.width=cl(1-HTA.t/10,0,1)*100+'%';if(HTA.t>=10)htStay();return}
+ if(mode!=='fly'||!L||L.out||L.ev||ASK||F.down||F.done||D.lk<.6)return;const q=L.q,r=q.r;if(q.by!=='helo'||q.ho||q.done||q.stay||!q.n||!r||r.k!=='helo'||r.up>=.6||Math.hypot(r.x-q.x,r.z-q.z)>150)return;htAskOn(q)}
+function htStage(n){const H=HT,S=H.list[n];Object.assign(H,{n,sx:H.x0+S.at[0],sz:H.z0+S.at[1],cold:S.cold,grab:0,on:0,clear:0,strain:0,over:0,next:0,st:0,shR:14,bit:0,rg:S.rogue?2.5:1e9,tried:0,far:n>0?1:0});
  const k=S.who;H.sm={...hostMesh(k),tall:HT_TALL};H.bm=H.sm;H.rs=S.raft?{s:0,t:0,x:0,y:HT_UP,z:0,man:{...hostMesh('rsw'),tall:HT_TALL}}:null;H.told=0;htMsg(S.title,S.sub,3.2);htSay(S.vo);if(S.raft)H.raftAt={x:H.sx,z:H.sz}}
 /* you made it over to them: now the shark, the swimmer and the waves get going */
-function htThere(){const H=HT,S=HT_STAGES[H.n];H.far=0;if(S.shark)htMsg('SHARK','Your swimmer is going in. Get her out of there',2.4,1);else if(S.rogue)H.rg=5,htMsg('THERE HE IS','Big waves. Get the basket up when you hear it',2.4)}
+function htThere(){const H=HT,S=H.list[H.n];H.far=0;if(S.shark)htMsg('SHARK','Your swimmer is going in. Get her out of there',2.4,1);else if(S.rogue)H.rg=5,htMsg('THERE HE IS','Big waves. Get the basket up when you hear it',2.4)}
 /* someone still out there, waiting their turn */
 function htWaiting(P,sd,S,x,z,t){const y=swell(x,z),m={...hostMesh(S.who),tall:HT_TALL};
  if(S.raft){put(P,meshes.raft,IA(x,y-.15,z,t*.15,Math.sin(t*1.3)*.08,Math.sin(t*1.8)*.1,.85));person(P,m,x,y-.9,z,Math.PI,{sit:1,arm:2.6+Math.sin(t*5)*.5,el:.3,arm2:.7,out:.6})}
@@ -3471,13 +3496,13 @@ function htUI(){htRemove();const d=document.createElement('div');d.id='hoist';d.
  const up=e=>{if(e.pointerId===pid){pid=null;if(HT)HT.stick=null}};d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
  const w=d.querySelector('#htW'),hold=v=>e=>{e.preventDefault();e.stopPropagation();if(!HT)return;HT.hold=v;w.classList.toggle('down',!!v);if(v)try{w.setPointerCapture(e.pointerId)}catch(_){}};
  w.addEventListener('pointerdown',hold(1));for(const k of['pointerup','pointercancel','lostpointercapture'])w.addEventListener(k,hold(0));d.addEventListener('contextmenu',e=>e.preventDefault());
- d.querySelector('#htX').onclick=htExit;d.querySelector('#htE').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='again'){htExit(1);htStart()}else htExit()})}
+ d.querySelector('#htX').onclick=()=>HT.mission?htBack():htExit();d.querySelector('#htE').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='again'){if(HT.mission)htBegin(HT.cfg);else{htExit(1);htStart()}}else HT.mission?htBack():htExit()})}
 function htRemove(){const e=$('#hoist');if(e)e.remove()}
 function htExit(again){htRemove();HT=null;PH=null;SEA.rg=null;flash=0;loaded='';document.body.className='';if(again!==1){tab='fly';fv='home';menu()}else mode='menu'}
-function htEnd(win){const H=HT;H.over=1;H.hold=0;const t=Math.round(H.t),e=$('#htE');e.hidden=false;if(win){chime();htSay('050')}else beep(110,.9,.2,'sawtooth',0,60);
- e.innerHTML=`<div><h2>${win?'All three aboard':'Lost him in the swell'}</h2><p>${win?`${t} seconds. ${H.dunks?`Dumped somebody ${H.dunks} ${H.dunks===1?'time':'times'}.`:'Nobody went back in the water.'}`:`You got ${H.saved} of 3.`}</p><button class="go" data-a="again">Go again</button><button data-a="out">Done</button></div>`}
+function htEnd(win){const H=HT,n=H.list.length,m=H.mission;H.over=1;H.won=win;H.hold=0;const t=Math.round(H.t),e=$('#htE'),who=H.list[H.n].her?'her':'him';e.hidden=false;if(win){chime();htSay('050')}else beep(110,.9,.2,'sawtooth',0,60);
+ e.innerHTML=`<div><h2>${win?n===3?'All three aboard':n===2?'Both aboard':'Got him':`Lost ${who} in the swell`}</h2><p>${win?`${t} seconds. ${H.dunks?`Dumped somebody ${H.dunks} ${H.dunks===1?'time':'times'}.`:'Nobody went back in the water.'}`:`You got ${H.saved} of ${n}.${m?' The crew can finish it from here.':''}`}</p>${m?win?'<button class="go" data-a="out">Back to your plane</button>':'<button class="go" data-a="again">Try again</button><button data-a="out">Back to your plane</button>':'<button class="go" data-a="again">Go again</button><button data-a="out">Done</button>'}</div>`}
 /* ----- the hoist itself ----- */
-function htStep(dt){const H=HT,S=HT_STAGES[H.n],D=F.duty;H.t+=dt;H.st+=dt;const T=H.t;
+function htStep(dt){const H=HT,S=H.list[H.n],D=F.duty;H.t+=dt;H.st+=dt;const T=H.t;
  if(H.far&&H.stick){const m=Math.hypot(H.stick.x,H.stick.y);if(m>30){H.tx+=H.stick.x/m*18*dt;H.tz+=H.stick.y/m*18*dt}}
  const lead=H.far?24:40;H.tx=cl(cl(H.tx,H.hx-lead,H.hx+lead),H.x0-32,H.x0+46);H.tz=cl(cl(H.tz,H.hz-lead,H.hz+lead),H.z0-76,H.z0+18);
  /* the pilot follows your calls, late and heavy, and the wind has its own ideas */
@@ -3501,13 +3526,13 @@ function htStep(dt){const H=HT,S=HT_STAGES[H.n],D=F.duty;H.t+=dt;H.st+=dt;const 
  else if(H.on){if(H.by>sy+2.2&&!H.clear){H.clear=1;htSay('046')}
   const swing=Math.hypot(H.bvx-H.vx,H.bvz-H.vz);let s=-.35;if(swing>6.5)s=(swing-6.5)*.22;if(wet&&H.clear)s=1.3;H.strain=cl(H.strain+s*dt,0,1);
   if(H.strain>=1)htDump(S.her?'SHE SLIPPED OUT':'HE IS OUT','Back in after '+him);
-  else if(H.len<=3.05){H.saved++;H.on=0;H.next=1.8;H.grab=0;chime();tap();htSay(['047','048','049'][H.saved-1]);htMsg(H.saved<3?'ABOARD':'THAT IS EVERYBODY',H.saved<3?`${3-H.saved} to go`:'',1.8)}}
+  else if(H.len<=3.05){H.saved++;H.on=0;H.next=1.8;H.grab=0;chime();tap();htSay(['047','048','049'][H.saved-1]);htMsg(H.saved<H.list.length?'ABOARD':'THAT IS EVERYBODY',H.saved<H.list.length?`${H.list.length-H.saved} to go`:'',1.8)}}
  /* the shark closes in */
  if(S.shark&&!H.on&&!H.next&&!H.far){H.shR=Math.max(2.4,H.shR-dt*.75);if(H.shR<=2.5&&!H.bit){H.bit=1;H.cold-=11;H.shR=13;H.bit=0;F.shk=1;burstN(.9,.55,500);htMsg(S.raft?'IT HIT THE RAFT':'IT HIT HIM','Get '+him+' out of there',2,1);beep(130,.5,.2,'sawtooth',0,70)}}
  /* the walls of water */
  if(S.rogue){rogueTick(dt);if(!H.far)H.rg-=dt;if(H.rg<=0){H.rg=14;rogue(H.bx,H.bz,6.5,11);H.warn=6.5;htBeeps();htMsg('ROGUE WAVE','Basket up, now',3,1);htSay('044')}
   if(H.warn>0){H.warn-=dt;const h=rogueH(H.bx,H.bz);if(h>3&&H.by<swell(H.bx,H.bz)+.6&&!H.hitW){H.hitW=1;F.shk=1;burstN(1.6,.8,350);H.bvx+=SD[0]*16;H.bvz+=SD[1]*16;if(H.on)htDump('THE WAVE TOOK HIM','Back in after him')}if(H.warn<1&&H.warn>.9)F.shk=1}else H.hitW=0}
- if(H.next){H.next-=dt;if(H.next<=0){H.next=0;if(H.saved>=3)return htEnd(1);htStage(H.n+1)}}
+ if(H.next){H.next-=dt;if(H.next<=0){H.next=0;if(H.saved>=H.list.length)return htEnd(1);htStage(H.n+1)}}
  else if(H.cold<=0&&!H.on)return htEnd(0);
  /* weather you can feel */
  if((H.flashT-=dt)<=0){H.flashT=5+Math.random()*9;flash=.38;once_('cg-thunder',.8,Math.random()*1.4-.7)}
@@ -3520,14 +3545,14 @@ function htSwimmer(dt){const H=HT,r=H.rs;r.t+=dt;
  else if(r.s===2){const dx=H.sx-2.9-r.x,dz=H.sz+1.5-r.z,d=Math.hypot(dx,dz),v=Math.min(d,2.6*dt);if(d>.3){r.x+=dx/d*v;r.z+=dz/d*v}else{r.s=3;htMsg('HE IS WITH HER','Put the basket by him',2)}r.y=swell(r.x,r.z)-1.5}
  else if(r.s===3){r.x=H.sx-2.9;r.z=H.sz+1.5;r.y=swell(r.x,r.z)-1.5}
  else{r.x=H.bx-2;r.z=H.bz+.9;r.y=H.by-1.6}}
-function htDump(t,s){const H=HT;H.on=0;H.grab=0;H.strain=0;H.clear=0;H.dunks++;H.cold-=6;if(H.rs){H.rs.s=3}else{const at=HT_STAGES[H.n].at;H.sx=cl(H.bx,H.x0+at[0]-8,H.x0+at[0]+8);H.sz=cl(H.bz,H.z0+at[1]-8,H.z0+at[1]+8)}burstN(1,.6,600);htMsg(t,s,2.2,1);tap()}
+function htDump(t,s){const H=HT;H.on=0;H.grab=0;H.strain=0;H.clear=0;H.dunks++;H.cold-=6;if(H.rs){H.rs.s=3}else{const at=H.list[H.n].at;H.sx=cl(H.bx,H.x0+at[0]-8,H.x0+at[0]+8);H.sz=cl(H.bz,H.z0+at[1]-8,H.z0+at[1]+8)}burstN(1,.6,600);htMsg(t,s,2.2,1);tap()}
 function htTick(dt){const H=HT;if(!H)return;if(!H.over){let n=Math.min(6,Math.ceil(dt/.02));for(let i=0;i<n&&!H.over;i++)htStep(dt/n)}else{H.t+=dt;rogueTick(dt)}
  F.t+=dt;F.x=H.hx;F.z=H.hz;F.y=30;F.duty.sea=SEA.k=.82;F.duty.band=.55;
  /* the view from just above and behind the open door */
  const f=Math.min(1,dt*3);H.cx+=(H.hx-H.cx)*f;H.cz+=(H.hz-H.cz)*f;const sh=.05+H.puff*.05+(H.warn>0&&H.warn<2.5?.35:0),j=a=>(Math.sin(H.t*31+a)+Math.sin(H.t*47+a*2))*sh*.5,tall=innerHeight>innerWidth;
  PH={ex:[H.cx+j(1),tall?33:29,H.cz+(tall?22:25)+j(2)],at:[H.cx,tall?7:10,H.cz-2],fov:tall?1.2:.95};
  /* the card on top */
- $('#htT').textContent=`Saved ${H.saved} of 3`;const c=$('#htC'),S=HT_STAGES[H.n],q=cl(H.cold/S.cold,0,1);c.style.width=q*100+'%';c.style.background=q<.3?'#ff5a3c':q<.6?'#ffb020':'#4fd8d0';
+ $('#htT').textContent=`Saved ${H.saved} of ${H.list.length}`;const c=$('#htC'),S=H.list[H.n],q=cl(H.cold/S.cold,0,1);c.style.width=q*100+'%';c.style.background=q<.3?'#ff5a3c':q<.6?'#ffb020':'#4fd8d0';
  const bar=(id,v)=>{const e=$(id);e.style.display=v>.02?'block':'none';e.querySelector('i').style.width=cl(v,0,1)*100+'%'};bar('#htG',H.on?0:H.grab);bar('#htS',H.on?H.strain:0);
  const w=$('#htW'),up=!H.hold&&H.len>3.2,say=H.hold?'\u25BC DOWN<small>let go = \u25B2 up</small>':up?`\u25B2 UP<small>${H.on?'bringing '+(S.her?'her':'him')+' in':'hold to go \u25BC'}</small>`:'HOLD \u25BC<small>let go = \u25B2 up</small>';if(w._s!==say){w._s=say;w.innerHTML=say}w.classList.toggle('up',up);
  if(H.mT>0&&(H.mT-=dt)<=0)$('#htM').className='';if(H.rT>0&&(H.rT-=dt)<=0)$('#htR').className='';
@@ -3540,13 +3565,14 @@ function htDraw(P,sd){const H=HT;if(!H)return;const t=H.t,IA_=(x,y,z,ps,th,ph,s)
  put(P,meshes.basket,IA_(b[0],b[1],b[2],1.5708,cl((H.bvz-H.vz)*.03,-.3,.3),cl((H.bvx-H.vx)*.03,-.3,.3),2.4));
  if(H.on||H.next)person(P,H.bm,b[0],b[1]-.35,b[2],Math.PI,{sit:1,arm:1.3,arm2:1.3});
  if(!sd){/* a ring round the swimmer, and a spot on the water under the basket */
-  if(!H.on&&!H.next)for(let k=0;k<14;k++){const a=k/14*6.283+t*.5,R=HT_STAGES[H.n].raft?4.6:3.1,x=H.sx+Math.cos(a)*R,z=H.sz+Math.sin(a)*R;put(P,meshes.mark,IA(x,swell(x,z)+.35,z,0,0,0,H.grab>0?.42+Math.sin(t*20)*.09:.3))}
+  if(!H.on&&!H.next)for(let k=0;k<14;k++){const a=k/14*6.283+t*.5,R=H.list[H.n].raft?4.6:3.1,x=H.sx+Math.cos(a)*R,z=H.sz+Math.sin(a)*R;put(P,meshes.mark,IA(x,swell(x,z)+.35,z,0,0,0,H.grab>0?.42+Math.sin(t*20)*.09:.3))}
   for(let k=0;k<4;k++){const a=k*1.5708+.785,x=H.bx+Math.cos(a)*1.5,z=H.bz+Math.sin(a)*1.5,y=swell(x,z)+.3;if(H.by>y+.6)put(P,meshes.htdot,IA(x,y+.15,z,0,0,0,1))}}
- const S=HT_STAGES[H.n],by_=H.sy-2.5+Math.sin(t*2.2)*.15,here=!H.on&&!H.next&&!(H.over&&H.cold<=0);
+ const S=H.list[H.n],by_=H.sy-2.5+Math.sin(t*2.2)*.15,here=!H.on&&!H.next&&!(H.over&&H.cold<=0);
  if(S.raft)put(P,meshes.raft,IA(H.sx,H.sy-.15,H.sz,t*.15,Math.sin(t*1.3)*.08,Math.sin(t*1.8)*.1,.85));
  if(here&&S.raft){person(P,H.sm,H.sx,H.sy-.9,H.sz,Math.PI+Math.sin(t*.7)*.4,{sit:1,arm:2.6+Math.sin(t*7)*.5,el:.3,arm2:.7,out:.6})}
  else if(here){put(P,meshes.htvest,IA(H.sx,by_,H.sz,0,0,Math.sin(t*1.8)*.14,HT_TALL));if(!sd&&t%.9<.14)put(P,meshes.mark,IA(H.sx,H.sy+2.9,H.sz,0,0,0,.4));person(P,H.sm,H.sx,by_,H.sz,Math.PI+Math.sin(t*.7)*.5,{arm:2.7+Math.sin(t*6)*.35,el:.3,arm2:2.3+Math.sin(t*6+2)*.5,el2:.5,out:.5,out2:.4,sway:Math.sin(t*1.8)*.14})}
- for(let k=H.n+1;k<HT_STAGES.length;k++){const W_=HT_STAGES[k];htWaiting(P,sd,W_,H.x0+W_.at[0],H.z0+W_.at[1],t)}
+ const bt=H.cfg.boat&&meshes[H.cfg.boat];if(bt){const x=H.x0-13,z=H.z0-9;put(P,bt,IA(x,swell(x,z)-1.4,z,.9,.45+Math.sin(t*.8)*.06,.5,1.25))}
+ for(let k=H.n+1;k<H.list.length;k++){const W_=H.list[k];htWaiting(P,sd,W_,H.x0+W_.at[0],H.z0+W_.at[1],t)}
  if(!S.raft&&H.raftAt){const q=H.raftAt;put(P,meshes.raft,IA(q.x,swell(q.x,q.z)-.15,q.z,t*.15,0,0,.85))}
  const r=H.rs;if(r&&r.s>0){const sw=r.s===2,a=sw?8:4;person(P,r.man,r.x,r.y,r.z,r.s===2?Math.atan2(H.sx-r.x,-(H.sz-r.z)):r.s===1?Math.PI:1.6,r.s===1?{arm:.5,el:1.4,arm2:.5,el2:1.4}:r.s===4?{arm:2.9,arm2:2.7,out:.3}:{lean:sw?.5:0,arm:1.9+Math.sin(t*a)*1.1,el:.3,arm2:1.9-Math.sin(t*a)*1.1,el2:.3,out:.5,out2:.5})}
  if(S.shark&&!H.next){const a=t*(H.shR<7?1.5:.8),x=H.sx+Math.cos(a)*H.shR,z=H.sz+Math.sin(a)*H.shR;put(P,meshes.htfin,IA(x,swell(x,z)+.15,z,a+Math.PI,0,0,1.6))}}

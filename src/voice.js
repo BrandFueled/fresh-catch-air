@@ -19,9 +19,9 @@ function vReset(){if(vBusy())hush(VQ.cur.o,.05);const k=F&&F.duty&&F.duty.k,set=
 function vsay(ids,o={}){if(!vLive())return false;if(VQ.F!==F)vReset();let any=false;for(const id of ids.split(' ')){if(!VC[id]||VQ.used[id]&&!o.again||VQ.q.some(i=>i.id===id))continue;VQ.used[id]=1;VQ.q.push({id,since:null,exp:VQ.t+(o.keep||30)});any=true}if(any)vPump();return any}
 function vtext(t,w){if(VQ.F!==F)vReset();VQ.q.push({t,w,exp:VQ.t+30});vPump()}
 function vPump(){if(VQ.cur||VQ.t<VQ.free||ASK||mode!=='fly')return;while(VQ.q.length&&VQ.q[0].exp<VQ.t)VQ.q.shift();const it=VQ.q[0];if(!it)return;
- if(!it.id){VQ.q.shift();VQ.own=1;radio(it.t,it.w);VQ.own=0;VQ.cur={o:null,it,end:VQ.t+Math.max(2.2,it.t.length*.055)};return}
+ if(!it.id){VQ.q.shift();VQ.own=1;radio(it.t,it.w);VQ.own=0;VQ.cur={o:null,it,end:VQ.t+Math.max(3.2,it.t.length*.075)};return}
  const n=vName(it.id),[who,sub,sec]=VC[it.id];if(vOK()&&!AB[n]&&!auBad(n)){auLoad(n);if(it.since==null)it.since=VQ.t;if(VQ.t<it.since+3)return}
- VQ.q.shift();const o=vOK()&&AB[n]?once_(n,1.3):null,dur=o?AB[n].duration:sec+.8;VQ.own=1;radio(sub,who);VQ.own=0;radioT=dur+.7;VQ.cur={o,it,end:VQ.t+dur}}
+ VQ.q.shift();const o=vOK()&&AB[n]?once_(n,1.3):null,dur=o?AB[n].duration:sec+.8;VQ.own=1;radio(sub,who);VQ.own=0;radioT=dur+2.8;VQ.cur={o,it,end:VQ.t+dur}}
 /* paused, or off to a card: stop talking. the line that was cut off gets said again */
 function vHold(){const c=VQ.cur;if(!c||!c.o)return;if(c.o.on){hush(c.o,.05);if(mode==='pause'||mode==='photo'){c.it.since=null;c.it.exp=VQ.t+30;VQ.q.unshift(c.it)}}VQ.cur=null}
 function vTick(dt){if(!vLive())return;if(VQ.F!==F)vReset();if(mode!=='fly')return;if(F.down){vHold();VQ.q=[];VQ.cur=null;return}VQ.t+=dt;const c=VQ.cur;
