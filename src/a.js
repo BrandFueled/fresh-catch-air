@@ -91,9 +91,9 @@ function setWorld(job){const g=LEGS[job.leg],d=job.dir||1,x=WX[job.wx||g.wx];
  const off=job.duty&&job.duty!=='island'?{seg:[[0,'coast'],[.045,'sea'],[.875,'coast']]}:{};/* rescues at sea go straight out over deep water */
  W={...g,...off,open:!!off.seg,job,dir:d,i:job.leg,from:d>0?g.a:g.b,to:d>0?g.b:g.a,t0:job.t0??g.t0,t1:job.t1??g.t1,wxk:job.wx||g.wx,X:x,wind:[g.wind[0]*x.wm*d*(job.wm??1),g.wind[1]*x.wm*(job.wm??1)],gust:x.gust*(job.gm??1),L:job.L||g.L,snow:x.snow||0,rain:x.rain,cov:x.cov,deck:x.deck};
  /* crosswind on the runway, in knots, by where you land. it blows harder in rough weather */
- {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7,obx:10,wb:7}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:job.cw||Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
+ {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7,obx:10,wb:7,ctz:8}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:job.cw||Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
  W.alp=[5,10,11,12,13].includes(W.i);W.tel=W.i===13;W.lakes=W.alp?makeLakes():[];
- W.float=seaplane();W.pads=[];W.ap=[{z:0,id:W.from},{z:-W.L,id:W.to}];for(const A of W.ap){A.dry=!!LAKE[A.id];A.lake=W.float&&A.dry;A.wet=!A.dry||A.lake;A.nm=A.lake?LAKE[A.id]:PL[A.id].n}
+ W.float=seaplane();W.pads=[];W.ap=[{z:0,id:W.from},{z:-W.L,id:W.to}];for(const A of W.ap){A.dry=!!LAKE[A.id]||A.id==='ctz';A.lake=W.float&&!!LAKE[A.id];A.wet=!A.dry||A.lake;A.nm=A.lake?LAKE[A.id]:PL[A.id].n}
  {const c=CYN[W.i];W.cyn=c?{...c,z:-W.L*c.f}:null}setPads()}
 /* towns with no real water next to the runway. a seaplane uses the lake down the road instead */
 const LAKE={ks:'Cheney Lake',co:'Evergreen Lake',vail:'Piney Lake',den:'Chatfield Lake',mso:'Seeley Lake',tel:'Trout Lake'},NOFLOAT=[4,5,13];
@@ -132,7 +132,8 @@ function bh(b,x,z){
  if(b==='glades')return (fbm(x*.007,z*.007)-.42)*9;
  if(b==='city'){const c=820+90*Math.sin(z/600);{const q=Math.abs(x-canal(z));if(q<26&&W.i===1)return mix(-2.4,3,sm(10,24,q))}if(x>c){if(x>c+520&&x<c+820)return 2.6;return x>c+820?-9:-3.6}return 3}
  if(b==='coast'&&W.i===14)return banksH(x,z);
- if(b==='coast'){const c=330+260*fbm(z*.0016,3)-130;if(x>c&&(W.i===2||W.i>5&&W.i<9||W.i===15)){const u=x-c,gap=sm(.70,.76,ns(z*.0021+8,2));if(u<330){const m=fbm(x*.0105,z*.0105),cr=rdg(ns(x*.017+4,z*.017));return Math.min(mix(-2.6,.62,sm(.47,.53,m)*(1-sm(.86,.95,cr)))*sm(0,50,u)-.4*(1-sm(0,50,u)),.7)-1.9*sm(280,330,u)}return u<500?mix(-2.3,3.4,sm(330,362,u)*(1-gap)*(1-sm(445,490,u)))-1.2*sm(470,500,u):Math.max(-16,-(u-500)*.045-3)}return x>c?Math.max(-16,-(x-c)*.05-.5):Math.min(3+fbm(x*.008,z*.008)*9,(c-x)*.05+.4)}
+ if(b==='coast'){const c=330+260*fbm(z*.0016,3)-130;if(x>c&&(W.i===2||W.i>5&&W.i<9||W.i===15||W.i===17)){const u=x-c,gap=sm(.70,.76,ns(z*.0021+8,2));if(u<330){const m=fbm(x*.0105,z*.0105),cr=rdg(ns(x*.017+4,z*.017));return Math.min(mix(-2.6,.62,sm(.47,.53,m)*(1-sm(.86,.95,cr)))*sm(0,50,u)-.4*(1-sm(0,50,u)),.7)-1.9*sm(280,330,u)}return u<500?mix(-2.3,3.4,sm(330,362,u)*(1-gap)*(1-sm(445,490,u)))-1.2*sm(470,500,u):Math.max(-16,-(u-500)*.045-3)}return x>c?Math.max(-16,-(x-c)*.05-.5):Math.min(3+fbm(x*.008,z*.008)*9,(c-x)*.05+.4)}
+ if(b==='piney')return 3+fbm(x*.0026,z*.0026)*7;
  if(b==='forest')return 3+fbm(x*.0022,z*.0022)*150*(.25+.75*sm(120,800,Math.abs(x)));
  if(b==='farm')return 3+fbm(x*.0024,z*.0024)*18;
  if(b==='plains')return 4+fbm(x*.0018,z*.0018)*9;
@@ -189,7 +190,7 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
   if(A.lake){/* a real lake: a crooked shoreline, wide in the middle */const v=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(dz+355)/470,3))),E=(ns(dz*.012,A.z*.001+4)-.25)*46*sm(45,130,Math.abs(dz+30))*v,wd=Math.max(x+93-E,-(x+145)-46-v*(60+110*ns(dz*.0062,8+A.z*.001)),Math.abs(dz+355)-448+(ns(x*.03,3)-.5)*40);if(wd<30)h=mix(-7,h,sm(0,30,wd));continue}
   const wx=A.id==='obx'?Math.abs(x+190)-93:Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
  return h}
-const onRunway=(x,z)=>W.ap.find(A=>!A.lake&&Math.abs(x)<RW.w/2+2&&z<A.z+24&&z>A.z-RW.len-24);
+const onRunway=(x,z)=>W.ap.find(A=>!A.lake&&Math.abs(x)<(A.id==='ctz'?15:RW.w/2+2)&&z<A.z+24&&z>A.z-RW.len-24);
 const nearAp=(x,z)=>W.ap.some(A=>A.lake?x>-112&&x<-14&&z<A.z+90&&z>A.z-90||x>-150&&x<240&&z<A.z+70&&z>A.z-70&&x<20:x>-230&&x<250&&z<A.z+(A.id==='tel'?70:180)&&z>A.z-(A.id==='tel'?700:840));
 const inCorridor=(x,z)=>W.ap.some(A=>Math.abs(x)<230&&z<A.z+1900&&z>A.z-RW.len-1500);
 

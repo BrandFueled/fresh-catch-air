@@ -4,14 +4,14 @@
 let F=null;const seaplane=()=>PLANES[SAVE.sel].float;
 const gearH=()=>(meshes.gear||1.9)-(F&&F.p&&RGP(F.p)?(1-(F.gr??1))*(F.p.id==='jet'?.82:.92):0);
 const rot=(v,a,t)=>{const c=Math.cos(t),s=Math.sin(t),k=dot(a,v)*(1-c),x=crs(a,v);return[v[0]*c+x[0]*s+a[0]*k,v[1]*c+x[1]*s+a[1]*k,v[2]*c+x[2]*s+a[2]*k]};
-function newFlight(job,plane){const p=PLANES[plane],w=W.float,ps=w?-.9:-1.5708;
- const q={p,job,free:!!job.free,gr:1,gd:1,x:w?-124:84,y:0,z:w?-30:-40,ps,th:0,ph:0,gam:0,V:0,thr:0,rpm:0,flap:0,flapA:0,air:false,t:0,ft:0,dmg:0,ice:0,fresh:100,phase:'taxi',done:0,crashed:'',vsi:0,stall:false,said:{},turb:0,endT:0,grade:'',bounces:0,
+function newFlight(job,plane){const p=PLANES[plane],w=W.float,dn=job.dn===2,ps=dn?0:w?-.9:-1.5708;
+ const q={p,job,free:!!job.free,gr:1,gd:1,x:dn?0:w?-124:84,y:0,z:dn?-28:w?-30:-40,ps,th:0,ph:0,gam:0,V:0,thr:0,rpm:0,flap:0,flapA:0,air:false,t:0,ft:0,dmg:0,ice:0,fresh:100,phase:'taxi',done:0,crashed:'',vsi:0,stall:false,said:{},turb:0,endT:0,grade:'',bounces:0,
   storms:makeStorms(),tw:W.X.twister?{x:0,z:-W.L*.6,r:230}:null,hu:W.X.hurr?{x:0,z:-W.L*.5}:null,stamps:[],maxAlt:0,zaps:0,low:0,over:false,inp:{x:0,y:0},
   wp:0,wq:0,g:1,grey:0,out:0,sp:0,spT:0,rec:0,inv:0,rollA:0,loopA:0,stunts:0,stuntPay:0,eng:'ok',airv:0,bonus:0,evN:0,evT:job.bet==='quiz'?16:32,apD:job.quick?900:Math.min(3200*cl(p.vmax/80,1,1.35),W.L*(p.vmax>100?.42:.36),...(W.passes||[]).map(q=>W.L*(W.dir>0?1-q[0]:q[0])-690)),tr:[],busy:false,noTr:false};
  Object.assign(q,axes(ps,0,0));q.d=q.f.slice();return q}
 const syncAng=()=>{F.ps=Math.atan2(F.f[0],-F.f[2]);F.th=Math.asin(cl(F.f[1],-1,1));const r0=[Math.cos(F.ps),0,Math.sin(F.ps)],u0=crs(r0,F.f);F.ph=Math.atan2(-dot(F.r,u0),dot(F.r,r0))};
 function makeStorms(){if(W.job.quick)return[];const a=[],n=Math.round(W.X.st*cl(W.L/9000,1,1.9)),sd=W.i*7+(W.job.seed||0);for(let i=0;i<n;i++){const f=.2+.6*(i+.5)/n;a.push({x:i%3===2?(hs(i,sd)-.5)*160:(i%2?1:-1)*(170+hs(i,sd+5)*330),z:-W.L*f+(hs(i,sd+3)-.5)*200,base:360+hs(i,sd)*140,top:1500+hs(i,sd+9)*1000,r:150+hs(sd,i+2)*95,v:hs(i,sd+7)})}return a}
-function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>!A.lake&&z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(h<seaAt(x,z))return{y:0,k:'water'};if(W.riv&&h<1.5&&Math.abs(ax(x)-rvx(az(z)))<16.5)return{y:1.35,k:'water'};{const q=padAt(x,z,4);if(q)return{y:h,k:'grass'}}return{y:h,k:'ground'}}
+function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z);if(l&&h<l.lv&&lakeD(l,x,z)<1.04&&!onRunway(x,z))return{y:l.lv,k:'water'}}if(onRunway(x,z))return{y:RW.y+.1,k:'runway'};if(x>60&&x<108&&W.ap.some(A=>!A.lake&&z<A.z+0&&z>A.z-72))return{y:RW.y+.06,k:'runway'};if(x>12&&x<72&&W.ap.some(A=>A.id==='ctz'&&z<A.z-298&&z>A.z-475))return{y:Math.max(h,RW.y)+.05,k:'runway'};if(h<seaAt(x,z))return{y:0,k:'water'};if(W.riv&&h<1.5&&Math.abs(ax(x)-rvx(az(z)))<16.5)return{y:1.35,k:'water'};{const q=padAt(x,z,4);if(q)return{y:h,k:'grass'}}return{y:h,k:'ground'}}
 /* winds aloft: the weather desk can hand you a table, otherwise it just gets stronger up high */
 const ALO=[914,1829,2743];
 function tailAt(y){const a=F&&F.al;if(!a)return 22*sm(800,2600,y);const w=a.w;if(y<ALO[0])return w[0]*sm(250,ALO[0],y);if(y<ALO[1])return mix(w[0],w[1],sm(ALO[0]+250,ALO[1]-250,y));return mix(w[1],w[2],sm(ALO[1]+250,ALO[2]-250,y))}
@@ -103,7 +103,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  const dest=W.ap[1];if(F.phase==='taxi'&&F.V>13)F.phase='roll';
  if((F.phase==='taxi'||F.phase==='roll')&&F.air&&(agl0>45||F.z<-(F.job.quick?420:900))){F.phase='cruise';ev('cruise')}
  if(F.phase==='cruise'&&!F.arr&&F.z<dest.z+F.apD&&!(F.cq&&!F.cq.done)){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
- if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<330){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'){F.done=1;F.dead=1;ev('arrive')}}
+ if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<330){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'&&F.job.dn!==1){F.done=1;F.dead=1;ev('arrive')}}
 }
 /* how wide the funnel is at your height: skinny at the bottom, fat at the top */
 const twR=l=>F.tw.wet?26+l*14+Math.pow(l,3)*150:34+l*l*120;

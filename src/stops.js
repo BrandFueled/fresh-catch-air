@@ -58,7 +58,7 @@ function climbTick(dt){const q=F.climb;if(!q||q.done)return;if(F.phase==='approa
  if(!F.task){F.task=q;q.a0=a;if(!q.said){q.said=1;msg('Climb to 10,000 feet','Full power, nose up');radio(line('clb'))}}if(F.task!==q)return;
  if(a>9500)q.hi=1;if(!q.top&&a>=1e4){q.top=1;msg('10,000 feet','Level off and enjoy it');chime()}
  if(q.top&&a>9750)q.t+=dt;if(q.t>=q.hold){q.done=1;F.task=null;F.fresh=Math.min(100,F.fresh+8);cash(400,'Top of the world');radio(line('clbok'))}}
-function placeStops(){W.stops=F.stops=[];F.dropN=0;F.climb=null;if(F.job.quick||W.job.free||F.job.duty||F.job.ride||F.job.chase||W.wxk==='marine'||W.wxk==='hurr')return;
+function placeStops(){W.stops=F.stops=[];F.dropN=0;F.climb=null;if(F.job.quick||W.job.free||F.job.dn||F.job.duty||F.job.ride||F.job.chase||W.wxk==='marine'||W.wxk==='hurr')return;
  const sd=W.i*31+(F.job.seed||0)%50,clb=climbOn(F.job)||!F.job.story&&CLB.includes(W.i)&&!W.X.twister&&Math.random()<.4,fs=F.job.er?ERR[F.job.er].st:clb?[W.i===2?.16:.19]:W.st?(W.dir>0?W.st:W.st.map(f=>f==='pad'?f:Array.isArray(f)?[1-f[0],f[1]]:1-f).reverse()):W.X.twister?[.24,.42]:[.31,.57];
  if(clb)F.climb={k:'climb',hold:cl(880/F.p.vmax,8,14),t:0,a:0,a0:0};
  /* seaplanes hand one over in person now and then */
