@@ -10,9 +10,10 @@ function zapMake(c){const sr=22050,T=3,n=sr*T,b=c.createBuffer(2,n,sr),L=b.getCh
  bang(0,1,.5,95);bang(.21,.8,.2,120);bang(.47,.85,.8,80);
  for(let k=0;k<90;k++){const at=.05+r()*r()*1.5,i0=at*sr|0,a=(.18+r()*.4)*(1-at/1.8),pan=.15+r()*.7;let l=0;for(let i=0;i<sr*.012;i++){l+=.45*((r()*2-1)-l);put_(i0+i,l*a*Math.exp(-i/(sr*.003)),pan)}}
  for(const D of[L,R])for(let i=0;i<n;i++)D[i]=Math.tanh(D[i]*1.7)*.97;return b}
-function zapHit(){flash=1;F.zap={t:0,x:.2+Math.random()*.6,n:0};F.quake=RM?0:1.7;
+/* side: -1 left engine, 1 right, nothing for both */
+function zapHit(side){flash=1;F.zap={t:0,x:.2+Math.random()*.6,n:0,e:side?[side*3]:[-3,3]};F.quake=RM?0:1.7;
  if(snd&&sound)try{const c=snd.c,s=c.createBufferSource();s.buffer=zapAu||(zapAu=zapMake(c));s.connect(snd.m);s.start();once_('cg-thunder',.7)}catch(e){}
- for(const e of[-3,3]){const x=F.x+F.r[0]*e,y=F.y+F.r[1]*e,z=F.z+F.r[2]*e,vx=F.d[0]*F.V*.8,vy=F.d[1]*F.V*.8,vz=F.d[2]*F.V*.8;
+ for(const e of F.zap.e){const x=F.x+F.r[0]*e,y=F.y+F.r[1]*e,z=F.z+F.r[2]*e,vx=F.d[0]*F.V*.8,vy=F.d[1]*F.V*.8,vz=F.d[2]*F.V*.8;
   for(let i=0;i<34;i++)add(x,y,z,vx+(Math.random()-.5)*17,vy+(Math.random()-.4)*15,vz+(Math.random()-.5)*17,i%3?[1,.55+Math.random()*.3,.12,-1]:[.85,.92,1,-1],.5+Math.random()*.8,.35+Math.random()*.6,6,1.4)}}
 /* drawn flat over the picture, under the buttons, so it reads from the cockpit too */
 function zapDraw(z){let cv=$('#zap');if(!z){if(cv)cv.remove();return}
@@ -24,10 +25,12 @@ function zapDraw(z){let cv=$('#zap');if(!z){if(cv)cv.remove();return}
   main=path(W_*z.x,-10,W_*(.5+(k-2)*.06),H_*.53,11,1),all=[[main,1],[path(main[3][0],main[3][1],W_*(z.x<.5?.9:.1),H_*.44,6,3),.5],[path(main[6][0],main[6][1],W_*(z.x<.5?.12:.88),H_*.66,6,5),.4]];
  g.lineCap=g.lineJoin='round';for(const[P,s]of all){line(P,26*s,`rgba(90,130,255,${.28*a})`);line(P,11*s,`rgba(150,190,255,${.7*a})`);line(P,4.5*s,`rgba(255,255,255,${a})`)}
  const gx=main[main.length-1][0],gy=main[main.length-1][1],R_=Math.min(W_,H_)*.3,gr=g.createRadialGradient(gx,gy,0,gx,gy,R_);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(.25,`rgba(255,200,90,${.8*a})`);gr.addColorStop(1,'rgba(255,120,20,0)');g.fillStyle=gr;g.fillRect(gx-R_,gy-R_,R_*2,R_*2)}
-function zapTick(dt){if(!F)return zapDraw(null);if(F.quake>0)F.quake=Math.max(0,F.quake-dt*.75);const z=F.zap;if(!z||mode!=='fly')return zapDraw(null);z.t+=dt;const t=z.t;
+function zapTick(dt){if(!F)return zapDraw(null);F.qt=(F.qt||0)+dt;if(!F.air||F.done)F.rough=0;
+ if(F.e1&&F.PM&&!F.down&&mode==='fly'&&Math.random()<dt*34){const m=F.PM,p=meshes.props[F.e1<0?0:1]||meshes.props[0],s=Math.sign(p[0])===F.e1?1:-1,x=p[0]*s;add(m[0]*x+m[4]*p[1]+m[8]*(p[2]+2)+m[12],m[1]*x+m[5]*p[1]+m[9]*(p[2]+2)+m[13],m[2]*x+m[6]*p[1]+m[10]*(p[2]+2)+m[14],0,1.2,0,[.09,.09,.10,.72],1.25,2.6,-.7,4.4);if(F.air&&Math.random()<.14)add(m[0]*x+m[4]*p[1]+m[8]*(p[2]+1)+m[12],m[1]*x+m[5]*p[1]+m[9]*(p[2]+1)+m[13],m[2]*x+m[6]*p[1]+m[10]*(p[2]+1)+m[14],0,.5,0,[1,.5,.12,-1],.5,.18,0,1)}
+if(F.quake>0)F.quake=Math.max(0,F.quake-dt*.75);const z=F.zap;if(!z||mode!=='fly')return zapDraw(null);z.t+=dt;const t=z.t;
  flash=t<.09?1:t<.17?.12:t<.3?.9:t<.38?.1:t<.5?.75:flash;
  /* both engines burning for a few seconds */
- if(t<4&&(z.n+=dt)>.05){z.n=0;for(const e of[-3,3])add(F.x+F.r[0]*e,F.y+F.r[1]*e,F.z+F.r[2]*e,F.d[0]*F.V*.55,1+Math.random()*2,F.d[2]*F.V*.55,t<1.4&&Math.random()<.5?[1,.5,.1,-1]:[.13,.13,.15,.8],.7,1.1,-1,2.6)}
+ if(t<4&&(z.n+=dt)>.05){z.n=0;for(const e of z.e)add(F.x+F.r[0]*e,F.y+F.r[1]*e,F.z+F.r[2]*e,F.d[0]*F.V*.55,1+Math.random()*2,F.d[2]*F.V*.55,t<1.4&&Math.random()<.5?[1,.5,.1,-1]:[.13,.13,.15,.8],.7,1.1,-1,2.6)}
  if(t>4)F.zap=null;else if(t>.9)zapDraw(null);else zapDraw(z)}
 
 const KEYE={wx:'hurr',call:"This is Kyle. They told me not to fly into a hurricane. So anyway, I'm flying into a hurricane. Hang on, buddy.",

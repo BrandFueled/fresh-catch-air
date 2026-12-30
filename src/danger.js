@@ -2,7 +2,13 @@
 /* per rescue: how mean the air is, what happens while you circle, the odds of losing an engine on the way home, a waterspout near the target, seconds until it is too late */
 const DGX={last:{lv:.9,ev:['rogue'],e1:0,tl:80},drift:{lv:1,ev:['rogue','strike','rogue'],e1:.45,sp:1,tl:75},radio:{lv:1,ev:['strike','rogue'],e1:.6,tl:76},island:{lv:.9,ev:[],e1:.4,tl:0},night:{lv:1.05,ev:['strike','rogue','strike'],e1:.65,sp:1,tl:72},hurr:{lv:1.25,ev:['rogue','strike','rogue'],e1:1,tl:74},kyle:{lv:1.1,ev:['rogue','strike'],e1:.5,sp:1,tl:80},swell:{lv:.85,ev:[],e1:0,tl:170}};
 const dgx=()=>DGX[F.duty.k]||DGX.last,wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
-function placeDanger(){SEA.rg=null;const D=F.duty;if(!D)return;const X=dgx(),q=D.q[0];D.dd={n:46+Math.random()*12,t:-9};D.rn=64+Math.random()*20;D.lk=0;D.lock=null;D.evq=X.ev.slice();if(X.sp&&!F.hu)F.tw={x:q.x+520,z:q.z,r:112,wet:1,dq:D.q[D.q.length-1],a:Math.random()*6.28}}
+/* loose waterspouts out over open water, wandering back and forth across the way there and home. clear of the people, the airports and the eye wall */
+const spAt=s=>s.x0+Math.sin(F.t*.07+s.ph)*s.amp,spouts=()=>[F.tw&&F.tw.wet?F.tw:null,...(F.spouts||[])].filter(Boolean);
+function placeSpouts(){const D=F.duty,H=F.hu,n=H?3:2,hi=-2300,lo=H?H.z+3000:W.ap[1].z+F.apD+700,seg=(hi-lo)/n,sd=(F.job.seed||0)+W.i*7;F.spouts=[];if(seg<500)return;
+ for(let k=0;k<n;k++)for(let i=0;i<40;i++){const z=hi-seg*(k+.15+hs(sd+i,k+3)*.7),x0=(hs(sd+i,k+11)-.5)*300,amp=190+hs(sd,k+5)*110;
+  if([-amp,0,amp].some(o=>height(x0+o,z)>-10)||D.q.some(q=>Math.hypot(q.x-x0,q.z-z)<1150)||F.tw&&Math.abs(F.tw.z-z)<1300||F.spouts.some(o=>Math.abs(o.z-z)<1300))continue;
+  F.spouts.push({x0,x:x0,z,amp,ph:hs(sd,k+9)*6.283,r:105,wet:1});break}}
+function placeDanger(){SEA.rg=null;const D=F.duty;if(!D)return;const X=dgx(),q=D.q[0];D.dd={n:46+Math.random()*12,t:-9};D.rn=64+Math.random()*20;D.lk=0;D.lock=null;D.evq=X.ev.slice();if(X.sp&&!F.hu)F.tw={x:q.x+520,z:q.z,r:112,wet:1,dq:D.q[D.q.length-1],a:Math.random()*6.28};placeSpouts()}
 /* ----- a rogue wave: one wall of water, three times the size of the rest, headed downwind ----- */
 function rogue(x,z,sec,A=21){const v=25;SEA.rg={x:x-SD[0]*v*sec,z:z-SD[1]*v*sec,v,e:0,A,life:sec+22}}
 function rogueTick(dt){const r=SEA.rg;if(!r)return;const e=r.e+=dt;if(e>r.life){SEA.rg=null;return}r.cx=r.x+SD[0]*r.v*e;r.cz=r.z+SD[1]*r.v*e;r.k=r.A*sm(0,4.5,e)*(1-sm(r.life-6,r.life,e))}
@@ -43,16 +49,22 @@ function actTap(){const D=F&&F.duty,L=D&&D.lock,v=L&&L.ev;if(!v)return;tap();if(
 function lkTap(){const D=F&&F.duty;if(!D)return;if(D.lock){if(!D.lock.ev||F.eng!=='dead')lockOff(1)}else{const q=lockable();if(q)lockOn(q)}}
 const lockable=()=>{const D=F&&F.duty;return D&&F.air&&F.phase==='cruise'&&!F.done?D.q.find(q=>q.h!=='camp'&&q.ass&&!q.done&&stopD(q)<900&&F.y<W.deck-20):null};
 /* ----- the rest of the trip ----- */
-function dangerTick(dt){const D=F.duty;rogueTick(dt);const X=dgx(),on=F.air&&!F.done&&!F.down;for(const q of D.q)if(q.la&&F.t>=q.la){q.la=0;lockOn(q)}D.lk=cl((D.lk||0)+(D.lock&&!D.lock.out&&!F.down?dt/1.5:-dt/1.1),0,1);if(!on)return;
+function roughTick(dt){const D=F.duty,H=F.hu;F.rough=0;if(!F.air||F.done||F.down||F.wtr){F.jv=0;return}
+ const d=D.dd;if(d){const e=F.t-d.t;if(e>=0&&e<3.4)F.rough=.95*Math.sin(e/3.4*3.1416)}
+ if(H&&!D.lock){const r=Math.hypot(F.x-H.x,F.z-H.z),k=sm(2500,1800,r)*sm(760,1050,r);if(k>.05){const soft=F.forced?.4:1,up=sm(20,90,F.y);/* gliding in with no engines is hard enough */F.rough=Math.max(F.rough,k*.9);
+   if((F.jt=(F.jt||0)-dt)<=0){F.jt=.4+Math.random()*.75;F.wp+=(Math.random()<.5?-1:1)*(1.9+Math.random()*2.1)*k*soft;F.jv=(Math.random()<.6?-1:1)*(20+Math.random()*22)*k*soft*up;F.quake=Math.max(F.quake||0,RM?0:1.2*k);burstN(.5,.55*k,170+Math.random()*260);if(Math.random()<.4)beep(60,.35,.22*k,'sine',0,30)}
+   if((F.jf=(F.jf||0)-dt)<=0){F.jf=1.5+Math.random()*2.4;flash=Math.max(flash,(RM?.2:.55)*k);if(k>.5)once_('cg-thunder',.7,Math.random()*1.4-.7)}}}
+ if(F.jv){F.y+=F.jv*up0(F.y)*dt;F.jv*=Math.exp(-dt*4)}}
+const up0=y=>sm(8,40,y);
+function dangerTick(dt){const D=F.duty;roughTick(dt);rogueTick(dt);const X=dgx(),on=F.air&&!F.done&&!F.down;for(const q of D.q)if(q.la&&F.t>=q.la){q.la=0;lockOn(q)}D.lk=cl((D.lk||0)+(D.lock&&!D.lock.out&&!F.down?dt/1.5:-dt/1.1),0,1);if(!on)return;
  const lo=F.y<W.deck,eye=(D.eye||0)>.4,fin=F.phase==='approach'&&F.z-W.ap[1].z<900;
  /* the bottom drops out of the air */
- const d=D.dd;if(!D.lock&&!F.wtr&&!F.forced&&lo&&!eye&&!fin&&F.t>d.n&&F.la!=null){d.t=F.t;d.n=F.t+3.4+20+Math.random()*20/X.lv;d.s=(F.phase==='approach'?.55:1)*X.lv;d.r=Math.random()<.5?-1:1;F.wp+=d.r*1.1*X.lv;burstN(1.1,.35,260);if(F.y<190){msg('DOWNDRAFT','Pull up. Full power');beep(300,.4,.06,'sawtooth',0,120)}}
+ const d=D.dd;if(!D.lock&&!F.wtr&&!F.forced&&lo&&!eye&&!fin&&F.t>d.n&&F.la!=null){d.t=F.t;d.n=F.t+3.4+38+Math.random()*26/X.lv;d.s=(F.phase==='approach'?.55:1)*X.lv;d.r=Math.random()<.5?-1:1;F.wp+=d.r*2.1*X.lv;F.quake=Math.max(F.quake||0,RM?0:1.35);burstN(1.6,.85,230);burstN(1.1,.45,1100);beep(75,.7,.3,'sine',0,30);msg('DOWNDRAFT',F.y<190?'Pull up. Full power':'Hang on');if(F.y<190)beep(300,.4,.06,'sawtooth',0,120)}
  /* rogue waves out in the open. fly low and you will meet one */
  if(!D.lock&&!F.wtr&&!F.forced&&!(D.D.boat&&D.q.some(q=>q.seen))&&!eye&&F.phase==='cruise'&&F.t>D.rn&&!SEA.rg&&SEA.k>.4){D.rn=F.t+48+Math.random()*30;if(height(F.x+F.f[0]*800,F.z+F.f[2]*800)<-14){const sec=9;rogue(F.x+F.f[0]*F.V*sec,F.z+F.f[2]*F.V*sec,sec,21);if(F.y<120)msg('ROGUE WAVE','Stay above 150 feet')}}
  /* and the airplane has had enough */
- if(D.all&&D.at_==null)D.at_=F.t+9+Math.random()*7;if(D.at_&&F.t>D.at_&&!F.e1&&!D.e1n&&F.phase==='cruise'&&!D.lock&&F.eng==='ok'){D.e1n=1;if(hs(F.job.seed||1,W.i+21)<X.e1){F.e1=hs(F.job.seed||1,W.i+5)<.5?-1:1;F.shk=1;burstN(1.1,.7,380);beep(120,.8,.09,'sawtooth',0,48);msg(F.e1<0?'LEFT ENGINE OUT':'RIGHT ENGINE OUT','It pulls to that side. Hold it straight');setTimeout(()=>{if(F&&F.duty===D)cgSay('Rescue 604, you are trailing smoke. Keep the speed up and bring everybody home.')},1800)}}
- if(F.e1&&F.PM&&Math.random()<dt*26){const m=F.PM,p=meshes.props[F.e1<0?0:1]||meshes.props[0],s=Math.sign(p[0])===F.e1?1:-1,x=p[0]*s;add(m[0]*x+m[4]*p[1]+m[8]*(p[2]+2)+m[12],m[1]*x+m[5]*p[1]+m[9]*(p[2]+2)+m[13],m[2]*x+m[6]*p[1]+m[10]*(p[2]+2)+m[14],0,1.2,0,[.10,.10,.11,.62],1.0,2.2,-.6,4)}}
-const dutyAir=()=>{const d=F.duty.dd;if(!d)return 0;const e=F.t-d.t;return e<0||e>3.4?0:-10.5*(d.s||1)*Math.sin(e/3.4*3.1416)};
+ if(D.all&&D.at_==null)D.at_=F.t+9+Math.random()*7;if(D.at_&&F.t>D.at_&&!F.e1&&!D.e1n&&F.phase==='cruise'&&!D.lock&&F.eng==='ok'){D.e1n=1;const sure=D.k==='hurr'||!!F.job.eye;if(sure||hs(F.job.seed||1,W.i+21)<X.e1){F.e1=hs(F.job.seed||1,W.i+5)<.5?-1:1;const side=F.e1<0?'left':'right';if(sure){zapHit(F.e1);msg('LIGHTNING STRIKE',`The ${side} engine is smoking. Bring it home`)}else{F.shk=1;burstN(1.1,.7,380);beep(120,.8,.09,'sawtooth',0,48);msg(F.e1<0?'LEFT ENGINE OUT':'RIGHT ENGINE OUT','It pulls to that side. Hold it straight')}setTimeout(()=>{if(F&&F.duty===D)cgSay('Rescue 604, you are trailing smoke. Keep the speed up and bring everybody home.')},1800)}}}
+const dutyAir=()=>{const d=F.duty.dd;if(!d)return 0;const e=F.t-d.t;return e<0||e>3.4?0:-15*(d.s||1)*mix(.7,1,sm(30,90,F.y))/* no worse than it was down on the deck */*Math.sin(e/3.4*3.1416)};
 /* the clock. the longer it takes, the less boat there is */
 function clockTick(q,dt){const X=dgx();if(!X.tl||q.ass||q.done||q.empty)return;if(q.tl==null){q.tl=q.tl0=X.tl}q.tl-=dt;if(q.tl<q.tl0*.52&&!q.sk&&!q.stay&&(q.h==='skiff'||q.h==='sail')){q.sk=.01;cgSay("We're getting off the boat. Both of us have life jackets.",'The skipper')}
  if(q.tl<q.tl0*.25)once('tl'+F.duty.q.indexOf(q),()=>{msg('Running out of time','Get a pack to them now');vo('low',q);cgSay(q.h==='me'?'His strobe is getting weak. Hurry.':'They cannot hang on much longer. Right now, Rescue.')},1e9);
