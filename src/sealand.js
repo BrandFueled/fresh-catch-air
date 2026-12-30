@@ -2,12 +2,12 @@
 
 /* ----- the hurricane: nobody flies back out of this one. reach the wall and it takes both engines, and Kyle comes in after you ----- */
 const KEYE={wx:'hurr',call:"This is Kyle. They told me not to fly into a hurricane. So anyway, I'm flying into a hurricane. Hang on, buddy.",
- q:[{h:'me',go:'the captain',f:.5,x:[60,200],n:1,by:'helo',dr:.5,dark:1},{h:'sail',go:'the crew in the eye',f:.55,x:[80,240],n:2,by:'helo',dr:.4,call:"Got him. The two he went in for are still out here. Somebody has to finish it, and it's you."}],
+ q:[{h:'me',go:'the captain',f:.5,x:[60,200],n:1,by:'helo',dr:.5,dark:1},{h:'raft',go:'South Wind',f:.55,x:[80,240],n:2,by:'helo',dr:.4,call:"Got him. The two he went in for are still out here. Somebody has to finish it, and it's you."}],
  got:"Everybody's out of the eye. He's asking if anybody saved his airplane. Nobody did."};
 function stormTakes(dt){const D=F.duty,H=F.hu;if(D.k!=='hurr'||!H||!F.air||F.done||F.phase!=='cruise')return;
  if(!F.forced){if(F.t<8||height(F.x,F.z)>-4||Math.hypot(F.x-H.x,F.z-H.z)>1550&&F.z>H.z+500)return;F.forced=F.t;D.lock=null;F.eng='dead';F.zaps++;F.dmg=Math.min(.9,F.dmg+.25);F.brl=null;F.sp=0;F.shk=1;flash=1;burstN(1.8,.85,420);burstN(1.2,.6,200);once_('cg-thunder',1.2);if(D.lt)D.lt.t=SEA.T;msg('LIGHTNING STRIKE','Both engines are gone. Put it down');
   for(let i=0;i<30;i++)add(F.x+(Math.random()-.5)*8,F.y,F.z+(Math.random()-.5)*8,(Math.random()-.5)*22,(Math.random()-.5)*22,(Math.random()-.5)*22,[.8,.9,1,-1],.5,.7,6);
-  setTimeout(()=>{if(F&&F.duty===D&&!F.down)cgSay('Rescue 2305, both engines are out and they are not coming back. Put it down flat. We will get somebody to you.')},2200);return}
+  vo('forced');setTimeout(()=>{if(F&&F.duty===D&&!F.down)cgSay('Rescue 604, both engines are out and they are not coming back. Put it down flat. We will get somebody to you.')},2200);return}
  /* the storm shoves you down, however high you were */F.y-=Math.max(0,F.y-55)*.11*dt}
 
 /* ----- the boat plane: a hull under the belly and a float under each wing ----- */

@@ -682,7 +682,7 @@ function buildPlane(p,paint,parked,up={}){const T_=up.tire||0,E_=up.eng||0,K_=up
   if(i<3)return[ac,w];if(i>=N-2)return[ac,w];if(s<-.62)return[ac,w];if(s>-.14&&s<.10)return[ac,w];if(s>-.30&&s<=-.14)return[l2,w];return[c,w]},0,.84);
  if(S.tw)cgBits(M,st,c,ac,l2,met,g,dk);else if(S.low){lowBits(M,S,st,p,c,ac,met,g,dk)}else if(!goose){for(const s of[-1,1]){const r=st[5][1];for(const z of[-.96,-.25,.5])M.bar([s*(r+.012),.52,z],[s*(r*.93),1.18,z+.03],.045,c,w);M.bar([s*(r+.012),.5,-1.7],[s*(r+.012),.5,1.1],.035,c,w);for(let k=0;k<3;k++)M.box(s*st[2][1]*.98,-.05+k*.13,-3,.06,.05,.6,dk);M.box(s*.2,-.24,st[1][0]-.02,.2,.16,.06,dk)}M.bar([.3,-.45,-3],[.36,-.74,-2.7],.06,[.35,.33,.32])}
  else for(const s of[-1,1])for(let k=0;k<4;k++){M.box(s*.925,.42,-.6+k*.75,.06,.5,.56,c,w);M.box(s*.94,.47,-.6+k*.75,.06,.4,.46,g,13)}
- const reg=p.id==='cub'?'N3FC':p.id==='c172'?'N172FC':p.id==='bvr'?'N2FISH':({goose:'N60OSE',porter:'N8STOL',extra:'N300FC',stear:'N33FC',jet:'N1FISH',cg:'2305'})[p.id],rz_=st[N-3];for(const s of[-1,1])txt(M,reg,[s*(rz_[1]+st[N-2][1])/2*1.10,rz_[3]+.30,(rz_[0]+st[N-2][0])/2],[0,.02*0,-s],[0,1,0],.30,ac,0,1);
+ const reg=p.id==='cub'?'N3FC':p.id==='c172'?'N172FC':p.id==='bvr'?'N2FISH':({goose:'N60OSE',porter:'N8STOL',extra:'N300FC',stear:'N33FC',jet:'N1FISH',cg:'604'})[p.id],rz_=st[N-3];for(const s of[-1,1])txt(M,reg,[s*(rz_[1]+st[N-2][1])/2*1.10,rz_[3]+.30,(rz_[0]+st[N-2][0])/2],[0,.02*0,-s],[0,1,0],.30,ac,0,1);
  /* wing in painted bands, with a tapered round tip */
  const y=S.y,H=.74,hz=S.le+S.ch*H,hy=y+.05,X=f=>f*S.s,sta=(s,f,ch=1)=>[s*X(f),y+.02*f,S.le+S.ch*(1-ch)*.42+(S.sw||0)*f,S.ch*ch*(S.sw?1-.35*f:1)],bands=[[0,.13,ac],[.13,.155,l2],[.155,.70,c],[.70,.745,ac],[.745,.775,c],[.775,.82,ac],[.82,.85,c],[.85,.94,ac]];if(p.id==='c172'||p.id==='jet'||p.id==='cg')bands.splice(0,8,[0,.80,c],[.80,.83,l2],[.83,.94,ac]);if(p.id==='porter')bands.splice(0,8,[0,.30,ac],[.30,.34,l2],[.34,.88,c],[.88,.94,ac]);if(p.id==='extra')bands.splice(0,8,...[0,1,2,3,4,5,6,7].map(k=>[k*.1175,(k+1)*.1175,k%2?ac:k%4?l2:c]));if(S.bi)bands.splice(0,8,[0,.94,ac]);
  const M0=M;for(const s of[-1,1]){const M=WG[s];for(const[a,b,k]of bands)foil(M,sta(s,a),sta(s,b),.22,0,H,k,sh(mix3(k,[1,1,1],.1),.92));foil(M,sta(s,0),sta(s,.13),.22,H,1,ac,ac);foil(M,sta(s,.90),sta(s,.94),.22,H,1,ac,ac);foil(M,sta(s,.94),sta(s,.985,.80),.20,0,1,ac,ac);foil(M,sta(s,.985,.80),sta(s,1.015,.46),.12,0,1,ac,ac);
@@ -1317,8 +1317,8 @@ function sndTick(){if(!snd)return;if(F&&F.p){const w=mode==='fly'&&!F.done&&!F.a
 /* ===== recorded sound: the menu tune, takeoff songs, the mountain tune, waves, gulls, tower chatter, cabin and thunder =====
    small files in audio/, fetched after the first tap. until one arrives (or if it never does) the built in sounds carry on alone.
    number = loop length in seconds. every loop file runs half a second past its end, so the seam never shows */
-const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0,summit:0,storm:0,cgtheme:0,cgrescue:0,cgdown:0,'cg-squall':13,'cg-rain':10,'cg-rotor':10,'cg-thunder':0,'cg-release':0,'cg-mayday':0,horizon:0,west:0,dusk:0},AB={},AL={},AF={};let themed=0;
-function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/menu|mountain|theme|chill|water|above|summit|storm|cgrescue|cgdown|horizon|west|dusk/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,/^cg/.test(k)?24000:/horizon|west|dusk/.test(k)?28000:32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
+const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0,summit:0,storm:0,cgtheme:0,cgrescue:0,cgdown:0,'cg-squall':13,'cg-rain':10,'cg-rotor':10,'cg-thunder':0,'cg-release':0,horizon:0,west:0,dusk:0},AB={},AL={},AF={};let themed=0;
+function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/radio|menu|mountain|theme|chill|water|above|summit|storm|cgrescue|cgdown|horizon|west|dusk/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,/^cg|^radio/.test(k)?24000:/horizon|west|dusk/.test(k)?28000:32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
 const auBad=k=>!HOSTED||!AB[k]&&AF[k]&&AF[k]<1e15;
 /* a loop that starts when it is wanted and is put away once it has faded out */
 function lay(k,v,rate=1,tc=.6){const c=snd.c,t=c.currentTime;let L=AL[k];if(!AB[k]){if(v>0)auLoad(k);return 0}
@@ -1384,7 +1384,7 @@ function songTick(on,th,st){const c=snd.c,t=c.currentTime,S=SONG;if(S.f!==F){S.f
  if(S.cur)S.cur.g.gain.setTargetAtTime(v,t,tc)}
 const mtnNow=()=>AL.mountain&&snd.c.currentTime-AL.mountain.q<.2;
 const CAB={cub:1.06,c172:1,bvr:.80,goose:.85,porter:1.2,extra:1.28,stear:.72};
-function auTick(on,T,V,qk){const c=snd.c,t=c.currentTime,q=mode==='pause'||mode==='photo',gd=['menu','end','walk','talk'].includes(mode);if(q||!sound){if(CGM.cur){CGM.at[CGM.cur.k]=CGM.cur.off+t-CGM.cur.t0;hush(CGM.cur,.1);CGM.cur=null}const o=SONG.cur;if(o){SONG.at[o.k]=o.off+t-o.t0;hush(o,.1);SONG.cur=null}return}
+function auTick(on,T,V,qk){const c=snd.c,t=c.currentTime,q=mode==='pause'||mode==='photo',gd=['menu','end','walk','talk'].includes(mode);if(q||!sound){vHold();if(CGM.cur){CGM.at[CGM.cur.k]=CGM.cur.off+t-CGM.cur.t0;hush(CGM.cur,.1);CGM.cur=null}const o=SONG.cur;if(o){SONG.at[o.k]=o.off+t-o.t0;hush(o,.1);SONG.cur=null}return}
  const A=mode==='end'||on&&F.z<-W.L/2?W.ap[1]:W.ap[0],mt=mode!=='menu'&&A.dry&&A.id!=='ks',sea=!A.dry&&A.id!=='stl',agl=on?F.y-gnd(F.x,F.z):0,low=on&&agl<70&&saltAt(F.x,F.z)&&height(F.x,F.z)<0;
  /* bring files in a few at a time: the tune first, then whatever the next minute needs */
  auLoad('menu');if(AB.menu||auBad('menu')){auLoad('waves');auLoad('theme')}if(mode==='walk'||mode==='talk'||on){for(const k of['takeoff','cabin','tower','gulls','flyby',themed?'chill':'theme'])auLoad(k);if(mt)auLoad('mountain')}
@@ -1395,8 +1395,8 @@ function auTick(on,T,V,qk){const c=snd.c,t=c.currentTime,q=mode==='pause'||mode=
  /* gulls come and go, only by salt water */
  if(sea&&(gd||on&&F.y<90)){if(!(snd.gn>0))snd.gn=t+5+Math.random()*8;if(t>snd.gn){const g=once_('gulls',mode==='menu'?.13:gd?.24:.12,Math.random()*1.2-.6);if(g){snd.gl=g;snd.gn=t+38+Math.random()*45}}}else{hush(snd.gl,1);if(snd.gn<t+3)snd.gn=t+6}
  /* the other pilots on the radio, faint, at both ends of the trip */
- lay('tower',on&&voice&&!th&&!F.job.quick&&(F.phase==='taxi'||F.phase==='roll'||F.phase==='approach')&&F.done!==1?(radioT>0?.05:.11):0,1,.7);
- lay('cabin',on&&CAB[F.p.id]&&F.eng!=='dead'?(.07+T*.20)*(F.air?1:.6)*qk*(th?.6:1):0,on?(CAB[F.p.id]||1)*(.80+.18*T+V*.0014):1,.25);
+ lay('tower',on&&voice&&!th&&!F.job.quick&&(F.phase==='taxi'||F.phase==='roll'||F.phase==='approach')&&F.done!==1?(F.duty?.03:radioT>0?.05:.11):0,1,.7);
+ lay('cabin',on&&CAB[F.p.id]&&F.eng!=='dead'?(.07+T*.20)*(F.air?1:.6)*qk*(th?.6:1)*(vBusy()?.65:1):0,on?(CAB[F.p.id]||1)*(.80+.18*T+V*.0014):1,.25);
  /* thunder rolls in as you get close, and rain when you are under it */
  let st=0;if(on){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);st=Math.max(st,sm(s.r*3.6,s.r*1.1,d)*.40)}if(F.tw)st=Math.max(st,sm(1700,400,Math.hypot(F.x-F.tw.x,F.z-F.tw.z))*.42);if(F.hu)st=Math.max(st,F.eye&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<760?.04:.4);const un=F.y<W.deck?1:.15;st=Math.max(st,(F.wet||0)*.5,W.rain*.30*un)}lay('thunder',F&&F.duty?st*.3:st,1,1);songTick(on&&!(F&&(F.duty||spoutJob(F.job))),th,st);
  /* the roll: an airplane getting going, and the first time after opening the game, a tune to go with it */
@@ -1473,7 +1473,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.0459',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.0527',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1804,6 +1804,9 @@ const SCB={
   M=MB();const n=12;for(let k=0;k<n;k++){const a=k/n*6.283,b=(k+1)/n*6.283,c=k%2?[.98,.97,.94]:[1,.42,.18];let p=null;for(const[r,y]of[[0,5.4],[1.3,5.1],[2.2,4.3],[2.5,3.4]]){if(p){const A=[Math.cos(a)*p[0],p[1],Math.sin(a)*p[0]],B=[Math.cos(b)*p[0],p[1],Math.sin(b)*p[0]],C=[Math.cos(b)*r,y,Math.sin(b)*r],D=[Math.cos(a)*r,y,Math.sin(a)*r];M.quad(A,B,C,D,c)}p=[r,y]}if(k%2)M.bar([Math.cos(a)*2.5,3.4,Math.sin(a)*2.5],[0,.6,0],.03,[.9,.9,.88])}meshes.chute=mesh(M.o);
   M=MB();/* the marker buoy ring: solid, so it shows on any water */M.cone(0,-.5,0,1.5,1.2,1.7,10,[1,.40,.06],12);M.cone(0,1.2,0,1.2,.3,1.5,10,[1,.96,.86],12);M.cone(0,-.8,0,2.1,1.9,.5,12,[.05,.09,.13]);meshes.mark=mesh(M.o);return MB()},
  camp(M){tentM(M,-9,-3,3.4,4,4.2,[1,.46,.10]);tentM(M,-1,-10,3,3.6,3.8,[.32,.44,.26]);tentM(M,8,-8,3,3.6,3.8,[.86,.76,.54]);for(let k=0;k<7;k++){const a=k*.9;M.blob(Math.cos(a)*1.3,.2,Math.sin(a)*1.3,.42,.34,.42,[.42,.41,.42],5,3)}M.cone(0,.1,0,.8,0,2.1,6,[1,.55,.12],2);M.cone(.2,.1,.1,.45,0,2.9,5,[1,.82,.30],2);pickup(M,13,4,[.70,.13,.10]);for(let k=0;k<4;k++)M.box(-3+k*2,0,3.8+(k%2)*.8,1,.9,1,[.44,.32,.22]);M.bar([-15,0,5],[-15,4.6,5],.16,[.42,.30,.20]);M.bar([-15,0,12],[-15,4.6,12],.16,[.42,.30,.20]);M.bar([-15,4.5,4.4],[-15,4.5,12.6],.12,[.42,.30,.20]);return M},
+ /* the island's two: a schoolhouse with a green roof, and a lighthouse */
+ school(M){const w=[.94,.92,.86],g=[.13,.55,.27],g2=[.09,.42,.20],dk=[.12,.16,.22],z=-11;M.box(0,0,z,17,5,9,w);const a=[-9.2,5,z+5.2],b=[9.2,5,z+5.2],c=[9.2,9.4,z],d=[-9.2,9.4,z],e=[-9.2,5,z-5.2],f=[9.2,5,z-5.2];M.quad(a,b,c,d,g);M.quad(f,e,d,c,g2);M.tri([8.5,5,z+4.5],[8.5,5,z-4.5],[8.5,9,z],sh(w,.82));M.tri([-8.5,5,z-4.5],[-8.5,5,z+4.5],[-8.5,9,z],sh(w,.82));M.box(0,0,z+4.55,1.8,3,.2,[.66,.20,.14]);for(const x of[-6,-3.2,3.2,6])M.box(x,1.6,z+4.52,1.5,1.9,.12,dk);M.box(5.5,8,z,1.1,2.6,1.1,[.62,.30,.24]);M.bar([-12,0,-2],[-12,9,-2],.12,[.8,.82,.84]);M.box(-10.8,7.4,-2,2.4,1.5,.08,[1,.42,.18]);return M},
+ lthouse(M){const w=[.96,.95,.91],r=[.78,.15,.11],dk=[.12,.14,.18],x=-8,z=-10;let y=0;[[3.3,3.0,5,w],[3.0,2.7,4,r],[2.7,2.4,4.5,w],[2.4,2.15,3.5,r]].forEach(([a,b,h,c])=>{M.cone(x,y,z,a,b,h,12,c);y+=h});M.cone(x,y,z,3.1,3.1,.5,12,dk);M.cone(x,y+.5,z,1.6,1.6,2.4,10,[1,.93,.62],2);M.cone(x,y+2.9,z,2.3,0,2.1,10,r);M.box(x,0,z+3.1,1.4,2.6,.4,dk);M.box(3,0,-10,7,3.4,5.5,w);const a=[-.9,3.4,-6.9],b=[6.9,3.4,-6.9],c=[6.9,5.8,-10],d=[-.9,5.8,-10];M.quad(a,b,c,d,r);M.quad([6.9,3.4,-13.1],[-.9,3.4,-13.1],d,c,sh(r,.8));return M},
  trk(M){pickup(M,-9,0,[.94,.94,.92],.3);pickup(M,4,-7,[.12,.30,.50],-.5);pickup(M,11,5,[.90,.56,.12],1.2);canopyM(M,-1,5,3.4,3.4,[.95,.95,.92],[.14,.46,.56]);for(let k=0;k<5;k++)M.box(-3+k*1.6,0,5+(k%2),1.1,.9,1.1,k%2?[.3,.32,.35]:[1,.72,.2]);M.bar([-9,3.4,-1],[-9,8,-1],.09,[.8,.82,.84]);M.blob(-9,8.2,-1,1,.35,1,[.9,.92,.94],10,5);return M},
  fair(M){const cs=[[.86,.16,.14],[.98,.96,.90]];for(const[x,z,r,h]of[[0,-9,9,6],[-17,3,4.6,4],[16,2,4.6,4]]){const n=16;for(let k=0;k<n;k++){const a=k/n*6.283,b=(k+1)/n*6.283,P=(q,R,y)=>[x+Math.cos(q)*R,y,z+Math.sin(q)*R];M.quad(P(a,r,0),P(b,r,0),P(b,r,h*.5),P(a,r,h*.5),sh(cs[1],.92));M.tri(P(a,r*1.08,h*.5),P(b,r*1.08,h*.5),[x,h*1.7,z],cs[k%2])}M.bar([x,h*1.7,z],[x,h*1.7+3,z],.1,[.9,.9,.9]);M.quad([x,h*1.7+3,z],[x+2.4,h*1.7+2.5,z],[x+2.4,h*1.7+1.9,z],[x,h*1.7+1.7,z],[1,.78,.16])}for(let k=0;k<4;k++){M.box(-8+k*5,.8,6,3.6,.14,1.4,[.62,.44,.28]);M.box(-8+k*5,0,6,.3,.8,.8,[.5,.36,.24])}pickup(M,-6,15,[.14,.34,.26],1.4);pickup(M,8,15,[.82,.80,.76],1.7);return M},
  wed(M){const w=[.98,.97,.94];for(const s of[-1,1]){M.bar([s*2.2,0,-7],[s*2.2,4.6,-7],.22,w);M.blob(s*2.2,4.6,-7,.9,.8,.8,[1,.72,.76],8,5,0,.3)}M.bar([-2.2,4.6,-7],[2.2,4.6,-7],.22,w);for(let k=0;k<6;k++)M.blob(-2+k*.8,4.8,-7,.55,.5,.5,k%2?[1,.86,.80]:[.96,.60,.66],6,4,0,.3);for(let r=0;r<5;r++)for(const s of[-1,1])for(let c=0;c<3;c++){const x=s*(2+c*1.3),z=-2+r*2.2;M.box(x,.55,z,.8,.1,.8,w);M.box(x,.6,z+.38,.8,1,.08,w)}M.box(0,.02,3,2,.05,18,[.95,.86,.80]);canopyM(M,13,3,4,3.6,w,[.96,.88,.84]);canopyM(M,-13,3,4,3.6,w,[.84,.93,.95]);return M},
@@ -1850,7 +1853,7 @@ function drawStops(P,sd){if(!W.stops||mode==='walk'||mode==='talk')return;const 
  for(const T of W.stops){const d=stopD(T);if(d>(sd?420:3400))continue;const t=F.t*(T.ok?9:2.2),wet=T.st.wet,by=wet?.18*Math.sin(F.t*1.4):0,near=!sd&&d<700,Y=T.st.lake?(lakeAt(T.x,T.z,3)||{lv:T.y}).lv:T.y;
   const wave=(m,x,y,z,yaw,k)=>person(P,m,T.x+x,Y+y,T.z+z,yaw,{arm:T.ok?2.8+Math.sin(t+k)*.3:1.3+Math.sin(t+k)*.7,arm2:T.ok?2.8+Math.cos(t+k)*.3:.2});
   if(wet){for(const[m,x,z,r,s]of FLOAT[T.sc]||FLOAT.cc)put(P,meshes[m],I(T.x+x,Y+by,T.z+z,s,r));if(near&&['cc','party','dive','fleet'].includes(T.sc)){wave(meshes.reg1,1.4,2.3+by,4,2.8,0);wave(meshes.reg2,-1.6,2.3+by,5,3.2,1)}else if(near&&T.sc==='tiki'){wave(meshes.reg1,3,1.2+by,2.6,2.8,0);wave(meshes.reg2,-3,1.2+by,2.6,3.2,1)}else if(near&&(T.sc==='cutter'||T.sc==='yacht')){const q=T.sc==='yacht'?11:7;wave(meshes.keep,1.5+Math.sin(.4)*-q*.1,3.2+by,q,2.8,0);wave(meshes.reg1,-2.6,3.2+by,q-1,3.1,1)}}
-  else if(T.sc!=='herd'){put(P,meshes['sc_'+T.sc+(T.sc==='cabin'&&W.snow?'s':'')],I(T.x,T.y-.1,T.z,1.35));if(near){const h=T.id==='camp'?meshes.hunt:meshes.reg1;wave(h,4,0,8,2.8,0);wave(meshes.reg2,-5,0,9,3.3,1);wave(T.id==='camp'?meshes.hunt:meshes.keep,9,0,11,2.4,2)}}
+  else if(T.sc!=='herd'){put(P,meshes['sc_'+T.sc+(T.sc==='cabin'&&W.snow?'s':'')],I(T.x,T.y-.1,T.z,1.35));if(near){const h=T.id==='camp'&&T.sc==='camp'?meshes.hunt:meshes.reg1;wave(h,4,0,8,2.8,0);wave(meshes.reg2,-5,0,9,3.3,1);wave(T.id==='camp'?meshes.hunt:meshes.keep,9,0,11,2.4,2)}}
   for(const p of T.items){const A=p.dn?I(p.x,p.y+(p.wet?by:0),p.z,T.st.it==='hay'?1.7:1.9,.6):mul(I(p.x,p.y,p.z,2.5),rotX(Math.sin(p.r*.6)*.25,0,0,0));put(P,meshes[T.st.it||'crate'],A);if(!p.dn&&p.a>.35)put(P,meshes.chute,mul(A,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,.6,0,1])))}
   /* a ring of solid buoys. bright on water, bright on snow */
   if(!sd&&F.task===T&&!T.ok){const s=1+d*.0011,R=T.land?52:36;for(let j=0;j<12;j++){const a=j/12*6.283+F.t*.12,x=T.x+Math.cos(a)*R,z=T.z+Math.sin(a)*R,y=wet?Y+Math.sin(F.t*1.6+j)*.2:height(x,z)+.4;put(P,meshes.mark,I(x,y,z,s))}}}}
@@ -1922,7 +1925,7 @@ const rankOf=xp=>{let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][0])i++;return i
 const In={x:0,y:0,thr:0,flap:0,brake:0},K={};
 let mode='menu',last=0,acc=0,cam=null,parts=[],fish=[],flash=0,view=LS.get('view',0),meshes={},stick=null,radioT=0,inv=LS.get('inv',false),rings=false,Q=1,ft=16,slow=0,qTry=null,B=null,frameN=0;
 
-function radio(text,who){$('#radio b').textContent=who||(F&&F.phase==='approach'?PL[W.to].n+' tower':PL[W.from].n+' tower');$('#radio span').textContent=text;if(ASK)return;{const r=$('#radio');document.body.style.setProperty('--rb',r.offsetTop+r.offsetHeight+8+'px')}$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075)}
+function radio(text,who){if(!VQ.own&&vBusy()&&F&&F.duty)return;$('#radio b').textContent=who||(F&&F.phase==='approach'?PL[W.to].n+' tower':PL[W.from].n+' tower');$('#radio span').textContent=text;if(ASK)return;{const r=$('#radio');document.body.style.setProperty('--rb',r.offsetTop+r.offsetHeight+8+'px')}$('#radio').classList.add('on');radioT=Math.max(5,text.length*.075)}
 function msg(t,s){const e=$('#msg');e.innerHTML=t+(s?`<small>${s}</small>`:'');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function toast(ic,t,s){const e=document.createElement('div');e.className='toast';e.innerHTML=`<i>${ic}</i><div><b>${t}</b><span>${s}</span></div>`;$('#toasts').replaceChildren(e);setTimeout(()=>e.remove(),6500)}
 function once(k,fn,gap=1e9){const t=F.t;if(F.said[k]==null||t-F.said[k]>gap){F.said[k]=t;fn()}}
@@ -2158,7 +2161,7 @@ function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;snd
  tick(dt);tuneQ(dt)}
 /* only drop sharpness if the phone is really struggling, and undo it if dropping did not help */
 function tuneQ(dt){ft+=(dt*1000-ft)*.03;if(qTry){if(--qTry.n<=0){if(ft>qTry.ft*.88){Q=qTry.q;slow=-1e9}qTry=null}return}if(ft>25&&Q>.62&&++slow>120){qTry={q:Q,ft,n:120};Q-=.14;slow=0}}
-function tick(dt){frameN++;flash=Math.max(0,flash-dt*2.4);stream(F.x,F.z,1);updateFish(dt);let v=draw(dt);if(F.snapQ){const q=F.snapQ;F.snapQ=null;snapShot(q);v=draw(0)}if(mode==='fly'){if(!F.down)hud(v);fuelHud();dangerHud()}else if(mode==='walk')placeLabels(v,[B.stage<2?{x:B.bob[0],y:RW.y+3,z:B.bob[1],t:B.H.n,go:1}:{x:F.x,y:F.y+4.6,z:F.z,t:'Your plane',go:1}]);if(mode==='walk')walkArrow();sndTick();if(radioT>0&&(radioT-=dt)<=0)$('#radio').classList.remove('on')}
+function tick(dt){frameN++;flash=Math.max(0,flash-dt*2.4);stream(F.x,F.z,1);updateFish(dt);let v=draw(dt);if(F.snapQ){const q=F.snapQ;F.snapQ=null;snapShot(q);v=draw(0)}if(mode==='fly'){if(!F.down)hud(v);fuelHud();dangerHud()}else if(mode==='walk')placeLabels(v,[B.stage<2?{x:B.bob[0],y:RW.y+3,z:B.bob[1],t:B.H.n,go:1}:{x:F.x,y:F.y+4.6,z:F.z,t:'Your plane',go:1}]);if(mode==='walk')walkArrow();sndTick();vTick(dt);if(radioT>0&&(radioT-=dt)<=0)$('#radio').classList.remove('on')}
 const LOOK={me:{shirt:[.50,.84,.86],pants:[.80,.72,.56],cap:[.97,.96,.93],shades:1,skin:[.84,.60,.44],hair:[.42,.28,.16],shoe:[.35,.25,.18],watch:1},
  bob:{shirt:[.10,.60,.64],print:[1,.55,.42],open:[.90,.60,.48],pants:[.76,.68,.52],capt:1,beard:[.94,.94,.92],skin:[.90,.58,.46],belly:.15,wide:1.16,tat:1,shk:1,apron:[.86,.12,.13],shoe:[.35,.25,.18],eye:[.16,.42,.62]},
  hunt:{shirt:[1,.42,.06],pants:[.42,.36,.24],cap:[1,.42,.06],skin:[.84,.60,.46],beard:[.32,.20,.12],shoe:[.25,.18,.12]},reg1:{shirt:[1,.84,.44],print:[.1,.5,.6],pants:[.24,.36,.48],hair:[.80,.64,.38],belly:.05},reg2:{shirt:[.14,.38,.54],pants:[.62,.56,.45],cap:[1,.45,.3],skin:[.55,.37,.26],belly:.08},keep:{shirt:[.96,.95,.92],pants:[.15,.17,.2],hair:[.17,.11,.08],skin:[.74,.52,.38],slacks:1,shk:1,apron:[.86,.12,.13]}};
@@ -2407,31 +2410,31 @@ const DHIT=72,DBULL=26;
 const CGI=PLANES.findIndex(p=>p.duty);ENG.cg={...ENG.porter,un:1,v:(ENG.porter.v||.1)*1.05};CAB.cg=.76;
 const DUTY={
  last:{n:'Last known position',e:'🚤',d:'Find a missing skiff and guide the cutter to it',b:'Two people on a white skiff, overdue since this morning',pay:1800,leg:14,L:18000,wx:'gale',wm:.9,gm:.8,t0:2,t1:2.7,
-  call:'Rescue 2305, two people overdue in a white skiff off the Banks. We have a weak beacon and not much else. Go find them.',
+  call:'Rescue 604, two people overdue in a white skiff off the Banks. We have a weak beacon and not much else. Go find them.',
   q:[{h:'skiff',go:'the skiff',f:.29,x:[300,620],n:0,empty:1,by:'cutter',dr:.8},{h:'swim',go:'the survivors',f:.55,x:[300,650],n:2,by:'cutter',dr:1.2,dark:1}],
   got:'Cutter has both of them. Cold, soaked and very happy to see a boat.'},
- drift:{n:'The long drift',e:'🟠',d:'A raft, a strong current and three people aboard',b:'Find a drifting life raft with three people aboard',pay:2200,leg:9,L:21000,wx:'gale',wm:1,gm:1,t0:2.3,t1:3,
-  call:'Rescue 2305, sailboat went down overnight. Three in a raft, drifting fast. The beacon is moving, so trust the signal and not the map.',
-  q:[{h:'raft',go:'the raft',f:.30,x:[260,620],n:3,by:'helo',dr:3.2},{h:'skiff',go:'the sinking boat',f:.62,x:[260,600],n:2,by:'helo',dr:1.4,call:"Don't turn for home yet, 2305. We just got another mayday, north of you. Small boat, two aboard, taking on water fast."}],
+ drift:{n:'The long drift',e:'🟠',d:'A raft, a strong current and three people aboard',b:'The Lucky Break is going down with three aboard',pay:2200,leg:9,L:21000,wx:'gale',wm:1,gm:1,t0:2.3,t1:3,
+  call:'Rescue 604, the fishing boat Lucky Break is going down with three aboard, drifting fast. The beacon is moving, so trust the signal and not the map.',
+  q:[{h:'raft',go:'the raft',f:.30,x:[260,620],n:3,by:'helo',dr:3.2},{h:'skiff',go:'the sinking boat',f:.62,x:[260,600],n:2,by:'helo',dr:1.4,call:"Don't turn for home yet, 604. We just got another mayday, north of you. Small boat, two aboard, taking on water fast."}],
   got:'Five people, two boats, one airplane. One of them is still holding the cooler.'},
  radio:{n:'Broken radio',e:'📡',d:'Fly above the storm and relay a disabled sailboat',b:'Hold above the clouds and relay two bearings on a sailboat',pay:2600,leg:8,L:21000,wx:'gale',wm:1,gm:1,t0:2.9,t1:3.6,
-  call:'Rescue 2305, a sailboat lost its mast and most of its radio. We only hear them from on top. Climb above the clouds and be our ears.',
+  call:'Rescue 604, a sailboat lost its mast and most of its radio. We only hear them from on top. Climb above the clouds and be our ears.',
   q:[{h:'sail',go:'the sailboat',f:.34,x:[200,480],n:2,by:'helo',dr:1,up:1},{h:'raft',go:'the raft',f:.64,x:[240,560],n:2,by:'helo',dr:2.4,call:'The sailboat says they were not alone. Another boat was right behind them, and nobody has heard from it. Go down there and look.'}],
   got:'Both boats are accounted for. Four people and a very wet dog. Nobody mentioned a dog.'},
- island:{n:'Cut-off island',e:'🏝️',d:'Medicine and a radio, two drops, one squall line',b:'Drop medicine and a radio at two camps cut off by the storm',pay:3000,leg:0,L:19000,wx:'gale',wm:1.1,gm:1,t0:1.7,t1:2.4,
-  call:'Rescue 2305, the bridge is closed and two camps are cut off. One needs medicine, one needs a radio. Watch the cells between them.',
-  q:[{h:'camp',go:'the first camp',f:.27,it:'Medicine for the first camp',n:0,ok:'They got it. Somebody down there is dancing.'},{h:'camp',go:'the second camp',f:.57,it:'A radio for the second camp',n:0,ok:'Radio check. Loud and clear. First thing they asked for was pizza.'}],
+ island:{n:'Cut-off island',e:'🏝️',d:'Medicine and a radio, two drops, one squall line',b:'Medicine to the schoolhouse, a radio to the lighthouse',pay:3000,leg:0,L:19000,wx:'gale',wm:1.1,gm:1,t0:1.7,t1:2.4,
+  call:'Rescue 604, the bridge is closed and two camps are cut off. One needs medicine, one needs a radio. Watch the cells between them.',
+  q:[{h:'camp',sc:'school',go:'the schoolhouse',f:.27,it:'Medicine for the schoolhouse',n:0,ok:'They got it. Somebody down there is dancing.'},{h:'camp',sc:'lthouse',go:'the lighthouse',f:.57,it:'A radio for the lighthouse',n:0,ok:'Radio check. Loud and clear. First thing they asked for was pizza.'}],
   got:'Both camps are set. Good flying in that mess.'},
- night:{n:'Night watch',e:'🌙',d:'Strobe lights in the dark. Not all of them are people',b:'Four people in the water after dark. Look for their strobes',pay:3600,leg:7,L:22000,wx:'gale',wm:1,gm:1,t0:4.55,t1:5,
-  call:'Rescue 2305, four people in the water, wearing strobes. There are buoys out there too, so make sure what you are looking at.',
+ night:{n:'Night watch',e:'🌙',d:'Strobe lights in the dark. Not all of them are people',b:'Two swimmers and a raft after dark. Look for their lights',pay:3600,leg:7,L:22000,wx:'gale',wm:1,gm:1,t0:4.55,t1:5,
+  call:'Rescue 604, four people in the water, wearing strobes. There are buoys out there too, so make sure what you are looking at.',
   q:[{h:'swim',go:'the strobes',f:.30,x:[180,520],n:2,by:'helo',dr:1.4,dark:1,decoy:2},{h:'raft',go:'the other two',f:.60,x:[240,560],n:2,by:'helo',dr:2,dark:1,decoy:1,call:'Two aboard. They say the other two got into a raft and drifted off. Keep going north. Look for a flare.'}],
   got:'Four aboard. All four. Go get some coffee.'},
- hurr:{n:'Hurricane window',e:'🌀',d:'Two crews, one hurricane. One of them is in the eye',b:'Two crews, one hurricane. One of them is in the eye',pay:4500,leg:9,L:23000,wx:'hurr',wm:1,gm:1,t0:2.4,t1:3.1,
-  call:'Rescue 2305, two crews are down in this thing. One outside the wall, one drifting in the eye. Nobody will blame you for turning around.',
-  q:[{h:'raft',go:'the first raft',f:.27,x:[260,560],n:3,by:'helo',dr:2.2},{h:'sail',go:'the crew in the eye',f:.5,x:[60,260],n:2,by:'helo',dr:.6}],
-  got:'Five people are going home tonight. That was some flying.'},
+ hurr:{n:'Hurricane window',e:'🌀',d:'Two crews, one hurricane. One of them is in the eye',b:'Get North Star a radio, then find South Wind in the eye',pay:4500,leg:9,L:23000,wx:'hurr',wm:1,gm:1,t0:2.4,t1:3.1,
+  call:'Rescue 604, two crews are down in this thing. One outside the wall, one drifting in the eye. Nobody will blame you for turning around.',
+  q:[{h:'sail',go:'North Star',f:.27,x:[260,560],n:2,stay:1,by:'helo',dr:2.2},{h:'raft',go:'South Wind',f:.5,x:[60,260],n:2,by:'helo',dr:.6,call:'South Wind is still out there, somewhere in the eye.'}],
+  got:'North Star has a radio and South Wind is going home. That was some flying.'},
  swell:{n:'Set it down',e:'🌊',d:'No helicopter can reach them. Land on the sea yourself',b:'Land on the open ocean, pull three aboard and take off again',pay:6000,leg:9,L:20000,wx:'gale',wm:.9,gm:.9,t0:2.2,t1:3,boat:1,
-  call:'Rescue 2305, three in a raft, too far out for the helicopter. We put a hull on your airplane. You are going to have to land out there and pull them in.',
+  call:'Rescue 604, three in a raft, too far out for the helicopter. We put a hull on your airplane. You are going to have to land out there and pull them in.',
   q:[{h:'raft',sea:1,go:'the raft',f:.42,x:[260,520],n:3,by:'you',dr:.6}],
   got:'Three people, off the open ocean, in that. Nobody here has ever seen it done.'}};
 const DORD=Object.keys(DUTY).filter(k=>!DUTY[k].hide),cgOpen=k=>{const i=DORD.indexOf(k);return!i||!!CG_ONLY||!!(SAVE.cg&&SAVE.cg.d&&SAVE.cg.d[DORD[i-1]])},
@@ -2439,7 +2442,7 @@ const DORD=Object.keys(DUTY).filter(k=>!DUTY[k].hide),cgOpen=k=>{const i=DORD.in
  CG_ONLY='kginth',cgMine=()=>!CG_ONLY||Cloud.in_&&String(Cloud.s.name||'').toLowerCase()===CG_ONLY,cgUnlocked=()=>cgMine()&&(!!CG_ONLY||Object.keys(SAVE.best).length>=3||!!SAVE.cg);
 const dutyJob=k=>{const D=DUTY[k];return{duty:k,leg:D.leg,dir:1,L:D.L,wx:D.wx,wm:D.wm,gm:D.gm,t0:D.t0,t1:D.t1,fish:'yellowtail',lb:0,mod:'',seed:rnd(999),pay:D.pay,rev:0}};
 const dutyRow=()=>{if(!cgUnlocked())return'';const n=DORD.filter(k=>SAVE.cg&&SAVE.cg.d&&SAVE.cg.d[k]).length;return`<button class="row_ sm" data-fv="cg"><i>🛟</i><span class="mid"><b>Coast Guard</b><small>${n?`${SAVE.cg.ppl||0} people brought home. ${n} of ${DORD.length} rescues`:'Bad weather, people in the water, and a loaner plane'}</small></span><strong>›</strong></button>`};
-const dutyUI=()=>`<div class="cgw"><div class="cgh"><button class="cgb" data-fv="home" aria-label="Back">‹ Back</button><b>COAST GUARD</b><small>Rescue 2305${SAVE.cg&&SAVE.cg.ppl?` · ${SAVE.cg.ppl} people home safe`:''}</small></div><p>Watch the fuel. The white mark is what it takes to get home. Stay past it and you might be the next one in the water.</p>${CG_ONLY?`<p><b>Test mode. Only your account sees this.</b>${PSW?'':` The storm sea did not start on this phone. Send Claude this: ${String(SEA.err||'no detail').replace(/[<>&]/g,'').slice(0,160)}`}</p>`:''}${DORD.map((k,i)=>{const D=DUTY[k],o=cgOpen(k),dn=SAVE.cg&&SAVE.cg.d&&SAVE.cg.d[k];return`<button class="cgr ${dn?'dn':''}" data-cg="${k}" ${o?'':'disabled'}><em>${dn?'✓':i+1}</em><span><b>${D.n}</b><small>${o?D.d:'Finish the one before it'}</small></span><strong>${money(D.pay)}</strong></button>`}).join('')}</div>`;
+const dutyUI=()=>`<div class="cgw"><div class="cgh"><button class="cgb" data-fv="home" aria-label="Back">‹ Back</button><b>COAST GUARD</b><small>Rescue 604${SAVE.cg&&SAVE.cg.ppl?` · ${SAVE.cg.ppl} people home safe`:''}</small></div><p>Watch the fuel. The white mark is what it takes to get home. Stay past it and you might be the next one in the water.</p>${CG_ONLY?`<p><b>Test mode. Only your account sees this.</b>${PSW?'':` The storm sea did not start on this phone. Send Claude this: ${String(SEA.err||'no detail').replace(/[<>&]/g,'').slice(0,160)}`}</p>`:''}${DORD.map((k,i)=>{const D=DUTY[k],o=cgOpen(k),dn=SAVE.cg&&SAVE.cg.d&&SAVE.cg.d[k];return`<button class="cgr ${dn?'dn':''}" data-cg="${k}" ${o?'':'disabled'}><em>${dn?'✓':i+1}</em><span><b>${D.n}</b><small>${o?D.d:'Finish the one before it'}</small></span><strong>${money(D.pay)}</strong></button>`}).join('')}</div>`;
 /* ----- where everybody is ----- */
 function placeDuty(){F.duty=null;const k=F.job.duty;if(!k)return;const D=k==='kyle'&&F.job.eye?{...DUTY.kyle,...KEYE}:DUTY[k],sd=(F.job.seed||0)+W.i*17,Q=[];
  D.q.forEach((o,n)=>{let b=null;for(let i=0;i<900&&!b;i++){const f=o.f+(hs(i,sd+n)-.5)*(o.h==='camp'?.22:.05),z=-W.L*f;
@@ -2449,19 +2452,19 @@ function placeDuty(){F.duty=null;const k=F.job.duty;if(!k)return;const D=k==='ky
   const a=hs(sd,n+9)*6.283,camp=o.h==='camp';Q.push({...o,k:'duty',x:b[0],z:b[1],y:b[2],a,ea:hs(sd,n+11)*6.283,er:k==='last'?560:860,fix:0,pm:1e9,look:0,t:0,left:camp?3:2,items:[],ok:0,seen:camp?1:0,can:camp?1:0,st:{wet:!camp,go:o.go},dv:[Math.cos(a)*(o.dr||0),Math.sin(a)*(o.dr||0)],
    dc:Array.from({length:o.decoy||0},(_,j)=>{const c=hs(sd,j+30)*6.283+j*2.6,r=620+hs(sd,j+40)*420;return{x:b[0]+Math.cos(c)*r,z:b[1]+Math.sin(c)*r,t:0,done:0}})})});
  F.duty={D,k,q:Q,ppl:0,packs:0,fuel:1,cap:(CGX[k]||CGX.last).cap*(k==='kyle'?W.L/11500*.82+.16:1),need:0,sea:0};if(k==='kyle'&&F.job.down){const q=Q[0],L=W.L;let[x,z]=F.job.down;z=cl(z,-L+F.apD+1300,-2300);const ok=(x,z)=>{for(let a=0;a<8;a++)if(height(x+Math.cos(a*.785)*90,z+Math.sin(a*.785)*90)>-3)return false;return true};let b=null;for(let r=0;r<2200&&!b;r+=60)for(let a=0;a<10&&!b;a++){const X=x+Math.cos(a*.628)*r,Z=cl(z+Math.sin(a*.628)*r,-L+F.apD+1300,-2300);if(ok(X,Z))b=[X,Z]}if(b){q.x=b[0];q.z=b[1]}q.y=0;F.storms=F.storms.filter(s=>Math.hypot(s.x-q.x,s.z-q.z)>s.r+520)}if(D.boat)hullMesh();if(k==='kyle'&&F.job.eye){const q=Q[1],o=Q[0];for(let r=700;r>=0;r-=100){q.x=o.x+(o.x>0?-120:120);q.z=o.z-r;if(height(q.x,q.z)<-3)break}}SEA.k=F.duty.sea=(CGX[k]||CGX.last).sea;const E=Q.filter(q=>q.h!=='camp');F.storms=F.storms.filter(s=>!E.some(q=>Math.hypot(s.x-q.x,s.z-q.z)<s.r+520));W.shower=null;
- for(const q of Q)if(q.h==='camp'){W.stops.push({k:'x',done:1,ok:0,st:{},id:'camp',sc:'camp',x:q.x,z:q.z,y:q.y,left:0,items:[]});sceneMesh('camp')}sceneMesh('items');sceneMesh('cutter')}
+ for(const q of Q)if(q.h==='camp'){W.stops.push({k:'x',done:1,ok:0,st:{},id:'camp',sc:q.sc||'camp',x:q.x,z:q.z,y:q.y,left:0,items:[]});sceneMesh(q.sc||'camp')}sceneMesh('items');sceneMesh('cutter')}
 /* until they are found the arrow only knows roughly. every good pass over the beacon tightens it up */
 const dutyAim=q=>{if(q.seen)return{k:'duty',x:q.x,z:q.z,st:{go:Cap(q.go)}};const r=[q.er,170,0][Math.min(2,q.fix)];return{k:'duty',x:q.x+Math.cos(q.ea)*r,z:q.z+Math.sin(q.ea)*r,st:{go:q.fix?'Beacon':'Search area'}}};
 const barH=v=>`<span class="rd"><i style="width:${Math.round(cl(v,0,1)*20)*5}%"></i></span>`,dDots=q=>Array.from({length:q.h==='camp'?3:2},(_,i)=>`<i class="${q.left>i?'on':''}"></i>`).join('');
 const dutyCue=q=>F.forced?'Put it down on the water':q.sea&&q.seen?seaCue(q):q.h==='camp'?q.it+' '+dDots(q):q.empty&&q.seen?'Fly low over the skiff':q.ass?(q.by==='cutter'?(q.r&&q.r.at?'Pulling them aboard':'Cutter is on the way'):q.r&&q.r.up>0?(rogueH(q.x,q.z)>2.5?'Hold the basket!':'Bringing them up'):'Helicopter inbound'):q.seen?(q.tl!=null?`Get a pack to them <b class="tl${q.tl<q.tl0*.25?' lo':''}">${mmss(q.tl)}</b>`:'Get a pack to them'):q.up&&F.y>W.deck+40?`Hold the signal ${barH(q.rt/9)} ${(q.rn||0)+1} of 2`:`Find ${q.go} ${barH(q.sig||0)}`;
 const dutyTip=q=>{if(q.ass)return'';if(q.sea&&q.seen)return seaTip();if(q.empty&&q.seen)return F.y>95&&stopD(q)<900?'Lower':'';if(q.seen){const s=stopD(q)<2300&&F.y-q.y<900?stopTip(q):'';return s==='Circle back, or keep going'?'Circle back around':s}if(q.up&&F.y<W.deck+40&&!q.fix)return'Climb above the clouds';if(q.up)return q.msg||'';return q.sig>.12&&q.fall>1.2?'Signal is fading. Turn back':''};
-const cgSay=(t,w)=>radio(t,w||'Coast Guard');
+const cgSay=(t,w)=>vLive()?vtext(t,w||'Coast Guard'):radio(t,w||'Coast Guard');
 /* ----- the search ----- */
-function dutyFound(q,how){q.seen=1;if(q.empty){q.can=0;q.lw=0;msg('There it is','Get low and look for people');cgSay('We see your report. Can you see anybody on it? Get down there and take a look.');return}if(q.sea){msg('Found them','No helicopter. Land on the water by them');cgSay('There they are. It is all you. Get low, slow down, and set it on the water along the waves, not into them.');return}q.can=1;q.t=0;msg(q.h==='me'?"That's him":(q.h==='swim'||q.h==='me')?'There they are':'Found them',q.h==='me'?'He is waving. Fly low and drop a pack':`${q.n} people. Fly low and drop a pack`);cgSay(how==='fix'?`That's a solid fix. ${q.by==='cutter'?'Cutter':'Helicopter'} is turning toward them. Get low and get a pack to them.`:`We see your report. ${q.by==='cutter'?'Cutter':'Helicopter'} is rolling. Get low and get a pack to them.`);[0,5,9].forEach((s,i)=>beep(620*Math.pow(2,s/12),.2,.06,'triangle',i*.09))}
-function dutyAssist(q,how){if(q.ass)return;q.ass=1;q.can=0;q.left=0;const c=q.by==='cutter',a=q.ea+2.2,R=c?700:2100;q.r={k:c?'cutter':'helo',x:q.x+Math.cos(a)*R,z:q.z+Math.sin(a)*R,y:c?0:150,a,v:0,up:0,out:0,R0:R};cgSay(how==='pack'?`They've got your pack. ${c?'Cutter':'Helicopter'} is almost there.`:`Signal's good. ${c?'Cutter':'Helicopter'} has them in sight.`);if(how!=='relay')q.la=F.t+(how==='pack'?.45:.9)}
-function dutyDone(q,ok){const D=F.duty;q.done=ok?1:-1;if(ok)q.dt=F.t;if(F.task===q)F.task=null;if(ok){q.ok=1;D.ppl+=q.n;cheer();if(q.h==='me')msg('Got him',D.q.some(o=>!o.done)?'Two more out here. Finish it':`You have the controls. Get home to ${PL[W.to].n}`);else if(q.n)msg(`${q.n} people safe`,q===D.q[D.q.length-1]?`You have the controls. Get home to ${PL[W.to].n}`:'You have the controls. One more crew out there')}
- {const nx=D.q.find(o=>!o.done);if(nx&&nx.call&&!nx.cd){nx.cd=1;setTimeout(()=>{if(F&&F.duty===D){if(AB['cg-mayday']&&/mayday/.test(nx.call))once_('cg-mayday',.8);setTimeout(()=>F&&F.duty===D&&cgSay(nx.call),/mayday/.test(nx.call)&&AB['cg-mayday']?4600:0)}},3200)}}if(D.q.every(q=>q.done)){D.all=1;const w=D.q.filter(q=>q.ok).length;setTimeout(()=>{if(F&&F.duty===D&&w)cgSay(D.D.got)},ok&&q.n?2600:200)}else if(ok&&q.ok&&q.okl)cgSay(q.okl)}
-function dutyTick(dt){fuelTick(dt);dutyWx(dt);dangerTick(dt);stormTakes(dt);if(F.done&&!F.down&&F.done!==1)return;if(F.phase==='roll'&&F.V>8)once('dgo',()=>cgSay(pick(['Rescue 2305, cleared for takeoff. Bring them home.','Cleared for takeoff. Wind is all over the place. Go get them.',"You're cleared. Everybody else is staying inside today."])),1e9);const D=F.duty,air=F.air&&F.phase==='cruise';
+function dutyFound(q,how){q.seen=1;if(q.empty){q.can=0;q.lw=0;msg('There it is','Get low and look for people');cgSay('We see your report. Can you see anybody on it? Get down there and take a look.');return}if(q.sea){msg('Found them','No helicopter. Land on the water by them');cgSay('There they are. It is all you. Get low, slow down, and set it on the water along the waves, not into them.');return}q.can=1;q.t=0;msg(q.h==='me'?"That's him":(q.h==='swim'||q.h==='me')?'There they are':'Found them',q.h==='me'?'He is waving. Fly low and drop a pack':q.stay?'Fly low and drop them the radio':`${q.n} people. Fly low and drop a pack`);vo('found',q,how)||cgSay(how==='fix'?`That's a solid fix. ${q.by==='cutter'?'Cutter':'Helicopter'} is turning toward them. Get low and get a pack to them.`:`We see your report. ${q.by==='cutter'?'Cutter':'Helicopter'} is rolling. Get low and get a pack to them.`);[0,5,9].forEach((s,i)=>beep(620*Math.pow(2,s/12),.2,.06,'triangle',i*.09))}
+function dutyAssist(q,how){if(q.ass)return;q.ass=1;q.can=0;q.left=0;const c=q.by==='cutter',a=q.ea+2.2,R=c?700:2100;q.r={k:c?'cutter':'helo',x:q.x+Math.cos(a)*R,z:q.z+Math.sin(a)*R,y:c?0:150,a,v:0,up:0,out:0,R0:R};vo('assist',q,how)||cgSay(how==='pack'?`They've got your pack. ${c?'Cutter':'Helicopter'} is almost there.`:`Signal's good. ${c?'Cutter':'Helicopter'} has them in sight.`);if(how!=='relay')q.la=F.t+(how==='pack'?.45:.9)}
+function dutyDone(q,ok){const D=F.duty;q.done=ok?1:-1;if(ok)q.dt=F.t;if(F.task===q)F.task=null;if(ok){q.ok=1;D.ppl+=q.stay?0:q.n;cheer();vo('done',q);if(q.stay)msg('Radio is aboard','North Star is okay. Now find South Wind');else if(q.h==='me')msg('Got him',D.q.some(o=>!o.done)?'Two more out here. Finish it':`You have the controls. Get home to ${PL[W.to].n}`);else if(q.n)msg(`${q.n} people safe`,q===D.q[D.q.length-1]?`You have the controls. Get home to ${PL[W.to].n}`:'You have the controls. One more crew out there')}
+ {const nx=D.q.find(o=>!o.done);if(nx&&nx.call&&!nx.cd){nx.cd=1;setTimeout(()=>{if(F&&F.duty===D)vo('next',nx)||cgSay(nx.call)},3200)}}if(D.q.every(q=>q.done)){D.all=1;const w=D.q.filter(q=>q.ok).length;setTimeout(()=>{if(F&&F.duty===D&&w){vo('all');cgSay(D.D.got)}},ok&&q.n?2600:200)}else if(ok&&q.ok&&q.okl)cgSay(q.okl)}
+function dutyTick(dt){fuelTick(dt);dutyWx(dt);dangerTick(dt);stormTakes(dt);if(F.done&&!F.down&&F.done!==1)return;if(F.phase==='roll'&&F.V>8)once('dgo',()=>cgSay(pick(['Rescue 604, cleared for takeoff. Bring them home.','Cleared for takeoff. Wind is all over the place. Go get them.',"You're cleared. Everybody else is staying inside today."])),1e9);const D=F.duty,air=F.air&&F.phase==='cruise';
  for(const q of D.q){/* the current does what it wants */if(q.dr&&!q.ass&&F.t>8){const x=q.x+q.dv[0]*dt,z=q.z+q.dv[1]*dt;if(height(x+q.dv[0]*30,z+q.dv[1]*30)<-1.5){q.x=x;q.z=z}else{q.dv[0]*=-1;q.dv[1]*=-1}}
   if(q.sk&&q.sk<1)q.sk=Math.min(1,q.sk+dt/16);
   for(const p of q.items)if(!p.dn){p.vy-=9.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-dt*.12;p.vz*=1-dt*.12;p.r=(p.r||0)+dt*5;p.a=(p.a||0)+dt;const s=surface(p.x,p.z),g=Math.max(s.y,q.st.wet?0:-1e9);if(p.y<=g+(s.k==='water'?swell(p.x,p.z):0)+.3){p.y=g;p.dn=1;p.wet=s.k==='water';dutyLand(q,p)}}else if(q.ok!==1&&q.dr){p.x+=q.dv[0]*dt;p.z+=q.dv[1]*dt}
@@ -2470,31 +2473,31 @@ function dutyTick(dt){fuelTick(dt);dutyWx(dt);dangerTick(dt);stormTakes(dt);if(F
  if(F.phase==='approach'){for(const o of D.q)if(!o.done){if(o.ass){o.done=1;o.ok=1;D.ppl+=o.n}else o.done=-1}D.late=1;if(!D.all){D.all=1;cgSay(D.q.some(o=>o.ok)?D.D.got:'Another crew is taking it from here. Come on in and get some rest.')}return}
  if(!air&&!(F.wtr&&q.sea))return;F.task=q;const d=q.d=Math.hypot(q.x-F.x,q.z-F.z);
  if(q.ass)return;
- if(F.z<q.z-1700)once('dpast'+D.q.indexOf(q),()=>cgSay(q.h==='camp'?'You went past them. Turn around if you can.':q.seen?'Do not lose them. Come back around.':'Signal is behind you now. Turn around if you can.'),1e9);
+ if(F.z<q.z-1700)once('dpast'+D.q.indexOf(q),()=>vo('passed',q)||cgSay(q.h==='camp'?'You went past them. Turn around if you can.':q.seen?'Do not lose them. Come back around.':'Signal is behind you now. Turn around if you can.'),1e9);
  if(F.z<q.z-3600||F.z<W.ap[1].z+F.apD+60&&d>1500){q.done=-1;F.task=null;cgSay('We will send another crew to that one. Keep going.');if(D.q.every(q=>q.done))D.all=1;return}
  if(q.h==='camp'){if(d<2600)once('dcamp'+D.q.indexOf(q),()=>cgSay('Orange smoke marks the camp. Put it as close as you can.'),1e9);return}
- for(const o of q.dc)if(!o.done){const e=Math.hypot(o.x-F.x,o.z-F.z);if(e<520&&F.y<760){o.t+=dt;if(o.t>.7){o.done=1;cgSay("That one's just a buoy. Keep looking.")}}}
+ for(const o of q.dc)if(!o.done){const e=Math.hypot(o.x-F.x,o.z-F.z);if(e<520&&F.y<760){o.t+=dt;if(o.t>.7){o.done=1;vo('buoy')||cgSay("That one's just a buoy. Keep looking.")}}}
  if(!q.seen){const s=cl(1-(d-150)/3000,0,1);q.fall=s<(q.sig||0)-1e-5?(q.fall||0)+dt:0;q.sig=s;
   /* the beacon ticks faster and higher as you close in */
   if(s>.03&&radioT<=0){q.bt=(q.bt||0)-dt;if(q.bt<=0){q.bt=mix(2.2,.42,s);beep(480+s*520,.085,.03,'sine')}}
   if(d<3000)once('dsig'+D.q.indexOf(q),()=>cgSay(q.up&&F.y<W.deck?'We lose them down in the clouds. Climb on top and hold steady.':'Picking up a beacon. It gets faster as you get closer.'),1e9);
   if(q.up&&F.y>W.deck+40){/* on top of the weather: hold one spot in the sky, then another */
-   const a=Math.atan2(F.x-q.x,F.z-q.z),far=!q.b1||Math.hypot(F.x-q.b1[0],F.z-q.b1[1])>800;q.msg=d>2300?'Get closer to the signal':q.rn&&!far?'Move along for a second bearing':'';if(d<2300&&far){q.rt=(q.rt||0)+dt;if(q.rt>=9){q.rt=0;q.rn=(q.rn||0)+1;beep(880,.2,.06,'triangle');if(q.rn===1){q.b1=[F.x,F.z];cgSay("First bearing is good. Keep going, we need one more from another spot.")}else{q.fix=2;q.seen=1;q.can=1;dutyAssist(q,'relay');msg('Both bearings in','Helicopter is headed down to them')}}}return}
+   const a=Math.atan2(F.x-q.x,F.z-q.z),far=!q.b1||Math.hypot(F.x-q.b1[0],F.z-q.b1[1])>800;q.msg=d>2300?'Get closer to the signal':q.rn&&!far?'Move along for a second bearing':'';if(q.rn&&!far)vo('move');if(d<2300&&far){q.rt=(q.rt||0)+dt;if(q.rt>3.5&&q.rn)vo('relay');if(q.rt>=9){q.rt=0;q.rn=(q.rn||0)+1;beep(880,.2,.06,'triangle');if(q.rn===1){q.b1=[F.x,F.z];vo('bearing',q)||cgSay("First bearing is good. Keep going, we need one more from another spot.")}else{q.fix=2;q.seen=1;q.can=1;dutyAssist(q,'relay');msg('Both bearings in','Helicopter is headed down to them')}}}return}
   /* a pass: the signal peaks, then drops off */
-  if(d<q.pm)q.pm=d;else if(d>q.pm+150&&q.pm<1500){const p=[F.x,F.z];if(!q.lp||Math.hypot(p[0]-q.lp[0],p[1]-q.lp[1])>420){q.lp=p;q.fix++;q.pm=1e9;if(q.fix>=2)return dutyFound(q,'fix');msg('First fix','Come back across the signal');cgSay('Good, that narrows it down. Turn around and cross it once more.')}else q.pm=d}
+  if(d<q.pm)q.pm=d;else if(d>q.pm+150&&q.pm<1500){const p=[F.x,F.z];if(!q.lp||Math.hypot(p[0]-q.lp[0],p[1]-q.lp[1])>420){q.lp=p;q.fix++;q.pm=1e9;if(q.fix>=2)return dutyFound(q,'fix');msg('First fix','Come back across the signal');vo('firstfix',q)||cgSay('Good, that narrows it down. Turn around and cross it once more.')}else q.pm=d}
   const eye=F.hu&&Math.hypot(q.x-F.hu.x,q.z-F.hu.z)<760,clr=eye||W.cov<.6||F.y<W.deck+30,rng=q.dark?820:D.k==='last'?820:660,fr=((q.x-F.x)*F.f[0]+(q.z-F.z)*F.f[2])/(d||1);
   if(d<rng&&clr&&fr>-.25){q.look+=dt;if(q.look>.9)dutyFound(q,'eyes')}else q.look=Math.max(0,q.look-dt)}
- else if(q.empty){if(d<300&&F.y<100){q.lw+=dt;if(q.lw>.7){q.done=1;q.ok=1;F.task=null;msg('Nobody aboard','They are in the water somewhere');cgSay('Empty? Then they went in. Two people in life jackets, drifting north. Look for their strobes, and hurry.');SEA.rg||rogue(F.x+F.f[0]*F.V*9,F.z+F.f[2]*F.V*9,9,21)}}}
- else if(q.sea){if(!F.wtr)clockTick(q,dt);else seaPick(q,dt)}else{clockTick(q,dt);if(q.done||q.ass)return;const R=1200+Math.max(0,F.y-300)*.7;if(d<R)q.t+=dt;if(q.left>0&&d<1500&&F.y>105)once('low'+D.q.indexOf(q),()=>cgSay('Get under 250 feet for the drop. Any higher and the wind takes it.'),14);if(q.t>=(q.left>0?78:24)){if(q.left<=0)cgSay('They can hear you up there. Stay with them.');dutyAssist(q,'hold')}}}
-function dutyDrop(q){if(!q.can||q.left<=0||q.ass||q.items.some(p=>!p.dn)||stopD(q)>2600)return;const e=dropEta(q),v={vx:F.d[0]*F.V+(F.drift||0),vy:F.d[1]*F.V,vz:F.d[2]*F.V};if(e.off<95+F.V){const h=Math.max(1,(F.y-q.y)/40+1.2);v.vx+=(q.x-e.at[0])*.22/h;v.vz+=(q.z-e.at[1])*.22/h}{const hi=F.y-q.y-76;if(hi>0){const w=Math.min(26,hi*.15),s=Math.sign(F.drift||1)||1;v.vx+=s*w;v.vz+=w*.6;q.blown=1}else q.blown=0}q.left--;q.items.push({x:F.x,y:F.y-1.8,z:F.z,...v});tap();burstN(.25,.2,600);if(snd&&sound)once_('cg-release',.95)}
+ else if(q.empty){if(d<300&&F.y<100){q.lw+=dt;if(q.lw>.7){q.done=1;q.ok=1;F.task=null;msg('Nobody aboard','They are in the water somewhere');vo('empty',q);cgSay('Empty? Then they went in. Two people in life jackets, drifting north. Look for their strobes, and hurry.');SEA.rg||rogue(F.x+F.f[0]*F.V*9,F.z+F.f[2]*F.V*9,9,21)}}}
+ else if(q.sea){if(!F.wtr)clockTick(q,dt);else seaPick(q,dt)}else{clockTick(q,dt);if(q.done||q.ass)return;const R=1200+Math.max(0,F.y-300)*.7;if(d<R)q.t+=dt;if(q.left>0&&d<1500&&F.y>105)once('low'+D.q.indexOf(q),()=>cgSay('Get under 250 feet for the drop. Any higher and the wind takes it.'),14);if(!q.stay&&q.t>=(q.left>0?78:24)){if(q.left<=0)cgSay('They can hear you up there. Stay with them.');dutyAssist(q,'hold')}}}
+function dutyDrop(q){if(!q.can||q.left<=0||q.ass||q.items.some(p=>!p.dn)||stopD(q)>2600)return;const e=dropEta(q),v={vx:F.d[0]*F.V+(F.drift||0),vy:F.d[1]*F.V,vz:F.d[2]*F.V};if(e.off<95+F.V){const h=Math.max(1,(F.y-q.y)/40+1.2);v.vx+=(q.x-e.at[0])*.22/h;v.vz+=(q.z-e.at[1])*.22/h}{const hi=F.y-q.y-76;if(hi>0){const w=Math.min(26,hi*.15),s=Math.sign(F.drift||1)||1;v.vx+=s*w;v.vz+=w*.6;q.blown=1}else q.blown=0}if(e.off<95+F.V&&!q.blown)vo('drop',q);q.left--;q.items.push({x:F.x,y:F.y-1.8,z:F.z,...v});tap();burstN(.25,.2,600);if(snd&&sound)once_('cg-release',.95)}
 function dutyLand(q,p){const d=Math.hypot(p.x-q.x,p.z-q.z),ft_=Math.round(d*3.28/10)*10,D=F.duty;splash(p.x,p.y,p.z,!!p.wet);burstN(.3,.3,900);if(q.done||q.ass)return;
- if(d<DHIT){D.packs++;if(q.h==='camp'){q.okl=q.ok;const s=D.q.find(o=>!o.done&&o!==q);W.stops.forEach(T=>{if(T.x===q.x&&T.z===q.z)T.ok=1});q.done=1;q.ok=1;if(F.task===q)F.task=null;cheer();msg(d<DBULL?'BULLSEYE':'Delivered',s?'One more camp':`Now get home to ${PL[W.to].n}`);cgSay(DUTY[D.k].q[D.q.indexOf(q)].ok);if(!s)D.all=1}else{msg(d<DBULL?'Right to them':'They can reach it','Help is almost there');dutyAssist(q,'pack')}}
- else if(q.left>0)msg(q.blown?'The wind took it':'Missed by '+ft_+' feet',q.blown?'Get under 250 feet and try again':'Come back around and try again');else{q.can=0;msg('Missed by '+ft_+' feet',q.h==='camp'?'Another crew will bring more':'Out of packs. Stay close so they can hear you');if(q.h==='camp'){q.done=-1;if(F.task===q)F.task=null;if(D.q.every(o=>o.done))D.all=1}}}
+ if(d<DHIT){D.packs++;if(q.h==='camp'){q.okl=q.ok;const s=D.q.find(o=>!o.done&&o!==q);W.stops.forEach(T=>{if(T.x===q.x&&T.z===q.z)T.ok=1});q.done=1;q.ok=1;if(F.task===q)F.task=null;cheer();msg(d<DBULL?'BULLSEYE':'Delivered',s?'One more camp':`Now get home to ${PL[W.to].n}`);vo('camp',q)||cgSay(DUTY[D.k].q[D.q.indexOf(q)].ok);if(!s)D.all=1}else if(q.stay){msg(d<DBULL?'Right to them':'They can reach it','They have the radio');dutyDone(q,1)}else{msg(d<DBULL?'Right to them':'They can reach it','Help is almost there');dutyAssist(q,'pack')}}
+ else if(q.left>0)vo('miss',q),msg(q.blown?'The wind took it':'Missed by '+ft_+' feet',q.blown?'Get under 250 feet and try again':'Come back around and try again');else{q.can=0;vo('miss',q);msg('Missed by '+ft_+' feet',q.h==='camp'?'Another crew will bring more':'Out of packs. Stay close so they can hear you');if(q.h==='camp'){q.done=-1;if(F.task===q)F.task=null;if(D.q.every(o=>o.done))D.all=1}}}
 /* ----- the crew that does the hard part ----- */
 function respTick(q,dt){const r=q.r;if(!r)return;r.t=(r.t||0)+dt;
- if(r.k==='cutter'){if(!r.at){const dx=q.x-r.x,dz=q.z-r.z,d=Math.hypot(dx,dz)||1,v=Math.min(30,8+d*.12);r.ps=Math.atan2(dx,-dz);r.v=v;if(d<19)r.at=1;else{r.x+=dx/d*v*dt;r.z+=dz/d*v*dt}}else{r.v=0;r.up+=dt/11*(rogueH(q.x,q.z)>3?0:1);if(r.up>=1&&!r.dn){r.dn=1;dutyDone(q,1)}}return}
- if(!r.at){const dx=q.x-r.x,dz=q.z-r.z,d=Math.hypot(dx,dz)||1,v=Math.min(95,7+d*.22);r.ps=Math.atan2(dx,-dz);r.v=v;r.y=mix(r.y,q.y+34+rogueH(r.x,r.z)*1.1+Math.min(120,d*.16),Math.min(1,dt*1.6));if(d<3)r.at=1;else{r.x+=dx/d*v*dt;r.z+=dz/d*v*dt}}
- else if(r.up<1){r.v=0;{const g=rogueH(q.x,q.z);r.up+=g>2.5?0:dt/(8+q.n*4);r.y=mix(r.y,q.y+34+g*1.15+Math.sin(r.t)*.5,Math.min(1,dt*2.2))}r.x=q.x+Math.sin(r.t*.7)*.6;if(r.up>=1)dutyDone(q,1)}
+ if(r.k==='cutter'){if(!r.at){const dx=q.x-r.x,dz=q.z-r.z,d=Math.hypot(dx,dz)||1,v=Math.min(30,8+d*.12);r.ps=Math.atan2(dx,-dz);r.v=v;if(d<19){r.at=1;vo('arrive',q)}else{r.x+=dx/d*v*dt;r.z+=dz/d*v*dt}}else{r.v=0;r.up+=dt/11*(rogueH(q.x,q.z)>3?0:1);if(r.up>=1&&!r.dn){r.dn=1;dutyDone(q,1)}}return}
+ if(!r.at){const dx=q.x-r.x,dz=q.z-r.z,d=Math.hypot(dx,dz)||1,v=Math.min(95,7+d*.22);r.ps=Math.atan2(dx,-dz);r.v=v;r.y=mix(r.y,q.y+34+rogueH(r.x,r.z)*1.1+Math.min(120,d*.16),Math.min(1,dt*1.6));if(d<3){r.at=1;vo('arrive',q)}else{r.x+=dx/d*v*dt;r.z+=dz/d*v*dt}}
+ else if(r.up<1){r.v=0;{const g=rogueH(q.x,q.z);r.up+=g>2.5?0:dt/(8+q.n*4);if(g>2.5)vo('swell',q);else{if(r.up>.06)vo('up',q);if(q.n>=2&&r.up>=1/q.n&&r.up<.85&&!r.one){r.one=1;vo('one',q)}}r.y=mix(r.y,q.y+34+g*1.15+Math.sin(r.t)*.5,Math.min(1,dt*2.2))}r.x=q.x+Math.sin(r.t*.7)*.6;if(r.up>=1)dutyDone(q,1)}
  else{r.out+=dt;r.v=Math.min(70,r.out*9);const A=q.ea+1.1,want=Math.atan2(Math.cos(A),-Math.sin(A));r.ps+=Math.atan2(Math.sin(want-r.ps),Math.cos(want-r.ps))*Math.min(1,dt*.9);r.x+=Math.sin(r.ps)*r.v*dt;r.z-=Math.cos(r.ps)*r.v*dt;r.y+=Math.min(9,r.out*2)*dt}}
 /* ----- models ----- */
 function dutyMesh(){const w=[.97,.97,.96],o=[.92,.28,.08],n=[.09,.20,.44],g=[.07,.11,.15],dk=[.14,.15,.17];let M=MB();
@@ -2536,6 +2539,7 @@ function dutySprites(spr,glow,ex,amb,night,T){const D=F.duty;if(!D)return;stormS
    if(q.seen&&(q.dark||night>.3)){const f=.8+Math.sin(t*23)*.12;glow(q.x,y+3.5,q.z,9+d*.012,[1,.22,.10],f);glow(q.x,y+3.5,q.z,3+d*.004,[1,.8,.6],1);for(let j=0;j<10;j++){const u=(t*.12+j/10)%1;spr(q.x+u*30,y+3+u*80,q.z+u*8,(4+u*16),[.55*(1-u*.4),.16,.12,.42*(1-u)])}}
    if(d<900)for(let j=0;j<5;j++){const a=j*1.7+q.a;flat(q.x+Math.cos(a)*4,.25,q.z+Math.sin(a)*4,3+Math.sin(t+j)*.6,[.85*k0,.92*k0,.95*k0,.18])}}
   for(const o of q.dc)if((t*.25+o.x)%1<.22)glow(o.x,swell(o.x,o.z)+5.4,o.z,2.6+Math.hypot(o.x-ex[0],o.z-ex[2])*.014,[.35,1,.5],.95);
+  if(q.sc==='lthouse'&&q.done===1&&d<6000){const lx=q.x-10.8,lz=q.z-13.5,ly=q.y+24.4,a=t*1.4;glow(lx,ly,lz,7+d*.012,[1,.92,.62],.95);for(let j=1;j<11;j++)for(const s of[1,-1])glow(lx+Math.cos(a)*j*8*s,ly,lz+Math.sin(a)*j*8*s,1.6+j*.9,[1,.93,.70],.20*(1-j/11))}
   const r=q.r;if(!r||r.out>60)continue;const rd=Math.hypot(r.x-ex[0],r.z-ex[2]);if(rd>4200)continue;
   if(r.k==='helo'){if((t*1.1)%1<.12)glow(r.x,r.y-1.6,r.z,3+rd*.008,[1,.2,.12],1);if(night>.3||W.X.gray>.5){glow(r.x+Math.sin(r.ps)*7,r.y-.8,r.z-Math.cos(r.ps)*7,3.5+rd*.006,[1,.97,.86],.95);if(r.at&&r.up<1)flat(q.x,q.y+.6,q.z,15,[1*k0+.2,.97*k0+.2,.80*k0+.15,.34])}
    const lo=1-sm(24,60,r.y-q.y);if(lo>.02&&q.st.wet)for(let j=0;j<26;j++){const u=(t*.9+j/26)%1,a=j*2.4,R=9+u*30;flat(r.x+Math.cos(a)*R,.5+u*1.2,r.z+Math.sin(a)*R,2.6+u*5,[.90*k0,.95*k0,.97*k0,.55*(1-u)*lo])}}
@@ -2561,7 +2565,7 @@ function rescueJob(k){const j=dutyJobA(k);if(k==='kyle'&&DOWN)Object.assign(j,{l
 const burnAt=t=>.30+.70*Math.pow(cl(t,0,1),1.25),homeNeed=()=>{const d=Math.hypot(F.x,F.z-(W.ap[1].z-90));return(d/(F.p.vmax*.80)*burnAt(.8)+22)/F.duty.cap};
 function fuelTick(dt){const D=F.duty;if(!F.air&&F.phase!=='approach'&&F.la==null)return;D.fuel=Math.max(0,D.fuel-dt*burnAt(F.rpm)*(F.e1?.72:1)/D.cap);D.need=F.done?0:homeNeed();if(F.done||F.arr)return;
  const f=D.fuel,n=D.need;if(F.phase==='approach'&&F.z-(W.ap[1].z-90)<900)return;
- if(f<n*1.2&&!D.bingo){D.bingo=1;msg('BINGO FUEL','Just enough to get home');[0,.22,.44].forEach(a=>beep(740,.12,.07,'square',a));cgSay(D.q.some(q=>!q.done)?"Rescue 2305, you're at bingo fuel. Turn for home now, or stay and maybe don't make it. Your call.":'Bingo fuel. Come straight home, no sightseeing.')}
+ if(f<n*1.2&&!D.bingo){D.bingo=1;msg('BINGO FUEL','Just enough to get home');[0,.22,.44].forEach(a=>beep(740,.12,.07,'square',a));cgSay(D.q.some(q=>!q.done)?"Rescue 604, you're at bingo fuel. Turn for home now, or stay and maybe don't make it. Your call.":'Bingo fuel. Come straight home, no sightseeing.')}
  else if(D.bingo&&f<n*.84&&!D.past){D.past=1;msg('NOT ENOUGH TO GET HOME','Ease the power back and pray for a tailwind');cgSay(D.q.some(q=>!q.done)?"You don't have the fuel to get back anymore. We're sending everybody we've got.":"It's going to be close. Pull the power back and stretch it.")}
  if(f<.07&&F.eng!=='dead'){once('fcough',()=>{burstN(.18,.3,300);beep(180,.3,.06,'sawtooth',0,70);F.rpm*=.35},2.6)}
  if(f<=0&&F.eng!=='dead'&&F.air){F.eng='dead';msg('OUT OF FUEL','Set it down as soft as you can');cgSay(height(F.x,F.z)<0?"We see you losing altitude. Put it down flat, into the swells. We know where you are.":"Both engines are out. Find something flat.");burstN(.9,.4,200)}}
@@ -2587,7 +2591,7 @@ function downTick(dt){const q=F.down,L=DLN();q.t+=dt;const t=q.t;q.v*=1-Math.min
  $('#dk').style.opacity=sm(12.5,19,t);if(t>20)finish()}
 function downClear(){document.body.classList.remove('down');$('#dk').style.opacity=0;$('#dl').classList.remove('on');$('#dl').textContent='';PH=null}
 function downCard(){const ky=F.duty.k==='kyle',D=DOWN,sv=D.ppl,eye=F.duty.k==='hurr';F.done=4;document.body.classList.add('down');$('#dl').classList.remove('on');
- card(ky?`<div class="sheet end cgc"><div class="ey">Rescue 2305</div><h2>Now there are two of you</h2><p>A helicopter crew pulled you both out an hour later. Nobody said a word the whole way home. Then everybody did.</p><button class="go" data-cg="kyle">Try that again, Kyle</button><button data-cg="${D.k}">Start the first rescue over</button><button data-menu="1">Back to the Shack</button></div>`
+ card(ky?`<div class="sheet end cgc"><div class="ey">Rescue 604</div><h2>Now there are two of you</h2><p>A helicopter crew pulled you both out an hour later. Nobody said a word the whole way home. Then everybody did.</p><button class="go" data-cg="kyle">Try that again, Kyle</button><button data-cg="${D.k}">Start the first rescue over</button><button data-menu="1">Back to the Shack</button></div>`
  :eye?`<div class="sheet end cgc"><div class="ey">Down in the eye</div><h2>One person is crazy enough</h2><p>${sv?`The ${sv} you found made it home. `:''}There's no getting a ship or a helicopter in there blind. Kyle heard the whole thing, and he's already in the other plane.</p><button class="go" data-cg="kyle">Fly in as Kyle</button><button data-cg="hurr">Start the hurricane over</button><button data-menu="1">Back to the Shack</button></div>`
  :`<div class="sheet end cgc"><div class="ey">Last known position</div><h2>Somebody saw the strobe</h2><p>${sv?`The ${sv} you found made it home. You didn't.`:"The search is still on. Now it's for you."} Kyle heard the whole thing on the radio, and he's already running for the other plane.</p><button class="go" data-cg="kyle">Go get him</button><button data-cg="${D.k}">Start that rescue over</button><button data-menu="1">Back to the Shack</button></div>`,'mid')}
 function kyleSettle(){const c=SAVE.cg||(SAVE.cg={d:{},ppl:0,packs:0,n:0}),q=F.duty.q[0],ok=q.ok,D=DOWN||{ppl:0,k:'last'},eye=F.job.eye,both=eye&&F.duty.q.every(q=>q.ok),pay=both?4500:ok?1000:0;if(ok){c.me=(c.me||0)+1;c.ppl+=(D.ppl||0)+(both?2:0)}if(both)c.d.hurr=(c.d.hurr||0)+1;SAVE.cash+=pay;store();chime();
@@ -2601,15 +2605,15 @@ function dutyWx(dt){const D=F.duty,X=CGX[D.k]||CGX.last;let s=X.sea,b=.35+.4*Mat
 const CGM={cur:null,at:{},last:''};
 /* what plays on the way home. add 'sonar' here once that track arrives and they take turns. the hurricane already used horizon in the eye */
 const HOMES=['horizon'],homeSong=()=>HOMES[(F.job.seed||0)%HOMES.length];
-function dutyMus(){if(!music||!sound)return null;if(mode==='menu')return fv==='cg'&&tab==='fly'?['cgtheme',.85]:null;const D=F&&F.duty;if(!D&&F&&spoutJob(F.job)){/* the waterspout chase borrows the same music: one for the way out, the big one while you circle it */if(mode!=='fly')return null;if(F.done===2)return['cgdown',.85];const c=F.cq,go=c&&!c.done&&(c.lap||c.p>.02||c.d<c.lim[0]);return go?['cgrescue',radioT>0?.80:.95]:['cgtheme',radioT>0?.72:.88]}if(!D||mode==='photo')return null;if(D.mdy)return['cgtheme',.22];if(F.down)return['cgdown',.95];if(mode==='end')return F.done===4||D.k!=='kyle'&&!D.q.some(q=>q.ok)||D.k==='kyle'&&!D.q[0].ok?['cgdown',.85]:[CGM.last==='horizon'||CGM.last==='sonar'?CGM.last:'cgrescue',.76];
+function dutyMus(){if(!music||!sound)return null;if(mode==='menu')return fv==='cg'&&tab==='fly'?['cgtheme',.85]:null;const D=F&&F.duty;if(!D&&F&&spoutJob(F.job)){/* the waterspout chase borrows the same music: one for the way out, the big one while you circle it */if(mode!=='fly')return null;if(F.done===2)return['cgdown',.85];const c=F.cq,go=c&&!c.done&&(c.lap||c.p>.02||c.d<c.lim[0]);return go?['cgrescue',radioT>0?.80:.95]:['cgtheme',radioT>0?.72:.88]}if(!D||mode==='photo')return null;if(F.down)return['cgdown',.95];if(mode==='end')return F.done===4||D.k!=='kyle'&&!D.q.some(q=>q.ok)||D.k==='kyle'&&!D.q[0].ok?['cgdown',.85]:[CGM.last==='horizon'||CGM.last==='sonar'?CGM.last:'cgrescue',.76];
  if(F.hu&&(D.eye||0)>.30)return['horizon',radioT>0?.66:.84];/* everybody is safe: the long exhale on the way home. an engine out or the wall of a hurricane brings the nerves back */if(D.all&&D.q.some(q=>q.ok)&&!D.q.some(q=>q.ok&&q.dt!=null&&F.t-q.dt<15))return F.e1||F.hu&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<2500?['cgtheme',radioT>0?.74:.90]:[homeSong(),radioT>0?.66:.84];const act=D.q.some(q=>q.seen&&!q.done&&q.h!=='camp'||q.ok&&q.dt!=null&&F.t-q.dt<16);D.act=act;return act?['cgrescue',radioT>0?.86:1.02]:['cgtheme',radioT>0?.74:.92]}
 function cgmTick(){const c=snd.c,t=c.currentTime,m=mode==='pause'?null:dutyMus(),k=m&&m[0],q=CGM.cur;if(k)CGM.last=k;
  if(k){auLoad(k);if(F&&F.duty&&mode==='fly'&&(F.duty.q.some(q=>q.ok||q.ass)||F.hu&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<3200))auLoad(F.hu?'horizon':homeSong());if(k==='cgtheme'&&F&&(F.duty||spoutJob(F.job))&&mode==='fly'&&F.la!=null)auLoad('cgrescue');if(F&&F.duty&&(F.duty.bingo||F.dmg>.5))auLoad('cgdown')}
  if(q&&q.k!==k){CGM.at[q.k]=q.k==='cgtheme'||q.k==='horizon'||q.k==='sonar'?q.off+t-q.t0:0;hush(q,k==='cgdown'?.25:mode==='pause'?.1:k==='horizon'||q.k==='horizon'?2.6:.9);CGM.cur=null}
  if(k&&!CGM.cur&&AB[k]){const s=c.createBufferSource(),g=c.createGain(),off=Math.min(CGM.at[k]||0,AB[k].duration-2);s.buffer=AB[k];g.gain.value=0;s.connect(g);g.connect(snd.m);const o={k,s,g,on:1,off,t0:t};s.onended=()=>{if(o.on){o.on=0;CGM.at[k]=0;if(CGM.cur===o)CGM.cur=null}};s.start(0,off);CGM.cur=o}
- if(CGM.cur)CGM.cur.g.gain.setTargetAtTime(m[1],t,k==='cgtheme'?1.1:k==='horizon'||k==='sonar'?2.4:.5);
+ if(CGM.cur)CGM.cur.g.gain.setTargetAtTime(m[1]*(vBusy()?.55:1),t,vBusy()?.18:k==='cgtheme'?1.1:k==='horizon'||k==='sonar'?2.4:.5);
  if(!m&&!CGM.cur&&mode==='menu')for(const x of['cgtheme','cgrescue','cgdown','horizon'])if(AB[x]){AB[x]=null;AF[x]=0}return!!m}
-function dutySnd(){maydayTick();if(mode==='menu'&&fv==='cg'||F&&F.duty&&mode!=='menu')auLoad('cg-mayday');const D=F&&F.duty,on=!!D&&mode==='fly',w=on&&!F.down?D.band||0:on?.8:0,e=on?1-(D.up||0)*.8:0;lay('cg-squall',w*.26*(.35+.65*e),1,.5);lay('cg-rain',on?Math.max(W.rain*(1-(D.up||0))*(1-(D.eye||0)),F.wet||0)*.34:0,1,.5);
+function dutySnd(){if(mode!=='fly')vHold();const D=F&&F.duty,on=!!D&&mode==='fly',w=(on&&!F.down?D.band||0:on?.8:0)*(vBusy()?.55:1),e=on?1-(D.up||0)*.8:0;lay('cg-squall',w*.26*(.35+.65*e),1,.5);lay('cg-rain',on?Math.max(W.rain*(1-(D.up||0))*(1-(D.eye||0)),F.wet||0)*.34:0,1,.5);
  let h=1e9;if(on)for(const q of D.q)if(q.r&&q.r.k==='helo'&&q.r.out<60)h=Math.min(h,Math.hypot(q.r.x-F.x,q.r.y-F.y,q.r.z-F.z));lay('cg-rotor',h<900?.85*Math.pow(1-h/900,1.6):0,1,.3);if(on){auLoad('cg-thunder');auLoad('cg-release')}}
 /* ----- weather you can see ----- */
 const SD=[-.30,.954];
@@ -2637,10 +2641,8 @@ function stormSprites(spr,glow,ex,amb,night,T){const D=F.duty||(F.sky_||(F.sky_=
 function cgScene(){const s=SAVE.sel;SAVE.sel=CGI;loadWorld(rescueJob('drift'));SAVE.sel=s;const q=F.duty.q[0];F.duty.menu=1;Object.assign(F,{air:true,phase:'cruise',V:55,rpm:.85,gr:0,gd:0,x:q.x-90,z:q.z+1400,y:34,t:60,la:5},axes(0,.02,.05));F.d=F.f.slice();SEA.k=F.duty.sea=.95;F.duty.band=.6;loaded='cg';stream(F.x,F.z,60)}
 function cgMenuTick(dt){if(loaded!=='cg'||!F||!F.duty)return;F.t+=dt;F.z-=dt*34;if(F.z<-W.L*.74)F.z+=W.L*.36;const h=Math.max(16,seaY(F.x,F.z)+15);F.y+=(h+Math.sin(F.t*.5)*2-F.y)*Math.min(1,dt*.8);Object.assign(F,axes(Math.sin(F.t*.21)*.10,Math.sin(F.t*.6)*.03,Math.sin(F.t*.43)*.13));F.d=F.f.slice();dutyWx(dt);F.duty.sea=.95;SEA.k=.95}
 
-/* ----- how a rescue starts: somebody on channel 16, then the briefing. once per rescue, not on every retry ----- */
-const MDY={};
-function dutyCall(){const f=F,k=F.duty.k,say=()=>radio(f.duty.D.call,k==='kyle'?'Kyle':'Coast Guard');if(k==='island'||k==='kyle'||MDY[k]||!snd||!sound||!AB['cg-mayday'])return say();MDY[k]=1;const o=once_('cg-mayday',.85);if(!o)return say();radio('Mayday coming in on channel 16. Listen.','Coast Guard');radioT=5.6;f.duty.mdy=1;MDY.o=o;MDY.f=f;MDY.at=snd.c.currentTime+5.1;MDY.say=say}
-function maydayTick(){const o=MDY.o;if(!o)return;if(F!==MDY.f||mode!=='fly'){if(mode!=='pause'||F!==MDY.f){hush(o,.05);MDY.o=null}return}if(snd.c.currentTime>MDY.at){MDY.o=null;F.duty.mdy=0;MDY.say()}}
+/* ----- how a rescue starts: somebody on channel 16, then the briefing ----- */
+function dutyCall(){vo('start')||radio(F.duty.D.call,F.duty.k==='kyle'?'Kyle':'Coast Guard')}
 /* ===== the ocean has a life of its own =====
    ships, whales, birds and boats that go about their business whether or not you turn to look. nothing here asks for anything.
    storms get the heavy stuff: a freighter burying its bow, boats riding it out, a reef getting hammered.
@@ -2805,12 +2807,12 @@ function lockFly(dt,I){const D=F.duty,L=D&&D.lock;if(!L)return false;const q=L.q
 const seaRawK=(x,z)=>SEA.k<.01?0:Math.max(0,seaY(x,z));
 /* ----- what goes wrong while you circle ----- */
 const actB=(t,s,c)=>{const e=$('#act');if(!t){e.style.display='none';e._h='';return}const h=t+(s?`<small>${s}</small>`:'');if(e._h!==h){e._h=h;e.innerHTML=h}e.style.display='';e.className='fl'+(c?' '+c:'')};
-function lockEv(dt,L,r){const D=F.duty;let v=L.ev;if(!v){L.rt+=r<LKO.R+60?dt:0;if(L.rt>2.6&&D.evq.length&&!(D.k==='hurr'&&D.eye>.4)&&!(L.q.r&&L.q.r.up>.8)){L.rt=-4;const k=D.evq.shift();v=L.ev={k,e:0,n:0};if(k==='rogue')rogue(L.q.x,L.q.z,15.5,22);else{const s=F.dmg;F.zaps++;F.dmg=Math.min(.94,F.dmg+.12);flash=1;burstN(1.6,.7,420);once_('cg-thunder',1.1);F.eng='dead';F.shk=1;D.lt&&(D.lt.t=SEA.T);msg('LIGHTNING STRIKE','Both engines quit');cgSay('Rescue 2305, we just lost your engines on the scope. Get them back!');for(let i=0;i<24;i++)add(F.x+(Math.random()-.5)*8,F.y,F.z+(Math.random()-.5)*8,(Math.random()-.5)*22,(Math.random()-.5)*22,(Math.random()-.5)*22,[.8,.9,1,-1],.5,.7,6)}}return}
+function lockEv(dt,L,r){const D=F.duty;let v=L.ev;if(!v){L.rt+=r<LKO.R+60?dt:0;if(L.rt>2.6&&D.evq.length&&!(D.k==='hurr'&&D.eye>.4)&&!(L.q.r&&L.q.r.up>.8)){L.rt=-4;const k=D.evq.shift();v=L.ev={k,e:0,n:0};if(k==='rogue')rogue(L.q.x,L.q.z,15.5,22);else{const s=F.dmg;F.zaps++;F.dmg=Math.min(.94,F.dmg+.12);flash=1;burstN(1.6,.7,420);once_('cg-thunder',1.1);F.eng='dead';F.shk=1;D.lt&&(D.lt.t=SEA.T);msg('LIGHTNING STRIKE','Both engines quit');cgSay('Rescue 604, we just lost your engines on the scope. Get them back!');for(let i=0;i<24;i++)add(F.x+(Math.random()-.5)*8,F.y,F.z+(Math.random()-.5)*8,(Math.random()-.5)*22,(Math.random()-.5)*22,(Math.random()-.5)*22,[.8,.9,1,-1],.5,.7,6)}}return}
  v.e+=dt;const e=v.e;
  if(v.k==='rogue'){if(e>6.6&&v.n<1){v.n=1;msg('ROGUE WAVE','Climb!');cgSay('That is a wall of water, and it is headed right at you. Climb!');[0,.2,.4,.6].forEach(a=>beep(880,.12,.07,'square',a))}
   if(v.n===1&&e<11.2){actB('CLIMB',(11.2-e).toFixed(0)+'','go')}
   if(v.n===1&&e>=11.2){v.n=3;actB();F.dmg=Math.min(1,F.dmg+.55);L.sag=.9;F.cld=1;F.shk=1;flash=.2;burstN(1.8,.8,300);burstN(.8,.5,1500);for(let i=0;i<120;i++)add(F.x+(Math.random()-.5)*26,F.y-6+Math.random()*12,F.z+(Math.random()-.5)*26,(Math.random()-.5)*20,4+Math.random()*16,(Math.random()-.5)*20,[.88,.94,.97,.5],.8+Math.random()*.9,1.5,13,2.2);if(F.dmg>=1){D.lock=null;return crash('The wave took the airplane.')}msg('It caught us','The airplane cannot take another one')}
-  if(e>16&&v.w==null){v.w=1;if(L.q.r&&L.q.r.at)cgSay('Big swell coming through. Hold the basket!')}
+  if(e>16&&v.w==null){v.w=1;if(L.q.r&&L.q.r.at)vo('swell',L.q)||cgSay('Big swell coming through. Hold the basket!')}
   if(e>21){actB();L.ev=null}}
  else{if(F.eng==='dead'){actB('RESTART','Tap fast '+'●'.repeat(v.n)+'○'.repeat(6-v.n),'bad');if(e%.5<dt)beep(520,.09,.05,'square')}
   if(v.n>=6&&!v.ok){v.ok=1;v.at=e;F.eng='ok';actB();burstN(.7,.4,500);beep(150,.5,.08,'sawtooth',0,330);msg('Engines are back','Nice hands');L.up=3}
@@ -2826,13 +2828,13 @@ function dangerTick(dt){const D=F.duty;rogueTick(dt);const X=dgx(),on=F.air&&!F.
  /* rogue waves out in the open. fly low and you will meet one */
  if(!D.lock&&!F.wtr&&!F.forced&&!(D.D.boat&&D.q.some(q=>q.seen))&&!eye&&F.phase==='cruise'&&F.t>D.rn&&!SEA.rg&&SEA.k>.4){D.rn=F.t+48+Math.random()*30;if(height(F.x+F.f[0]*800,F.z+F.f[2]*800)<-14){const sec=9;rogue(F.x+F.f[0]*F.V*sec,F.z+F.f[2]*F.V*sec,sec,21);if(F.y<120)msg('ROGUE WAVE','Stay above 150 feet')}}
  /* and the airplane has had enough */
- if(D.all&&D.at_==null)D.at_=F.t+9+Math.random()*7;if(D.at_&&F.t>D.at_&&!F.e1&&!D.e1n&&F.phase==='cruise'&&!D.lock&&F.eng==='ok'){D.e1n=1;if(hs(F.job.seed||1,W.i+21)<X.e1){F.e1=hs(F.job.seed||1,W.i+5)<.5?-1:1;F.shk=1;burstN(1.1,.7,380);beep(120,.8,.09,'sawtooth',0,48);msg(F.e1<0?'LEFT ENGINE OUT':'RIGHT ENGINE OUT','It pulls to that side. Hold it straight');setTimeout(()=>{if(F&&F.duty===D)cgSay('Rescue 2305, you are trailing smoke. Keep the speed up and bring everybody home.')},1800)}}
+ if(D.all&&D.at_==null)D.at_=F.t+9+Math.random()*7;if(D.at_&&F.t>D.at_&&!F.e1&&!D.e1n&&F.phase==='cruise'&&!D.lock&&F.eng==='ok'){D.e1n=1;if(hs(F.job.seed||1,W.i+21)<X.e1){F.e1=hs(F.job.seed||1,W.i+5)<.5?-1:1;F.shk=1;burstN(1.1,.7,380);beep(120,.8,.09,'sawtooth',0,48);msg(F.e1<0?'LEFT ENGINE OUT':'RIGHT ENGINE OUT','It pulls to that side. Hold it straight');setTimeout(()=>{if(F&&F.duty===D)cgSay('Rescue 604, you are trailing smoke. Keep the speed up and bring everybody home.')},1800)}}
  if(F.e1&&F.PM&&Math.random()<dt*26){const m=F.PM,p=meshes.props[F.e1<0?0:1]||meshes.props[0],s=Math.sign(p[0])===F.e1?1:-1,x=p[0]*s;add(m[0]*x+m[4]*p[1]+m[8]*(p[2]+2)+m[12],m[1]*x+m[5]*p[1]+m[9]*(p[2]+2)+m[13],m[2]*x+m[6]*p[1]+m[10]*(p[2]+2)+m[14],0,1.2,0,[.10,.10,.11,.62],1.0,2.2,-.6,4)}}
 const dutyAir=()=>{const d=F.duty.dd;if(!d)return 0;const e=F.t-d.t;return e<0||e>3.4?0:-10.5*(d.s||1)*Math.sin(e/3.4*3.1416)};
 /* the clock. the longer it takes, the less boat there is */
-function clockTick(q,dt){const X=dgx();if(!X.tl||q.ass||q.done||q.empty)return;if(q.tl==null){q.tl=q.tl0=X.tl}q.tl-=dt;if(q.tl<q.tl0*.52&&!q.sk&&(q.h==='skiff'||q.h==='sail')){q.sk=.01;cgSay("We're getting off the boat. Both of us have life jackets.",'The skipper')}
- if(q.tl<q.tl0*.25)once('tl'+F.duty.q.indexOf(q),()=>{msg('Running out of time','Get a pack to them now');cgSay(q.h==='me'?'His strobe is getting weak. Hurry.':'They cannot hang on much longer. Right now, Rescue.')},1e9);
- if(q.tl<=0){q.done=-1;q.can=0;if(F.task===q)F.task=null;msg('We lost the signal','Another crew is taking the search');cgSay('We lost them on the scope. Two boats are searching. You did what you could. Come home.');if(F.duty.q.every(o=>o.done))F.duty.all=1}}
+function clockTick(q,dt){const X=dgx();if(!X.tl||q.ass||q.done||q.empty)return;if(q.tl==null){q.tl=q.tl0=X.tl}q.tl-=dt;if(q.tl<q.tl0*.52&&!q.sk&&!q.stay&&(q.h==='skiff'||q.h==='sail')){q.sk=.01;cgSay("We're getting off the boat. Both of us have life jackets.",'The skipper')}
+ if(q.tl<q.tl0*.25)once('tl'+F.duty.q.indexOf(q),()=>{msg('Running out of time','Get a pack to them now');vo('low',q);cgSay(q.h==='me'?'His strobe is getting weak. Hurry.':'They cannot hang on much longer. Right now, Rescue.')},1e9);
+ if(q.tl<=0){q.done=-1;q.can=0;if(F.task===q)F.task=null;msg('We lost the signal','Another crew is taking the search');vo('lost',q);cgSay('We lost them on the scope. Two boats are searching. You did what you could. Come home.');if(F.duty.q.every(o=>o.done))F.duty.all=1}}
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 /* ----- the view while locked on: from outside the turn, over the wing, looking down at them ----- */
 function lockCam(asp){const L=F.duty.lock||F.duty.lkL;if(!L)return null;F.duty.lkL=L;const q=L.q,dx=F.x-q.x,dz=F.z-q.z,r=Math.hypot(dx,dz)||1,ux=dx/r,uz=dz/r,p=asp<1,tx=-uz*L.dir,tz=ux*L.dir,B=p?35:30,S=p?-3:-15;
@@ -2844,12 +2846,12 @@ function dangerHud(){const D=F&&F.duty,on=!!D&&mode==='fly'&&!F.down,L=on&&D.loc
 
 /* ----- the hurricane: nobody flies back out of this one. reach the wall and it takes both engines, and Kyle comes in after you ----- */
 const KEYE={wx:'hurr',call:"This is Kyle. They told me not to fly into a hurricane. So anyway, I'm flying into a hurricane. Hang on, buddy.",
- q:[{h:'me',go:'the captain',f:.5,x:[60,200],n:1,by:'helo',dr:.5,dark:1},{h:'sail',go:'the crew in the eye',f:.55,x:[80,240],n:2,by:'helo',dr:.4,call:"Got him. The two he went in for are still out here. Somebody has to finish it, and it's you."}],
+ q:[{h:'me',go:'the captain',f:.5,x:[60,200],n:1,by:'helo',dr:.5,dark:1},{h:'raft',go:'South Wind',f:.55,x:[80,240],n:2,by:'helo',dr:.4,call:"Got him. The two he went in for are still out here. Somebody has to finish it, and it's you."}],
  got:"Everybody's out of the eye. He's asking if anybody saved his airplane. Nobody did."};
 function stormTakes(dt){const D=F.duty,H=F.hu;if(D.k!=='hurr'||!H||!F.air||F.done||F.phase!=='cruise')return;
  if(!F.forced){if(F.t<8||height(F.x,F.z)>-4||Math.hypot(F.x-H.x,F.z-H.z)>1550&&F.z>H.z+500)return;F.forced=F.t;D.lock=null;F.eng='dead';F.zaps++;F.dmg=Math.min(.9,F.dmg+.25);F.brl=null;F.sp=0;F.shk=1;flash=1;burstN(1.8,.85,420);burstN(1.2,.6,200);once_('cg-thunder',1.2);if(D.lt)D.lt.t=SEA.T;msg('LIGHTNING STRIKE','Both engines are gone. Put it down');
   for(let i=0;i<30;i++)add(F.x+(Math.random()-.5)*8,F.y,F.z+(Math.random()-.5)*8,(Math.random()-.5)*22,(Math.random()-.5)*22,(Math.random()-.5)*22,[.8,.9,1,-1],.5,.7,6);
-  setTimeout(()=>{if(F&&F.duty===D&&!F.down)cgSay('Rescue 2305, both engines are out and they are not coming back. Put it down flat. We will get somebody to you.')},2200);return}
+  vo('forced');setTimeout(()=>{if(F&&F.duty===D&&!F.down)cgSay('Rescue 604, both engines are out and they are not coming back. Put it down flat. We will get somebody to you.')},2200);return}
  /* the storm shoves you down, however high you were */F.y-=Math.max(0,F.y-55)*.11*dt}
 
 /* ----- the boat plane: a hull under the belly and a float under each wing ----- */
@@ -2888,6 +2890,190 @@ function seaPick(q,dt){const D=F.duty;if(!F.wtr)return;const d=Math.hypot(q.x-F.
 const seaCue=q=>!F.wtr?'Land on the water by them':Math.hypot(q.x-F.x,q.z-F.z)>38?`Taxi to the raft · ${Math.round(Math.hypot(q.x-F.x,q.z-F.z)*3.28/10)*10} ft`:`Getting them aboard <span class="rd"><i style="width:${Math.round(cl((q.load||0)/4.5,0,1)*20)*5}%"></i></span> ${(q.got||0)+1} of ${q.n}`;
 function seaTip(){const p=F.p,q=F.duty.q.find(q=>q.sea),up=inv?'pull down':'push up';if(F.wtr)return q.done?(F.V>p.vs*1.1?Cap(up)+' to lift off':'Full power. Run along the waves'):F.V>5&&Math.hypot(q.x-F.x,q.z-F.z)<110?'Power off':'';
  return F.y<90?`${Math.round(p.vs*1.35*1.944)} kt, wings level, ease it on`:'Get low. Land along the waves, not into them'}
+/* ===== the radio catalog: who is talking, what they say, how long it runs. files are audio/radio/cg-<id>.mp3 ===== */
+const VC={
+'001':["Coast Guard","Rescue Six Zero Four, Coast Guard. How do you hear me?",3.1],
+'002':["Coast Guard","Six Zero Four, we’ve lost contact with the vessel. I need you to circle back.",3.9],
+'003':["Coast Guard","Last call came from a white skiff. Two people on board.",3.1],
+'004':["Coast Guard","We’ve got an empty slip and a truck still in the lot. They’re twelve hours overdue.",3.9],
+'005':["Coast Guard","Six Zero Four, look for a blue sailboat. They’ve lost the mast.",3.8],
+'006':["Coast Guard","One orange raft, three people. They’ve been drifting since sunrise.",3.6],
+'007':["Coast Guard","The island’s cut off. They need medicine and a working radio.",3.1],
+'008':["Coast Guard","We’ve got a light flashing off the point. Nobody’s answering our calls.",3.6],
+'009':["Coast Guard","Two crews are missing. Last we heard, they were still together.",2.8],
+'010':["Coast Guard","Six Zero Four, you’re the closest aircraft. Can you take a look?",3.1],
+'011':["Coast Guard","Stay up there, Six Zero Four. You’re the only one who can hear both crews.",3.4],
+'012':["Coast Guard","We got part of that. Say again after the turn.",2.5],
+'013':["Coast Guard","That’s one bearing. We’ll need another from the other side.",2.6],
+'014':["Coast Guard","There, we’ve got a fix. Sending the helicopter now.",2.7],
+'015':["Coast Guard","Six Zero Four, keep that relay open a little longer.",3.0],
+'016':["Coast Guard","That last report was from inside the eye.",2.3],
+'017':["Coast Guard","We just lost the second signal. Stand by.",2.3],
+'018':["Coast Guard","Wait one. I’ve got somebody else on this frequency.",2.6],
+'019':["Coast Guard","You can come off station now. We’ve got them.",2.1],
+'020':["Coast Guard","Six Zero Four, that’s everybody. Bring it home.",2.5],
+'021':["Cutter","Six Zero Four, this is the cutter. We’re coming up on your position.",3.6],
+'022':["Cutter","We see your wings. Where’s the boat?",2.1],
+'023':["Cutter","From down here, all we can see is the next wave.",2.8],
+'024':["Cutter","Got your mark. Coming around now.",2.1],
+'025':["Cutter","There’s the skiff. Hang on, there’s nobody in it.",2.4],
+'026':["Cutter","We’ve got life jackets in the water. Keep looking past the boat.",3.3],
+'027':["Cutter","We see them! They’re on the far side of the raft.",2.7],
+'028':["Cutter","First one’s aboard. We’re going back for the other one.",2.5],
+'029':["Cutter","We’ve got both of them on deck. They’re cold, but they’re talking.",3.3],
+'030':["Cutter","Tell that pilot we owe ’em dinner.",2.1],
+'031':["Rescue Two One","Six Zero Four, Rescue Two One. We’re coming in below you.",2.9],
+'032':["Rescue Two One","We’ve got the boat in sight. Still looking for the raft.",2.6],
+'033':["Rescue Two One","Give us one more pass. We’ll follow you in.",2.1],
+'034':["Rescue Two One","That light’s just bouncing off the water. Keep looking.",2.6],
+'035':["Rescue Two One","I’ve got a strobe. Lost it. There it is again.",3.5],
+'036':["Rescue Two One","We’re looking right through a hole in the clouds. I can see them!",2.4],
+'037':["Rescue Two One","Climbing back out. We lost sight of the water.",2.7],
+'038':["Rescue Two One","Rescue Two One, we’re in position. Opening the door.",2.6],
+'039':["Rescue Two One","Six Zero Four, hold that signal. We’re almost there.",3.0],
+'040':["Rescue Two One","We’ve got them from here. Nice flying, Six Zero Four.",2.8],
+'041':["Hoist crew","Easy forward. A little more. Hold it there.",2.8],
+'042':["Hoist crew","Swimmer’s away!",1.2],
+'043':["Hoist crew","Swimmer’s in the water. Moving towards the raft.",2.5],
+'044':["Hoist crew","Big swell coming through. Hold the basket!",2.1],
+'045':["Hoist crew","He’s got her. He’s got her!",1.4],
+'046':["Hoist crew","Basket’s clear of the water. Bringing them up.",2.1],
+'047':["Hoist crew","One aboard. Sending the basket back down.",2.3],
+'048':["Hoist crew","Two aboard. Both accounted for.",1.9],
+'049':["Hoist crew","Three aboard. That’s the last one.",2.0],
+'050':["Hoist crew","Swimmer’s back in. Door’s closed. Let’s get out of here.",3.0],
+'051':["Island keeper","Hello? Airplane over the island, can you hear me?",3.1],
+'052':["Island keeper","We’re all in the schoolhouse. It’s the one with the green roof.",3.4],
+'053':["Island keeper","The dock’s gone. There’s still dry ground behind the building, though.",3.6],
+'054':["Island keeper","I’ll flash the porch light. Tell me when you see it.",2.7],
+'055':["Island keeper","Medicine goes by the school. The radio’s for the lighthouse.",3.5],
+'056':["Island keeper","We see the chute! It’s coming down right over us.",2.9],
+'057':["Island keeper","That one went in the water. Can you try again?",2.9],
+'058':["Island keeper","We’ve got the medicine. I’m taking it inside now.",3.3],
+'059':["Island keeper","Lighthouse calling on the new radio. How do we sound?",3.0],
+'060':["Island keeper","Look back when you get a chance. We got the light working again.",3.3],
+'061':["Blue June","Coast Guard? Sailing vessel Blue June. Can anybody hear this?",4.1],
+'062':["Blue June","Our mast came down. Took the antenna with it.",2.5],
+'063':["Blue June","There’s two of us. We’re both still on the boat.",3.0],
+'064':["Blue June","I can hear an airplane, but I can’t see a thing.",3.3],
+'065':["Blue June","We’re on this little handheld radio. Battery’s about gone.",3.5],
+'066':["Blue June","If you can hear me, we’re just east of the light.",2.8],
+'067':["Blue June","I got the last part of that. Did you say a helicopter?",3.3],
+'068':["Blue June","I can see your lights through the clouds now.",2.1],
+'069':["Blue June","We’ve got a line from the helicopter. I’m putting the radio down.",2.8],
+'070':["Blue June","Blue June to the airplane. You stayed with us the whole time. Thank you.",3.4],
+'071':["The raft","Hello? Is somebody still out there?",3.0],
+'072':["The raft","We’ve been watching that light for an hour. Is that you?",2.8],
+'073':["The raft","There’s two of us in the raft. My brother’s hurt.",3.1],
+'074':["The raft","I’m holding the light as high as I can.",2.2],
+'075':["The raft","The switch is broken. I have to hold it down.",2.5],
+'076':["The raft","I can hear you going away. Please come back.",2.8],
+'077':["The raft","Wait, wait. I can see a red light and a green one.",3.2],
+'078':["The raft","That’s us! Your light’s right on us!",2.3],
+'079':["The raft","I told you he’d come back.",1.5],
+'081':["The skiff","Coast Guard, this is that little white boat off the inlet. We could use a hand.",4.2],
+'082':["The skiff","Motor quit about twenty minutes ago. We’re drifting out.",3.5],
+'083':["The skiff","Two of us on board. White hull, blue top.",2.8],
+'084':["The skiff","That plane just went right over us!",2.0],
+'085':["The skiff","We’re waving a yellow jacket. Can you see it?",2.4],
+'086':["The skiff","Hang on. We’ve got water coming over the back.",2.4],
+'087':["The skiff","The pump’s running. It’s just not keeping up.",2.9],
+'088':["The skiff","We’re getting off the boat. Both of us have life jackets.",2.9],
+'089':["The skiff","We’re in the water! The boat’s already gone!",2.7],
+'090':["The skiff","I see the cutter. Thank God, I see it.",3.2],
+'091':["Lucky Break","Mayday, Mayday, Mayday. We’re taking on water. Three souls aboard.",4.0],
+'092':["Lucky Break","This is the fishing boat Lucky Break. We’re losing power.",3.1],
+'093':["Lucky Break","I’ve got one engine left and the steering’s gone.",2.7],
+'094':["Lucky Break","Somebody answer me, please!",1.8],
+'095':["Lucky Break","That wave took the whole windshield out!",2.3],
+'096':["Lucky Break","Get the raft! Get the raft, now!",1.9],
+'097':["Lucky Break","We’re going down! We’re going down!",2.0],
+'098':["Lucky Break","All three of us made it into the raft. Can you hear me?",2.6],
+'099':["Lucky Break","The boat went under. All we’ve got left is this flare.",3.0],
+'100':["Lucky Break","We can hear the helicopter. Tell them we’re right here!",2.8],
+'101':["North Star","Six Zero Four, this is North Star. We’ve lost sight of the other boat.",3.6],
+'102':["North Star","They were right behind us when we went into that rain.",2.5],
+'103':["North Star","We’re still afloat. Go find the other guys!",2.4],
+'104':["North Star","We just came through it. You wouldn’t believe how quiet it is in here.",3.6],
+'105':["North Star","We’ve got the package. Radio’s working. Any word on South Wind?",4.0],
+'106':["South Wind","South Wind calling! Is anybody picking this up?",2.5],
+'107':["South Wind","We can hear North Star. They can’t hear us!",2.6],
+'108':["South Wind","We’re inside the eye. Two people in an orange raft.",3.2],
+'109':["South Wind","I’ve got one flare left. I’m firing it now!",3.0],
+'110':["South Wind","Tell North Star we made it. Tell ’em we’re both okay.",2.8],
+'111':["Channel 16","Mayday! Mayday! Can anybody hear me?",2.1],
+'112':["Channel 16","We’re going down!",1.2],
+'113':["Channel 16","She’s rolling! Hang on!",1.5],
+'114':["Channel 16","We just lost both engines!",1.9],
+'115':["Channel 16","The raft’s getting away from us!",1.7],
+'116':["Channel 16","Man overboard! He’s behind the boat!",2.0],
+'117':["Channel 16","I can’t see him anymore!",1.4],
+'118':["Channel 16","He’s right there! Turn around! Turn around now!",2.7],
+'120':["Channel 16","Oh my God. They found us. We’re going home.",3.0]};
+/* ===== Coast Guard radio: recorded voices on one channel, one at a time =====
+   text lines go through the same queue, so nothing types over somebody who is talking.
+   with sound or voices off (or a file that will not load) the words still show on the radio strip */
+const VQ={F:null,t:0,q:[],cur:null,free:0,used:{},nx:null,nxI:-1,ld:0,set:[],own:0};
+const vName=id=>'radio/cg-'+id,vOK=()=>!!(snd&&sound&&voice&&HOSTED),vLive=()=>!!(F&&F.duty&&!F.duty.menu),vBusy=()=>!!(VQ.cur&&VQ.cur.o&&VQ.cur.o.on);
+/* what each rescue opens with: recorded lines, then whatever still needs saying in print */
+const VSTART={last:['001 003 004'],drift:['091 092 010','Three aboard and drifting fast. Trust the signal, not the map.'],radio:['005','We only hear them from on top. Climb above the clouds and be our ears.'],
+ island:['007 051 055'],night:['008','Two swimmers with strobes, and a raft with two more. There are buoys out there too, so make sure what you are looking at.'],
+ hurr:['009 101 102','North Star needs a radio dropped. South Wind is in the eye. Nobody will blame you for turning around.'],swell:['006','Too far out for the helicopter. We put a hull on your airplane. Land out there and pull them in.']};
+/* what you overhear while you are still looking, per target */
+const VCH={last:[['081','082','086','087','088'],['089','085']],drift:[['095','093','097','098','099','094'],[]],radio:[['061','062','063','065','064','066'],[]],night:[[],['071','072','073','074','075']],hurr:[[],['106','107','108','016']]};
+/* everything a rescue might play, so it can be fetched a few at a time */
+const VCOM='002 013 017 018 020 031 038 039 040 041 042 044 046 047 048 049';
+const VSET={last:'001 003 004 081 082 086 087 088 089 085 025 026 021 024 084 090 029 030',drift:'091 092 010 098 099 094 100 043 115 111 095 093 097',radio:'005 061 062 063 065 064 066 015 012 014 067 068 069 019 070',
+ island:'007 051 055 052 053 054 056 057 058 059 060',night:'001 008 035 034 071 072 073 074 075 076 077 078 045 079',hurr:'009 101 102 105 103 104 106 107 108 016 109 110 114 043',swell:'006 115 120',kyle:'035 045'};
+function vReset(){if(vBusy())hush(VQ.cur.o,.05);const k=F&&F.duty&&F.duty.k,set=VSET[k]?(VSET[k]+' '+VCOM).split(' '):[];Object.assign(VQ,{F,t:0,q:[],cur:null,free:0,used:{},nx:null,nxI:-1,ld:0,set});
+ const keep=new Set(set.map(vName));for(const n in AB)if(n.startsWith('radio/')&&!keep.has(n)){AB[n]=null;AF[n]=0}}
+/* recorded lines. each plays once a flight unless `again`. false means there was nothing new to play */
+function vsay(ids,o={}){if(!vLive())return false;if(VQ.F!==F)vReset();let any=false;for(const id of ids.split(' ')){if(!VC[id]||VQ.used[id]&&!o.again||VQ.q.some(i=>i.id===id))continue;VQ.used[id]=1;VQ.q.push({id,since:null,exp:VQ.t+(o.keep||30)});any=true}if(any)vPump();return any}
+function vtext(t,w){if(VQ.F!==F)vReset();VQ.q.push({t,w,exp:VQ.t+30});vPump()}
+function vPump(){if(VQ.cur||VQ.t<VQ.free||ASK||mode!=='fly')return;while(VQ.q.length&&VQ.q[0].exp<VQ.t)VQ.q.shift();const it=VQ.q[0];if(!it)return;
+ if(!it.id){VQ.q.shift();VQ.own=1;radio(it.t,it.w);VQ.own=0;VQ.cur={o:null,it,end:VQ.t+Math.max(2.2,it.t.length*.055)};return}
+ const n=vName(it.id),[who,sub,sec]=VC[it.id];if(vOK()&&!AB[n]&&!auBad(n)){auLoad(n);if(it.since==null)it.since=VQ.t;if(VQ.t<it.since+3)return}
+ VQ.q.shift();const o=vOK()&&AB[n]?once_(n,1.3):null,dur=o?AB[n].duration:sec+.8;VQ.own=1;radio(sub,who);VQ.own=0;radioT=dur+.7;VQ.cur={o,it,end:VQ.t+dur}}
+/* paused, or off to a card: stop talking. the line that was cut off gets said again */
+function vHold(){const c=VQ.cur;if(!c||!c.o)return;if(c.o.on){hush(c.o,.05);if(mode==='pause'||mode==='photo'){c.it.since=null;c.it.exp=VQ.t+30;VQ.q.unshift(c.it)}}VQ.cur=null}
+function vTick(dt){if(!vLive())return;if(VQ.F!==F)vReset();if(mode!=='fly')return;if(F.down){vHold();VQ.q=[];VQ.cur=null;return}VQ.t+=dt;const c=VQ.cur;
+ if(c&&(c.o?!c.o.on||VQ.t>c.end+1.5:VQ.t>=c.end)){VQ.cur=null;VQ.free=VQ.t+.35}
+ if(vOK()&&VQ.t>=VQ.ld){const id=VQ.set.find(i=>VC[i]&&!AB[vName(i)]&&!AF[vName(i)]);if(id)auLoad(vName(id));VQ.ld=VQ.t+.5}
+ vWatch();vPump()}
+/* things that are about where you are rather than something that just happened */
+function vWatch(){const D=F.duty;if(!F.air&&!F.wtr||F.phase!=='cruise'||F.done||F.forced)return;const i=D.q.findIndex(q=>!q.done),q=D.q[i];if(!q)return;const d=Math.hypot(q.x-F.x,q.z-F.z);
+ if(D.k==='hurr'&&F.hu&&(D.eye||0)>.6)vsay('104');
+ if(q.h==='camp'){if(d<2600)vsay(i?'054':'052');else if(d<4200&&!i)vsay('053');return}
+ if(q.ass)return;
+ if(!q.seen){if(D.k==='night'&&i===1){if(d<1200)q.near=1;if(q.near&&d>1700)vsay('076');else if(d<1400)vsay('077')}if(D.k==='last'&&i===1&&d<450)vsay('084')}
+ if(q.seen||F.t<12)return;if(VQ.nxI!==i){VQ.nxI=i;VQ.nx=VQ.t+(i?9:14);return}
+ if(VQ.t>VQ.nx&&!VQ.cur&&!VQ.q.length){const id=((VCH[D.k]||[])[i]||[]).find(x=>!VQ.used[x]);if(id)vsay(id);VQ.nx=VQ.t+14+Math.random()*9}}
+/* something just happened. true means a recorded line covered it, false means say it in print */
+function vo(ev,q,how){if(!vLive())return false;const D=F.duty,k=D.k,i=q?D.q.indexOf(q):-1,cut=q&&q.by==='cutter';
+ switch(ev){
+ case'start':{const s=VSTART[k];if(!s)return false;vsay(s[0]);if(s[1])vtext(s[1],'Coast Guard');return true}
+ case'next':if(k==='drift'){vsay('111 018');vtext('Small boat north of you, two aboard, taking on water fast. Do not turn for home yet.','Coast Guard');return true}if(k==='radio'){vsay('018');return false}if(k==='hurr'&&!F.job.eye)return vsay('106');return false;
+ case'found':if(q.h==='me'||q.sea)return false;return k==='night'?vsay(i?'078':'035'):k==='hurr'&&i===1?vsay('109'):false;
+ case'assist':if(cut)return vsay(how==='pack'?'024':'021');if(how==='relay')return vsay('014 031 067 068');if(how==='hold')return vsay('039');return vsay(k==='drift'&&!i?'100 031':'031',{again:1});
+ case'arrive':if(cut)return k==='last'&&vsay('090');return vsay(q.n>=2?'038 041':'038',{again:1});
+ case'up':return vsay(k==='radio'&&!i?'042 069':k==='drift'&&!i||k==='hurr'?'042 043':k==='night'&&i===1?'045':k==='kyle'?'046':'042');
+ case'one':return vsay('047',{again:1});
+ case'swell':return vsay('044');
+ case'done':if(q.stay)return vsay('105 103');if(q.sea)return vsay('120');if(cut)return vsay('029');if(q.n===1)return vsay('040',{again:1});vsay(q.n===2?'048':'049',{again:1});if(k==='hurr'&&q.h==='raft')vsay('110');else if(k==='night'&&i===1)vsay('079');else vsay('040',{again:1});if(k==='radio'&&!i)vsay('019');return true;
+ case'all':if(k==='island'||k==='kyle')return false;vsay(k==='radio'?'070 020':k==='last'?'030 020':'020');return false;
+ case'empty':vsay('025 026');return false;
+ case'buoy':return vsay('034');
+ case'firstfix':case'bearing':return vsay('013');
+ case'relay':return vsay('015');
+ case'move':return vsay('012');
+ case'passed':return q.h!=='camp'&&vsay('002',{again:1,keep:8});
+ case'drop':return k==='island'&&vsay('056',{again:1,keep:4});
+ case'miss':return k==='island'&&vsay('057',{again:1,keep:8});
+ case'camp':return vsay(i?'059 060':'058');
+ case'lost':vsay('017',{again:1});return false;
+ case'low':if(q.h==='raft'&&(k==='drift'||k==='swell'))vsay('115');return false;
+ case'forced':vsay('114');return false}
+ return false}
 /* ===== errands for Mama G. short ones, all around Wilmington. she keeps finding more ===== */
 Object.assign(STOP,Object.fromEntries(Object.entries({
  mg1:{n:'Casserole for Dwayne',go:"Dwayne's skiff",wet:1,sc:'skiff',yes:'He says it is perfect. He has not opened it'},
@@ -2992,7 +3178,7 @@ function hangarTab(){const p=PLANES[SAVE.sel],bar=(n,v)=>`<div class="stat"><spa
  <h3>Upgrades</h3>${UPG.filter(u=>u.id!=='ice'&&u.id!=='radar').map(u=>{const l=upg(u.id),c=u.p[l];return`<button class="row_" data-upg="${u.id}" ${c==null||SAVE.cash<c?'disabled':''}><span class="mid"><b>${u.n}</b><small>${u.d}</small><span class="pips">${[0,1,2].map(k=>`<i class="${k<l?'on':''}"></i>`).join('')}</span></span><strong>${c==null?'Maxed':money(c)}</strong></button>`}).join('')}`}
 function logTab(){const L=ORD.flatMap(l=>[['L'+l,PL[LEGS[l].b].n],['L'+l+'r',PL[LEGS[l].b].n+' to '+PL[LEGS[l].a].n]]).concat(Object.keys(CHAL).map(k=>['c'+k,CHAL[k].n])).filter(q=>SAVE.sb[q[0]]);return`<div class="tiles"><div><b>${ORD.filter(i=>SAVE.best[i]).length}/${ORD.length}</b>missions</div>${SAVE.cg&&SAVE.cg.ppl?`<div><b>${SAVE.cg.ppl}</b>rescued</div>`:''}<div><b>${SAVE.n}</b>deliveries</div><div><b>${SAVE.butter}</b>butter landings</div></div><h3>Best landings</h3>${L.length?L.map(q=>`<div class="rw"><span>${q[1]}</span><b>${SAVE.sb[q[0]]}</b></div>`).join(''):'<p class="fine">Land your first mission and your score shows up here.</p>'}${guideUI()}`}
 const opt=(k,n,v)=>`<button class="row_" data-opt="${k}"><span class="mid"><b>${n}</b></span><strong>${v}</strong></button>`;
-const opts=()=>opt('music','Music',music?'On':'Off')+opt('sound','All sound',sound?'On':'Off')+opt('voice','Radio chatter sounds',voice?'On':'Off')+opt('inv','To climb',inv?'Pull down':'Push up');
+const opts=()=>opt('music','Music',music?'On':'Off')+opt('sound','All sound',sound?'On':'Off')+opt('voice','Radio voices',voice?'On':'Off')+opt('inv','To climb',inv?'Pull down':'Push up');
 function setTab(){return`<h3>Sound and controls</h3>${opts()}${acctSet()}<button class="row_" data-cm="set"><span class="mid"><b>Comments</b><small>Tell Kyle what to add, change or fix</small></span></button><h3>How to fly</h3><p class="brief"><b>Drag</b> to bank and climb. A full drag left or right holds a hard turn. Let go and she levels out.<br><br><b>Drops:</b> fly at the orange smoke and tap DROP when it counts down to zero. You can drop from high up.<br><br><b>Wheels:</b> the Cessna and the Citation have a GEAR button. Up after takeoff, down before you land.<br><br><b>Barrel roll:</b> flick left or right twice, fast. <b>Upside down:</b> do the same but hold the second flick. Let go to roll upright. <b>Loop:</b> hold the climb.<br><br><b>Look around:</b> while you steer, drag a second finger. The camera button switches between close, far and the cockpit.<br><br><b>Getting down fast:</b> power to zero, push the nose over, and start pulling out early. With power on in a dive you will tear the wings off.<br><br><b>Stall:</b> nose down, power up. <b>Spin:</b> push down and stop turning. <b>Mountains:</b> the back side of a ridge pushes you down.<br><br><b>Landing:</b> full flaps make the controls gentle. Line up early, cut the power over the runway, ease back.</p><p class="fine">Version ${BUILD}</p>`}
 function fixPlane(){if(!SAVE.own.includes(PLANES[SAVE.sel].id))SAVE.sel=0}
 /* every job starts on foot: find the person with the cooler, then walk it to the plane. Just Fly starts in the plane */
