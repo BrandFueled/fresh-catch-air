@@ -203,7 +203,7 @@ function skyAt(t,above){t=cl(t,0,5);const i=Math.min(4,Math.floor(t)),f=t-i,A=TK
  if(i===4){if(f<.5){el=mix(.055,-.1,f*2);sc=B.sc.map((_,k)=>TK[4].sc[k]*(1-f*2))}else{moon=1;sc=TK[5].sc.map(v=>v*(f-.5)*2)}}
  if(i===0){if(f<.5){moon=1;sc=TK[0].sc.map(v=>v*(1-f*2))}else{el=mix(-.05,.17,f*2-1);sc=TK[1].sc.map(v=>v*(f*2-1))}}
  if(moon){el=.55;az_=-az_*1.6}
- const du=W.job&&W.job.duty&&W.X.wild!==0,g=(du?Math.max(.74,W.X.gray):W.X.gray)*(1-above),l=.25+.75*amb;if(du){/* rescue weather: navy overhead, steel on the horizon, not flat gray */top=mix3(top,[.085*l,.145*l,.265*l],g*.95);hor=mix3(hor,[.36*l,.465*l,.575*l],g*.90);sc=sc.map((v,i)=>v*(1-g*[.52,.60,.68][i]));return{top,hor,sc,amb:amb*.94,n,sun:nrm([Math.sin(az_),el,-Math.cos(az_)]),moon}}top=mix3(top,[.36*l,.42*l,.50*l],g*.85);hor=mix3(hor,[.62*l,.67*l,.72*l],g*.85);sc=sc.map(v=>v*(1-g*.8));
+ const du=W.job&&W.job.duty&&W.X.wild!==0,g=(du?Math.max(.74,W.X.gray):W.X.gray)*(1-above),l=.25+.75*amb;if(du){/* rescue weather: navy overhead, steel on the horizon, not flat gray */const k=.45+.55*(1-n)*sm(.5,.95,amb),b=1+above*.85;top=[.046*k*b,.068*k*b,.108*k*b];hor=[.185*k*b,.232*k*b,.280*k*b];const y=(sc[0]+sc[1]+sc[2])/3;sc=[y*.115*b,y*.135*b,y*.165*b];return{top,hor,sc,amb:mix(.44,.80,k)*(1+above*.16),n:Math.max(n,.12),sun:nrm([Math.sin(az_),el,-Math.cos(az_)]),moon}}top=mix3(top,[.36*l,.42*l,.50*l],g*.85);hor=mix3(hor,[.62*l,.67*l,.72*l],g*.85);sc=sc.map(v=>v*(1-g*.8));
  return{top,hor,sc,amb,n,sun:nrm([Math.sin(az_),el,-Math.cos(az_)]),moon}}
 
 const paintOf=p=>p.pnt||PAINT.find(q=>q.id===(SAVE.paint[p.id]||p.pt||'conch'))||PAINT[0];

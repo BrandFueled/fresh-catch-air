@@ -27,7 +27,7 @@ function sndTick(){if(!snd)return;if(F&&F.p){const w=mode==='fly'&&!F.done&&!F.a
  snd.o1.frequency.setTargetAtTime(f,t,.06);snd.o2.frequency.setTargetAtTime(f*E.r,t,.06);snd.o3.frequency.setTargetAtTime(f*(E.r3||1),t,.06);snd.g3.gain.setTargetAtTime(E.r3?.8:0,t,.1);snd.lp.frequency.setTargetAtTime((E.lp+T*E.lk)*(ck&&!opn?.72:1)*(1-.25*qn),t,.08);snd.eg.gain.setTargetAtTime(on?(E.g+T*E.gk)*qk*rc*thk:0,t,qn>0&&qn<1?.6:.1);
  /* the lope: how uneven it sounds, mostly at idle */snd.lf.frequency.setTargetAtTime(E.lf+T*E.lfk,t,.08);snd.ld.gain.setTargetAtTime(on?E.d*(1-T*E.dk)*(E.un&&T<.4?.7+.6*hs(Math.floor(t*9),3):1):0,t,.05);
  snd.whine.fl.frequency.setTargetAtTime((E.wf||1500)+T*(E.wk||2600),t,.25);snd.whine.g.gain.setTargetAtTime(on&&E.jet?(.02+T*.07)*E.jet*qk:0,t,.25);
- snd.wind.g.gain.setTargetAtTime(on&&F.air?(1-.35*qn)*(Math.min(.24,V*.0011+Math.max(0,V/F.p.vmax-.85)*.26)+Math.min(.1,F.turb*.13))*(opn?1.9:ck?.42:1):0,t,.15);const under=on&&F.y<W.deck?1:.1;snd.rain.g.gain.setTargetAtTime(on?((W.rain*.045*under)+(F.wet||0)*.08)*(AL.thunder?.5:1)+(F.skm?.16:0)+(F.spray||0)*.17:0,t,.2);
+ snd.wind.g.gain.setTargetAtTime(on&&F.air?(1-.35*qn)*(Math.min(.24,V*.0011+Math.max(0,V/F.p.vmax-.85)*.26)+Math.min(.1,F.turb*.13))*(opn?1.9:ck?.42:1):0,t,.15);const under=on&&F.y<W.deck?1:.1;snd.rain.g.gain.setTargetAtTime(on?(F.duty?.10:1)*(((W.rain*.045*under)+(F.wet||0)*.08)*(AL.thunder?.5:1)+(F.skm?.16:0)+(F.spray||0)*.17):0,t,.2);
  snd.sea.g.gain.setTargetAtTime(isl&&!AL.waves?.05+.035*Math.sin(t*.7):0,t,.4);
  if(on&&F.stall&&t>snd.next){beep(880,.18,.08,'square');snd.next=t+.32}
  {const pan=isl&&music&&auBad('menu');snd.mg.gain.setTargetAtTime(pan?1:0,t,.5);if(!pan)return}

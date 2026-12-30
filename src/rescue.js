@@ -1,16 +1,16 @@
 /* ===== Coast Guard, part two: fuel, weather, music, and what happens if you do not make it back ===== */
 const CGX={/* tank in seconds of cruising, sea size, gold light on the horizon, crosswind at the end */
- last:{cap:238,sea:.88,gold:1,cw:11},drift:{cap:258,sea:.95,gold:.8,cw:14},radio:{cap:266,sea:.85,gold:.5,cw:12},island:{cap:182,sea:.55,gold:.7,cw:14},night:{cap:276,sea:.9,gold:0,cw:13},hurr:{cap:348,sea:1.05,gold:.35,cw:16},kyle:{cap:258,sea:1,gold:0,cw:13}};
+ last:{cap:338,sea:.88,gold:0,cw:11},drift:{cap:455,sea:.95,gold:0,cw:14},radio:{cap:445,sea:.85,gold:0,cw:12},island:{cap:246,sea:.55,gold:0,cw:14},night:{cap:470,sea:.9,gold:0,cw:13},hurr:{cap:478,sea:1.05,gold:0,cw:16},kyle:{cap:258,sea:1,gold:0,cw:13}};
 let DOWN=null;
 /* the one you do not pick from a menu */
-DUTY.kyle={n:'Go get him',e:'🛟',d:'',pay:1000,leg:9,L:11500,wx:'storm',wm:1,gm:1,t0:4,t1:4.6,hide:1,b:"You're Kyle now. He's in the water and it's getting dark",
+DUTY.kyle={n:'Go get him',e:'🛟',d:'',pay:1000,leg:9,L:11500,wx:'gale',wm:1,gm:1,t0:4,t1:4.6,hide:1,b:"You're Kyle now. He's in the water and it's getting dark",
  call:"This is Kyle. I'm not really supposed to be flying this thing. His strobe is out there somewhere. Hang on, buddy, I'm coming.",
  q:[{h:'me',go:'the captain',f:.45,x:[200,400],n:1,by:'helo',dr:.7,dark:1}],got:"He's aboard. He's asking if anybody saved the airplane."};
 const dutyJobA=dutyJob;
-function rescueJob(k){const j=dutyJobA(k);if(k==='kyle'&&DOWN)Object.assign(j,{leg:DOWN.leg,L:DOWN.L,wx:DOWN.wx==='hurr'?'storm':DOWN.wx==='squall'?'storm':DOWN.wx,t0:Math.min(4.5,Math.max(3.6,DOWN.t+.5)),t1:Math.min(5,Math.max(4.2,DOWN.t+1.1)),down:[DOWN.x,DOWN.z]});j.cw=CGX[k].cw;return j}
+function rescueJob(k){const j=dutyJobA(k);if(k==='kyle'&&DOWN)Object.assign(j,{leg:DOWN.leg,L:DOWN.L,wx:'gale',t0:Math.min(4.5,Math.max(3.6,DOWN.t+.5)),t1:Math.min(5,Math.max(4.2,DOWN.t+1.1)),down:[DOWN.x,DOWN.z]});j.cw=CGX[k].cw;return j}
 /* ----- fuel ----- */
 const burnAt=t=>.30+.70*Math.pow(cl(t,0,1),1.25),homeNeed=()=>{const d=Math.hypot(F.x,F.z-(W.ap[1].z-90));return(d/(F.p.vmax*.80)*burnAt(.8)+22)/F.duty.cap};
-function fuelTick(dt){const D=F.duty;if(!F.air&&F.phase!=='approach'&&F.la==null)return;D.fuel=Math.max(0,D.fuel-dt*burnAt(F.rpm)/D.cap);D.need=F.done?0:homeNeed();if(F.done||F.arr)return;
+function fuelTick(dt){const D=F.duty;if(!F.air&&F.phase!=='approach'&&F.la==null)return;D.fuel=Math.max(0,D.fuel-dt*burnAt(F.rpm)*(F.e1?.72:1)/D.cap);D.need=F.done?0:homeNeed();if(F.done||F.arr)return;
  const f=D.fuel,n=D.need;if(F.phase==='approach'&&F.z-(W.ap[1].z-90)<900)return;
  if(f<n*1.2&&!D.bingo){D.bingo=1;msg('BINGO FUEL','Just enough to get home');[0,.22,.44].forEach(a=>beep(740,.12,.07,'square',a));cgSay(D.q.some(q=>!q.done)?"Rescue 2305, you're at bingo fuel. Turn for home now, or stay and maybe don't make it. Your call.":'Bingo fuel. Come straight home, no sightseeing.')}
  else if(D.bingo&&f<n*.84&&!D.past){D.past=1;msg('NOT ENOUGH TO GET HOME','Ease the power back and pray for a tailwind');cgSay(D.q.some(q=>!q.done)?"You don't have the fuel to get back anymore. We're sending everybody we've got.":"It's going to be close. Pull the power back and stretch it.")}
@@ -18,7 +18,7 @@ function fuelTick(dt){const D=F.duty;if(!F.air&&F.phase!=='approach'&&F.la==null
  if(f<=0&&F.eng!=='dead'&&F.air){F.eng='dead';msg('OUT OF FUEL','Set it down as soft as you can');cgSay(height(F.x,F.z)<0?"We see you losing altitude. Put it down flat, into the swells. We know where you are.":"Both engines are out. Find something flat.");burstN(.9,.4,200)}}
 function fuelHud(){const e=$('#fuel'),D=F&&F.duty,on=!!D&&mode==='fly'&&!F.down;e.style.display=on?'':'none';if(!on)return;const f=Math.round(D.fuel*100);put_('#fuel b',f+'%');const i=$('#fuel i'),u=$('#fuel u');i.style.width=f+'%';const n=cl((D.need||0)*100,0,100);u.style.left=n+'%';u.style.display=F.air&&F.phase!=='approach'?'':'none';e.className='g fl'+(D.past||f<9?' red':D.bingo?' amb':'')}
 /* ----- hitting the tops of the waves ----- */
-function waveTick(dt){if(!F.air||F.done||SEA.k<.05)return;const c=seaY(F.x,F.z)+gearH()*.62;if(F.y>c+7||height(F.x,F.z)>-1)return;if(F.y<c+5&&c>2)once('wv',()=>msg('Watch the waves','Pull up'),9);if(F.y>c)return;
+function waveTick(dt){if(!F.air||F.done||SEA.k<.05)return;const c=seaY(F.x,F.z)+gearH()*.62;if(F.y>c+7||height(F.x,F.z)>-1)return;if(F.y<c+5&&c>2)once('wv',()=>msg('Watch the waves','Pull up'),9);if(F.y>c)return;if(rogueH(F.x,F.z)>7&&!F.duty.lock)return crash('The rogue wave took the airplane.');
  if(F.eng==='dead'||F.V<F.p.vs*1.08||F.vsi<-11)return crash(F.eng==='dead'?'Out of fuel, and out of sky.':'A wave reached up and got you.');
  F.y=c+.3;F.d=nrm([F.d[0],Math.max(F.d[1],.10),F.d[2]]);F.V*=1-dt*.9;for(let k=0;k<5;k++)add(F.x+(Math.random()-.5)*5,c-.6,F.z+(Math.random()-.5)*5,(Math.random()-.5)*9,5+Math.random()*7,(Math.random()-.5)*9,[.85,.93,.97,.55],1.2,1.1,9,2.6);
  once('slap',()=>{F.dmg=Math.min(1,F.dmg+.09);burstN(.35,.5,700);F.cld=1;msg('That was a wave','Pull up')},.8);if(F.dmg>=1)crash('A wave reached up and got you.')}
@@ -31,7 +31,7 @@ const DLN=()=>F.duty.k==='kyle'?[[1.6,"Well. Now you're both in the water."],[6,
 function downTick(dt){const q=F.down,L=DLN();q.t+=dt;const t=q.t;q.v*=1-Math.min(1,dt*1.5);F.x+=Math.sin(q.ps)*q.v*dt;F.z-=Math.cos(q.ps)*q.v*dt;const s=seaAtP(F.x,F.z),sk=sm(3.2,14,t),fx=Math.sin(q.ps),fz=-Math.cos(q.ps);
  F.ps=q.ps+Math.sin(t*.3)*.10;F.y=s[0]+.55-sk*sk*10.5-(q.hi?20:0);F.th+=((s[1]*fx+s[2]*fz)*.8-sk*.85-F.th)*Math.min(1,dt*2.2);F.ph+=((s[1]*-fz+s[2]*fx)*-.7+Math.sin(t*.9)*.05+sk*.28-F.ph)*Math.min(1,dt*2);
  /* you, floating */const ox=Math.cos(q.ps)*(5+t*.7)-fx*3,oz=Math.sin(q.ps)*(5+t*.7)-fz*3;q.mx=F.x+ox;q.mz=F.z+oz;q.my=seaY(q.mx,q.mz);
- const a=q.b+t*.09,R=mix(15,8.5,sm(0,14,t)),cx=q.mx+Math.cos(a)*R,cz=q.mz+Math.sin(a)*R;PH={ex:[cx,Math.max(seaY(cx,cz)+1.5,q.my+mix(5.5,2.0,sm(1,13,t))),cz],at:[mix(F.x,q.mx,sm(1.5,6,t)),q.my+.9,mix(F.z,q.mz,sm(1.5,6,t))],fov:.95};
+ const a=q.b+t*.09,R=mix(15,8.5,sm(0,14,t)),cx=q.mx+Math.cos(a)*R,cz=q.mz+Math.sin(a)*R;PH={ex:[cx,(q.cy=Math.max(seaY(cx,cz)+2.6,seaY((cx+q.mx)/2,(cz+q.mz)/2)+2.2,q.my+mix(6.5,2.6,sm(1,13,t)))),cz],at:[mix(F.x,q.mx,sm(1.5,6,t)),q.my+.9,mix(F.z,q.mz,sm(1.5,6,t))],fov:.95};
  if(sk>.02&&sk<.98&&Math.random()<dt*26)add(F.x+(Math.random()-.5)*7,s[0]+.2,F.z+(Math.random()-.5)*7,(Math.random()-.5)*2,1+Math.random()*2.5,(Math.random()-.5)*2,[.86,.94,.97,.5],.9,1.2,3,2);
  for(let i=0;i<L.length;i++)if(t>L[i][0]&&q.ln<i){q.ln=i;const e=$('#dl');e.classList.remove('on');setTimeout(()=>{e.textContent=L[i][1];if(L[i][1])e.classList.add('on')},380)}
  /* a heartbeat, slowing down */if(t>4&&t>q.hb){q.hb=t+mix(.86,1.7,sm(4,18,t));const v=.34*sm(4,8,t)*(1-sm(17,20,t));beep(58,.13,v,'sine',0,42);beep(50,.16,v*.75,'sine',.21,36)}
@@ -49,21 +49,21 @@ function kyleSettle(){const c=SAVE.cg||(SAVE.cg={d:{},ppl:0,packs:0,n:0}),q=F.du
 function dutyWx(dt){const D=F.duty,X=CGX[D.k]||CGX.last;let s=X.sea,b=.35+.4*Math.min(1,F.turb*2);if(F.hu){const d=Math.hypot(F.x-F.hu.x,F.z-F.hu.z);D.eye=1-sm(560,900,d);const wall=sm(2700,1600,d)*(1-D.eye);s=mix(mix(.72,1.2,wall),.72,D.eye);b=mix(.45+.55*wall,.06,D.eye)}else D.eye=0;D.sea=s;D.band=(D.band||0)+(b-(D.band||0))*Math.min(1,dt*.8);const up=sm(W.deck-60,W.deck+140,F.y);D.up=up}
 /* ----- music: one for the briefing and the search, one for when you find them, one for when it goes wrong ----- */
 const CGM={cur:null,at:{}};
-function dutyMus(){if(!music||!sound)return null;if(mode==='menu')return fv==='cg'&&tab==='fly'?['cgtheme',.60]:null;const D=F&&F.duty;if(!D||mode==='photo')return null;if(D.mdy)return['cgtheme',.12];if(F.down)return['cgdown',.72];if(mode==='end')return F.done===4||D.k!=='kyle'&&!D.q.some(q=>q.ok)||D.k==='kyle'&&!D.q[0].ok?['cgdown',.60]:['cgrescue',.46];
- const act=D.q.some(q=>q.seen&&!q.done&&q.h!=='camp'||q.ok&&q.dt!=null&&F.t-q.dt<16);D.act=act;return act?['cgrescue',radioT>0?.50:.66]:['cgtheme',(radioT>0?.36:.47)*(F.air?1:1.1)]}
+function dutyMus(){if(!music||!sound)return null;if(mode==='menu')return fv==='cg'&&tab==='fly'?['cgtheme',.85]:null;const D=F&&F.duty;if(!D||mode==='photo')return null;if(D.mdy)return['cgtheme',.22];if(F.down)return['cgdown',.95];if(mode==='end')return F.done===4||D.k!=='kyle'&&!D.q.some(q=>q.ok)||D.k==='kyle'&&!D.q[0].ok?['cgdown',.85]:['cgrescue',.80];
+ const act=D.q.some(q=>q.seen&&!q.done&&q.h!=='camp'||q.ok&&q.dt!=null&&F.t-q.dt<16);D.act=act;return act?['cgrescue',radioT>0?.86:1.02]:['cgtheme',radioT>0?.74:.92]}
 function cgmTick(){const c=snd.c,t=c.currentTime,m=mode==='pause'?null:dutyMus(),k=m&&m[0],q=CGM.cur;
  if(k){auLoad(k);if(k==='cgtheme'&&F&&F.duty&&mode==='fly'&&F.la!=null)auLoad('cgrescue');if(F&&F.duty&&(F.duty.bingo||F.dmg>.5))auLoad('cgdown')}
  if(q&&q.k!==k){CGM.at[q.k]=q.k==='cgtheme'?q.off+t-q.t0:0;hush(q,k==='cgdown'?.25:mode==='pause'?.1:.9);CGM.cur=null}
  if(k&&!CGM.cur&&AB[k]){const s=c.createBufferSource(),g=c.createGain(),off=Math.min(CGM.at[k]||0,AB[k].duration-2);s.buffer=AB[k];g.gain.value=0;s.connect(g);g.connect(snd.m);const o={k,s,g,on:1,off,t0:t};s.onended=()=>{if(o.on){o.on=0;CGM.at[k]=0;if(CGM.cur===o)CGM.cur=null}};s.start(0,off);CGM.cur=o}
  if(CGM.cur)CGM.cur.g.gain.setTargetAtTime(m[1],t,k==='cgtheme'?1.1:.5);
  if(!m&&!CGM.cur&&mode==='menu')for(const x of['cgtheme','cgrescue','cgdown'])if(AB[x]){AB[x]=null;AF[x]=0}return!!m}
-function dutySnd(){maydayTick();if(mode==='menu'&&fv==='cg'||F&&F.duty&&mode!=='menu')auLoad('cg-mayday');const D=F&&F.duty,on=!!D&&mode==='fly',w=on&&!F.down?D.band||0:on?.8:0,e=on?1-(D.up||0)*.8:0;lay('cg-squall',w*.55*(.35+.65*e),1,.5);lay('cg-rain',on?Math.max(W.rain*(1-(D.up||0))*(1-(D.eye||0)),F.wet||0)*1.5:0,1,.5);
- let h=1e9;if(on)for(const q of D.q)if(q.r&&q.r.k==='helo'&&q.r.out<60)h=Math.min(h,Math.hypot(q.r.x-F.x,q.r.y-F.y,q.r.z-F.z));lay('cg-rotor',h<900?1.25*Math.pow(1-h/900,1.6):0,1,.3);if(on){auLoad('cg-thunder');auLoad('cg-release')}}
+function dutySnd(){maydayTick();if(mode==='menu'&&fv==='cg'||F&&F.duty&&mode!=='menu')auLoad('cg-mayday');const D=F&&F.duty,on=!!D&&mode==='fly',w=on&&!F.down?D.band||0:on?.8:0,e=on?1-(D.up||0)*.8:0;lay('cg-squall',w*.26*(.35+.65*e),1,.5);lay('cg-rain',on?Math.max(W.rain*(1-(D.up||0))*(1-(D.eye||0)),F.wet||0)*.34:0,1,.5);
+ let h=1e9;if(on)for(const q of D.q)if(q.r&&q.r.k==='helo'&&q.r.out<60)h=Math.min(h,Math.hypot(q.r.x-F.x,q.r.y-F.y,q.r.z-F.z));lay('cg-rotor',h<900?.85*Math.pow(1-h/900,1.6):0,1,.3);if(on){auLoad('cg-thunder');auLoad('cg-release')}}
 /* ----- weather you can see ----- */
 const SD=[-.30,.954];
 function stormSprites(spr,glow,ex,amb,night,T){const D=F.duty,k0=.42+.58*amb,X=CGX[D.k]||CGX.last,up=D.up||0,eye=D.eye||0,low=1-up;
  /* spray torn off the crests, blowing downwind */
- if(SEA.k>.3&&F.y<520)for(let i=0;i<54;i++){const c=T*.42+hs(i,1),g=Math.floor(c),u=c-g,x=ex[0]+Math.sin(F.ps)*170+(hs(i,g+3)-.5)*620,z=ex[2]-Math.cos(F.ps)*170+(hs(g+7,i)-.5)*620,r=seaRaw(x,z);if(r[0]<2.3||height(x,z)>-8)continue;const y=r[0]*SEA.k,dx=x-ex[0],dz=z-ex[2],d=Math.hypot(dx,dz);if(d<14)continue;const a=.42*Math.sin(u*3.1416)*sm(2.3,3.8,r[0])*sm(430,200,d)*sm(14,40,d),L=7+u*13;for(let j=0;j<3;j++){const o=u*20+j*9;spr(x+SD[0]*o,y+1.2+u*3.2+j*1.1,z+SD[1]*o,1,[.80*k0+.12,.90*k0+.10,.95*k0+.10,a*(1-j*.27)],1,[[SD[0]*L,.8,SD[1]*L],[0,2.4+u*3.4+j,0]])}}
+ if(SEA.k>.3&&F.y<520)for(let i=0;i<96;i++){const c=T*.42+hs(i,1),g=Math.floor(c),u=c-g,x=ex[0]+Math.sin(F.ps)*170+(hs(i,g+3)-.5)*620,z=ex[2]-Math.cos(F.ps)*170+(hs(g+7,i)-.5)*620,r=seaRaw(x,z);if(r[0]<2.9||height(x,z)>-8)continue;const y=r[0]*SEA.k,dx=x-ex[0],dz=z-ex[2],d=Math.hypot(dx,dz);if(d<14)continue;const a=.56*Math.sin(u*3.1416)*sm(2.9,5.4,r[0])*sm(430,200,d)*sm(14,40,d),L=7+u*13;for(let j=0;j<3;j++){const o=u*20+j*9;spr(x+SD[0]*o,y+1.2+u*3.2+j*1.1,z+SD[1]*o,1,[.80*k0+.12,.90*k0+.10,.95*k0+.10,a*(1-j*.27)],1,[[SD[0]*L,.8,SD[1]*L],[0,2.4+u*3.4+j,0]])}}
  /* gray curtains of rain sweeping across */
  if(low>.1&&eye<.8)for(let i=0;i<9;i++){const a=i*.698+T*.006+hs(i,5),R=1500+hs(i,2)*1500,x=ex[0]+Math.cos(a)*R,z=ex[2]+Math.sin(a)*R,w=230+hs(i,7)*330,H=430;spr(x,H*.78,z,1,[.20*k0,.26*k0,.34*k0,.40*low*(1-eye)*(.55+.45*Math.sin(T*.11+i*2))],1,[[-Math.sin(a)*w,0,Math.cos(a)*w],[60,H,20]])}
  /* one gold break in the clouds */

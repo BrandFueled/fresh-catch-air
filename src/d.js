@@ -27,7 +27,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  F.rpm+=(want-F.rpm)*Math.min(1,dt*(want>F.rpm?1.1:1.8));
  const vs=p.vs*(1-.11*F.flapA),vmax=p.vmax*(1-F.ice*.25),kd=p.thr/(vmax*vmax),sf=surface(F.x,F.z),gh=gearH(),floor=sf.y+gh,agl0=F.y-floor;
  const heavy=F.air?mix(.55,1,sm(0,70,agl0)):.40,eng=(1+.07*upg('eng'))*(1-F.dmg*.25)*(1-.30*sm(900,CEIL,F.y));
- let acc=p.thr*F.rpm*eng*heavy-kd*F.V*F.V*(F.air?1:.5)*(1+.42*F.flapA)*(F.air&&RGP(p)?mix(.90,1.22,F.gr):1);
+ let acc=p.thr*F.rpm*eng*(F.e1?.60:1)*heavy-kd*F.V*F.V*(F.air?1:.5)*(1+.42*F.flapA)*(F.air&&RGP(p)?mix(.90,1.22,F.gr):1);
  if(!F.air){const water=sf.k==='water';
   acc-=F.V>.2||F.rpm>.12?(water?.18+F.V*.018:sf.k==='ground'?.75:.22):0;if(F.belly){acc=Math.min(acc,0)-6;if(F.V>3&&Math.random()<.8)add(F.x+(Math.random()-.5),sf.y+.2,F.z+(Math.random()-.5)*2,(Math.random()-.5)*7,2+Math.random()*4,F.V*.3+(Math.random()-.5)*6,[1,.72,.25,-1],.35,.5,9)}if(I.brake&&!F.belly)acc-=water?4:W.icy&&F.z<-W.L*.5?1.9:6.5;
   if(F.job.quick&&F.grade){I={...I,x:I.x*.5,y:0};In.thr=0;acc=Math.min(acc,0)-8.5}F.V=Math.max(0,F.V+acc*dt);
@@ -38,7 +38,8 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   if(F.V>vs*1.12&&F.th>.035){F.air=true;F.gam=.03;F.d=nrm([F.d[0],.03,F.d[2]]);F.y=floor+.2;if(F.grade){F.grade='';F.score=0;F.said.down=0}ev('lift')}
   else{F.y=floor;if(F.V>12&&sf.k==='ground'&&steep(F.x,F.z)>.32){crash(W.tel?'You ran out of runway. Then you ran out of mesa.':'Off the runway and into the scenery.');return}}
   F.x+=F.d[0]*F.V*dt;F.z+=F.d[2]*F.V*dt;F.vsi=0;F.stall=false;
- }else{const w=windAt(F.t,F.y),agl=agl0,low=agl<9,fl=F.flapA/2;
+ }else if(F.duty&&lockFly(dt,I)){if(F.done)return}
+ else{const w=windAt(F.t,F.y),agl=agl0,low=agl<9,fl=F.flapA/2;
   F.stall=F.V<vs&&agl>3;const auth=cl((F.V/vs)*(F.V/vs)*.9-.2,.12,1),tb=F.turb+W.gust*.045*(1-sm(1200,2200,F.y)*.7);
   let f=F.f,r=F.r,u=F.u;const all=(a,t)=>{f=rot(f,a,t);r=rot(r,a,t);u=rot(u,a,t)};
   if(F.sp){/* a spin: nose down, going around. push and stop turning to get out */
@@ -51,7 +52,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
    const B_=F.brl;if(B_){B_.t+=dt;B_.a+=Math.abs(F.wp)*dt;const kp=Math.abs(I.x)>.6&&Math.sign(I.x)===B_.s;if(u[1]<-.9&&kp)B_.h=1;if(B_.h&&!kp){B_.h=0;B_.t=0;B_.a=Math.max(B_.a,3.2)}if(B_.a>5.2&&u[1]>.75&&!B_.h||!B_.h&&B_.t>5||F.stall)F.brl=null;else I={...I,x:B_.s,y:B_.h?I.y*.6:Math.max(I.y,u[1]>.3?.22:0)}}
    const up_=B_&&B_.h;
    const bk=Math.atan2(-r[1]*Math.sign(I.x||1),u[1]),hold=B_||u[1]<=0||bk<0?1:1-sm(.80,1.28,bk);
-   const bump=(Math.random()-.5)*tb*2.4;
+   const bump=(Math.random()-.5)*tb*2.4+(F.e1||0)*.34;
    if(u[1]<-.2&&!B_&&Math.abs(I.x)<.2&&Math.abs(I.y)<.25&&Math.abs(r[1])<.25)F.wp+=(r[1]>=0?1:-1)*9*dt;/* let go on your back and she rolls herself upright */
    F.wp+=up_?(-r[1]*3.4-F.wp)*Math.min(1,dt*7):(I.x*rm*auth*hold+r[1]*1.55*(u[1]<0&&Math.abs(I.x)>.5?.3:1)+bump-F.wp)*Math.min(1,dt*7);F.wq+=(I.y*pm*auth-F.wq)*Math.min(1,dt*6);
    if(!isFinite(F.wp))F.wp=0;
@@ -79,7 +80,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   av+=thermal();
   /* the cliff edge: wind spills over the lip and takes the air down with it */
   if(W.to==='tel'){const q=F.z-W.ap[1].z;if(q>50&&q<560&&F.y<170){av-=2.6*sm(50,150,q)*sm(560,380,q);if(q<430)ev('lip')}}
-  if(F.duty&&F.eng==='dead')av-=4.4;F.airv+=(av-F.airv)*Math.min(1,dt*1.6);
+  if(F.duty){if(F.eng==='dead')av-=4.4;av+=dutyAir()}F.airv+=(av-F.airv)*Math.min(1,dt*1.6);
   const lift=1+1.05*sm(50,260,agl)+(F.climb&&!F.climb.top&&F.task===F.climb&&F.d[1]>0?.95*cl(p.vmax/60,1,2):0)+(F.climb&&F.climb.done>0&&F.d[1]<0?.95*cl(p.vmax/60,1,2)*sm(350,900,agl):0);let vy=F.V*F.d[1]*lift+(Math.sin(F.t*7.3)*7+Math.sin(F.t*3.1)*5)*F.turb+F.airv;if(F.task&&F.task.k==='skim'&&sf.k==='water'&&agl<4.5&&vy<0)vy*=Math.max(p.float?.3:.10,agl/4.5);F.vsi=vy;
   const wk=.3+.7*sm(2,80,agl);F.drift=w[0]*mix(.85,1,sm(2,80,agl));F.x+=(F.d[0]*F.V+F.drift)*dt;F.z+=(F.d[2]*F.V+w[1]*wk)*dt;F.y+=vy*dt;if(F.y>CEIL)F.y=CEIL;F.maxAlt=Math.max(F.maxAlt,F.y);
   const s2=surface(F.x,F.z);if(F.y<=s2.y+gh)touchdown(s2,-vy,s2.y+gh);if(F.done)return;
@@ -89,7 +90,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  /* weather */
  let t=0,rainy=0;if(F.air){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);if(d>s.r*1.3)continue;const k=sm(s.r*1.3,s.r*.5,d);
    if(F.y<s.base){t=Math.max(t,k*.38);rainy=Math.max(rainy,k)}else if(F.y<s.top){t=Math.max(t,k);if(k>.5&&Math.random()<dt*.16)bolt();if(F.done)return}}
-  const q=F.tw;if(q){q.x=Math.sin(F.t*.11)*(F.job.chase?70:260);const dx=q.x-F.x,dz=q.z-F.z,d=Math.hypot(dx,dz);{const l=F.y/(W.deck*.96);if(l<1&&d<twR(l))return crash(q.wet?'You flew straight into the waterspout.':'You flew straight into the tornado.')}if(d<q.r*2&&F.y<900){const k=sm(q.r*2,40,d);t=Math.max(t,k*1.3);F.x+=(dx/d*14-dz/d*18)*k*dt;F.z+=(dz/d*14+dx/d*18)*k*dt;F.dmg=Math.min(1,F.dmg+k*k*dt*.10);if(F.dmg>=1)return crash(q.wet?'The waterspout won. They usually do.':'The tornado won. They usually do.');if(k>.2)ev('tornado')}}
+  const q=F.tw;if(q){if(q.dq){/* prowling around the people you came for */q.a+=dt*.035;if(Math.hypot(q.x-F.x,q.z-F.z)<1150&&F.y<W.deck)once('spw',()=>{msg('WATERSPOUT','Steer around it');cgSay('Waterspout near your search area. Give it plenty of room.')},60);const R=540+70*Math.sin(F.t*.07);q.x=q.dq.x+Math.cos(q.a)*R;q.z=q.dq.z+Math.sin(q.a)*R}else q.x=Math.sin(F.t*.11)*(F.job.chase?70:260);const dx=q.x-F.x,dz=q.z-F.z,d=Math.hypot(dx,dz);{const l=F.y/(W.deck*.96);if(l<1&&d<twR(l))return crash(q.wet?'You flew straight into the waterspout.':'You flew straight into the tornado.')}if(d<q.r*2&&F.y<900){const k=sm(q.r*2,40,d);t=Math.max(t,k*1.3);F.x+=(dx/d*14-dz/d*18)*k*dt;F.z+=(dz/d*14+dx/d*18)*k*dt;F.dmg=Math.min(1,F.dmg+k*k*dt*.10);if(F.dmg>=1)return crash(q.wet?'The waterspout won. They usually do.':'The tornado won. They usually do.');if(k>.2)ev('tornado')}}
   const H=F.hu;if(H){const dx=F.x-H.x,dz=F.z-H.z,d=Math.hypot(dx,dz)||1,k=sm(2500,1700,d)*sm(760,1050,d);if(k>0){t=Math.max(t,k*.95);rainy=Math.max(rainy,k);F.x+=dz/d*24*k*dt;F.z-=dx/d*24*k*dt;if(k>.8&&Math.random()<dt*(F.duty?.04:.07))bolt();if(F.done)return;ev('wall')}if(d<700&&!F.eye){F.eye=1;ev('eye')}}
   const inDeck=W.cov>.6&&Math.abs(F.y-W.deck)<110;if(W.snow&&inDeck){F.ice=Math.min(1,F.ice+dt*.07);if(F.ice>.35)ev('ice')}else F.ice=Math.max(0,F.ice-dt*.05);
   if(W.cov>.45&&!F.over&&F.y>W.deck+160){F.over=true;ev('ontop')}}

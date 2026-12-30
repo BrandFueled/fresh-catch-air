@@ -1,6 +1,6 @@
 /* ===== looking around, the cockpit, and one particular charter boat ===== */
 let look=null,ctlNext=null;const LK={y:0,p:0,h:0},EYE={cub:[0,1.13,-.30],c172:[0,1.15,-.25],bvr:[0,1.32,-.40],goose:[0,1.50,-1.15],porter:[0,1.22,-.55],extra:[0,.96,.42],stear:[0,1.10,.80],jet:[0,.80,-3.05],cg:[0,1.02,-4.35]};
-const inCk=()=>view===2&&(mode==='fly'||mode==='pause')&&F.done!==2&&F.done!==4;
+const inCk=()=>view===2&&(mode==='fly'||mode==='pause')&&F.done!==2&&F.done!==4&&!(F.duty&&F.duty.lk>.02);
 /* second finger down anywhere: drag to look, let go and it drifts home */
 function lookStart(e){look={id:e.pointerId,x:e.clientX,y:e.clientY};LS.set('looked',1)}
 function lookMove(e){const c=view===2;LK.y=cl(LK.y-(e.clientX-look.x)*.0085,c?-2.7:-3.6,c?2.7:3.6);LK.p=cl(LK.p+(e.clientY-look.y)*.006,c?-.9:-.6,c?1.15:1.25);look.x=e.clientX;look.y=e.clientY;LK.h=.35}
