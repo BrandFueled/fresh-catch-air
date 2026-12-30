@@ -1,3 +1,10 @@
+/* hangar display: walk around the plane, far enough back for the wings, sitting in the gap above the list */
+function shopCam(asp,a){const S=SPEC[F.p.id],tn=Math.tan((asp<1?1.05:.95)/2);
+ if(asp>=1){const sh_=$('#panel .sheet'),W_=innerWidth||800,edge=sh_?sh_.getBoundingClientRect().right:W_*.5,open_=cl(1-edge/W_,.25,.6),nx=cl(edge/W_,0,.6),r=Math.max(13,S.s*1.15/(tn*asp*open_)),h=r*.19,o=nx*r*tn*asp,rx=Math.cos(a),rz=-Math.sin(a),x=F.x+Math.sin(a)*r,z=F.z+Math.cos(a)*r;return{ex:[x,F.y+h,z],at:[F.x-rx*o,F.y,F.z-rz*o]}}
+ const sh_=$('#panel .pvbar')||$('#panel .sheet'),H=innerHeight||800,free=sh_?Math.max(120,sh_.getBoundingClientRect().top-56):H*.4,top=sh_?sh_.getBoundingClientRect().top:H*.45,mid=(Math.min(60,top*.2)+top-56)/2,
+ ndc=cl(1-2*mid/H,0,.75),r=Math.max(15,S.s*1.14/(tn*asp),S.s*1.3/(tn*cl(free/H,.2,1)*2)),h=r*.19,dip=Math.atan(h/r)+Math.atan(ndc*tn);
+ return{ex:[F.x+Math.sin(a)*r,F.y+h,F.z+Math.cos(a)*r],at:[F.x,F.y+h-r*Math.tan(dip),F.z]}}
+
 /* ===== the hurricane homecoming. stop the airplane and the whole town runs out, like the end of a fighter movie ===== */
 for(let i=0;i<8;i++){const S=[[.85,.20,.18],[.16,.40,.72],[.95,.72,.16],[.20,.55,.34],[.93,.93,.90],[.91,.35,.10],[.12,.16,.30],[.75,.40,.62]][i],sk=[[.86,.64,.48],[.62,.42,.28],[.90,.70,.56],[.45,.29,.18]][i%4],hr=[[.20,.13,.08],[.55,.36,.16],[.08,.06,.05],[.70,.68,.64]][(i+1)%4];
  LOOK['fan'+i]={shirt:S,pants:[[.22,.26,.34],[.70,.64,.50],[.30,.30,.32]][i%3],skin:sk,hair:hr,...(i%3===0?{cap:S}:{}),...(i%2?{long:1}:{}),shoe:[.3,.22,.18]}}
