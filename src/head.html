@@ -27,6 +27,7 @@ button{font-family:inherit;color:inherit}
 #bars{position:absolute;right:calc(var(--r) + 10px);top:calc(var(--t) + 60px);width:96px;font-weight:800;font-size:10.5px;text-align:right;pointer-events:none}
 .bar{height:8px;background:#001a26a0;border:1px solid #ffffff66;border-radius:8px;overflow:hidden;margin:2px 0 5px}.bar i{display:block;height:100%;background:var(--aqua)}
 #radar{width:96px;height:96px;display:block;margin-top:4px;border-radius:50%;border:2px solid #5fe0d680}
+#rwy{position:absolute;right:calc(var(--r) + 8px);top:calc(var(--t) + 62px);min-width:92px;padding:4px 10px 5px;border-radius:15px;background:#04263ac8;border:2px solid #5fe0d680;font-weight:800;font-size:10.5px;color:var(--aqua);text-align:center;touch-action:none}#rwy b{display:block;font:400 18px/1.1 var(--d);color:#fff}#rwy i{display:block;font-style:normal;color:var(--sand)}#rwy.on{border-color:var(--sun);background:#0a5a70e0}@media (orientation:portrait){.ck #rwy{top:calc(var(--t) + 124px)}}
 #radio{position:absolute;left:calc(var(--l) + 10px);right:calc(var(--r) + 10px);max-width:400px;top:calc(var(--t) + 124px);background:#04263ae0;border:1px solid #5fe0d650;border-left:4px solid var(--aqua);border-radius:12px;padding:7px 11px 8px;font-weight:600;font-size:13px;line-height:1.34;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none}
 #radio.on{opacity:1;transform:none}#radio b{display:block;color:var(--aqua);font-size:11px;font-weight:800}
 #msg{position:absolute;left:0;right:0;top:35%;text-align:center;font:400 38px/1.05 var(--d);color:var(--sand);text-shadow:0 3px 0 #04263a,0 0 22px #04263a;pointer-events:none;opacity:0}#msg small{display:block;font:800 15px/1.4 ui-rounded,system-ui;color:#fff;margin-top:5px}#msg.on{animation:m 2.4s ease-out}
@@ -138,6 +139,7 @@ nav{width:100%;max-width:480px;display:flex;background:#032537;padding:6px 6px c
  <div class="top"><button id="cam" class="fl" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 11l7-4v10l-7-4z"/></svg></button><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
  <div id="nav" class="fl"><div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z"/></svg></div><div><span id="dist"></span><div id="wind"></div></div></div>
  <div id="bars" class="fl"><div id="dmg">Airplane<div class="bar"><i></i></div></div></div>
+ <button id="rwy" class="fl" hidden></button>
  <div id="radio" class="fl"><b></b><span></span></div>
  <div id="cue" class="fl" style="display:none"></div>
  <div id="msg" class="fl"></div><div id="tip" class="fl"></div>

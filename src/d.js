@@ -15,7 +15,7 @@ function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z)
 /* winds aloft: the weather desk can hand you a table, otherwise it just gets stronger up high */
 const ALO=[914,1829,2743];
 function tailAt(y){const a=F&&F.al;if(!a)return 22*sm(800,2600,y);const w=a.w;if(y<ALO[0])return w[0]*sm(250,ALO[0],y);if(y<ALO[1])return mix(w[0],w[1],sm(ALO[0]+250,ALO[1]-250,y));return mix(w[1],w[2],sm(ALO[1]+250,ALO[2]-250,y))}
-function windAt(t,y=0){const g=W.gust,w=W.wind;const lo=1-sm(70,320,y),far=F?(F.z>-1500?.35:1):1,gs=Math.sin(t*.71)+.6*Math.sin(t*1.93+2);return[mix(w[0]+g*gs,W.cw*far*(1+.22*gs)+Math.min(g,2.2)*.28*gs*far,lo),w[1]+g*.6*Math.sin(t*.53+1)-tailAt(y)]}
+function windAt(t,y=0){const g=W.gust,w=W.wind;const lo=1-sm(70,320,y),far=F?(F.z>-1500?.35:1):1,gs=Math.sin(t*.71)+.6*Math.sin(t*1.93+2);return[mix(w[0]+g*gs,W.cw*far*(1+.22*gs)+Math.min(g,2.2)*.28*gs*far,lo),mix(w[1]+g*.6*Math.sin(t*.53+1),W.cwz*far*(1+.22*gs),W.cwz?lo:0)-tailAt(y)]}
 const CEIL=3900,steep=(x,z)=>Math.max(Math.abs(height(x+7,z)-height(x-7,z)),Math.abs(height(x,z+7)-height(x,z-7)))/14;
 const vneOf=p=>p.vmax*1.28;
 const up_h=()=>!!(F.brl&&F.brl.h);
@@ -34,7 +34,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   if(F.job.quick&&F.grade){I={...I,x:I.x*.5,y:0};In.thr=0;acc=Math.min(acc,0)-8.5}F.V=Math.max(0,F.V+acc*dt);
   if(W.tel&&sf.y<-7){crash('That was the end of the runway. Also the end of the mesa.');return}
   if(water&&!p.float){crash('You put wheels in the ocean. The fish are delighted.');return}
-  {const far=F.z>-1500?.35:1,ice=W.icy&&F.z<-W.L*.5&&!water;F.ps+=I.x*dt*1.05*cl(F.V/5,0,1)*(F.V>16?16/F.V:1)+(W.cw*far*.0085*sm(6,16,F.V))*dt*(water?.4:1);F.icy=ice}F.ph+=(0-F.ph)*Math.min(1,dt*6);
+  {const far=F.z>-1500?.35:1,ice=W.icy&&F.z<-W.L*.5&&!water;F.ps+=I.x*dt*1.05*cl(F.V/5,0,1)*(F.V>16?16/F.V:1)+((W.cwz?W.cw*Math.cos(F.ps)+W.cwz*Math.sin(F.ps):W.cw)*far*.0085*sm(6,16,F.V))*dt*(water?.4:1);F.icy=ice}F.ph+=(0-F.ph)*Math.min(1,dt*6);
   const w=F.V>vs*.8?cl(I.y,0,1)*.2:0;F.th+=(w-F.th)*Math.min(1,dt*3);Object.assign(F,axes(F.ps,F.th,F.ph));{const g=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(F.V>4&&F.grade&&!water){const k=1-Math.exp(-dt*(F.icy?.9:5));F.d=nrm([mix(F.d[0],g[0],k),0,mix(F.d[2],g[2],k)]);const sl=Math.abs(F.d[0]*g[2]-F.d[2]*g[0]);if(sl>.10&&Math.random()<.5)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*4,1,(Math.random()-.5)*4,F.icy?[.95,.97,1,.7]:[.8,.8,.82,.5],.6,1,1,3)}else F.d=g}F.wp=F.wq=0;F.g=1;F.grey=Math.max(0,F.grey-dt);
   if(F.V>vs*1.12&&F.th>.035){F.air=true;F.gam=.03;F.d=nrm([F.d[0],.03,F.d[2]]);F.y=floor+.2;if(F.grade){F.grade='';F.score=0;F.said.down=0}ev('lift')}
   else{F.y=floor;if(F.V>12&&sf.k==='ground'&&steep(F.x,F.z)>.32){crash(W.tel?'You ran out of runway. Then you ran out of mesa.':'Off the runway and into the scenery.');return}}
@@ -103,7 +103,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  const dest=W.ap[1];if(F.phase==='taxi'&&F.V>13)F.phase='roll';
  if((F.phase==='taxi'||F.phase==='roll')&&F.air&&(agl0>45||F.z<-(F.job.quick?420:900))){F.phase='cruise';ev('cruise')}
  if(F.phase==='cruise'&&!F.arr&&F.z<dest.z+F.apD&&!(F.cq&&!F.cq.done)){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
- if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<330){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'&&F.job.dn!==1){F.done=1;F.dead=1;ev('arrive')}}
+ if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<(W.to==='ilm'?520:330)){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'&&F.job.dn!==1){F.done=1;F.dead=1;ev('arrive')}}
 }
 /* how wide the funnel is at your height: skinny at the bottom, fat at the top */
 const twR=l=>F.tw.wet?26+l*14+Math.pow(l,3)*150:34+l*l*120;
@@ -117,7 +117,7 @@ function touchdown(s,down,floor){if(F.duty&&s.k==='water'&&seaK(F.x,F.z)>.3)retu
  if(down>6.4*tol)return crash('Way too hard. Ease up just before you touch.');
  if(s.k==='ground'&&steep(F.x,F.z)>.22)return crash((W.tel&&F.y<0&&F.z-W.ap[1].z<160&&F.z-W.ap[1].z>0?'You found the cliff. The runway is on top of it.':'That hill is not a landing strip.'));
  F.y=floor;if(down>4.7*tol){F.air=true;F.y+=.5;F.d=nrm([F.d[0],.06,F.d[2]]);F.bounces++;F.dmg=Math.min(.9,F.dmg+.12);F.fresh=Math.max(0,F.fresh-6);ev('bounce');return}
- const yaw=Math.abs(Math.atan2(Math.sin(F.ps),Math.cos(F.ps)));F.d=nrm([F.d[0]+F.drift/Math.max(F.V,8),0,F.d[2]]);
+ x2Pick();const h0=F.r35&&x2()?x2().ps:0,yaw=Math.abs(Math.atan2(Math.sin(F.ps-h0),Math.cos(F.ps-h0)));F.d=nrm([F.d[0]+F.drift/Math.max(F.V,8),0,F.d[2]]);
  F.air=false;F.susV=Math.min(3.4,.7+down*.55);F.sp=0;F.gam=0;F.th=Math.max(0,F.th*.5);F.V*=.96;
  let gi=down<1.4?0:down<2.6?1:down<3.9?2:3;if(F.belly)gi=3;const miss=s.k==='ground'&&F.phase==='approach'&&F.eng!=='dead';if(miss)gi=3;/* sideways tires squeal */if(s.k!=='water'&&F.phase==='approach'){if(yaw>.19)gi=Math.min(3,gi+1);if(yaw>.40)gi=3;if(yaw>.14){burstN(.35,.3,2600,'bandpass');for(let k=0;k<14;k++)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*6,1+Math.random(),(Math.random()-.5)*6,[.8,.8,.82,.5],.8,1.2,0,3)}}const g=['BUTTER','SMOOTH','FIRM','ROUGH'][gi];if((F.phase==='approach'||F.eng==='dead')&&!F.grade){F.grade=g;landScore(down,s.k==='water');if(F.belly){F.score=Math.min(F.score,35);F.nb=false;F.hint='The wheels were still up. There is a GEAR button.';radio(line('belly'))}else if(miss){F.score=Math.min(F.score,40);F.nb=false;F.hint='You landed on the grass. The runway was right there.'}if(g==='ROUGH')F.fresh=Math.max(0,F.fresh-6)}ev('down',g)}
 function crash(why){if(F.done)return;if(F.duty&&dutyDown(why))return;F.done=2;F.crashed=why;F.endT=0;ev('crash',why)}

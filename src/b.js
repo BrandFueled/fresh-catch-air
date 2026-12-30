@@ -181,6 +181,7 @@ function buildAirport(A){if(A.lake)return buildLake(A);if(A.id==='ctz')return bu
  if(id==='wb')beachTown(M,L,y,z,spot);
  if(id==='obx')banksTown(M,L,y,z,spot);
  if(id==='mur'){spot(178,-150,"Anthony's dock",[.55,.72,.70],[.86,.86,.84],20);for(let k=0;k<10;k++)M.box(160+k*7,y+.3,z-330,6.8,.4,8,[.62,.5,.38]);for(let k=0;k<4;k++)house(M,166+k*20,y+.6,z-346,14,10,5,pick3(k*.27,[[.95,.6,.45],[.5,.76,.8],[1,.86,.55]]),[.8,.82,.84]);L.push({x:196,y:18,z:z-340,t:'The MarshWalk'})}
+ buildCross(M,A);
  L.push({x:0,y:30,z:z,t:PL[id].n,ap:1});
  hit(108,z-140,3,3,y+34);if(ap.term)hit(118,z-560+(ap.term>1?0:20),13,35*ap.term,y+10);if(id==='ks')hit(203,z-320,40,6,y+48);if(id==='ilm')hit(190,z-220,35,12,y+20);
  return{m:M.o,labels:L}}

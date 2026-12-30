@@ -28,6 +28,7 @@ button{font-family:inherit;color:inherit}
 #bars{position:absolute;right:calc(var(--r) + 10px);top:calc(var(--t) + 60px);width:96px;font-weight:800;font-size:10.5px;text-align:right;pointer-events:none}
 .bar{height:8px;background:#001a26a0;border:1px solid #ffffff66;border-radius:8px;overflow:hidden;margin:2px 0 5px}.bar i{display:block;height:100%;background:var(--aqua)}
 #radar{width:96px;height:96px;display:block;margin-top:4px;border-radius:50%;border:2px solid #5fe0d680}
+#rwy{position:absolute;right:calc(var(--r) + 8px);top:calc(var(--t) + 62px);min-width:92px;padding:4px 10px 5px;border-radius:15px;background:#04263ac8;border:2px solid #5fe0d680;font-weight:800;font-size:10.5px;color:var(--aqua);text-align:center;touch-action:none}#rwy b{display:block;font:400 18px/1.1 var(--d);color:#fff}#rwy i{display:block;font-style:normal;color:var(--sand)}#rwy.on{border-color:var(--sun);background:#0a5a70e0}@media (orientation:portrait){.ck #rwy{top:calc(var(--t) + 124px)}}
 #radio{position:absolute;left:calc(var(--l) + 10px);right:calc(var(--r) + 10px);max-width:400px;top:calc(var(--t) + 124px);background:#04263ae0;border:1px solid #5fe0d650;border-left:4px solid var(--aqua);border-radius:12px;padding:7px 11px 8px;font-weight:600;font-size:13px;line-height:1.34;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none}
 #radio.on{opacity:1;transform:none}#radio b{display:block;color:var(--aqua);font-size:11px;font-weight:800}
 #msg{position:absolute;left:0;right:0;top:35%;text-align:center;font:400 38px/1.05 var(--d);color:var(--sand);text-shadow:0 3px 0 #04263a,0 0 22px #04263a;pointer-events:none;opacity:0}#msg small{display:block;font:800 15px/1.4 ui-rounded,system-ui;color:#fff;margin-top:5px}#msg.on{animation:m 2.4s ease-out}
@@ -139,6 +140,7 @@ nav{width:100%;max-width:480px;display:flex;background:#032537;padding:6px 6px c
  <div class="top"><button id="cam" class="fl" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 11l7-4v10l-7-4z"/></svg></button><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
  <div id="nav" class="fl"><div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z"/></svg></div><div><span id="dist"></span><div id="wind"></div></div></div>
  <div id="bars" class="fl"><div id="dmg">Airplane<div class="bar"><i></i></div></div></div>
+ <button id="rwy" class="fl" hidden></button>
  <div id="radio" class="fl"><b></b><span></span></div>
  <div id="cue" class="fl" style="display:none"></div>
  <div id="msg" class="fl"></div><div id="tip" class="fl"></div>
@@ -248,7 +250,7 @@ function setWorld(job){const g=LEGS[job.leg],d=job.dir||1,x=WX[job.wx||g.wx];
  const off=job.duty&&job.duty!=='island'?{seg:[[0,'coast'],[.045,'sea'],[.875,'coast']]}:{};/* rescues at sea go straight out over deep water */
  W={...g,...off,open:!!off.seg,job,dir:d,i:job.leg,from:d>0?g.a:g.b,to:d>0?g.b:g.a,t0:job.t0??g.t0,t1:job.t1??g.t1,wxk:job.wx||g.wx,X:x,wind:[g.wind[0]*x.wm*d*(job.wm??1),g.wind[1]*x.wm*(job.wm??1)],gust:x.gust*(job.gm??1),L:job.L||g.L,snow:x.snow||0,rain:x.rain,cov:x.cov,deck:x.deck};
  /* crosswind on the runway, in knots, by where you land. it blows harder in rough weather */
- {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7,obx:10,wb:7,ctz:8}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:job.cw||Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
+ {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7,obx:10,wb:7,ctz:8}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:job.cw||Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.cwz=0;if(W.to==='ilm'&&!job.quick){W.cw=Math.abs(W.cw);W.cwz=W.cw*.364}/* at Wilmington it always blows down 35 */W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
  W.alp=[5,10,11,12,13].includes(W.i);W.tel=W.i===13;W.lakes=W.alp?makeLakes():[];
  W.float=seaplane();W.pads=[];W.ap=[{z:0,id:W.from},{z:-W.L,id:W.to}];for(const A of W.ap){A.dry=!!LAKE[A.id]||A.id==='ctz';A.lake=W.float&&!!LAKE[A.id];A.wet=!A.dry||A.lake;A.nm=A.lake?LAKE[A.id]:PL[A.id].n}
  {const c=CYN[W.i];W.cyn=c?{...c,z:-W.L*c.f}:null}setPads()}
@@ -342,13 +344,13 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
   if(!(A.id==='tel'&&dz<0)&&out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+(W.passes?Math.max(0,out-650)*.62:0)+sm(150,480,Math.abs(x))*600);
   if(dz>520||dz<-1140)continue;
   if(A.id==='tel'){h=mesa(h,x,dz);continue}
-  const ox=Math.max(-90-x,x-240,0),oz=Math.max(dz-150,-780-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
+  const ox=Math.max(-90-x,x-(A.id==='ilm'?460:240),0),oz=Math.max(dz-150,-780-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
   if(!A.wet)continue;
   if(A.lake){/* a real lake: a crooked shoreline, wide in the middle */const v=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(dz+355)/470,3))),E=(ns(dz*.012,A.z*.001+4)-.25)*46*sm(45,130,Math.abs(dz+30))*v,wd=Math.max(x+93-E,-(x+145)-46-v*(60+110*ns(dz*.0062,8+A.z*.001)),Math.abs(dz+355)-448+(ns(x*.03,3)-.5)*40);if(wd<30)h=mix(-7,h,sm(0,30,wd));continue}
   const wx=A.id==='obx'?Math.abs(x+190)-93:Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
  return h}
-const onRunway=(x,z)=>W.ap.find(A=>!A.lake&&Math.abs(x)<(A.id==='ctz'?15:RW.w/2+2)&&z<A.z+24&&z>A.z-RW.len-24);
-const nearAp=(x,z)=>W.ap.some(A=>A.lake?x>-112&&x<-14&&z<A.z+90&&z>A.z-90||x>-150&&x<240&&z<A.z+70&&z>A.z-70&&x<20:x>-230&&x<250&&z<A.z+(A.id==='tel'?70:180)&&z>A.z-(A.id==='tel'?700:840));
+const onRunway=(x,z)=>W.ap.find(A=>!A.lake&&Math.abs(x)<(A.id==='ctz'?15:RW.w/2+2)&&z<A.z+24&&z>A.z-RW.len-24)||onX2(x,z);
+const nearAp=(x,z)=>W.ap.some(A=>A.lake?x>-112&&x<-14&&z<A.z+90&&z>A.z-90||x>-150&&x<240&&z<A.z+70&&z>A.z-70&&x<20:x>-230&&x<(A.id==='ilm'?480:250)&&z<A.z+(A.id==='tel'?70:180)&&z>A.z-(A.id==='tel'?700:840)||A.id==='ilm'&&!A.lake&&x>400&&x<1600&&Math.abs(z-A.z+233-(x-420)*.363)<75);/* keep the way in to 35 clear */
 const inCorridor=(x,z)=>W.ap.some(A=>Math.abs(x)<230&&z<A.z+1900&&z>A.z-RW.len-1500);
 
 /* ===== light for any time of day ===== */
@@ -371,6 +373,32 @@ const paintOf=p=>p.pnt||PAINT.find(q=>q.id===(SAVE.paint[p.id]||p.pt||'conch'))|
 
 /* ===== solid things. anything built while this list is open adds itself: center, half width, half depth, top, turn, what it is ===== */
 let OB=null;const hit=(x,z,hw,hd,top,ry=0,k='building')=>{if(OB)OB.push({x,z,hw,hd,top,c:Math.cos(ry),s:Math.sin(ry),k,r:Math.hypot(hw,hd)})};
+/* ----- the crossing runway at Wilmington. the real field has 6/24 and 17/35, so this is 35, aimed 70 degrees left of 06.
+   the wind comes straight down it, so there is always a way around the crosswind ----- */
+const XR={ilm:{x0:420,z0:-233,x1:-70,z1:-411,w:40,nm:'35',far:'17',main:'06'}};
+for(const k in XR){const r=XR[k];r.len=Math.hypot(r.x1-r.x0,r.z1-r.z0);r.ux=(r.x1-r.x0)/r.len;r.uz=(r.z1-r.z0)/r.len;r.ps=Math.atan2(r.ux,-r.uz)}
+/* s is how far down the runway from its start, l is how far right of the middle */
+const xrAt=(A,r,x,z)=>{const dx=x-r.x0,dz=z-A.z-r.z0;return{s:dx*r.ux+dz*r.uz,l:-dx*r.uz+dz*r.ux}};
+const xrP=(A,r,s,l=0)=>[r.x0+r.ux*s-r.uz*l,A.z+r.z0+r.uz*s+r.ux*l];
+const onX2=(x,z,pad=2)=>W.ap.find(A=>{const r=XR[A.id];if(!r||A.lake)return false;const q=xrAt(A,r,x,z);return q.s>-24&&q.s<r.len+24&&Math.abs(q.l)<r.w/2+pad});
+/* the one at the far end of this trip, if you could use it */
+const x2=()=>F&&!W.float&&!F.job.quick&&XR[W.to]?XR[W.to]:null;
+/* where you stand against 35: d is the distance to run to the touchdown point, l is right of the line */
+const x2Run=r=>{const q=xrAt(W.ap[1],r,F.x,F.z);return{d:90-q.s,l:q.l,yaw:Math.atan2(Math.sin(F.ps-r.ps),Math.cos(F.ps-r.ps))}};
+/* the arrow takes you out to a fix first, then down the middle */
+const x2Aim=()=>{const r=x2(),q=x2Run(r),far=Math.abs(q.l)>Math.max(260,q.d*.45)||q.d<-80,st=far?1300:Math.max(0,q.d-350),p=xrP(W.ap[1],r,90-st);return{x:p[0],z:p[1],st:{go:far&&q.d<1100?'Line up for '+r.nm:'Runway '+r.nm}}};
+/* which one did you actually touch down on */
+function x2Pick(){const r=x2();if(!r)return;const q=x2Run(r),on=onX2(F.x,F.z),m=Math.abs(F.x)<RW.w/2+2,a=Math.abs(q.yaw),b=Math.abs(Math.atan2(Math.sin(F.ps),Math.cos(F.ps)));
+ if(on&&(!m||Math.min(a,3.1416-a)<Math.min(b,3.1416-b)))F.r35=1;else if(m)F.r35=0}
+function x2Tap(){if(!x2())return;F.r35=F.r35?0:1;const r=x2();radio(F.r35?`Cleared for runway ${r.nm}. It points right into the wind. Follow the arrow round and line up.`:`Back to ${r.main} it is. Hold your crosswind correction.`,'Wilmington tower');tap()}
+function x2Button(){const e=$('#rwy'),r=x2(),on=!!r&&mode==='fly'&&!F.done&&!F.down&&F.air&&F.z-W.ap[1].z<(F.apD||2400)+900&&F.z-W.ap[1].z>-2600&&!(F.y-RW.y<25&&onRunway(F.x,F.z));e.hidden=!on;if(on){const h=F.r35?`<b>Rwy ${r.nm}</b><i>into the wind</i>`:`<b>Rwy ${r.main}</b><i>tap for ${r.nm}</i>`;if(e._h!==h){e._h=h;e.innerHTML=h}e.classList.toggle('on',!!F.r35)}}
+/* the second strip itself */
+function buildCross(M,A){const r=XR[A.id];if(!r)return;const y=RW.y,ry=Math.atan2(r.ux,r.uz),white=[.96,.96,.92],bx=(s,l,w,len,c,top,h=.05,m=0)=>{const p=xrP(A,r,s,l);M.box(p[0],y+top-h,p[1],w,h,len,c,m,ry)};
+ bx(r.len/2,0,r.w+9,r.len+26,[.46,.47,.48],.04,1.05,4);bx(r.len/2,0,r.w,r.len,[.25,.26,.28],.105,1.1,4);
+ for(let k=0;k<r.len/38-1;k++)bx(46+k*36,0,1,18,white,.13);
+ for(const s of[-1,1]){bx(r.len/2,s*(r.w/2-1),.9,r.len,white,.13);for(let k=0;k<5;k++)for(const e of[13,r.len-13])bx(e,s*(3.4+k*3),1.7,18,white,.13);bx(124,s*8,5,30,white,.13);
+  for(let k=0;k<=12;k++){const p=xrP(A,r,k*r.len/12,s*(r.w/2+1.6));if(Math.abs(p[0])>RW.w/2+3)M.box(p[0],y,p[1],.6,.8,.6,k===0?[.2,1,.45]:k===12?[1,.2,.15]:[1,.92,.7],12)}}
+ const R=[-r.uz,0,r.ux],U=[r.ux,0,r.uz],a=xrP(A,r,38),b=xrP(A,r,r.len-38);txt(M,r.nm,[a[0],y+.16,a[1]],R,U,15,white,0,1.25);txt(M,r.far,[b[0],y+.16,b[1]],R.map(v=>-v),U.map(v=>-v),15,white,0,1.25)}
 /* ===== running into things ===== */
 /* boats that move or float around: half width, half length, top, at size 1 */
 const BSZ={dboat:[4.2,12.6,8.8],lb0:[3.1,9.3,6.5],lb1:[2,6,4.2],lb2:[2.1,7,5.6],sf0:[2.7,9,7],sf1:[2.7,9,7],sf2:[2.7,9,7],sc_shrimper:[3.6,10,9],sc_cutter:[2.3,8.6,7],sc_yachtm:[2.8,10.6,6.4],sc_tiki:[5.4,5.4,6],sc_sail:[1.4,4.6,4],wreck:[1.7,5.4,3]};
@@ -578,6 +606,7 @@ function buildAirport(A){if(A.lake)return buildLake(A);if(A.id==='ctz')return bu
  if(id==='wb')beachTown(M,L,y,z,spot);
  if(id==='obx')banksTown(M,L,y,z,spot);
  if(id==='mur'){spot(178,-150,"Anthony's dock",[.55,.72,.70],[.86,.86,.84],20);for(let k=0;k<10;k++)M.box(160+k*7,y+.3,z-330,6.8,.4,8,[.62,.5,.38]);for(let k=0;k<4;k++)house(M,166+k*20,y+.6,z-346,14,10,5,pick3(k*.27,[[.95,.6,.45],[.5,.76,.8],[1,.86,.55]]),[.8,.82,.84]);L.push({x:196,y:18,z:z-340,t:'The MarshWalk'})}
+ buildCross(M,A);
  L.push({x:0,y:30,z:z,t:PL[id].n,ap:1});
  hit(108,z-140,3,3,y+34);if(ap.term)hit(118,z-560+(ap.term>1?0:20),13,35*ap.term,y+10);if(id==='ks')hit(203,z-320,40,6,y+48);if(id==='ilm')hit(190,z-220,35,12,y+20);
  return{m:M.o,labels:L}}
@@ -1032,7 +1061,7 @@ function surface(x,z){const h=height(x,z);if(W.lakes.length){const l=lakeAt(x,z)
 /* winds aloft: the weather desk can hand you a table, otherwise it just gets stronger up high */
 const ALO=[914,1829,2743];
 function tailAt(y){const a=F&&F.al;if(!a)return 22*sm(800,2600,y);const w=a.w;if(y<ALO[0])return w[0]*sm(250,ALO[0],y);if(y<ALO[1])return mix(w[0],w[1],sm(ALO[0]+250,ALO[1]-250,y));return mix(w[1],w[2],sm(ALO[1]+250,ALO[2]-250,y))}
-function windAt(t,y=0){const g=W.gust,w=W.wind;const lo=1-sm(70,320,y),far=F?(F.z>-1500?.35:1):1,gs=Math.sin(t*.71)+.6*Math.sin(t*1.93+2);return[mix(w[0]+g*gs,W.cw*far*(1+.22*gs)+Math.min(g,2.2)*.28*gs*far,lo),w[1]+g*.6*Math.sin(t*.53+1)-tailAt(y)]}
+function windAt(t,y=0){const g=W.gust,w=W.wind;const lo=1-sm(70,320,y),far=F?(F.z>-1500?.35:1):1,gs=Math.sin(t*.71)+.6*Math.sin(t*1.93+2);return[mix(w[0]+g*gs,W.cw*far*(1+.22*gs)+Math.min(g,2.2)*.28*gs*far,lo),mix(w[1]+g*.6*Math.sin(t*.53+1),W.cwz*far*(1+.22*gs),W.cwz?lo:0)-tailAt(y)]}
 const CEIL=3900,steep=(x,z)=>Math.max(Math.abs(height(x+7,z)-height(x-7,z)),Math.abs(height(x,z+7)-height(x,z-7)))/14;
 const vneOf=p=>p.vmax*1.28;
 const up_h=()=>!!(F.brl&&F.brl.h);
@@ -1051,7 +1080,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   if(F.job.quick&&F.grade){I={...I,x:I.x*.5,y:0};In.thr=0;acc=Math.min(acc,0)-8.5}F.V=Math.max(0,F.V+acc*dt);
   if(W.tel&&sf.y<-7){crash('That was the end of the runway. Also the end of the mesa.');return}
   if(water&&!p.float){crash('You put wheels in the ocean. The fish are delighted.');return}
-  {const far=F.z>-1500?.35:1,ice=W.icy&&F.z<-W.L*.5&&!water;F.ps+=I.x*dt*1.05*cl(F.V/5,0,1)*(F.V>16?16/F.V:1)+(W.cw*far*.0085*sm(6,16,F.V))*dt*(water?.4:1);F.icy=ice}F.ph+=(0-F.ph)*Math.min(1,dt*6);
+  {const far=F.z>-1500?.35:1,ice=W.icy&&F.z<-W.L*.5&&!water;F.ps+=I.x*dt*1.05*cl(F.V/5,0,1)*(F.V>16?16/F.V:1)+((W.cwz?W.cw*Math.cos(F.ps)+W.cwz*Math.sin(F.ps):W.cw)*far*.0085*sm(6,16,F.V))*dt*(water?.4:1);F.icy=ice}F.ph+=(0-F.ph)*Math.min(1,dt*6);
   const w=F.V>vs*.8?cl(I.y,0,1)*.2:0;F.th+=(w-F.th)*Math.min(1,dt*3);Object.assign(F,axes(F.ps,F.th,F.ph));{const g=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(F.V>4&&F.grade&&!water){const k=1-Math.exp(-dt*(F.icy?.9:5));F.d=nrm([mix(F.d[0],g[0],k),0,mix(F.d[2],g[2],k)]);const sl=Math.abs(F.d[0]*g[2]-F.d[2]*g[0]);if(sl>.10&&Math.random()<.5)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*4,1,(Math.random()-.5)*4,F.icy?[.95,.97,1,.7]:[.8,.8,.82,.5],.6,1,1,3)}else F.d=g}F.wp=F.wq=0;F.g=1;F.grey=Math.max(0,F.grey-dt);
   if(F.V>vs*1.12&&F.th>.035){F.air=true;F.gam=.03;F.d=nrm([F.d[0],.03,F.d[2]]);F.y=floor+.2;if(F.grade){F.grade='';F.score=0;F.said.down=0}ev('lift')}
   else{F.y=floor;if(F.V>12&&sf.k==='ground'&&steep(F.x,F.z)>.32){crash(W.tel?'You ran out of runway. Then you ran out of mesa.':'Off the runway and into the scenery.');return}}
@@ -1120,7 +1149,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  const dest=W.ap[1];if(F.phase==='taxi'&&F.V>13)F.phase='roll';
  if((F.phase==='taxi'||F.phase==='roll')&&F.air&&(agl0>45||F.z<-(F.job.quick?420:900))){F.phase='cruise';ev('cruise')}
  if(F.phase==='cruise'&&!F.arr&&F.z<dest.z+F.apD&&!(F.cq&&!F.cq.done)){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
- if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<330){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'&&F.job.dn!==1){F.done=1;F.dead=1;ev('arrive')}}
+ if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<(W.to==='ilm'?520:330)){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'&&F.job.dn!==1){F.done=1;F.dead=1;ev('arrive')}}
 }
 /* how wide the funnel is at your height: skinny at the bottom, fat at the top */
 const twR=l=>F.tw.wet?26+l*14+Math.pow(l,3)*150:34+l*l*120;
@@ -1134,7 +1163,7 @@ function touchdown(s,down,floor){if(F.duty&&s.k==='water'&&seaK(F.x,F.z)>.3)retu
  if(down>6.4*tol)return crash('Way too hard. Ease up just before you touch.');
  if(s.k==='ground'&&steep(F.x,F.z)>.22)return crash((W.tel&&F.y<0&&F.z-W.ap[1].z<160&&F.z-W.ap[1].z>0?'You found the cliff. The runway is on top of it.':'That hill is not a landing strip.'));
  F.y=floor;if(down>4.7*tol){F.air=true;F.y+=.5;F.d=nrm([F.d[0],.06,F.d[2]]);F.bounces++;F.dmg=Math.min(.9,F.dmg+.12);F.fresh=Math.max(0,F.fresh-6);ev('bounce');return}
- const yaw=Math.abs(Math.atan2(Math.sin(F.ps),Math.cos(F.ps)));F.d=nrm([F.d[0]+F.drift/Math.max(F.V,8),0,F.d[2]]);
+ x2Pick();const h0=F.r35&&x2()?x2().ps:0,yaw=Math.abs(Math.atan2(Math.sin(F.ps-h0),Math.cos(F.ps-h0)));F.d=nrm([F.d[0]+F.drift/Math.max(F.V,8),0,F.d[2]]);
  F.air=false;F.susV=Math.min(3.4,.7+down*.55);F.sp=0;F.gam=0;F.th=Math.max(0,F.th*.5);F.V*=.96;
  let gi=down<1.4?0:down<2.6?1:down<3.9?2:3;if(F.belly)gi=3;const miss=s.k==='ground'&&F.phase==='approach'&&F.eng!=='dead';if(miss)gi=3;/* sideways tires squeal */if(s.k!=='water'&&F.phase==='approach'){if(yaw>.19)gi=Math.min(3,gi+1);if(yaw>.40)gi=3;if(yaw>.14){burstN(.35,.3,2600,'bandpass');for(let k=0;k<14;k++)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*6,1+Math.random(),(Math.random()-.5)*6,[.8,.8,.82,.5],.8,1.2,0,3)}}const g=['BUTTER','SMOOTH','FIRM','ROUGH'][gi];if((F.phase==='approach'||F.eng==='dead')&&!F.grade){F.grade=g;landScore(down,s.k==='water');if(F.belly){F.score=Math.min(F.score,35);F.nb=false;F.hint='The wheels were still up. There is a GEAR button.';radio(line('belly'))}else if(miss){F.score=Math.min(F.score,40);F.nb=false;F.hint='You landed on the grass. The runway was right there.'}if(g==='ROUGH')F.fresh=Math.max(0,F.fresh-6)}ev('down',g)}
 function crash(why){if(F.done)return;if(F.duty&&dutyDown(why))return;F.done=2;F.crashed=why;F.endT=0;ev('crash',why)}
@@ -1469,17 +1498,17 @@ const taskTip=T=>T.k==='duty'?dutyTip(T):T.k==='climb'?climbTip(T):T.k==='ride'?
 
 /* ===== landing score: how soft, how straight, how close to the mark ===== */
 const aimZ=w=>W.ap[1].z-(w?170:125),scoreKey=j=>j.duty?'d'+j.duty:j.quick?'c'+j.bet:'L'+j.leg+(j.dir>0?'':'r');
-function landScore(down,water){const lx=water?-145:0,dx=Math.abs(F.x-lx),hd=Math.abs(Math.atan2(Math.sin(F.ps),Math.cos(F.ps)))*57.3,past=aimZ(water)-F.z,dead=F.eng==='dead'&&F.phase!=='approach';
+function landScore(down,water){const lx=water?-145:0,r2=F.r35&&x2()?x2Run(x2()):null,dx=r2?Math.abs(r2.l):Math.abs(F.x-lx),hd=Math.abs(Math.atan2(Math.sin(r2?r2.yaw:F.ps),Math.cos(r2?r2.yaw:F.ps)))*57.3,past=r2?r2.d-35:aimZ(water)-F.z,dead=F.eng==='dead'&&F.phase!=='approach';
  const soft=1-cl((down-.9)/4.8,0,1),al=(1-cl((dx-2.5)/(water?26:13),0,1))*.6+(1-cl((Math.min(hd,Math.abs(180-hd))-3)/18,0,1))*.4,pos=1-cl((Math.abs(past)-20)/260,0,1);
  let s=dead?70*soft+30*(1-cl((Math.abs(F.ph)*57.3-3)/20,0,1)):50*soft+20*al+30*pos;s=Math.round(cl(s-F.bounces*10,1,100));
- const ft_=Math.round(Math.abs(past)*3.281/10)*10,loss=[[50*(1-soft)+F.bounces*10,F.bounces?'Bounced it. Cut the power sooner.':'Ease back a second earlier for a softer touch.'],[20*(1-al),dx>6?`A little ${F.x>lx?'right':'left'} of center. Line up earlier.`:'Straighten the nose before you touch down.'],[30*(1-pos),past>0?'A little long. Cut the power sooner.':'A little short. Carry a bit more power.']].sort((a,b)=>b[0]-a[0]);
+ const ft_=Math.round(Math.abs(past)*3.281/10)*10,loss=[[50*(1-soft)+F.bounces*10,F.bounces?'Bounced it. Cut the power sooner.':'Ease back a second earlier for a softer touch.'],[20*(1-al),dx>6?`A little ${(r2?r2.l>0:F.x>lx)?'right':'left'} of center. Line up earlier.`:'Straighten the nose before you touch down.'],[30*(1-pos),past>0?'A little long. Cut the power sooner.':'A little short. Carry a bit more power.']].sort((a,b)=>b[0]-a[0]);
  const pb=(SAVE.sb||{})[scoreKey(F.job)]||0;F.score=s;F.hint=s>=93?'':dead?'You landed with no engine.':loss[0][1];F.pb=pb;F.nb=!F.assist&&!F.free&&s>pb}
 /* ===== try the approach again after a crash ===== */
 function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.assist=1;const w=W.float,z=W.ap[1].z-90+(F.job.quick?760:900*(F.p.vs/18.5));Object.assign(F,axes(0,-.04,0),{x:w?-145:0,z,y:glide(z),V:F.p.vs*1.55,rpm:.5,flap:1,flapA:1,air:true,done:0,endT:0,crashed:'',grade:'',score:0,bounces:0,stall:false,sp:0,spT:0,rec:0,grey:0,out:0,inv:0,turb:0,ice:0,shk:0,wp:0,wq:0,g:1,vsi:0,airv:0,eng:'ok',phase:'approach',dmg:Math.min(s.dmg,.5),fresh:s.fresh,task:null,skm:false,noTr:true,tr:[],busy:false,tw:null,storms:F.storms.filter(q=>q.z>z+900),cf:null});F.d=F.f.slice();syncAng();F.said={chat:F.t};
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.1733',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.1739',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1940,7 +1969,7 @@ function once(k,fn,gap=1e9){const t=F.t;if(F.said[k]==null||t-F.said[k]>gap){F.s
 const line=k=>draw1(k,ATC[k]);
 function ev(n,d){
  if(n==='lift'){}
- else if(n==='approach'){F.task=null;F.skm=false;if(!F.job.quick)radio(W.cwk>=8?`Wind is ${W.cwk} knots from the ${W.cw>0?'left':'right'}. ${W.icy?'Runway is icy. ':''}Nose into it, then straighten out at the bottom.`:draw1('ap'+W.to,ATC.approach[W.to]))}
+ else if(n==='approach'){F.task=null;F.skm=false;if(x2())radio(`Wind is ${Math.round(W.cwk*1.06)} knots straight down runway 35, which crosses 06. Tap the runway button if you want it.`,'Wilmington tower');else if(!F.job.quick)radio(W.cwk>=8?`Wind is ${W.cwk} knots from the ${W.cw>0?'left':'right'}. ${W.icy?'Runway is icy. ':''}Nose into it, then straighten out at the bottom.`:draw1('ap'+W.to,ATC.approach[W.to]))}
  else if(n==='ontop'){}
  else if(n==='cruise'){if(!LS.get('looked',0))F.cap={t:'Drag a second finger to look around',u:F.t+7};else if(!LS.get('ckd',0))F.cap={t:'Tap the camera for the cockpit',u:F.t+7}}
  else if(n==='storm')once('storm',()=>radio(line('storm')),45);
@@ -2088,7 +2117,8 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
   if(dk>.12){for(let k=0;k<=16;k++)for(const s of[-1,1])glow(s*ew,RW.y+.9,a.z-k*40,2.2,k===0?[.2,1,.45]:k===16?[1,.2,.15]:[1,.86,.55],.8*dk);for(let k=0;k<(sm_?0:6);k++)glow(66+k*7.6,RW.y+1,a.z-9.5,1.2,[.25,.5,1],.7*dk);for(const l of labels)if(!l.ap&&!l.lm&&Math.abs(l.z-a.z)<800)glow(l.x-6.6,l.y-9,l.z,4,[1,.7,.3],.45*night);if(!sm_)glow(112,RW.y+26,a.z-126,3,T%1.6<.2?[1,.2,.15]:[.1,0,0],1)}
   const hit=Math.floor(T*14)%22,fd=mix(1,.10,sm(900,3200,Math.hypot(dz,ex[1]*2.2)));for(let k=0;k<(sm_?0:11);k++){const z=a.z+40+k*34,y=RW.y+1.2;if(a.id==='tel'&&k>0)break;glow(0,Math.max(y,height(0,z)+1.2),z,k===10-hit?7:2.4,[1,.96,.86],(k===10-hit?.95:.35+.4*dk)*fd)}
   if(id&&F.air){const zt=a.z-120,g=(F.y-gearH()-RW.y)/Math.max(30,F.z-zt+30);for(let k=0;k<4;k++)glow(pl-k*pk,RW.y+1.4,zt,2.6,g>GS()*(.63+k*.19)?[1,1,1]:[1,.08,.05],.95)}
-  if(id&&rings&&F.phase==='approach'&&F.air)for(let k=7;k>0;k--){const z=a.z-90+k*330;if(z>F.z-30||z<F.z-1500)continue;const y=glide(z),al=sm(1500,900,F.z-z)*.8;for(let j=0;j<16;j++){const t=j/16*6.283;glow(Math.cos(t)*19,y+Math.sin(t)*14,z,2.7,Math.abs(F.x)<19&&Math.abs(F.y-y)<16?[.3,1,.75]:[1,.75,.3],al)}}
+  if(id&&rings&&F.r35&&x2()&&F.air){const r=x2(),q=x2Run(r);for(let k=5;k>0;k--){const d=k*300;if(d>q.d-30||d<q.d-1600)continue;const c=xrP(W.ap[1],r,90-d),y=RW.y+gearH()+d*GS(),al=sm(1600,900,q.d-d)*.85;for(let j=0;j<16;j++){const t=j/16*6.283,o=Math.cos(t)*19;glow(c[0]-r.uz*o,y+Math.sin(t)*14,c[1]+r.ux*o,2.7,Math.abs(q.l)<19&&Math.abs(F.y-y)<16?[.3,1,.75]:[1,.75,.3],al)}}}
+  else if(id&&rings&&F.phase==='approach'&&F.air)for(let k=7;k>0;k--){const z=a.z-90+k*330;if(z>F.z-30||z<F.z-1500)continue;const y=glide(z),al=sm(1500,900,F.z-z)*.8;for(let j=0;j<16;j++){const t=j/16*6.283;glow(Math.cos(t)*19,y+Math.sin(t)*14,z,2.7,Math.abs(F.x)<19&&Math.abs(F.y-y)<16?[.3,1,.75]:[1,.75,.3],al)}}
   const l=Math.hypot(wd[0],wd[1])||1;for(let k=0;k<5;k++)spr((sm_?17:30)+wd[0]/l*k*1.1,RW.y+9-k*(.5-Math.min(.4,l*.04)),a.z-70+wd[1]/l*k*1.1,.85-k*.09,k%2?[amb,amb,amb,1]:[amb,.42*amb,.15*amb,1])}
  if(night>.2){for(const l of lmMesh)if(l.l.id==='reef'||l.l.id==='staug'){const hh=l.l.id==='reef'?54:63,a=T*1.1;glow(l.x,gnd(l.x,l.z)+hh,l.z,14,[1,.92,.7],.9*night);for(const s of[1,-1])spr(l.x+Math.cos(a)*90*s,gnd(l.x,l.z)+hh,l.z+Math.sin(a)*90*s,1,[1,.94,.75,-.22*night],1,[[Math.cos(a)*90,0,Math.sin(a)*90],[0,5,0]])}}
  {const T_=F.task;if(T_&&T_.k==='qdrop'&&!T_.p&&!SAVE.dropOk&&F.air&&F.z-T_.z<700){const s=splashAt();for(let j=0;j<14;j++){const a=j/14*6.283;glow(s[0]+Math.cos(a)*13,1.2,s[1]+Math.sin(a)*13,3,[.4,1,.9],.95)}glow(s[0],1.5,s[1],5,[.4,1,.9],.8);T_.quickHint=1}
@@ -2109,10 +2139,10 @@ function placeLabels(v,list,maxD){let i=0;const L=$('#labels').children;for(cons
 function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,1),gnd=mix(PL[W.from].alt,PL[W.to].alt,pr);
  document.body.classList.toggle('ck',inCk());F.altFt=(F.y-gearH()-RW.y)*3.281+gnd;put_('#spd b',''+Math.round(F.V*1.944));put_('#alt b',(Math.max(0,Math.round(((F.y-gearH()-RW.y)*3.281+gnd)/10)*10)).toLocaleString('en-US'));
  $('#spd').classList.toggle('bad',F.stall||(F.air&&F.V<p.vs*1.08));
- const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',Cap(W.ap[1].nm)+' '+(dd/1852).toFixed(1)+' nm');{const S=F.phase==='park'?dnAim():F.task&&(F.task.k==='ride'||F.task.k==='chase'||F.task.k==='balloon')?F.task:F.task&&F.task.k==='duty'?dutyAim(F.task):nextStop();if(S){$('#arrow').style.transform=`rotate(${Math.atan2(S.x-F.x,-(S.z-F.z))-F.ps}rad)`;put_('#dist',(S.k==='balloon'?'Balloon '+(S.i+1):S.k==='ride'?Cap(S.r.n):S.k==='chase'?(F.tw.wet?'Waterspout':'Tornado'):S.st.go)+' '+(stopD(S)/1852).toFixed(1)+' nm')}}{const on=F.phase==='approach'&&W.cwk>=6,c=W.cw>0;put_('#wind',on?(c?'→ ':'')+W.cwk+' kt crosswind'+(c?'':' ←'):'')}
+ const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',Cap(W.ap[1].nm)+' '+(dd/1852).toFixed(1)+' nm');{const S=F.phase==='park'?dnAim():F.r35&&x2()&&!F.done?x2Aim():F.task&&(F.task.k==='ride'||F.task.k==='chase'||F.task.k==='balloon')?F.task:F.task&&F.task.k==='duty'?dutyAim(F.task):nextStop();if(S){$('#arrow').style.transform=`rotate(${Math.atan2(S.x-F.x,-(S.z-F.z))-F.ps}rad)`;put_('#dist',(S.k==='balloon'?'Balloon '+(S.i+1):S.k==='ride'?Cap(S.r.n):S.k==='chase'?(F.tw.wet?'Waterspout':'Tornado'):S.st.go)+' '+(stopD(S)/1852).toFixed(1)+' nm')}}{const on=F.phase==='approach'&&W.cwk>=6&&!F.r35,c=W.cw>0;put_('#wind',on?(c?'→ ':'')+W.cwk+' kt crosswind'+(c?'':' ←'):'')}
  $('#dmg i').style.width=(100-F.dmg*100)+'%';$('#dmg').style.display=F.dmg>.12?'':'none';
  /* coach */
- let tip='',hot=0,hotG=0;const lkA=W.float&&W.ap[0].lake,lane=W.float?'the buoy lane':'the runway',lx=W.float?-145:0,lw=W.float&&W.ap[1].lake?46:0,dT=F.z-(W.ap[1].z-90);
+ let tip='',hot=0,hotG=0;const lkA=W.float&&W.ap[0].lake,lane=W.float?'the buoy lane':'the runway',lx=W.float?-145:0,lw=W.float&&W.ap[1].lake?46:0,r2=F.r35&&x2()?x2Run(x2()):null,dT=r2?r2.d:F.z-(W.ap[1].z-90);
  const T0=F.task,qk=F.job.quick;if(qk&&In.flap===1&&F.phase==='cruise'&&agl>16&&!F.fu){F.fu=1;In.flap=0}
  if(F.phase==='park')tip=dnTip();else if(F.phase==='taxi'&&F.job.rev)tip=F.flap?'Full power. Let the speed build':(hot=1,'Flaps to HALF, then full power');
  else if(F.phase==='taxi'&&lkA)tip=F.x>-132?'Add a little power and pull away from the dock':Math.abs(Math.sin(F.ps))>.35||Math.cos(F.ps)<0?'Turn to point down the lake':F.flap?'Full power. Let the speed build':(hot=1,'Flaps to HALF, then full power');
@@ -2129,7 +2159,7 @@ function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,
  else if(F.turb>.25)tip='Rough air. Turn out of the dark cloud';
  else if(F.phase==='cruise'&&!F.air)tip=T0&&T0.land?stopTip(T0):F.V>2&&F.rpm<.25?'Hold BRAKE':F.V<=2?'Full power when you are ready':F.V>p.vs*1.12?(inv?'Pull down to lift off':'Push up to lift off'):'';
  else if(F.phase==='cruise'){if(F.flap&&agl>40&&!qk)tip='Flaps up',hot=1;else if(RGP(p)&&F.gd&&agl>40&&(!T0||T0.k==='climb'||T0.k==='duty'||T0.k==='stop'&&stopD(T0)>2400))tip='Wheels up',hotG=1;else if(F.job.rev&&F.z>-900&&Math.cos(F.ps)<.5&&!F.trn&&agl>70)tip='Now turn around for '+W.ap[1].nm;else if(T0&&(T0.k==='climb'||T0.k==='duty'))tip=taskTip(T0);else if(T0&&T0.k==='stop'&&taskTip(T0))tip=taskTip(T0);else if(dT>0&&F.y>300&&F.y>dT*.30&&!nextStop())tip='Start down. Power off and dive';else if(T0)tip=taskTip(T0);}
- else if(F.phase==='approach'&&F.air){const d=dT,hi=F.y-glide(F.z);tip=RGP(p)&&!F.gd&&d<2200&&d>-RW.len?(hotG=1,d<800&&once('gear',()=>radio(line('gear'))),'Wheels down'):F.y<RW.y+gearH()+5&&d<120&&Math.abs(F.ps)>.13&&!W.float?'Straighten the nose':F.y<RW.y+12&&d<160?'Power off. Gently pull up':d<-RW.len?'Missed it. Climb and come back around':F.V>p.vs*(d<(qk?750:1200)?1.65:3)?'Too fast. Power back':F.flap<2&&d<(qk?800:1500)?(hot=1,F.flap?'Flaps to FULL':'Flaps to HALF'):hi>45?'A bit high':hi<-32?'Too low, add power':Math.abs(F.x-lx)>(d<700?13:30)+lw&&d<1400?(F.x>lx?'Come left':'Come right')+(W.cwk>=8&&(F.x-lx)*W.cw>0?'. Point the nose into the wind':''):''}
+ else if(F.phase==='approach'&&F.air){const d=dT,hi=F.y-(r2?RW.y+gearH()+Math.max(0,d)*GS():glide(F.z)),off=r2?r2.l:F.x-lx;tip=RGP(p)&&!F.gd&&d<2200&&d>-RW.len?(hotG=1,d<800&&once('gear',()=>radio(line('gear'))),'Wheels down'):F.y<RW.y+gearH()+5&&d<120&&Math.abs(r2?r2.yaw:F.ps)>.13&&!W.float?'Straighten the nose':F.y<RW.y+12&&d<160?'Power off. Gently pull up':d<-RW.len?'Missed it. Climb and come back around':F.V>p.vs*(d<(qk?750:1200)?1.65:3)?'Too fast. Power back':F.flap<2&&d<(qk?800:1500)?(hot=1,F.flap?'Flaps to FULL':'Flaps to HALF'):hi>45?'A bit high':hi<-32?'Too low, add power':Math.abs(off)>(d<700?13:30)+lw&&d<1400?(off>0?'Come left':'Come right')+(!r2&&W.cwk>=8&&off*W.cw>0?'. Point the nose into the wind':''):''}
  else if(F.phase==='approach')tip=F.V>2?(F.icy?'Ice! Brake early, steer gently':'Hold BRAKE'):'';
  if(!tip&&F.cap&&F.t<F.cap.u)tip=F.cap.t;
  put_('#tip',tip);$('#tip').style.display=tip?'':'none';
@@ -2158,7 +2188,7 @@ function board(){if(B&&B.dn&&(mode==='walk'||mode==='talk')){/* skip jumps you a
 
 /* ===== loop ===== */
 function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;sndTick();return}if(mode==='photo'){last=0;photoCam();sndTick();return}let dt=last?Math.min(.08,(t-last)/1000):.016;last=t;
- if(mode==='fly'){feelTick(dt);fishuesTick();wildTick(dt);dnTick(dt)}
+ x2Button();if(mode==='fly'){feelTick(dt);fishuesTick();wildTick(dt);dnTick(dt)}
  In.x=K.arrowleft||K.a?-1:K.arrowright||K.d?1:stick?stick.ix:0;In.y=(K.arrowup?1:K.arrowdown?-1:stick?stick.iy:0)*(inv?-1:1);
  if(mode==='walk')walkStep(dt);
  if(mode==='fly'){if(K.w)In.thr=Math.min(1,In.thr+dt*.6);if(K.s)In.thr=Math.max(0,In.thr-dt*.6);In.brake=K.brake||K.b?1:0;
@@ -3328,7 +3358,7 @@ function finish(){if(F.down){F.down.over=1;mode='end';$('#ui').hidden=true;PH=nu
  if(F.done===2){F.done=4;card(`<div class="sheet end"><h2>Well, that happened</h2><p>${F.crashed}</p>${F.snap?'<button class="go" data-app="1">Try the landing again</button>':''}<button class="${F.snap?'':'go'}" data-retry="1">Start over</button><button data-menu="1">Back to the Shack</button></div>`,'mid');return}
  if(F.done!==1)return;F.done=3;loaded='';card(`<div class="sheet end">${settle()}</div>`,'mid')}
 /* pay once, then point at the next mission */
-function settle(){if(F.job.duty)return dutySettle();const j=F.job,R=j.ride,p=R?{n:RIDERS[R.w].n,e:RIDERS[R.w].e}:pal(j),lost=j.quick&&!F.won,b={BUTTER:.35,SMOOTH:.2}[F.grade]||0,base=lost?0:j.quick?j.pay:Math.round(payOf(j)*(j.chase&&!F.won?.35:1)/10)*10,lp=Math.round(base*b/10)*10,wb=j.quick||W.cwk<8||!b?0:Math.round(base*W.cwk*.015/10)*10,sm_=R&&!F.scn&&F.grade!=='ROUGH'?Math.round(base*.25/10)*10:0,tot=base+lp+wb+sm_+F.bonus,rough=F.grade==='ROUGH'||F.dead||R&&F.scn>2;if(R){SAVE.ride=null;SAVE.rides=(SAVE.rides||0)+1}if(j.chase&&F.won)SAVE.chN=(SAVE.chN||0)+1;if(j.er)SAVE.mgN=(SAVE.mgN||0)+1;if(j.dn===2){SAVE.dnN=(SAVE.dnN||0)+1;delete SAVE.dn}
+function settle(){if(F.job.duty)return dutySettle();const j=F.job,R=j.ride,p=R?{n:RIDERS[R.w].n,e:RIDERS[R.w].e}:pal(j),lost=j.quick&&!F.won,b={BUTTER:.35,SMOOTH:.2}[F.grade]||0,base=lost?0:j.quick?j.pay:Math.round(payOf(j)*(j.chase&&!F.won?.35:1)/10)*10,lp=Math.round(base*b/10)*10,wb=j.quick||W.cwk<8||!b||F.r35?0:Math.round(base*W.cwk*.015/10)*10,sm_=R&&!F.scn&&F.grade!=='ROUGH'?Math.round(base*.25/10)*10:0,tot=base+lp+wb+sm_+F.bonus,rough=F.grade==='ROUGH'||F.dead||R&&F.scn>2;if(R){SAVE.ride=null;SAVE.rides=(SAVE.rides||0)+1}if(j.chase&&F.won)SAVE.chN=(SAVE.chN||0)+1;if(j.er)SAVE.mgN=(SAVE.mgN||0)+1;if(j.dn===2){SAVE.dnN=(SAVE.dnN||0)+1;delete SAVE.dn}
  SAVE.cash+=tot;if(F.grade==='BUTTER')SAVE.butter++;const key=scoreKey(j);if(F.nb&&F.score>(SAVE.sb[key]||0))SAVE.sb[key]=F.score;
  let fin='';if(!j.quick){SAVE.n++;if(j.story){SAVE.best[j.leg]=Math.max(tot,SAVE.best[j.leg]||0);storyJobs={};if(j.leg===5)fin='You made it to Colorado. Kyle opens the cooler, and Barnacle Bob climbs out.';if(j.leg===11)fin='Coast to coast. Zack takes the fish. The Pacific nods at you.'}mkBoard()}
  store();chime();const say=j.dn===2?draw1('dnok'+j.to,DNOK[j.to]):j.quick||j.chase?'':R?riderSay(R.w,rough?'bad':'ok'):draw1('p'+(j.to||p.n)+!rough,rough?p.bad:p.ok),nx=homeStory(),done=allDone(),er=j.er?`<button data-er="1">Another errand: ${ERR[errNow()].n}</button>`:j.dn===2?'<button data-dn="1">Back up to see Donny</button>':'';
@@ -3385,7 +3415,7 @@ const nextView=()=>{view=(view+1)%3;LS.set('view',view);if(view===2)LS.set('ckd'
 const flapTap=()=>{In.flap=(In.flap+1)%3;beep(210,.5,.03,'sawtooth',0,260)};
 $('#flap').addEventListener('pointerdown',e=>{e.preventDefault();flapTap()});
 const br=$('#brake');br.addEventListener('pointerdown',e=>{e.preventDefault();try{br.setPointerCapture(e.pointerId)}catch(x){}K.brake=1;br.classList.add('dn')});for(const n of['pointerup','pointercancel','lostpointercapture'])br.addEventListener(n,()=>{K.brake=0;br.classList.remove('dn')});
-$('#ask').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();answer(+b.dataset.a)}});$('#gear').addEventListener('pointerdown',e=>{e.preventDefault();gearTap()});$('#drop').addEventListener('pointerdown',e=>{e.preventDefault();useBtn()});$('#act').addEventListener('pointerdown',e=>{e.preventDefault();actTap()});$('#lkx').addEventListener('pointerdown',e=>{e.preventDefault();lkTap()});
+$('#ask').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();answer(+b.dataset.a)}});$('#gear').addEventListener('pointerdown',e=>{e.preventDefault();gearTap()});$('#rwy').addEventListener('pointerdown',e=>{e.preventDefault();x2Tap()});$('#drop').addEventListener('pointerdown',e=>{e.preventDefault();useBtn()});$('#act').addEventListener('pointerdown',e=>{e.preventDefault();actTap()});$('#lkx').addEventListener('pointerdown',e=>{e.preventDefault();lkTap()});
 $('#cam').addEventListener('click',nextView);$('#pz').addEventListener('click',pause);
 addEventListener('keydown',e=>{if(/^(input|textarea)$/i.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='g'&&mode==='fly'&&!e.repeat)gearTap();if((mode==='fly'||mode==='walk')&&(k.startsWith('arrow')||k===' '))e.preventDefault();if(mode==='fly'&&!e.repeat){if(k==='e'||k===' '){if(F.duty&&F.duty.lock)actTap();else useBtn()}if(k==='l')lkTap();if(ASK&&'123'.includes(k)&&k)answer(+k-1)}if(k==='p'||k==='escape')return pause();if(k==='f'&&!e.repeat)flapTap();if(k==='c'&&!e.repeat)nextView();K[k]=1});
 addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
