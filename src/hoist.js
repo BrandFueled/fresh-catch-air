@@ -9,7 +9,9 @@ const HT_UP=22,HT_STAGES=[
 let HT=null;
 /* the second one has a raft, a shark, and your own rescue swimmer going out the door after her */
 LOOK.htgal={...LOOK.gal,shades:0,long:1};
-LOOK.rsw={shirt:[1,.34,.04],pants:[.07,.08,.10],cap:[.97,.97,.94],skin:[.80,.56,.42],shoe:[1,.82,.08],slacks:1};
+LOOK.rsw={shirt:[1,.42,.03],pants:[1,.42,.03],suit:1,slacks:1,snorkel:[1,.92,.1],hair:[.20,.13,.08],skin:[.80,.56,.42],boot:[.08,.09,.11],shoe:[.08,.09,.11]};
+/* everybody is built to one scale, in the water or in the basket */
+const HT_TALL=1.9;
 const htSay=id=>{const c=VC[id];if(!c)return;const k=vName(id);if(voice&&AB[k])once_(k,1);else if(voice)auLoad(k);const e=$('#htR');if(e){e.innerHTML=`<b>${c[0]}</b>${c[1]}`;e.className='on';HT.rT=c[2]+1.6}};
 const htMsg=(t,s,sec=2.4,bad=0)=>{const e=$('#htM');if(!e)return;e.innerHTML=t+(s?`<small>${s}</small>`:'');e.className='on'+(bad?' bad':'');HT.mT=sec};
 const htBeeps=()=>[0,.22,.44,.66].forEach(a=>beep(880,.12,.08,'square',a));
@@ -19,7 +21,7 @@ function htStart(){const s=SAVE.sel;SAVE.sel=CGI;const j=rescueJob('drift');j.t0
  HT={x0,z0,hx:x0,hz:z0,vx:0,vz:0,tx:x0,tz:z0,bx:x0,bz:z0,bvx:0,bvz:0,len:4,by:HT_UP-5,hold:0,n:0,saved:0,dunks:0,t:0,cx:x0,cz:z0,flashT:6};
  for(const id of['041','042','043','044','045','046','047','048','049','050'])auLoad(vName(id));auLoad('cg-thunder');htStage(0)}
 function htStage(n){const S=HT_STAGES[n],H=HT;Object.assign(H,{n,sx:H.x0+S.at[0],sz:H.z0+S.at[1],cold:S.cold,grab:0,on:0,clear:0,strain:0,over:0,next:0,st:0,shR:14,bit:0,rg:S.rogue?2.5:1e9,tried:0});
- const k=S.who;H.sm={...hostMesh(k),tall:2.1};H.bm={...hostMesh(k),tall:1.35};H.rs=S.raft?{s:0,t:0,x:0,y:HT_UP,z:0,man:{...hostMesh('rsw'),tall:2.6}}:null;H.told=0;htMsg(S.title,S.sub,3.2,S.shark);htSay(S.vo)}
+ const k=S.who;H.sm={...hostMesh(k),tall:HT_TALL};H.bm=H.sm;H.rs=S.raft?{s:0,t:0,x:0,y:HT_UP,z:0,man:{...hostMesh('rsw'),tall:HT_TALL}}:null;H.told=0;htMsg(S.title,S.sub,3.2,S.shark);htSay(S.vo)}
 function htMeshes(){if(meshes.htfin)return;const M=MB(),g=[.20,.24,.28];for(const s of[1,-1]){const a=[0,0,-.8],b=[0,0,.9],c=[0,1.7,.45];s>0?M.tri(a,b,c,g):M.tri(a,c,b,g)}M.blob(0,-.55,.1,.55,.42,2.4,[.12,.16,.20],10,6,0,0);meshes.htfin=mesh(M.o);const V=MB(),o=[1,.46,.04];V.blob(0,1.22,-.14,.30,.34,.16,o,8,6,12,0);V.blob(0,1.22,.14,.30,.34,.16,o,8,6,12,0);for(const s of[-1,1])V.blob(s*.2,1.52,0,.11,.09,.2,o,6,4,12,0);meshes.htvest=mesh(V.o);const G=MB();G.cone(0,-.4,0,.62,.55,.25,12,[.02,.14,.06]);G.blob(0,0,0,.46,.4,.46,[.12,1,.28],10,6,12,0);meshes.htdot=mesh(G.o)}
 function htUI(){htRemove();const d=document.createElement('div');d.id='hoist';d.innerHTML=`<div class="hth"><button id="htX" aria-label="Leave">✕</button><div><b id="htT"></b><div class="htbar"><i id="htC"></i></div><small>Time before the cold gets them</small></div></div><div id="htR"></div><div id="htM"></div><div id="htA"></div><div class="htm" id="htG"><span>Grabbing</span><div class="htbar"><i></i></div></div><div class="htm" id="htS"><span>Hold steady</span><div class="htbar"><i></i></div></div><button id="htW">HOLD<small>to lower</small></button><div id="htE" hidden></div>`;document.body.appendChild(d);
  let pid=null,px=0,py=0;const stop=e=>e.stopPropagation();for(const k of['touchstart','touchmove','touchend','mousedown','click'])d.addEventListener(k,stop,{passive:true});
@@ -72,10 +74,10 @@ function htStep(dt){const H=HT,S=HT_STAGES[H.n],D=F.duty;H.t+=dt;H.st+=dt;const 
 /* 1 falling, 2 swimming over, 3 at the raft, 4 riding up with her */
 function htSwimmer(dt){const H=HT,r=H.rs;r.t+=dt;
  if(r.s===0){if(H.st>.9){r.s=1;r.t=0;r.x0=H.hx-.6;r.z0=H.hz;r.tx=H.sx-5;r.tz=H.sz+2.5;htSay('042');htMsg('SWIMMER AWAY','Your guy is going in',1.8)}}
- else if(r.s===1){const u=Math.min(1,r.t/1.15);r.x=mix(r.x0,r.tx,u);r.z=mix(r.z0,r.tz,u);r.y=mix(HT_UP-1,swell(r.tx,r.tz)-2,u*u)+Math.sin(u*Math.PI)*1.5;if(u>=1){r.s=2;r.t=0;burstN(1.1,.8,650);htSay('043')}}
- else if(r.s===2){const dx=H.sx-2.9-r.x,dz=H.sz+1.5-r.z,d=Math.hypot(dx,dz),v=Math.min(d,2.6*dt);if(d>.3){r.x+=dx/d*v;r.z+=dz/d*v}else{r.s=3;htMsg('HE IS WITH HER','Put the basket by him',2)}r.y=swell(r.x,r.z)-2}
- else if(r.s===3){r.x=H.sx-2.9;r.z=H.sz+1.5;r.y=swell(r.x,r.z)-2}
- else{r.x=H.bx-2;r.z=H.bz+.9;r.y=H.by-2.4}}
+ else if(r.s===1){const u=Math.min(1,r.t/1.15);r.x=mix(r.x0,r.tx,u);r.z=mix(r.z0,r.tz,u);r.y=mix(HT_UP-1,swell(r.tx,r.tz)-1.5,u*u)+Math.sin(u*Math.PI)*1.5;if(u>=1){r.s=2;r.t=0;burstN(1.1,.8,650);htSay('043')}}
+ else if(r.s===2){const dx=H.sx-2.9-r.x,dz=H.sz+1.5-r.z,d=Math.hypot(dx,dz),v=Math.min(d,2.6*dt);if(d>.3){r.x+=dx/d*v;r.z+=dz/d*v}else{r.s=3;htMsg('HE IS WITH HER','Put the basket by him',2)}r.y=swell(r.x,r.z)-1.5}
+ else if(r.s===3){r.x=H.sx-2.9;r.z=H.sz+1.5;r.y=swell(r.x,r.z)-1.5}
+ else{r.x=H.bx-2;r.z=H.bz+.9;r.y=H.by-1.6}}
 function htDump(t,s){const H=HT;H.on=0;H.grab=0;H.strain=0;H.clear=0;H.dunks++;H.cold-=6;if(H.rs){H.rs.s=3}else{H.sx=cl(H.bx,H.x0-12,H.x0+12);H.sz=cl(H.bz,H.z0-12,H.z0+10)}burstN(1,.6,600);htMsg(t,s,2.2,1);tap()}
 function htTick(dt){const H=HT;if(!H)return;if(!H.over){let n=Math.min(6,Math.ceil(dt/.02));for(let i=0;i<n&&!H.over;i++)htStep(dt/n)}else{H.t+=dt;rogueTick(dt)}
  F.t+=dt;F.x=H.hx;F.z=H.hz;F.y=30;F.duty.sea=SEA.k=.82;F.duty.band=.55;
@@ -94,13 +96,13 @@ function htDraw(P,sd){const H=HT;if(!H)return;const t=H.t,IA_=(x,y,z,ps,th,ph,s)
  const top=[H.hx,HT_UP-1,H.hz],b=[H.bx,H.by,H.bz];
  const u=[top[0]-b[0],top[1]-(b[1]+1.4),top[2]-b[2]];put(P,meshes.cable,basis([1.8,0,0],u,[0,0,-1.8],[b[0],b[1]+1.4,b[2]]));
  put(P,meshes.basket,IA_(b[0],b[1],b[2],1.5708,cl((H.bvz-H.vz)*.03,-.3,.3),cl((H.bvx-H.vx)*.03,-.3,.3),2.4));
- if(H.on)person(P,H.bm,b[0],b[1]-.35,b[2],Math.PI,{sit:1,arm:1.3,arm2:1.3});
+ if(H.on||H.next)person(P,H.bm,b[0],b[1]-.35,b[2],Math.PI,{sit:1,arm:1.3,arm2:1.3});
  if(!sd){/* a ring round the swimmer, and a spot on the water under the basket */
   if(!H.on&&!H.next)for(let k=0;k<14;k++){const a=k/14*6.283+t*.5,R=HT_STAGES[H.n].raft?4.6:3.1,x=H.sx+Math.cos(a)*R,z=H.sz+Math.sin(a)*R;put(P,meshes.mark,IA(x,swell(x,z)+.35,z,0,0,0,H.grab>0?.42+Math.sin(t*20)*.09:.3))}
   for(let k=0;k<4;k++){const a=k*1.5708+.785,x=H.bx+Math.cos(a)*1.5,z=H.bz+Math.sin(a)*1.5,y=swell(x,z)+.3;if(H.by>y+.6)put(P,meshes.htdot,IA(x,y+.15,z,0,0,0,1))}}
- const S=HT_STAGES[H.n],by_=H.sy-2.75+Math.sin(t*2.2)*.15,here=!H.on&&!H.next&&!(H.over&&H.cold<=0);
+ const S=HT_STAGES[H.n],by_=H.sy-2.5+Math.sin(t*2.2)*.15,here=!H.on&&!H.next&&!(H.over&&H.cold<=0);
  if(S.raft)put(P,meshes.raft,IA(H.sx,H.sy-.15,H.sz,t*.15,Math.sin(t*1.3)*.08,Math.sin(t*1.8)*.1,.85));
  if(here&&S.raft){person(P,H.sm,H.sx,H.sy-.9,H.sz,Math.PI+Math.sin(t*.7)*.4,{sit:1,arm:2.6+Math.sin(t*7)*.5,el:.3,arm2:.7,out:.6})}
- else if(here){put(P,meshes.htvest,IA(H.sx,by_,H.sz,0,0,Math.sin(t*1.8)*.14,2.1));if(!sd&&t%.9<.14)put(P,meshes.mark,IA(H.sx,H.sy+2.9,H.sz,0,0,0,.4));person(P,H.sm,H.sx,by_,H.sz,Math.PI+Math.sin(t*.7)*.5,{arm:2.7+Math.sin(t*6)*.35,el:.3,arm2:2.3+Math.sin(t*6+2)*.5,el2:.5,out:.5,out2:.4,sway:Math.sin(t*1.8)*.14})}
- const r=H.rs;if(r&&r.s>0){if(!sd&&(t+.4)%.8<.2)put(P,meshes.mark,IA(r.x,r.y+5.1,r.z,0,0,0,.28));const sw=r.s===2,a=sw?8:4;person(P,r.man,r.x,r.y,r.z,r.s===2?Math.atan2(H.sx-r.x,-(H.sz-r.z)):r.s===1?Math.PI:1.6,r.s===1?{arm:.5,el:1.4,arm2:.5,el2:1.4}:r.s===4?{arm:2.9,arm2:2.7,out:.3}:{lean:sw?.5:0,arm:1.9+Math.sin(t*a)*1.1,el:.3,arm2:1.9-Math.sin(t*a)*1.1,el2:.3,out:.5,out2:.5})}
+ else if(here){put(P,meshes.htvest,IA(H.sx,by_,H.sz,0,0,Math.sin(t*1.8)*.14,HT_TALL));if(!sd&&t%.9<.14)put(P,meshes.mark,IA(H.sx,H.sy+2.9,H.sz,0,0,0,.4));person(P,H.sm,H.sx,by_,H.sz,Math.PI+Math.sin(t*.7)*.5,{arm:2.7+Math.sin(t*6)*.35,el:.3,arm2:2.3+Math.sin(t*6+2)*.5,el2:.5,out:.5,out2:.4,sway:Math.sin(t*1.8)*.14})}
+ const r=H.rs;if(r&&r.s>0){const sw=r.s===2,a=sw?8:4;person(P,r.man,r.x,r.y,r.z,r.s===2?Math.atan2(H.sx-r.x,-(H.sz-r.z)):r.s===1?Math.PI:1.6,r.s===1?{arm:.5,el:1.4,arm2:.5,el2:1.4}:r.s===4?{arm:2.9,arm2:2.7,out:.3}:{lean:sw?.5:0,arm:1.9+Math.sin(t*a)*1.1,el:.3,arm2:1.9-Math.sin(t*a)*1.1,el2:.3,out:.5,out2:.5})}
  if(S.shark&&!H.next){const a=t*(H.shR<7?1.5:.8),x=H.sx+Math.cos(a)*H.shR,z=H.sz+Math.sin(a)*H.shR;put(P,meshes.htfin,IA(x,swell(x,z)+.15,z,a+Math.PI,0,0,1.6))}}
