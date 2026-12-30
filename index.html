@@ -1479,7 +1479,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.1635',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.1713',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1864,11 +1864,13 @@ function drawStops(P,sd){if(!W.stops||mode==='walk'||mode==='talk')return;const 
   /* a ring of solid buoys. bright on water, bright on snow */
   if(!sd&&F.task===T&&!T.ok){const s=1+d*.0011,R=T.land?52:36;for(let j=0;j<12;j++){const a=j/12*6.283+F.t*.12,x=T.x+Math.cos(a)*R,z=T.z+Math.sin(a)*R,y=wet?Y+Math.sin(F.t*1.6+j)*.2:height(x,z)+.4;put(P,meshes.mark,I(x,y,z,s))}}}}
 /* orange smoke you can steer by, and a shadowed ring under it so it never melts into the water */
-function markSprites(spr,ex,amb,T){const T_=F.task;if(!T_||T_.k!=='stop'&&!(T_.k==='duty'&&T_.seen&&!T_.sea&&!T_.dark&&!(T_.r&&T_.r.k==='helo'&&T_.r.y<100))||!F.air&&!T_.land||T_.ok)return;const D=stopD(T_),wd=windAt(F.t,40),wl=Math.hypot(wd[0],wd[1])||1,big=1+D*.0010,near=sm(60,260,Math.hypot(T_.x-ex[0],T_.y-ex[1],T_.z-ex[2])),k0=.55+.5*amb,th=T_.k==='duty'&&F.duty.lk>.5?.34:1;
- for(let j=0;j<20;j++){const u=((T*.085+j/20)%1),y=T_.y+3+u*165,r=(3+u*15)*big*(th<1?.6:1),ln=u*u*34*Math.min(1,wl/5);spr(T_.x+wd[0]/wl*ln+Math.sin(j*2.4+T*.6)*u*5,y,T_.z+wd[1]/wl*ln,r,[1*k0,(.34+u*.12)*k0,(.04+u*.06)*k0,.92*th*(1-u*u)*sm(0,.05,u)*mix(.30,1,near)],1.05)}
+function markSprites(spr,ex,amb,T){const T_=F.task;if(!T_||!F.air&&!T_.land||T_.ok)return;
+ /* the smoke hides in the dark so the strobes can do their job. the drop circle never hides */
+ const smoke=T_.k==='stop'||T_.k==='duty'&&T_.seen&&!T_.sea&&!T_.dark&&!(T_.r&&T_.r.k==='helo'&&T_.r.y<100),aim=T_.k==='stop'||T_.k==='duty'&&T_.can&&!T_.sea&&!T_.ass;if(!smoke&&!aim)return;const D=stopD(T_),wd=windAt(F.t,40),wl=Math.hypot(wd[0],wd[1])||1,big=1+D*.0010,near=sm(60,260,Math.hypot(T_.x-ex[0],T_.y-ex[1],T_.z-ex[2])),k0=.55+.5*amb,th=T_.k==='duty'&&F.duty.lk>.5?.34:1;
+ if(smoke){for(let j=0;j<20;j++){const u=((T*.085+j/20)%1),y=T_.y+3+u*165,r=(3+u*15)*big*(th<1?.6:1),ln=u*u*34*Math.min(1,wl/5);spr(T_.x+wd[0]/wl*ln+Math.sin(j*2.4+T*.6)*u*5,y,T_.z+wd[1]/wl*ln,r,[1*k0,(.34+u*.12)*k0,(.04+u*.06)*k0,.92*th*(1-u*u)*sm(0,.05,u)*mix(.30,1,near)],1.05)}
  const fl=(x,z,r,c)=>spr(x,Math.max(T_.y,T_.st.wet?.35:height(x,z))+.8,z,1,c,1,[[r,0,0],[0,0,r]]);
- if(T_.st.wet)for(let j=0;j<12;j++){const a=j/12*6.283+F.t*.12,R=T_.land?52:36;fl(T_.x+Math.cos(a)*R,T_.z+Math.sin(a)*R,6*big,[.01,.05,.10,.55])}
- if(!T_.land&&D<2300&&stopAhead(T_)&&T_.left>0&&T_.items.every(p=>p.dn)){const e=dropEta(T_),ok=dropNow(T_),s=e.at,c=ok?[.25,1,.42]:[1,1,1],y=Math.max(T_.y,gnd(s[0],s[1]))+2;const fa=ok?1:sm(10.5,8.5,e.t);if(e.t>-3&&fa>.02)for(let j=0;j<14;j++){const a=j/14*6.283;spr(s[0]+Math.cos(a)*13*big,y,s[1]+Math.sin(a)*13*big,(ok?3:2.1)*big,[c[0],c[1],c[2],fa])}}}
+ if(T_.st.wet)for(let j=0;j<12;j++){const a=j/12*6.283+F.t*.12,R=T_.land?52:36;fl(T_.x+Math.cos(a)*R,T_.z+Math.sin(a)*R,6*big,[.01,.05,.10,.55])}}
+ if(aim&&!T_.land&&D<2400&&stopAhead(T_)&&T_.left>0&&T_.items.every(p=>p.dn)){const e=dropEta(T_),ok=dropNow(T_),s=e.at,c=ok?[.25,1,.42]:[1,1,1],top=(x,z)=>Math.max(T_.y,gnd(x,z),T_.k==='duty'&&T_.st.wet?swell(x,z):0)+2.2;/* it rides over the waves */const on=T_.k==='duty'?.82:1;const fa=ok?1:sm(10.5,8.5,e.t);if(e.t>-3&&fa>.02)for(let j=0;j<18;j++){const a=j/18*6.283,x=s[0]+Math.cos(a)*13*big,z=s[1]+Math.sin(a)*13*big;spr(x,top(x,z),z,(ok?3:2.1)*big,[c[0],c[1],c[2],fa*on],1,null,on<1)}spr(s[0],top(s[0],s[1]),s[1],(ok?2.4:1.7)*big,[c[0],c[1],c[2],fa*on],1,null,on<1)}}
 /* ===== the world gets on with its day: boats, trucks, a passing plane, chimney smoke, one rain shower, and places to stop =====
    everything here is a function of the clock and the map, so if you circle back it is where it should be */
 const PADS={12:[{id:'lodge',x:-300,f:.80,hw:13,hl:165,y:4.6,n:'River lodge',e:'🎣'}],13:[{id:'bench',x:330,f:.405,hw:11,hl:46,n:'Porter clearing',e:'⛺'}],10:[{id:'bench',x:-330,f:.655,hw:11,hl:46,n:'Porter clearing',e:'⛺'}]};
@@ -2051,7 +2053,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  /* cloud deck */
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);if(cov>.15){U1(PL_);gl.uniform1f(PL_.u.uCov,cov);gl.uniform3f(PL_.u.uEye,F.hu?F.hu.x:0,F.hu?F.hu.z:0,F.hu?820:0);put(PL_,deckM,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,ex[0],W.deck,ex[2],1]))}
  /* sprites */
- const q=[],spr=(x,y,z,r,c,sy=1,ax_)=>{const d=(x-ex[0])*Fw[0]+(y-ex[1])*Fw[1]+(z-ex[2])*Fw[2];if(d<1)return;const a=ax_?ax_[0]:[R[0]*r,R[1]*r,R[2]*r],b=ax_?ax_[1]:[U[0]*r*sy,U[1]*r*sy,U[2]*r*sy];q.push({d,x,y,z,a,b,c})},glow=(x,y,z,r,c,a)=>spr(x,y,z,r,[c[0],c[1],c[2],-a]);
+ const q=[],qt=[],spr=(x,y,z,r,c,sy=1,ax_,top)=>{const d=(x-ex[0])*Fw[0]+(y-ex[1])*Fw[1]+(z-ex[2])*Fw[2];if(d<1)return;const a=ax_?ax_[0]:[R[0]*r,R[1]*r,R[2]*r],b=ax_?ax_[1]:[U[0]*r*sy,U[1]*r*sy,U[2]*r*sy];(top?qt:q).push({d,x,y,z,a,b,c})},glow=(x,y,z,r,c,a)=>spr(x,y,z,r,[c[0],c[1],c[2],-a]);
  for(const p of parts){p.l+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=p.g*dt;const f=1-p.l/p.m;if(f>0)spr(p.x,p.y,p.z,p.r+p.grow*(1-f),[p.c[0]*(p.c[3]<0?1:amb),p.c[1]*(p.c[3]<0?1:amb),p.c[2]*(p.c[3]<0?1:amb),p.c[3]*f])}parts=parts.filter(p=>p.l<p.m);
  const ccol=(k=1)=>[0,1,2].map(i=>cl((amb*.42+hor[i]*.2+sc[i]*.42)*k,0,1.1)),cc=ccol();
  /* puffy clouds around the deck */
@@ -2097,7 +2099,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  if(F.done!==2&&shOn<.35){const s=surface(F.x,F.z),ha=F.y-s.y;if(ha<150){const k=.42*(1-ha/150),a=axes(F.ps,0,0);spr(F.x,s.y+.3,F.z,1,[0,0,0,k],1,[[a.r[0]*7,0,a.r[2]*7],[a.f[0]*4.5,0,a.f[2]*4.5]])}}
  q.sort((a,b)=>b.d-a.d);const shut=(q,VP)=>{const n=q.length,buf=new Float32Array(n*54);let o=0;const C=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
  for(const e of q)for(const[i,j]of C){buf[o++]=e.x+e.a[0]*i+e.b[0]*j;buf[o++]=e.y+e.a[1]*i+e.b[1]*j;buf[o++]=e.z+e.a[2]*i+e.b[2]*j;buf[o++]=i;buf[o++]=j;buf[o++]=e.c[0];buf[o++]=e.c[1];buf[o++]=e.c[2];buf[o++]=e.c[3]}
- gl.useProgram(P3.p);attr(3);gl.uniformMatrix4fv(P3.u.VP,false,VP);gl.bindBuffer(gl.ARRAY_BUFFER,sprB);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,36,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,36,20);gl.drawArrays(gl.TRIANGLES,0,n*6);gl.depthMask(true)};shut(q,VP);if(CK)drawCockpit(U1,mul(Pc,V),shut,amb,wet,snowy,dt);
+ gl.useProgram(P3.p);attr(3);gl.uniformMatrix4fv(P3.u.VP,false,VP);gl.bindBuffer(gl.ARRAY_BUFFER,sprB);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,36,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,36,20);gl.drawArrays(gl.TRIANGLES,0,n*6);gl.depthMask(true)};shut(q,VP);if(qt.length){/* aiming marks show through the waves and your own plane */gl.disable(gl.DEPTH_TEST);gl.depthMask(false);shut(qt,VP);gl.enable(gl.DEPTH_TEST)}if(CK)drawCockpit(U1,mul(Pc,V),shut,amb,wet,snowy,dt);
  return{VP,ex}}
 const HUGM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-14,0,1]);const FARM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-5,0,1]);
 

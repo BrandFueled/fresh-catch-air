@@ -127,7 +127,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  /* cloud deck */
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);if(cov>.15){U1(PL_);gl.uniform1f(PL_.u.uCov,cov);gl.uniform3f(PL_.u.uEye,F.hu?F.hu.x:0,F.hu?F.hu.z:0,F.hu?820:0);put(PL_,deckM,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,ex[0],W.deck,ex[2],1]))}
  /* sprites */
- const q=[],spr=(x,y,z,r,c,sy=1,ax_)=>{const d=(x-ex[0])*Fw[0]+(y-ex[1])*Fw[1]+(z-ex[2])*Fw[2];if(d<1)return;const a=ax_?ax_[0]:[R[0]*r,R[1]*r,R[2]*r],b=ax_?ax_[1]:[U[0]*r*sy,U[1]*r*sy,U[2]*r*sy];q.push({d,x,y,z,a,b,c})},glow=(x,y,z,r,c,a)=>spr(x,y,z,r,[c[0],c[1],c[2],-a]);
+ const q=[],qt=[],spr=(x,y,z,r,c,sy=1,ax_,top)=>{const d=(x-ex[0])*Fw[0]+(y-ex[1])*Fw[1]+(z-ex[2])*Fw[2];if(d<1)return;const a=ax_?ax_[0]:[R[0]*r,R[1]*r,R[2]*r],b=ax_?ax_[1]:[U[0]*r*sy,U[1]*r*sy,U[2]*r*sy];(top?qt:q).push({d,x,y,z,a,b,c})},glow=(x,y,z,r,c,a)=>spr(x,y,z,r,[c[0],c[1],c[2],-a]);
  for(const p of parts){p.l+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=p.g*dt;const f=1-p.l/p.m;if(f>0)spr(p.x,p.y,p.z,p.r+p.grow*(1-f),[p.c[0]*(p.c[3]<0?1:amb),p.c[1]*(p.c[3]<0?1:amb),p.c[2]*(p.c[3]<0?1:amb),p.c[3]*f])}parts=parts.filter(p=>p.l<p.m);
  const ccol=(k=1)=>[0,1,2].map(i=>cl((amb*.42+hor[i]*.2+sc[i]*.42)*k,0,1.1)),cc=ccol();
  /* puffy clouds around the deck */
@@ -173,7 +173,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  if(F.done!==2&&shOn<.35){const s=surface(F.x,F.z),ha=F.y-s.y;if(ha<150){const k=.42*(1-ha/150),a=axes(F.ps,0,0);spr(F.x,s.y+.3,F.z,1,[0,0,0,k],1,[[a.r[0]*7,0,a.r[2]*7],[a.f[0]*4.5,0,a.f[2]*4.5]])}}
  q.sort((a,b)=>b.d-a.d);const shut=(q,VP)=>{const n=q.length,buf=new Float32Array(n*54);let o=0;const C=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
  for(const e of q)for(const[i,j]of C){buf[o++]=e.x+e.a[0]*i+e.b[0]*j;buf[o++]=e.y+e.a[1]*i+e.b[1]*j;buf[o++]=e.z+e.a[2]*i+e.b[2]*j;buf[o++]=i;buf[o++]=j;buf[o++]=e.c[0];buf[o++]=e.c[1];buf[o++]=e.c[2];buf[o++]=e.c[3]}
- gl.useProgram(P3.p);attr(3);gl.uniformMatrix4fv(P3.u.VP,false,VP);gl.bindBuffer(gl.ARRAY_BUFFER,sprB);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,36,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,36,20);gl.drawArrays(gl.TRIANGLES,0,n*6);gl.depthMask(true)};shut(q,VP);if(CK)drawCockpit(U1,mul(Pc,V),shut,amb,wet,snowy,dt);
+ gl.useProgram(P3.p);attr(3);gl.uniformMatrix4fv(P3.u.VP,false,VP);gl.bindBuffer(gl.ARRAY_BUFFER,sprB);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,36,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,36,20);gl.drawArrays(gl.TRIANGLES,0,n*6);gl.depthMask(true)};shut(q,VP);if(qt.length){/* aiming marks show through the waves and your own plane */gl.disable(gl.DEPTH_TEST);gl.depthMask(false);shut(qt,VP);gl.enable(gl.DEPTH_TEST)}if(CK)drawCockpit(U1,mul(Pc,V),shut,amb,wet,snowy,dt);
  return{VP,ex}}
 const HUGM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-14,0,1]);const FARM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-5,0,1]);
 
