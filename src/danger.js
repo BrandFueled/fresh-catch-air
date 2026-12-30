@@ -1,10 +1,10 @@
 /* ===== Coast Guard, part three: the lock-on circle, and everything out there trying to kill you ===== */
 /* per rescue: how mean the air is, what happens while you circle, the odds of losing an engine on the way home, a waterspout near the target, seconds until it is too late */
-const DGX={last:{lv:.8,ev:['rogue'],e1:0,tl:95},drift:{lv:1,ev:['rogue','strike','rogue'],e1:.35,sp:1,tl:90},radio:{lv:1,ev:['strike','rogue'],e1:.6,tl:90},island:{lv:.9,ev:[],e1:.4,tl:0},night:{lv:1.05,ev:['strike','rogue','strike'],e1:.6,sp:1,tl:85},hurr:{lv:1.25,ev:['rogue','strike','rogue'],e1:1,tl:85},kyle:{lv:1.1,ev:['rogue','strike'],e1:.5,sp:1,tl:85}};
+const DGX={last:{lv:.9,ev:['rogue'],e1:0,tl:80},drift:{lv:1,ev:['rogue','strike','rogue'],e1:.45,sp:1,tl:75},radio:{lv:1,ev:['strike','rogue'],e1:.6,tl:76},island:{lv:.9,ev:[],e1:.4,tl:0},night:{lv:1.05,ev:['strike','rogue','strike'],e1:.65,sp:1,tl:72},hurr:{lv:1.25,ev:['rogue','strike','rogue'],e1:1,tl:74},kyle:{lv:1.1,ev:['rogue','strike'],e1:.5,sp:1,tl:80},swell:{lv:.85,ev:[],e1:0,tl:170}};
 const dgx=()=>DGX[F.duty.k]||DGX.last,wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function placeDanger(){SEA.rg=null;const D=F.duty;if(!D)return;const X=dgx(),q=D.q[0];D.dd={n:46+Math.random()*12,t:-9};D.rn=64+Math.random()*20;D.lk=0;D.lock=null;D.evq=X.ev.slice();if(X.sp&&!F.hu)F.tw={x:q.x+520,z:q.z,r:112,wet:1,dq:D.q[D.q.length-1],a:Math.random()*6.28}}
 /* ----- a rogue wave: one wall of water, three times the size of the rest, headed downwind ----- */
-function rogue(x,z,sec,A=16){const v=25;SEA.rg={x:x-SD[0]*v*sec,z:z-SD[1]*v*sec,v,e:0,A,life:sec+22}}
+function rogue(x,z,sec,A=21){const v=25;SEA.rg={x:x-SD[0]*v*sec,z:z-SD[1]*v*sec,v,e:0,A,life:sec+22}}
 function rogueTick(dt){const r=SEA.rg;if(!r)return;const e=r.e+=dt;if(e>r.life){SEA.rg=null;return}r.cx=r.x+SD[0]*r.v*e;r.cz=r.z+SD[1]*r.v*e;r.k=r.A*sm(0,4.5,e)*(1-sm(r.life-6,r.life,e))}
 function rogueAt(x,z){const r=SEA.rg;if(!r||!r.k)return null;const dx=x-r.cx,dz=z-r.cz,s=dx*SD[0]+dz*SD[1],l=dx*-SD[1]+dz*SD[0];if(Math.abs(s)>150||Math.abs(l)>900)return null;const g=Math.exp(-l*l/160000),c=s>0?1.7:.75,S2=676,e=Math.exp(-s*s/S2*c),u=s-55,w=.30*Math.exp(-u*u/S2),h=r.k*(e-w)*g,ds=r.k*(-2*s/S2*c*e+2*u/S2*w)*g,dl=h*-2*l/160000;return[h,ds*SD[0]+dl*-SD[1],ds*SD[1]+dl*SD[0]]}
 const rogueH=(x,z)=>{const r=rogueAt(x,z);return r?Math.max(0,r[0])*SEA.k:0};
@@ -29,26 +29,26 @@ function lockFly(dt,I){const D=F.duty,L=D&&D.lock;if(!L)return false;const q=L.q
 const seaRawK=(x,z)=>SEA.k<.01?0:Math.max(0,seaY(x,z));
 /* ----- what goes wrong while you circle ----- */
 const actB=(t,s,c)=>{const e=$('#act');if(!t){e.style.display='none';e._h='';return}const h=t+(s?`<small>${s}</small>`:'');if(e._h!==h){e._h=h;e.innerHTML=h}e.style.display='';e.className='fl'+(c?' '+c:'')};
-function lockEv(dt,L,r){const D=F.duty;let v=L.ev;if(!v){L.rt+=r<LKO.R+60?dt:0;if(L.rt>2.6&&D.evq.length&&!(D.k==='hurr'&&D.eye>.4)&&!(L.q.r&&L.q.r.up>.8)){L.rt=-4;const k=D.evq.shift();v=L.ev={k,e:0,n:0};if(k==='rogue')rogue(L.q.x,L.q.z,15.5,16.5);else{const s=F.dmg;F.zaps++;F.dmg=Math.min(.94,F.dmg+.12);flash=1;burstN(1.6,.7,420);once_('cg-thunder',1.1);F.eng='dead';F.shk=1;D.lt&&(D.lt.t=SEA.T);msg('LIGHTNING STRIKE','Both engines quit');cgSay('Rescue 2305, we just lost your engines on the scope. Get them back!');for(let i=0;i<24;i++)add(F.x+(Math.random()-.5)*8,F.y,F.z+(Math.random()-.5)*8,(Math.random()-.5)*22,(Math.random()-.5)*22,(Math.random()-.5)*22,[.8,.9,1,-1],.5,.7,6)}}return}
+function lockEv(dt,L,r){const D=F.duty;let v=L.ev;if(!v){L.rt+=r<LKO.R+60?dt:0;if(L.rt>2.6&&D.evq.length&&!(D.k==='hurr'&&D.eye>.4)&&!(L.q.r&&L.q.r.up>.8)){L.rt=-4;const k=D.evq.shift();v=L.ev={k,e:0,n:0};if(k==='rogue')rogue(L.q.x,L.q.z,15.5,22);else{const s=F.dmg;F.zaps++;F.dmg=Math.min(.94,F.dmg+.12);flash=1;burstN(1.6,.7,420);once_('cg-thunder',1.1);F.eng='dead';F.shk=1;D.lt&&(D.lt.t=SEA.T);msg('LIGHTNING STRIKE','Both engines quit');cgSay('Rescue 2305, we just lost your engines on the scope. Get them back!');for(let i=0;i<24;i++)add(F.x+(Math.random()-.5)*8,F.y,F.z+(Math.random()-.5)*8,(Math.random()-.5)*22,(Math.random()-.5)*22,(Math.random()-.5)*22,[.8,.9,1,-1],.5,.7,6)}}return}
  v.e+=dt;const e=v.e;
- if(v.k==='rogue'){if(e>5.2&&v.n<1){v.n=1;msg('ROGUE WAVE','Climb!');cgSay('That is a wall of water, and it is headed right at you. Climb!');[0,.2,.4,.6].forEach(a=>beep(880,.12,.07,'square',a))}
+ if(v.k==='rogue'){if(e>6.6&&v.n<1){v.n=1;msg('ROGUE WAVE','Climb!');cgSay('That is a wall of water, and it is headed right at you. Climb!');[0,.2,.4,.6].forEach(a=>beep(880,.12,.07,'square',a))}
   if(v.n===1&&e<11.2){actB('CLIMB',(11.2-e).toFixed(0)+'','go')}
   if(v.n===1&&e>=11.2){v.n=3;actB();F.dmg=Math.min(1,F.dmg+.55);L.sag=.9;F.cld=1;F.shk=1;flash=.2;burstN(1.8,.8,300);burstN(.8,.5,1500);for(let i=0;i<120;i++)add(F.x+(Math.random()-.5)*26,F.y-6+Math.random()*12,F.z+(Math.random()-.5)*26,(Math.random()-.5)*20,4+Math.random()*16,(Math.random()-.5)*20,[.88,.94,.97,.5],.8+Math.random()*.9,1.5,13,2.2);if(F.dmg>=1){D.lock=null;return crash('The wave took the airplane.')}msg('It caught us','The airplane cannot take another one')}
   if(e>16&&v.w==null){v.w=1;if(L.q.r&&L.q.r.at)cgSay('Big swell coming through. Hold the basket!')}
   if(e>21){actB();L.ev=null}}
- else{if(F.eng==='dead'){actB('RESTART','Tap fast '+'●'.repeat(v.n)+'○'.repeat(4-v.n),'bad');if(e%.5<dt)beep(520,.09,.05,'square')}
-  if(v.n>=4&&!v.ok){v.ok=1;v.at=e;F.eng='ok';actB();burstN(.7,.4,500);beep(150,.5,.08,'sawtooth',0,330);msg('Engines are back','Nice hands');L.up=3}
+ else{if(F.eng==='dead'){actB('RESTART','Tap fast '+'●'.repeat(v.n)+'○'.repeat(6-v.n),'bad');if(e%.5<dt)beep(520,.09,.05,'square')}
+  if(v.n>=6&&!v.ok){v.ok=1;v.at=e;F.eng='ok';actB();burstN(.7,.4,500);beep(150,.5,.08,'sawtooth',0,330);msg('Engines are back','Nice hands');L.up=3}
   if(v.ok&&e>v.at+3)L.ev=null}}
-function actTap(){const D=F&&F.duty,L=D&&D.lock,v=L&&L.ev;if(!v)return;tap();if(v.k==='rogue'&&v.n===1){v.n=2;L.up=11;actB();burstN(.9,.35,700);msg('Full power','Hold on')}else if(v.k==='strike'&&F.eng==='dead'&&v.n<4){v.n++;burstN(.25,.4,350);beep(95,.22,.09,'sawtooth',0,130)}}
+function actTap(){const D=F&&F.duty,L=D&&D.lock,v=L&&L.ev;if(!v)return;tap();if(v.k==='rogue'&&v.n===1){v.n=2;L.up=11;actB();burstN(.9,.35,700);msg('Full power','Hold on')}else if(v.k==='strike'&&F.eng==='dead'&&v.n<6){v.n++;burstN(.25,.4,350);beep(95,.22,.09,'sawtooth',0,130)}}
 function lkTap(){const D=F&&F.duty;if(!D)return;if(D.lock){if(!D.lock.ev||F.eng!=='dead')lockOff(1)}else{const q=lockable();if(q)lockOn(q)}}
 const lockable=()=>{const D=F&&F.duty;return D&&F.air&&F.phase==='cruise'&&!F.done?D.q.find(q=>q.h!=='camp'&&q.ass&&!q.done&&stopD(q)<900&&F.y<W.deck-20):null};
 /* ----- the rest of the trip ----- */
 function dangerTick(dt){const D=F.duty;rogueTick(dt);const X=dgx(),on=F.air&&!F.done&&!F.down;for(const q of D.q)if(q.la&&F.t>=q.la){q.la=0;lockOn(q)}D.lk=cl((D.lk||0)+(D.lock&&!D.lock.out&&!F.down?dt/1.5:-dt/1.1),0,1);if(!on)return;
  const lo=F.y<W.deck,eye=(D.eye||0)>.4,fin=F.phase==='approach'&&F.z-W.ap[1].z<900;
  /* the bottom drops out of the air */
- const d=D.dd;if(!D.lock&&lo&&!eye&&!fin&&F.t>d.n&&F.la!=null){d.t=F.t;d.n=F.t+3.4+20+Math.random()*20/X.lv;d.s=(F.phase==='approach'?.55:1)*X.lv;d.r=Math.random()<.5?-1:1;F.wp+=d.r*1.1*X.lv;burstN(1.1,.35,260);if(F.y<190){msg('DOWNDRAFT','Pull up. Full power');beep(300,.4,.06,'sawtooth',0,120)}}
+ const d=D.dd;if(!D.lock&&!F.wtr&&!F.forced&&lo&&!eye&&!fin&&F.t>d.n&&F.la!=null){d.t=F.t;d.n=F.t+3.4+20+Math.random()*20/X.lv;d.s=(F.phase==='approach'?.55:1)*X.lv;d.r=Math.random()<.5?-1:1;F.wp+=d.r*1.1*X.lv;burstN(1.1,.35,260);if(F.y<190){msg('DOWNDRAFT','Pull up. Full power');beep(300,.4,.06,'sawtooth',0,120)}}
  /* rogue waves out in the open. fly low and you will meet one */
- if(!D.lock&&!eye&&F.phase==='cruise'&&F.t>D.rn&&!SEA.rg&&SEA.k>.4){D.rn=F.t+48+Math.random()*30;if(height(F.x+F.f[0]*800,F.z+F.f[2]*800)<-14){const sec=9;rogue(F.x+F.f[0]*F.V*sec,F.z+F.f[2]*F.V*sec,sec,15.5);if(F.y<120)msg('ROGUE WAVE','Stay above 150 feet')}}
+ if(!D.lock&&!F.wtr&&!F.forced&&!(D.D.boat&&D.q.some(q=>q.seen))&&!eye&&F.phase==='cruise'&&F.t>D.rn&&!SEA.rg&&SEA.k>.4){D.rn=F.t+48+Math.random()*30;if(height(F.x+F.f[0]*800,F.z+F.f[2]*800)<-14){const sec=9;rogue(F.x+F.f[0]*F.V*sec,F.z+F.f[2]*F.V*sec,sec,21);if(F.y<120)msg('ROGUE WAVE','Stay above 150 feet')}}
  /* and the airplane has had enough */
  if(D.all&&D.at_==null)D.at_=F.t+9+Math.random()*7;if(D.at_&&F.t>D.at_&&!F.e1&&!D.e1n&&F.phase==='cruise'&&!D.lock&&F.eng==='ok'){D.e1n=1;if(hs(F.job.seed||1,W.i+21)<X.e1){F.e1=hs(F.job.seed||1,W.i+5)<.5?-1:1;F.shk=1;burstN(1.1,.7,380);beep(120,.8,.09,'sawtooth',0,48);msg(F.e1<0?'LEFT ENGINE OUT':'RIGHT ENGINE OUT','It pulls to that side. Hold it straight');setTimeout(()=>{if(F&&F.duty===D)cgSay('Rescue 2305, you are trailing smoke. Keep the speed up and bring everybody home.')},1800)}}
  if(F.e1&&F.PM&&Math.random()<dt*26){const m=F.PM,p=meshes.props[F.e1<0?0:1]||meshes.props[0],s=Math.sign(p[0])===F.e1?1:-1,x=p[0]*s;add(m[0]*x+m[4]*p[1]+m[8]*(p[2]+2)+m[12],m[1]*x+m[5]*p[1]+m[9]*(p[2]+2)+m[13],m[2]*x+m[6]*p[1]+m[10]*(p[2]+2)+m[14],0,1.2,0,[.10,.10,.11,.62],1.0,2.2,-.6,4)}}

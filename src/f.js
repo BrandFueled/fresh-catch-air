@@ -69,7 +69,7 @@ function feelTick(dt){const tg=RM||!F.air?0:cl((F.g-1)*.010,-.02,.035)+(Math.sin
  if(F.susV||F.sus){const n=Math.min(4,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){F.susV+=(-(F.sus||0)*190-F.susV*15)*h;F.sus=cl((F.sus||0)+F.susV*h,-.03,.20)}if(Math.abs(F.sus)+Math.abs(F.susV)<.004)F.sus=F.susV=0;if(F.air)F.sus*=.8}
  const s=F.y>W.deck;if(F.cs!=null&&s!==F.cs&&W.cov>.45&&F.air)F.cld=1;F.cs=s;F.cld=Math.max(0,(F.cld||0)-dt*1.6)}
 function planeM(){const A=F.air?{f:F.f,r:F.r,u:F.u}:axes(F.ps,F.th+(F.air||!SPEC[F.p.id].td?0:.13*(1-sm(8,20,F.V))),F.ph),m=basis(A.r,A.u,A.f,[F.x,F.y-(F.sus||0)-(SPEC[F.p.id].td&&!F.air?.12*(1-sm(8,20,F.V)):0),F.z]),d=meshes;F.PM=m;F.spin=(F.spin||0)+(F.rpm>.02||F.V>3?.25+F.rpm*.9:0)}
-function drawPlane(P){const m=F.PM,d=meshes;put(P,d.body,m);const fx=(F.flex||0)*(SPEC[F.p.id].s>6.5?1.2:1),q_=d.wy*Math.sin(fx),mL=mul(m,rotZ(-fx,-q_,0,0)),mR=mul(m,rotZ(fx,q_,0,0));put(P,d.pw[0],mL);put(P,d.pw[1],mR);
+function drawPlane(P){const m=F.PM,d=meshes;put(P,d.body,m);if(F.duty&&F.duty.D.boat&&d.hull)put(P,d.hull,m);const fx=(F.flex||0)*(SPEC[F.p.id].s>6.5?1.2:1),q_=d.wy*Math.sin(fx),mL=mul(m,rotZ(-fx,-q_,0,0)),mR=mul(m,rotZ(fx,q_,0,0));put(P,d.pw[0],mL);put(P,d.pw[1],mR);
  put(P,d.flap,mul(m,rotX(F.flapA*.34,0,d.hinge[0],d.hinge[1])));const a=F.inp.x*.38;put(P,d.ail[0],mul(mR,rotX(-a,0,d.hinge[0],d.hinge[1])));put(P,d.ail[1],mul(mL,rotX(a,0,d.hinge[0],d.hinge[1])));
  if(F.gr>.03)for(const g of d.legs||[])put(P,g.m,F.gr>.99?m:mul(m,hinge(g.ax_,g.an*(1-F.gr),g.at)));put(P,d.elev,mul(m,rotX(-F.inp.y*.35,0,d.eh[0],d.eh[1])));put(P,d.rud,mul(m,rotY(-F.inp.x*.3,0,d.rh[0],d.rh[1])));
  for(const p of d.props)put(P,d.prop,mul(m,rotZ(F.spin,p[0],p[1],p[2])));if(F.tag)put(P,meshes.gtag,mul(m,rotX(.25+Math.sin(performance.now()/160)*.2,0,SPEC[F.p.id].ty+.2,SPEC[F.p.id].tail+.8)))}
@@ -94,6 +94,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
   let cf=F.cf,cu=nrm([0,1,2].map(i=>F.cu[i]-cf[i]*dot(F.cu,cf)));lookEase(dt);if(LK.y||LK.p){cf=rot(cf,cu,-LK.y);const r=nrm(crs(cf,cu));cf=nrm(rot(cf,r,-LK.p));cu=nrm(crs(r,cf))}const lk=sm(0,1,Math.abs(LK.y)+Math.abs(LK.p)),ah=mix(16,2,lk);if(F.done!==2)for(let i=0;i<3;i++)cam[i]=[F.x,F.y,F.z][i]-cf[i]*back+cu[i]*upk;
   const sk=RM?0:Math.min(1.2,F.turb*.9)+(F.cld||0)*.5+(F.shk||0)*.5+(F.done===2?Math.max(0,1-F.endT)*2:0)+(!F.air?F.rpm*.02+F.V*.0022:0),R=()=>(Math.random()-.5)*sk;ex=[cam[0]+R(),Math.max(cam[1],gnd(cam[0],cam[2])+2)+R(),cam[2]+R()];at=[F.x+cf[0]*ah+cu[0]*1.2,F.y+cf[1]*ah+cu[1]*1.2,F.z+cf[2]*ah+cu[2]*1.2];upv=cu;
   if(CK){planeM();const m=F.PM,E=EYE[F.p.id],o=[0,1,2].map(i=>m[i]*E[0]+m[4+i]*E[1]+m[8+i]*E[2]+m[12+i]),rr=[m[0],m[1],m[2]],uu=[m[4],m[5],m[6]];let f=[-m[8],-m[9],-m[10]];f=rot(f,uu,-LK.y);const r=nrm(crs(f,uu));f=nrm(rot(f,r,-LK.p-.10));ex=o.map(v=>v+R()*.012);at=ex.map((v,i)=>v+f[i]*10);upv=nrm(crs(r,f))}}
+ if(F&&F.wtr&&!PH){ex=[ex[0],Math.max(ex[1],seaY(ex[0],ex[2])+6,seaY((ex[0]+F.x)/2,(ex[2]+F.z)/2)+7),ex[2]]}
  if(PH){ex=PH.ex;at=PH.at;upv=[0,1,0]}
  let lfv=0;if(F&&F.duty&&F.duty.lk>.001&&!PH&&mode!=='menu'){const c=lockCam(asp);if(c){const k=sm(0,1,F.duty.lk);ex=[0,1,2].map(i=>mix(ex[i],c.ex[i],k));at=[0,1,2].map(i=>mix(at[i],c.at[i],k));upv=nrm(mix3(upv,[0,1,0],k));lfv=k;lockCam.f=c.fov}}
  const Fw=nrm([at[0]-ex[0],at[1]-ex[1],at[2]-ex[2]]),R=nrm(crs(Fw,upv)),U=crs(R,Fw);
@@ -190,7 +191,9 @@ function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,
  if(F.phase==='taxi'&&F.job.rev)tip=F.flap?'Full power. Let the speed build':(hot=1,'Flaps to HALF, then full power');
  else if(F.phase==='taxi'&&lkA)tip=F.x>-132?'Add a little power and pull away from the dock':Math.abs(Math.sin(F.ps))>.35||Math.cos(F.ps)<0?'Turn to point down the lake':F.flap?'Full power. Let the speed build':(hot=1,'Flaps to HALF, then full power');
  else if(F.phase==='taxi')tip=Math.abs(F.x-lx)>14?`Add a little power and taxi to ${lane}`:Math.abs(Math.sin(F.ps))>.2||Math.cos(F.ps)<0?'Turn to line up with the '+(W.float?'buoys':'runway'):F.flap?'Full power. Let the speed build':(hot=1,'Flaps to HALF, then full power');
+ else if(F.wtr)tip=seaTip();
  else if(F.sp)tip='SPIN! Nose down, stop turning';
+ else if(F.forced&&F.air)tip=Math.round(p.vs*1.35*1.944)+' kt, wings level, ease it on';
  else if(F.eng==='dead'&&F.air)tip='Glide at '+Math.round(p.vs*1.45*1.944)+' kt. '+(W.float?'Water or flat ground':'Find flat ground');
  else if(F.shk)tip='Too fast! Power off, pull gently';
  else if(F.airv<-4&&F.duty)tip='Pull up. Full power',hot=0;else if(F.airv<-4)tip='Sinking air. Turn away from the ridge';

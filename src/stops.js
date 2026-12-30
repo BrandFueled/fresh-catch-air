@@ -137,7 +137,7 @@ function drawStops(P,sd){if(!W.stops||mode==='walk'||mode==='talk')return;const 
   /* a ring of solid buoys. bright on water, bright on snow */
   if(!sd&&F.task===T&&!T.ok){const s=1+d*.0011,R=T.land?52:36;for(let j=0;j<12;j++){const a=j/12*6.283+F.t*.12,x=T.x+Math.cos(a)*R,z=T.z+Math.sin(a)*R,y=wet?Y+Math.sin(F.t*1.6+j)*.2:height(x,z)+.4;put(P,meshes.mark,I(x,y,z,s))}}}}
 /* orange smoke you can steer by, and a shadowed ring under it so it never melts into the water */
-function markSprites(spr,ex,amb,T){const T_=F.task;if(!T_||T_.k!=='stop'&&!(T_.k==='duty'&&T_.seen&&!T_.dark&&!(T_.r&&T_.r.k==='helo'&&T_.r.y<100))||!F.air&&!T_.land||T_.ok)return;const D=stopD(T_),wd=windAt(F.t,40),wl=Math.hypot(wd[0],wd[1])||1,big=1+D*.0010,near=sm(60,260,Math.hypot(T_.x-ex[0],T_.y-ex[1],T_.z-ex[2])),k0=.55+.5*amb,th=T_.k==='duty'&&F.duty.lk>.5?.34:1;
+function markSprites(spr,ex,amb,T){const T_=F.task;if(!T_||T_.k!=='stop'&&!(T_.k==='duty'&&T_.seen&&!T_.sea&&!T_.dark&&!(T_.r&&T_.r.k==='helo'&&T_.r.y<100))||!F.air&&!T_.land||T_.ok)return;const D=stopD(T_),wd=windAt(F.t,40),wl=Math.hypot(wd[0],wd[1])||1,big=1+D*.0010,near=sm(60,260,Math.hypot(T_.x-ex[0],T_.y-ex[1],T_.z-ex[2])),k0=.55+.5*amb,th=T_.k==='duty'&&F.duty.lk>.5?.34:1;
  for(let j=0;j<20;j++){const u=((T*.085+j/20)%1),y=T_.y+3+u*165,r=(3+u*15)*big*(th<1?.6:1),ln=u*u*34*Math.min(1,wl/5);spr(T_.x+wd[0]/wl*ln+Math.sin(j*2.4+T*.6)*u*5,y,T_.z+wd[1]/wl*ln,r,[1*k0,(.34+u*.12)*k0,(.04+u*.06)*k0,.92*th*(1-u*u)*sm(0,.05,u)*mix(.30,1,near)],1.05)}
  const fl=(x,z,r,c)=>spr(x,Math.max(T_.y,T_.st.wet?.35:height(x,z))+.8,z,1,c,1,[[r,0,0],[0,0,r]]);
  if(T_.st.wet)for(let j=0;j<12;j++){const a=j/12*6.283+F.t*.12,R=T_.land?52:36;fl(T_.x+Math.cos(a)*R,T_.z+Math.sin(a)*R,6*big,[.01,.05,.10,.55])}

@@ -20,6 +20,7 @@ const CEIL=3900,steep=(x,z)=>Math.max(Math.abs(height(x+7,z)-height(x-7,z)),Math
 const vneOf=p=>p.vmax*1.28;
 const up_h=()=>!!(F.brl&&F.brl.h);
 function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){F.endT+=dt;if(F.done===2)F.V*=1-dt*2;else{F.V*=1-dt*2;F.rpm*=1-dt*1.5}return}
+ if(F.wtr){F.inp.x+=(I.x-F.inp.x)*Math.min(1,dt*9);F.inp.y+=(I.y-F.inp.y)*Math.min(1,dt*9);waterRun(dt,I);return}
  trafStep();if(RGP(p)){const g=F.gr;F.gr+=cl(F.gd-F.gr,-dt*.55,dt*.55)}
  if(F.out>0){F.out-=dt;I={...I,x:0,y:0}}
  F.thr=cl(I.thr,0,1);F.flap=I.flap;F.flapA+=cl(F.flap-F.flapA,-dt*.9,dt*.9);F.inp.x+=(I.x-F.inp.x)*Math.min(1,dt*9);F.inp.y+=(I.y-F.inp.y)*Math.min(1,dt*9);
@@ -107,7 +108,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
 /* how wide the funnel is at your height: skinny at the bottom, fat at the top */
 const twR=l=>F.tw.wet?26+l*14+Math.pow(l,3)*150:34+l*l*120;
 function bolt(){F.dmg=Math.min(1,F.dmg+.13*(1-.2*upg('wick')));F.zaps++;ev('zap');if(F.dmg>=1)crash('Lightning got the last word.')}
-function touchdown(s,down,floor){const p=F.p,tol=p.tough*(1+.12*upg('tire'))*(W.gust>2.4?1.12:1);
+function touchdown(s,down,floor){if(F.duty&&s.k==='water'&&seaK(F.x,F.z)>.3)return;const p=F.p,tol=p.tough*(1+.12*upg('tire'))*(W.gust>2.4?1.12:1);
  if(s.k==='water'&&!p.float)return crash('Splash. Wheels and water do not mix.');
  if(F.u[1]<.2)return crash('Upside down is the one landing nobody walks away from.');
  if(Math.abs(F.ph)>.45)return crash('Wingtip hit first.');

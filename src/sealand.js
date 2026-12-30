@@ -1,0 +1,48 @@
+/* ===== Coast Guard, part four: the hurricane that takes you with it, and the rescue you have to land for ===== */
+
+/* ----- the hurricane: nobody flies back out of this one. reach the wall and it takes both engines, and Kyle comes in after you ----- */
+const KEYE={wx:'hurr',call:"This is Kyle. They told me not to fly into a hurricane. So anyway, I'm flying into a hurricane. Hang on, buddy.",
+ q:[{h:'me',go:'the captain',f:.5,x:[60,200],n:1,by:'helo',dr:.5,dark:1},{h:'sail',go:'the crew in the eye',f:.55,x:[80,240],n:2,by:'helo',dr:.4,call:"Got him. The two he went in for are still out here. Somebody has to finish it, and it's you."}],
+ got:"Everybody's out of the eye. He's asking if anybody saved his airplane. Nobody did."};
+function stormTakes(dt){const D=F.duty,H=F.hu;if(D.k!=='hurr'||!H||!F.air||F.done||F.phase!=='cruise')return;
+ if(!F.forced){if(F.t<8||height(F.x,F.z)>-4||Math.hypot(F.x-H.x,F.z-H.z)>1550&&F.z>H.z+500)return;F.forced=F.t;D.lock=null;F.eng='dead';F.zaps++;F.dmg=Math.min(.9,F.dmg+.25);F.brl=null;F.sp=0;F.shk=1;flash=1;burstN(1.8,.85,420);burstN(1.2,.6,200);once_('cg-thunder',1.2);if(D.lt)D.lt.t=SEA.T;msg('LIGHTNING STRIKE','Both engines are gone. Put it down');
+  for(let i=0;i<30;i++)add(F.x+(Math.random()-.5)*8,F.y,F.z+(Math.random()-.5)*8,(Math.random()-.5)*22,(Math.random()-.5)*22,(Math.random()-.5)*22,[.8,.9,1,-1],.5,.7,6);
+  setTimeout(()=>{if(F&&F.duty===D&&!F.down)cgSay('Rescue 2305, both engines are out and they are not coming back. Put it down flat. We will get somebody to you.')},2200);return}
+ /* the storm shoves you down, however high you were */F.y-=Math.max(0,F.y-55)*.11*dt}
+
+/* ----- the boat plane: a hull under the belly and a float under each wing ----- */
+function hullMesh(){if(meshes.hull)return;const w=[.97,.97,.96],o=[.91,.25,.09],n=[.09,.20,.44],M=MB();
+ M.loft([[-6.3,.10,.10,-.42],[-5.4,.70,.38,-.78],[-3.8,1.04,.56,-.96],[-.6,1.14,.60,-.96],[1.0,1.08,.56,-.94],[1.1,.96,.36,-.74],[3.2,.62,.28,-.42],[5.4,.10,.08,.46]],18,(i,s)=>s<-.45?[n,11]:s<-.15?[o,11]:[w,11],0,.7);
+ for(const s of[-1,1]){const X=s*7.1;M.loft([[-2.3,.04,.05,-.34],[-1.7,.28,.28,-.46],[.1,.34,.32,-.46],[1.3,.05,.05,-.3]],12,(i,q)=>q<-.2?[n,11]:[o,11],X);for(const z of[-1.2,.2])M.bar([X,-.2,z],[X,1.55,z*.5-.3],.07,w)}
+ meshes.hull=mesh(M.o)}
+
+/* ----- on the water ----- */
+const SEAH=1.15;/* how high the airplane sits when it floats */
+const seaQ=()=>F.duty&&F.duty.D.boat?F.duty.q.find(q=>q.sea&&q.seen&&!q.done):null;
+/* coming down onto it. soft, level and not too fast, or the sea has something to say */
+function seaTouch(){const c=seaY(F.x,F.z)+SEAH;if(F.y>c)return;const p=F.p,s=seaAtP(F.x,F.z),fx=Math.sin(F.ps),fz=-Math.cos(F.ps),rise=s[1]*fx+s[2]*fz,sink=-F.vsi+Math.max(0,rise)*F.V*.22,bank=Math.abs(F.ph),spray=n=>{for(let k=0;k<n;k++)add(F.x+(Math.random()-.5)*6,c-.8,F.z+(Math.random()-.5)*6,(Math.random()-.5)*11+fx*F.V*.3,4+Math.random()*10,(Math.random()-.5)*11+fz*F.V*.3,[.86,.94,.97,.55],1.2,1.6,9,2.6)};
+ F.y=c;
+ if(F.eng==='dead'||bank>.45||F.th<-.14||sink>11)return crash('You hit the sea too hard. It won.');
+ if(sink>6||bank>.26||F.V>p.vs*1.85){F.y=c+.6;F.d=nrm([F.d[0],.11,F.d[2]]);F.V*=.86;F.dmg=Math.min(1,F.dmg+(sink>6?.2:.08));F.shk=1;F.cld=1;spray(30);burstN(.5,.6,600);msg('Skipped off a wave',sink>6?'Softer. Ease up just before you touch':bank>.26?'Keep the wings level':'Too fast. Power back');if(F.dmg>=1)crash('The sea broke the airplane.');return}
+ F.wtr={t:0,slap:-9};F.air=false;F.V=Math.min(F.V,23);F.spT=0;F.sp=0;F.brl=null;spray(50);burstN(.9,.55,700);msg(sink<3?'Beautiful':'You are down','Now taxi to them');once('seadown',()=>cgSay('You are on the water. I cannot believe it. Take it slow and go get them.'),1e9)}
+/* taxiing on a moving sea. run along the waves and it is a ride, run into them and it is a fight */
+function waterRun(dt,I){const p=F.p,w=F.wtr,D=F.duty;w.t+=dt;F.thr=cl(I.thr,0,1);F.rpm+=(F.thr-F.rpm)*Math.min(1,dt*1.4);
+ let fx=Math.sin(F.ps),fz=-Math.cos(F.ps);const s=seaAtP(F.x,F.z),rise=s[1]*fx+s[2]*fz,side=s[1]*-fz+s[2]*fx;
+ F.V=Math.max(0,F.V+(5.8*Math.pow(F.rpm,1.8)*(1-F.dmg*.2)-.0072*F.V*F.V-.3-(I.brake?3.5:0)-rise*2)*dt);
+ F.ps+=I.x*dt*.62*(F.V>12?12/F.V:1);fx=Math.sin(F.ps);fz=-Math.cos(F.ps);
+ F.x+=(fx*F.V+SD[0]*.35)*dt;F.z+=(fz*F.V+SD[1]*.35)*dt;F.y+=(seaY(F.x,F.z)+SEAH-F.y)*Math.min(1,dt*8);
+ F.th+=(cl(rise*.75,-.32,.32)+sm(9,23,F.V)*.07-F.th)*Math.min(1,dt*3);F.ph+=(cl(-side*.65,-.3,.3)+Math.sin(F.t*1.3)*.04-F.ph)*Math.min(1,dt*2.5);
+ Object.assign(F,axes(F.ps,F.th,F.ph));F.d=[fx,0,fz];F.gam=0;F.vsi=0;F.stall=false;F.air=false;F.gr=F.gd=0;F.turb=0;F.airv=0;F.wp=F.wq=0;F.drift=0;F.g=1;F.inv=0;F.grey=0;
+ if(F.V>3&&Math.random()<dt*F.V*2.2){const e=Math.random()<.5?-1:1;add(F.x+fz*-e*1.4+fx*2,F.y-1,F.z+fx*e*1.4+fz*2,-fz*e*(2+Math.random()*5),2+Math.random()*F.V*.3,fx*e*(2+Math.random()*5),[.88,.94,.97,.45],.9,1.3,8,2.2)}
+ if(F.V>12&&F.V*rise>5&&w.t>w.slap+1.4){w.slap=w.t;F.V*=.76;F.dmg=Math.min(1,F.dmg+.08);F.shk=1;F.cld=1;burstN(.6,.65,500);for(let k=0;k<40;k++)add(F.x+fx*5+(Math.random()-.5)*5,F.y,F.z+fz*5+(Math.random()-.5)*5,(Math.random()-.5)*12,5+Math.random()*11,(Math.random()-.5)*12,[.88,.94,.97,.55],1.1,1.7,11,2.4);msg('Slammed into a wave','Run along the waves, not into them');if(F.dmg>=1)return crash('The sea broke the airplane.')}
+ if(w.t>w.slap+.5)F.shk=0;
+ if(F.V>p.vs*1.1&&I.y>.2){F.wtr=null;F.air=true;F.y+=1.4;F.V+=2;Object.assign(F,axes(F.ps,.16,0));F.d=nrm([fx,.17,fz]);F.gam=.17;D.lift=F.t;burstN(.7,.4,900);const q=D.q.find(q=>q.sea);msg('Airborne',q.done===1?'Get them home':'You left them down there. Go back')}}
+/* what happens while you sit beside the raft */
+function seaPick(q,dt){const D=F.duty;if(!F.wtr)return;const d=Math.hypot(q.x-F.x,q.z-F.z);if(d>38)return;
+ if(F.V>=5){once('seaslow',()=>msg('Too fast','Power off and drift up to them'),8);return}
+ q.load=(q.load||0)+dt;if(q.load<4.5)return;q.load=0;q.got=(q.got||0)+1;beep(660+q.got*120,.2,.07,'triangle');
+ if(q.got<q.n){msg(`${q.got} aboard`,'Hold it here');if(q.got===1)cgSay('First one is in. Keep it steady.');return}
+ q.sk=0;dutyDone(q,1);D.all=1;msg('All aboard','Full power, then lift off when she is fast')}
+const seaCue=q=>!F.wtr?'Land on the water by them':Math.hypot(q.x-F.x,q.z-F.z)>38?`Taxi to the raft · ${Math.round(Math.hypot(q.x-F.x,q.z-F.z)*3.28/10)*10} ft`:`Getting them aboard <span class="rd"><i style="width:${Math.round(cl((q.load||0)/4.5,0,1)*20)*5}%"></i></span> ${(q.got||0)+1} of ${q.n}`;
+function seaTip(){const p=F.p,q=F.duty.q.find(q=>q.sea),up=inv?'pull down':'push up';if(F.wtr)return q.done?(F.V>p.vs*1.1?Cap(up)+' to lift off':'Full power. Run along the waves'):F.V>5&&Math.hypot(q.x-F.x,q.z-F.z)<110?'Power off':'';
+ return F.y<90?`${Math.round(p.vs*1.35*1.944)} kt, wings level, ease it on`:'Get low. Land along the waves, not into them'}
