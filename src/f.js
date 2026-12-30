@@ -82,7 +82,7 @@ function drawPeople(P){if(B.dn)return dnPeople(P);const[bx,bz]=barZ(),t=performa
  if(!F.job.ride&&W.from!=='wb'){const A=axes(B.bobYaw,0,0),m=basis(A.r,A.u,A.f,[B.bob[0],y,B.bob[1]],B.who.tall||1);put(P,meshes.mug,mul(m,rotX(0,.33,1.33,-.40)))}
  const H=atHome(),sx=bx-.4,sz=bz+.4;if(H){person(P,meshes.reg1,sx-.6,y-.36,sz-.8,3.1,{sit:1,arm:.7,el:.9,arm2:.6,el2:1.1});person(P,meshes.reg2,sx+.5,y-.36,sz+.8,0,{sit:1,arm:.8+Math.max(0,Math.sin(t*.7))*.6,el:1.2,arm2:.6,el2:.9});person(P,meshes.keep,bx+7.4,y,bz-3.2,-.6,{arm:.3,arm2:1.2+Math.sin(t*2)*.1,el2:1})}
  else{person(P,meshes.reg1,bx+4.6,y,bz-7.4,2.5,{arm:.8,el:1.2});person(P,meshes.reg2,bx+8.4,y,bz-6.6,-1.4,{arm:.8+Math.max(0,Math.sin(t*.7))*.7,el:1.2})}
- person(P,meshes.me,B.x,B.y,B.z,B.yaw,{ph:B.ph,amp:B.v,carry:B.stage>=2&&!F.job.ride,item:dnCarry()})}
+ kyPerson(P,t);person(P,meshes.me,B.x,B.y,B.z,B.yaw,{ph:B.ph,amp:B.v,carry:B.stage>=2&&!F.job.ride,item:dnCarry()})}
 let SKY_=null;
 function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math.round((cv.clientWidth||innerWidth)*dpr),h=Math.round((cv.clientHeight||innerHeight)*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const asp=w/h;
  const menu=mode==='menu'||mode==='end',T=performance.now()/1000,walk=mode==='walk'||mode==='talk';SEA.T=T;SEA.k+=((F&&F.duty?F.duty.sea||0:0)-SEA.k)*Math.min(1,dt*.5);let ex,at,upv=[0,1,0];const CK=inCk()&&!PH;
@@ -223,7 +223,7 @@ const walkTo=()=>!B?null:B.stage<2?B.bob:[F.x,W.float?F.z:F.z];
 function walkStep(dt){const ix=In.x,iy=In.y*(inv?-1:1),v=Math.min(1,Math.hypot(ix,iy));B.v+=((v>.12?v:0)-B.v)*Math.min(1,dt*10);
  if(B.turn!=null){const d=Math.atan2(Math.sin(B.turn-B.cam),Math.cos(B.turn-B.cam));B.cam+=d*Math.min(1,dt*7);if(Math.abs(d)<.03)B.turn=null}
  if(v>.12){/* straight back means back up, not turn around */const back=iy<-.15&&Math.abs(ix)<-iy*1.1,go=B.cam+Math.atan2(ix,iy),want=back?B.cam:go,d=Math.atan2(Math.sin(want-B.yaw),Math.cos(want-B.yaw));B.yaw+=d*Math.min(1,dt*9);if(!B.lk&&!back)B.cam+=ix*dt*(iy>-.2?1.7:.9);const sp=(back?4.6:7.6)*v*dt,nx=B.x+Math.sin(go)*sp,nz=B.z-Math.cos(go)*sp,[bx,bz]=barZ(),stuck=wallAt(B.x,B.z),ok=(x,z)=>gY(x,z)>.6&&(stuck||!wallAt(x,z))&&!(B.dn?0:atHome()?(Math.abs(x-bx)<17.6&&z>bz+1.6&&z<bz+15)||(Math.abs(x-bx+.4)<1.9&&Math.abs(z-bz-.4)<1.3):W.from==='ilm'?Math.abs(x-bx-6)<22.4&&z>bz+7.8||Math.hypot(x-bx+5.6,z-bz-3.4)<3.9:Math.abs(x-bx-1)<10.4&&z>bz+3.9)&&Math.hypot(x-B.bob[0],z-B.bob[1])>.75&&!(B.stage<2&&Math.hypot(x-F.x,z-F.z)<4);if(ok(nx,B.z))B.x=nx;if(ok(B.x,nz))B.z=nz;B.ph+=dt*11*v*(back?-.7:1)}
- B.y+=(gY(B.x,B.z)-B.y)*Math.min(1,dt*14);const db=Math.hypot(B.x-B.bob[0],B.z-B.bob[1]);if(F.job.ride&&B.stage>=2){/* your passenger tags along */const go=db>2.6?Math.min(1,(db-2.6)*1.2):0;B.fv=(B.fv||0)+(go-(B.fv||0))*Math.min(1,dt*8);B.bobYaw=Math.atan2(B.x-B.bob[0],-(B.z-B.bob[1]));const s=7.4*B.fv*dt;B.bob=[B.bob[0]+Math.sin(B.bobYaw)*s,B.bob[1]-Math.cos(B.bobYaw)*s];B.fph=(B.fph||0)+dt*11*B.fv}else if(db<9)B.bobYaw=Math.atan2(B.x-B.bob[0],-(B.z-B.bob[1]));
+ kyWalk(dt);B.y+=(gY(B.x,B.z)-B.y)*Math.min(1,dt*14);const db=Math.hypot(B.x-B.bob[0],B.z-B.bob[1]);if(F.job.ride&&B.stage>=2){/* your passenger tags along */const go=db>2.6?Math.min(1,(db-2.6)*1.2):0;B.fv=(B.fv||0)+(go-(B.fv||0))*Math.min(1,dt*8);B.bobYaw=Math.atan2(B.x-B.bob[0],-(B.z-B.bob[1]));const s=7.4*B.fv*dt;B.bob=[B.bob[0]+Math.sin(B.bobYaw)*s,B.bob[1]-Math.cos(B.bobYaw)*s];B.fph=(B.fph||0)+dt*11*B.fv}else if(db<9)B.bobYaw=Math.atan2(B.x-B.bob[0],-(B.z-B.bob[1]));
  if(B.stage===0&&db<2.5)talk();if(B.stage===2&&Math.hypot(B.x-F.x,B.z-F.z)<(W.float?8.5:6.2))board()}
 function talk(){B.stage=1;B.lk=null;document.body.classList.add('talking');$('#pad i').style.transform='';hint('');for(const e of $('#labels').children)e.style.display='none';mode='talk';stick=null;In.x=In.y=0;$('#stick').style.display='none';B.yaw=Math.atan2(B.bob[0]-B.x,-(B.bob[1]-B.z));if(B.dn)return dnTalk(0);const R=rideOf(F.job),l=F.job.dn?draw1('dngo',DNGO).replace('{n}',dnItem().n).replace('{N}',Cap(dnItem().n)):R?riderSay(R.w,'hi').replace('{w}',R.n):F.job.er?pick(ERR[F.job.er].say):draw1('bob'+W.from,atHome()?BOB.isl.concat(BOB.more):HOST[W.from].say);blip(l);order(l)}
 function order(l){const j=F.job,f=fishBy(j.fish);sheetTalk(`<div class="who">${B.H.n} <small>${B.H.sub}</small></div><p class="say">${l}</p><p class="say"><b>${dl(j)}</b></p><button class="go" data-take="1">Got it</button>`)}
@@ -233,7 +233,7 @@ function board(){if(B&&B.dn&&(mode==='walk'||mode==='talk')){/* skip jumps you a
 
 /* ===== loop ===== */
 function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;sndTick();return}if(mode==='photo'){last=0;photoCam();sndTick();return}let dt=last?Math.min(.08,(t-last)/1000):.016;last=t;
- x2Button();if(mode==='fly'){feelTick(dt);fishuesTick();wildTick(dt);dnTick(dt)}
+ x2Button();if(mode==='fly'){feelTick(dt);fishuesTick();wildTick(dt);dnTick(dt);kyTick(dt)}
  In.x=K.arrowleft||K.a?-1:K.arrowright||K.d?1:stick?stick.ix:0;In.y=(K.arrowup?1:K.arrowdown?-1:stick?stick.iy:0)*(inv?-1:1);
  if(mode==='walk')walkStep(dt);
  if(mode==='fly'){if(K.w)In.thr=Math.min(1,In.thr+dt*.6);if(K.s)In.thr=Math.max(0,In.thr-dt*.6);In.brake=K.brake||K.b?1:0;
