@@ -1,7 +1,7 @@
 /* ===== Coast Guard mode: search in bad weather, find them, and stay until somebody has them =====
    every incident works two ways. come down and drop a pack, or stay up and hold the signal. either one brings the crew in */
 const DHIT=72,DBULL=26;
-const CGI=PLANES.findIndex(p=>p.duty);ENG.cg={...ENG.porter,un:1,v:(ENG.porter.v||.1)*1.05};CAB.cg=.76;
+const CGI=PLANES.findIndex(p=>p.duty);ENG.kingair={...ENG.porter,f:48,g:.020,gk:.024};ENG.p51={...ENG.extra,f:30,k:70,lp:380,g:.070,gk:.080,d:.45};ENG.cg={...ENG.porter,un:1,v:(ENG.porter.v||.1)*1.05};CAB.cg=.76;
 const DUTY={
  last:{n:'Last known position',e:'🚤',d:'Find a missing skiff and guide the cutter to it',b:'Two people on a white skiff, overdue since this morning',pay:1800,leg:14,L:18000,wx:'gale',wm:.9,gm:.8,t0:2,t1:2.7,
   call:'Rescue 604, two people overdue in a white skiff off the Banks. We have a weak beacon and not much else. Go find them.',

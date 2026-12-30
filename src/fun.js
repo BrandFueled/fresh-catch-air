@@ -1,6 +1,6 @@
 /* ===== Kyle's photos: the two of them grinning, with whatever you were looking at behind them ===== */
 LOOK.me_c={...LOOK.me,cheese:1};LOOK.kyle_c={...LOOK.kyle,cheese:1};
-function snapShot(q){if(F.keep)return;const cv=$('#cv'),asp=(cv.clientWidth||innerWidth)/(cv.clientHeight||innerHeight),fov=2*Math.atan(asp<1.333?.55/asp:.41),far=F.p.id==='goose'||F.p.id==='jet'||F.p.id==='cg',storm=q.r&&(q.r.storm||q.r.ch),y0=F.y;let ex,at,noPlane=0;flash=0;
+function snapShot(q){if(F.keep)return;const cv=$('#cv'),asp=(cv.clientWidth||innerWidth)/(cv.clientHeight||innerHeight),fov=2*Math.atan(asp<1.333?.55/asp:.41),far=F.p.id==='kingair'||F.p.id==='goose'||F.p.id==='jet'||F.p.id==='cg',storm=q.r&&(q.r.storm||q.r.ch),y0=F.y;let ex,at,noPlane=0;flash=0;
  if(storm){const dx=q.x-F.x,dz=q.z-F.z,d=Math.hypot(dx,dz)||1,f=[dx/d,0,dz/d],k=far?1.35:1;ex=[F.x-f[0]*40*k-f[2]*6,Math.max(F.y+9,gnd(F.x-f[0]*40,F.z-f[2]*40)+3),F.z-f[2]*40*k+f[0]*6];at=[q.x,mix(F.y-4,q.y,q.r.ch?-.10:.5),q.z]}
  else if(q.self){/* never from up in the soup: that is what washed them out */if(F.y>W.deck-220)F.y=Math.max(gnd(F.x,F.z)+60,W.deck-240);const a=F.ps+Math.PI*.74,d=far?32:23,x=F.x+Math.sin(a)*d,z=F.z-Math.cos(a)*d;ex=[x,Math.max(F.y+4.5,gnd(x,z)+2),z];at=[F.x,F.y-3.6,F.z]}
  else{const g=q.pg??gnd(q.x,q.z),h=cl(q.ph??Math.max(q.y-g,q.r&&BIGHIT[q.r.id]?BIGHIT[q.r.id][2]+8:0),14,400),D=q.pd||cl(h*2.4,80,520),dx=F.x-q.x,dz=F.z-q.z,d=Math.hypot(dx,dz)||1,x=q.x+dx/d*D,z=q.z+dz/d*D,y=Math.max(gnd(x,z)+7,Math.min(g+h*.62,W.deck-180));ex=[x,y,z];at=[q.x,y,q.z];noPlane=1}

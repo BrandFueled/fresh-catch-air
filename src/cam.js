@@ -1,5 +1,5 @@
 /* ===== looking around, the cockpit, and one particular charter boat ===== */
-let look=null,ctlNext=null;const LK={y:0,p:0,h:0},EYE={p51:[0,.98,.36],cub:[0,1.13,-.30],c172:[0,1.15,-.25],bvr:[0,1.32,-.40],goose:[0,1.50,-1.15],porter:[0,1.22,-.55],extra:[0,.96,.42],stear:[0,1.10,.80],jet:[0,.80,-3.05],cg:[0,1.02,-4.35]};
+let look=null,ctlNext=null;const LK={y:0,p:0,h:0},EYE={p51:[0,.98,.36],cub:[0,1.13,-.30],c172:[0,1.15,-.25],bvr:[0,1.32,-.40],goose:[0,1.50,-1.15],porter:[0,1.22,-.55],extra:[0,.96,.42],stear:[0,1.10,.80],kingair:[0,1.08,-3.0],jet:[0,.80,-3.05],cg:[0,1.02,-4.35]};
 const inCk=()=>view===2&&(mode==='fly'||mode==='pause')&&F.done!==2&&F.done!==4&&!(F.duty&&F.duty.lk>.02);
 /* second finger down anywhere: drag to look, let go and it drifts home */
 function lookStart(e){look={id:e.pointerId,x:e.clientX,y:e.clientY};LS.set('looked',1)}
@@ -30,6 +30,7 @@ function buildCockpit(p,paint){const M=MB(),O=MB(),S=SPEC[p.id],st=FUS[p.id],c=p
  for(const s of[-1,1]){foil(O,[s*w*1.06,S.y,S.le,S.ch],[s*S.s*.80,S.y+.02,S.le+(S.sw||0)*.8,S.ch*(S.sw?.72:1)],.22,0,1,S.bi?ac:c,mix3(c,[1,1,1],.35));foil(O,[s*S.s*.80,S.y+.02,S.le+(S.sw||0)*.8,S.ch*(S.sw?.72:1)],[s*S.s,S.y+.02,S.le+.1+(S.sw||0),S.ch*(S.sw?.65:.9)],.22,0,1,ac,ac);O.box(s*S.s,S.y,S.le+S.ch*.3,.16,.12,.3,s<0?[1,.12,.1]:[.1,1,.35],12);
   if(S.strut){const r=st[5][1],q=S.s*.57;O.bar([s*r*1.0,-.4,-.8],[s*q,S.y-.03,S.le+.5],.07,c,11);O.bar([s*r*1.0,-.4,-.62],[s*q,S.y-.03,S.le+S.ch*.62],.055,c,11)}
   if(S.bi){for(const z of[0,.85])O.bar([s*3.7,-.32,-.85+z],[s*3.9,S.y,S.le+.2+z],.045,c,11);for(const z of[-1.6,-.7])O.bar([s*.42,.6,z],[s*.75,S.y,z-.1],.035,c,11);foil(O,[s*.6,-.44,-1.05,1.35],[s*5.1,-.34,-1.05,1.35],.2,0,1,ac,ac);if(s>0)foil(O,[-.7,S.y,S.le,S.ch],[.7,S.y,S.le,S.ch],.22,0,1,ac,ac)}
+  if(S.ka){O.loft([[-3.55,.24,.24,S.y+.06],[-3.38,.40,.40,S.y+.06],[-2.7,.48,.54,S.y+.04],[-1.4,.46,.52,S.y],[.2,.34,.36,S.y+.02],[1.5,.05,.08,S.y+.08]],18,(i)=>i<1?[[.68,.71,.75],11]:i<2?[ac,11]:[c,11],s*2.5);O.blob(s*2.5,S.y+.06,-3.66,.2,.2,.24,[.68,.71,.75],10,7,11,0)}
   if(g){O.loft([[-3.4,.40,.40,S.y+.02],[-3.2,.64,.64,S.y+.02],[-2.3,.66,.66,S.y+.02],[-1.6,.5,.5,S.y],[-.3,.06,.12,S.y+.06]],18,(i)=>i<1?[[.68,.71,.75],11]:i<2?[ac,11]:[c,11],s*2.2);O.loft([[-1.7,.04,.04,.15],[-1.2,.26,.24,.05],[.2,.28,.24,.05],[1.2,.05,.06,.2]],12,()=>[c,11],s*5.6);for(const z of[-.7,.3])O.bar([s*5.6,.25,z],[s*5.6,S.y,z],.05,c)}}
  const N=MB();N.tri([-.0045,-.016,0],[.0045,-.016,0],[0,GR*.80,0],[1,.48,.16],2);N.quad([-.007,-.007,.001],[.007,-.007,.001],[.007,.007,.001],[-.007,.007,.001],[.85,.87,.88],2);
  /* look down: seat, your own two legs, flip flops on the pedals */
