@@ -1432,7 +1432,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.0009',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.0015',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -2575,7 +2575,7 @@ function stormSprites(spr,glow,ex,amb,night,T){const D=F.duty,k0=.42+.58*amb,X=C
  /* the searchlight: a soft cone through the rain, locked on */
  for(const o of D.q){const r=o.r;if(!r||r.k!=='helo'||r.out>8)continue;const d=Math.hypot(o.x-r.x,o.z-r.z);if(d>520)continue;const lk=r.at?1:sm(520,120,d),wx=o.x+Math.sin(T*1.3)*26*(1-lk),wz=o.z+Math.cos(T*.9)*26*(1-lk),gy=seaY(wx,wz)+.8,nx=r.x+Math.sin(r.ps)*7.5,nz=r.z-Math.cos(r.ps)*7.5,ny=r.y-1.2,S=r.up>=1?1-r.out/8:1;for(let j=1;j<12;j++){const u=j/12;glow(mix(nx,wx,u),mix(ny,gy,u),mix(nz,wz,u),1.6+u*8.5,[1,.93,.72],(.15-.08*u)*S*(.55+night*.6))}spr(wx,gy,wz,1,[1,.95,.76,-.42*S],1,[[13,0,0],[0,0,13]])}
  /* you, in the water */
- if(F.down){const w=F.down,b=(T*.95)%1<.12;if(b){glow(w.mx,w.my+1.5,w.mz,5,[1,1,1],1);spr(w.mx,w.my+.5,w.mz,1,[.7,.85,1,-.5],1,[[16,0,0],[0,0,16]])}}}
+ if(F.down){const w=F.down,b=(T*.95)%1<.12;if(b){glow(w.mx+.5,w.my+1.5,w.mz,1.1,[1,1,1],.9);spr(w.mx,w.my+.5,w.mz,1,[.6,.75,.9,-.16],1,[[8,0,0],[0,0,8]])}}}
 /* ----- its own corner of the menu ----- */
 function cgScene(){const s=SAVE.sel;SAVE.sel=CGI;loadWorld(rescueJob('drift'));SAVE.sel=s;const q=F.duty.q[0];F.duty.menu=1;Object.assign(F,{air:true,phase:'cruise',V:55,rpm:.85,gr:0,gd:0,x:q.x-90,z:q.z+1400,y:34,t:60,la:5},axes(0,.02,.05));F.d=F.f.slice();SEA.k=F.duty.sea=.95;F.duty.band=.6;loaded='cg';stream(F.x,F.z,60)}
 function cgMenuTick(dt){if(loaded!=='cg'||!F||!F.duty)return;F.t+=dt;F.z-=dt*34;if(F.z<-W.L*.74)F.z+=W.L*.36;const h=Math.max(16,seaY(F.x,F.z)+15);F.y+=(h+Math.sin(F.t*.5)*2-F.y)*Math.min(1,dt*.8);Object.assign(F,axes(Math.sin(F.t*.21)*.10,Math.sin(F.t*.6)*.03,Math.sin(F.t*.43)*.13));F.d=F.f.slice();dutyWx(dt);F.duty.sea=.95;SEA.k=.95}
