@@ -30,7 +30,8 @@ function htBegin(cfg){const{x0,z0}=cfg;W.X={...W.X,gray:(cfg.mission?cfg.mission
  for(const id of['041','042','043','044','045','046','047','048','049','050'])auLoad(vName(id));auLoad('cg-thunder');htStage(0)}
 /* back in the plane. if you got them all it counts, if not the crew finishes the job */
 function htBack(){const H=HT,m=H.mission,o=m.snap,win=H.won;htRemove();HT=null;PH=null;flash=0;Object.assign(F,o.F);SEA.rg=null;SEA.k=o.k;F.duty.sea=o.sea;F.duty.band=o.band;W.X=o.X;loaded=o.loaded;document.body.className=o.cls;$('#ui').hidden=o.ui;mode='fly';cam=null;parts=[];if(F.duty.lock)F.duty.lock.rt=-6;
- if(win){const q=m.q,r=q.r;if(r){Object.assign(r,{at:1,x:q.x,z:q.z,y:q.y+34,up:1,v:0})}dutyDone(q,1)}}
+ if(win){const q=m.q,r=q.r;if(r){Object.assign(r,{at:1,x:q.x,z:q.z,y:q.y+34,up:1,v:0})}dutyDone(q,1)}
+ else if(H.saved&&m.q.r){const q=m.q;q.got=H.saved;q.r.up=Math.max(q.r.up,H.saved/q.n);q.r.one=1}}
 /* the offer, when the helicopter comes into view. ignore it and you stay where you are */
 let HTA=null;
 function htAskOff(){if(HTA){HTA.el.remove();HTA=null}}

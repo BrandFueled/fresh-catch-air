@@ -1553,7 +1553,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.2250',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.2327',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -3140,7 +3140,8 @@ const VC={
 '116':["Channel 16","Man overboard! He’s behind the boat!",2.0],
 '117':["Channel 16","I can’t see him anymore!",1.4],
 '118':["Channel 16","He’s right there! Turn around! Turn around now!",2.7],
-'120':["Channel 16","Oh my God. They found us. We’re going home.",3.0]};
+'120':["Channel 16","Oh my God. They found us. We’re going home.",3.0],
+'k01':["Kyle","This is Kyle. They told me not to fly into a hurricane. So anyway, I’m flying into a hurricane. Hang on, buddy.",7.8]};
 /* ===== Coast Guard radio: recorded voices on one channel, one at a time =====
    text lines go through the same queue, so nothing types over somebody who is talking.
    with sound or voices off (or a file that will not load) the words still show on the radio strip */
@@ -3155,7 +3156,7 @@ const VCH={last:[['081','082','086','087','088'],['089','085']],drift:[['095','0
 /* everything a rescue might play, so it can be fetched a few at a time */
 const VCOM='002 013 017 018 020 031 038 039 040 041 042 044 046 047 048 049';
 const VSET={last:'001 003 004 081 082 086 087 088 089 085 025 026 021 024 084 090 029 030',drift:'091 092 010 098 099 094 100 043 115 111 095 093 097',radio:'005 061 062 063 065 064 066 015 012 014 067 068 069 019 070',
- island:'007 051 055 052 053 054 056 057 058 059 060',night:'001 008 035 034 071 072 073 074 075 076 077 078 045 079',hurr:'009 101 102 105 103 104 106 107 108 016 109 110 114 043',swell:'006 115 120',kyle:'035 045'};
+ island:'007 051 055 052 053 054 056 057 058 059 060',night:'001 008 035 034 071 072 073 074 075 076 077 078 045 079',hurr:'009 101 102 105 103 104 106 107 108 016 109 110 114 043',swell:'006 115 120',kyle:'k01 035 045'};
 function vReset(){if(vBusy())hush(VQ.cur.o,.05);const k=F&&F.duty&&F.duty.k,set=VSET[k]?(VSET[k]+' '+VCOM).split(' '):[];Object.assign(VQ,{F,t:0,q:[],cur:null,free:0,used:{},nx:null,nxI:-1,ld:0,set});
  const keep=new Set(set.map(vName));for(const n in AB)if(n.startsWith('radio/')&&!keep.has(n)){AB[n]=null;AF[n]=0}}
 /* recorded lines. each plays once a flight unless `again`. false means there was nothing new to play */
@@ -3182,7 +3183,7 @@ function vWatch(){const D=F.duty;if(!F.air&&!F.wtr||F.phase!=='cruise'||F.done||
 /* something just happened. true means a recorded line covered it, false means say it in print */
 function vo(ev,q,how){if(!vLive())return false;const D=F.duty,k=D.k,i=q?D.q.indexOf(q):-1,cut=q&&q.by==='cutter';
  switch(ev){
- case'start':{const s=VSTART[k];if(!s)return false;vsay(s[0]);if(s[1])vtext(s[1],'Coast Guard');return true}
+ case'start':{const s=k==='kyle'&&F.job.eye?['k01']:VSTART[k];/* Kyle's own voice on the way into the hurricane */if(!s)return false;vsay(s[0]);if(s[1])vtext(s[1],'Coast Guard');return true}
  case'next':if(k==='drift'){vsay('111 018');vtext('Small boat north of you, two aboard, taking on water fast. Do not turn for home yet.','Coast Guard');return true}if(k==='radio'){vsay('018');return false}if(k==='hurr'&&!F.job.eye)return vsay('106');return false;
  case'found':if(q.h==='me'||q.sea)return false;return k==='night'?vsay(i?'078':'035'):k==='hurr'&&i===1?vsay('109'):false;
  case'assist':if(cut)return vsay(how==='pack'?'024':'021');if(how==='relay')return vsay('014 031 067 068');if(how==='hold')return vsay('039');return vsay(k==='drift'&&!i?'100 031':'031',{again:1});
@@ -3545,7 +3546,8 @@ function htBegin(cfg){const{x0,z0}=cfg;W.X={...W.X,gray:(cfg.mission?cfg.mission
  for(const id of['041','042','043','044','045','046','047','048','049','050'])auLoad(vName(id));auLoad('cg-thunder');htStage(0)}
 /* back in the plane. if you got them all it counts, if not the crew finishes the job */
 function htBack(){const H=HT,m=H.mission,o=m.snap,win=H.won;htRemove();HT=null;PH=null;flash=0;Object.assign(F,o.F);SEA.rg=null;SEA.k=o.k;F.duty.sea=o.sea;F.duty.band=o.band;W.X=o.X;loaded=o.loaded;document.body.className=o.cls;$('#ui').hidden=o.ui;mode='fly';cam=null;parts=[];if(F.duty.lock)F.duty.lock.rt=-6;
- if(win){const q=m.q,r=q.r;if(r){Object.assign(r,{at:1,x:q.x,z:q.z,y:q.y+34,up:1,v:0})}dutyDone(q,1)}}
+ if(win){const q=m.q,r=q.r;if(r){Object.assign(r,{at:1,x:q.x,z:q.z,y:q.y+34,up:1,v:0})}dutyDone(q,1)}
+ else if(H.saved&&m.q.r){const q=m.q;q.got=H.saved;q.r.up=Math.max(q.r.up,H.saved/q.n);q.r.one=1}}
 /* the offer, when the helicopter comes into view. ignore it and you stay where you are */
 let HTA=null;
 function htAskOff(){if(HTA){HTA.el.remove();HTA=null}}

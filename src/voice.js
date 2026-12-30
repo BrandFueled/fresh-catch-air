@@ -12,7 +12,7 @@ const VCH={last:[['081','082','086','087','088'],['089','085']],drift:[['095','0
 /* everything a rescue might play, so it can be fetched a few at a time */
 const VCOM='002 013 017 018 020 031 038 039 040 041 042 044 046 047 048 049';
 const VSET={last:'001 003 004 081 082 086 087 088 089 085 025 026 021 024 084 090 029 030',drift:'091 092 010 098 099 094 100 043 115 111 095 093 097',radio:'005 061 062 063 065 064 066 015 012 014 067 068 069 019 070',
- island:'007 051 055 052 053 054 056 057 058 059 060',night:'001 008 035 034 071 072 073 074 075 076 077 078 045 079',hurr:'009 101 102 105 103 104 106 107 108 016 109 110 114 043',swell:'006 115 120',kyle:'035 045'};
+ island:'007 051 055 052 053 054 056 057 058 059 060',night:'001 008 035 034 071 072 073 074 075 076 077 078 045 079',hurr:'009 101 102 105 103 104 106 107 108 016 109 110 114 043',swell:'006 115 120',kyle:'k01 035 045'};
 function vReset(){if(vBusy())hush(VQ.cur.o,.05);const k=F&&F.duty&&F.duty.k,set=VSET[k]?(VSET[k]+' '+VCOM).split(' '):[];Object.assign(VQ,{F,t:0,q:[],cur:null,free:0,used:{},nx:null,nxI:-1,ld:0,set});
  const keep=new Set(set.map(vName));for(const n in AB)if(n.startsWith('radio/')&&!keep.has(n)){AB[n]=null;AF[n]=0}}
 /* recorded lines. each plays once a flight unless `again`. false means there was nothing new to play */
@@ -39,7 +39,7 @@ function vWatch(){const D=F.duty;if(!F.air&&!F.wtr||F.phase!=='cruise'||F.done||
 /* something just happened. true means a recorded line covered it, false means say it in print */
 function vo(ev,q,how){if(!vLive())return false;const D=F.duty,k=D.k,i=q?D.q.indexOf(q):-1,cut=q&&q.by==='cutter';
  switch(ev){
- case'start':{const s=VSTART[k];if(!s)return false;vsay(s[0]);if(s[1])vtext(s[1],'Coast Guard');return true}
+ case'start':{const s=k==='kyle'&&F.job.eye?['k01']:VSTART[k];/* Kyle's own voice on the way into the hurricane */if(!s)return false;vsay(s[0]);if(s[1])vtext(s[1],'Coast Guard');return true}
  case'next':if(k==='drift'){vsay('111 018');vtext('Small boat north of you, two aboard, taking on water fast. Do not turn for home yet.','Coast Guard');return true}if(k==='radio'){vsay('018');return false}if(k==='hurr'&&!F.job.eye)return vsay('106');return false;
  case'found':if(q.h==='me'||q.sea)return false;return k==='night'?vsay(i?'078':'035'):k==='hurr'&&i===1?vsay('109'):false;
  case'assist':if(cut)return vsay(how==='pack'?'024':'021');if(how==='relay')return vsay('014 031 067 068');if(how==='hold')return vsay('039');return vsay(k==='drift'&&!i?'100 031':'031',{again:1});

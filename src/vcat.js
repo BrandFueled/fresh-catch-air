@@ -117,4 +117,5 @@ const VC={
 '116':["Channel 16","Man overboard! He’s behind the boat!",2.0],
 '117':["Channel 16","I can’t see him anymore!",1.4],
 '118':["Channel 16","He’s right there! Turn around! Turn around now!",2.7],
-'120':["Channel 16","Oh my God. They found us. We’re going home.",3.0]};
+'120':["Channel 16","Oh my God. They found us. We’re going home.",3.0],
+'k01':["Kyle","This is Kyle. They told me not to fly into a hurricane. So anyway, I’m flying into a hurricane. Hang on, buddy.",7.8]};
