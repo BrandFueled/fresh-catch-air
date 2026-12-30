@@ -103,7 +103,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  const dest=W.ap[1];if(F.phase==='taxi'&&F.V>13)F.phase='roll';
  if((F.phase==='taxi'||F.phase==='roll')&&F.air&&(agl0>45||F.z<-(F.job.quick?420:900))){F.phase='cruise';ev('cruise')}
  if(F.phase==='cruise'&&!F.arr&&F.z<dest.z+F.apD&&!(F.cq&&!F.cq.done)){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
- if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<(W.to==='ilm'?520:330)){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'&&F.job.dn!==1){F.done=1;F.dead=1;ev('arrive')}}
+ if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&!F.job.tj&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<(W.to==='ilm'?520:330)){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'&&F.job.dn!==1&&!F.job.tj){F.done=1;F.dead=1;ev('arrive')}}
 }
 /* how wide the funnel is at your height: skinny at the bottom, fat at the top */
 const twR=l=>F.tw.wet?26+l*14+Math.pow(l,3)*150:34+l*l*120;

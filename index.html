@@ -251,7 +251,7 @@ function setWorld(job){const g=LEGS[job.leg],d=job.dir||1,x=WX[job.wx||g.wx];
  const off=job.duty&&job.duty!=='island'?{seg:[[0,'coast'],[.045,'sea'],[.875,'coast']]}:{};/* rescues at sea go straight out over deep water */
  W={...g,...off,open:!!off.seg,job,dir:d,i:job.leg,from:d>0?g.a:g.b,to:d>0?g.b:g.a,t0:job.t0??g.t0,t1:job.t1??g.t1,wxk:job.wx||g.wx,X:x,wind:[g.wind[0]*x.wm*d*(job.wm??1),g.wind[1]*x.wm*(job.wm??1)],gust:x.gust*(job.gm??1),L:job.L||g.L,snow:x.snow||0,rain:x.rain,cov:x.cov,deck:x.deck};
  /* crosswind on the runway, in knots, by where you land. it blows harder in rough weather */
- {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7,obx:10,wb:7,ctz:8}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:job.cw||Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.cwz=0;if(W.to==='ilm'&&!job.quick){W.cw=Math.abs(W.cw);W.cwz=W.cw*.364}/* at Wilmington it always blows down 35 */W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
+ {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7,obx:10,wb:7,ctz:8,stj:6}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:job.cw||Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.cwz=0;if(W.to==='ilm'&&!job.quick){W.cw=Math.abs(W.cw);W.cwz=W.cw*.364}/* at Wilmington it always blows down 35 */W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
  W.alp=[5,10,11,12,13].includes(W.i);W.tel=W.i===13;W.lakes=W.alp?makeLakes():[];
  W.float=seaplane();W.pads=[];W.ap=[{z:0,id:W.from},{z:-W.L,id:W.to}];for(const A of W.ap){A.dry=!!LAKE[A.id]||A.id==='ctz';A.lake=W.float&&!!LAKE[A.id];A.wet=!A.dry||A.lake;A.nm=A.lake?LAKE[A.id]:PL[A.id].n}
  {const c=CYN[W.i];W.cyn=c?{...c,z:-W.L*c.f}:null}setPads()}
@@ -289,6 +289,7 @@ function bh(b,x,z){
   let h=-3.2+7*sm(-1.4,1,e)-14*sm(300,1500,chain(z)-x-380)-6*sm(900,2600,x-chain(z));
   const m=fbm(x*.0034+31,z*.0034);h+=sm(.62,.74,m)*(x<250?7+Math.min(0,h+3)*-1:4.4);return Math.min(h,4.6)}
  if(b==='sea')return -22;
+ if(b==='usvi'){const m=fbm(x*.0019+11,z*.0019+5),g=sm(.52,.60,m),side=sm(150,620,Math.abs(x));let h=-10+7.6*sm(.43,.52,m)+(fbm(x*.01,z*.01)-.5)*2.4;if(g>0)h=mix(h,2.2+sm(.55,.76,m)*(34+200*side)*(.5+.8*rdg(ns(x*.0046+3,z*.0046))),g);return h}
  if(b==='glades')return (fbm(x*.007,z*.007)-.42)*9;
  if(b==='city'){const c=820+90*Math.sin(z/600);{const q=Math.abs(x-canal(z));if(q<26&&W.i===1)return mix(-2.4,3,sm(10,24,q))}if(x>c){if(x>c+520&&x<c+820)return 2.6;return x>c+820?-9:-3.6}return 3}
  if(b==='coast'&&W.i===14)return banksH(x,z);
@@ -341,7 +342,8 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
  if(W.pass){const d=Math.abs(Z+W.L*W.pass+90*Math.sin(X/400));if(d<900)h=Math.max(h,sm(900,60,d)*(430+fbm(X*.004,Z*.004)*120+430*sm(90,700,Math.abs(X-60))))}
  if(W.cyn)h=cynH(h,X,Z);
  if(W.pads&&W.pads.length)h=padH(h,X,Z);
- for(const A of W.ap){const dz=z-A.z,out=Math.max(dz,-RW.len-dz);
+ if(W.to==='stj')h=tjH(h,x,z);
+ for(const A of W.ap){if(A.id==='stj')continue;const dz=z-A.z,out=Math.max(dz,-RW.len-dz);
   if(!(A.id==='tel'&&dz<0)&&out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+(W.passes?Math.max(0,out-650)*.62:0)+sm(150,480,Math.abs(x))*600);
   if(dz>520||dz<-1140)continue;
   if(A.id==='tel'){h=mesa(h,x,dz);continue}
@@ -350,7 +352,7 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
   if(A.lake){/* a real lake: a crooked shoreline, wide in the middle */const v=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(dz+355)/470,3))),E=(ns(dz*.012,A.z*.001+4)-.25)*46*sm(45,130,Math.abs(dz+30))*v,wd=Math.max(x+93-E,-(x+145)-46-v*(60+110*ns(dz*.0062,8+A.z*.001)),Math.abs(dz+355)-448+(ns(x*.03,3)-.5)*40);if(wd<30)h=mix(-7,h,sm(0,30,wd));continue}
   const wx=A.id==='obx'?Math.abs(x+190)-93:Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
  return h}
-const onRunway=(x,z)=>W.ap.find(A=>!A.lake&&Math.abs(x)<(A.id==='ctz'?15:RW.w/2+2)&&z<A.z+24&&z>A.z-RW.len-24)||onX2(x,z);
+const onRunway=(x,z)=>W.ap.find(A=>!A.lake&&A.id!=='stj'&&Math.abs(x)<(A.id==='ctz'?15:RW.w/2+2)&&z<A.z+24&&z>A.z-RW.len-24)||onX2(x,z);
 const nearAp=(x,z)=>W.ap.some(A=>A.lake?x>-112&&x<-14&&z<A.z+90&&z>A.z-90||x>-150&&x<240&&z<A.z+70&&z>A.z-70&&x<20:x>-230&&x<(A.id==='ilm'?480:250)&&z<A.z+(A.id==='tel'?70:180)&&z>A.z-(A.id==='tel'?700:840)||A.id==='ilm'&&!A.lake&&x>400&&x<1600&&Math.abs(z-A.z+233-(x-420)*.363)<75);/* keep the way in to 35 clear */
 const inCorridor=(x,z)=>W.ap.some(A=>Math.abs(x)<230&&z<A.z+1900&&z>A.z-RW.len-1500);
 
@@ -503,9 +505,9 @@ function wat(x,z){if(W.ap.some(A=>A.lake&&Math.abs(z-A.z+355)<640&&x<10&&x>-430)
 function buildChunk(cx,cz,step,size=CH){
  const M=MB(),Wt=MB(),obs=[],n=size/step,x0=cx*size,z0=cz*size,w=n+3,H=new Float32Array(w*w),near=size===CH;
  for(let j=0;j<w;j++)for(let i=0;i<w;i++)H[j*w+i]=height(x0+(i-1)*step,z0+(j-1)*step);
- const N=[],C=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const k=(j+1)*w+i+1;N.push(nrm([H[k-1]-H[k+1],2*step,H[k-w]-H[k+w]]));const x=x0+i*step,z=z0+j*step,[a,b,t]=biomeAt(z),v=.92+ns(x*.013,z*.013)*.16;let col=a===b?DRY[b]:mix3(DRY[a],DRY[b],t);const bb=t<.5?a:b;if(ALP[bb]){const h=H[k],st=Math.max(Math.abs(H[k-1]-H[k+1]),Math.abs(H[k-w]-H[k+w]))/2/step,f=wood(x,z,h,bb,st)*(W.ap.some(A=>Math.abs(x-20)<250&&z<A.z+170&&z>A.z-830)?.12:1),fl=sm(.66,.78,ns(x*.021+60,z*.021));if(!W.snow)col=mix3(col,mix3([.66,.42,.52],[.80,.70,.26],sm(.4,.6,ns(x*.012,z*.012))),fl*.38*(1-sm(.3,.6,st)));col=mix3(col,[.115,.205,.125],f*.93)}else if(bb==='coast'&&W.i===14)col=banksCol(col,x,z,H[k]);else if(bb==='coast'&&H[k]>-.3&&H[k]<.72)col=[.45,.50,.17];C.push(sh(col,v))}
+ const N=[],C=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const k=(j+1)*w+i+1;N.push(nrm([H[k-1]-H[k+1],2*step,H[k-w]-H[k+w]]));const x=x0+i*step,z=z0+j*step,[a,b,t]=biomeAt(z),v=.92+ns(x*.013,z*.013)*.16;let col=a===b?DRY[b]:mix3(DRY[a],DRY[b],t);const bb=t<.5?a:b;if(ALP[bb]){const h=H[k],st=Math.max(Math.abs(H[k-1]-H[k+1]),Math.abs(H[k-w]-H[k+w]))/2/step,f=wood(x,z,h,bb,st)*(W.ap.some(A=>Math.abs(x-20)<250&&z<A.z+170&&z>A.z-830)?.12:1),fl=sm(.66,.78,ns(x*.021+60,z*.021));if(!W.snow)col=mix3(col,mix3([.66,.42,.52],[.80,.70,.26],sm(.4,.6,ns(x*.012,z*.012))),fl*.38*(1-sm(.3,.6,st)));col=mix3(col,[.115,.205,.125],f*.93)}else if(bb==='coast'&&W.i===14)col=banksCol(col,x,z,H[k]);else if(bb==='coast'&&H[k]>-.3&&H[k]<.72)col=[.45,.50,.17];else if(bb==='usvi')col=tjCol(col,x,z,H[k],Math.max(Math.abs(H[k-1]-H[k+1]),Math.abs(H[k-w]-H[k+w]))/2/step);C.push(sh(col,v))}
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const c=j*(n+1)+i,id=[c,c+1,c+n+2,c+n+1],hh=[(j+1)*w+i+1,(j+1)*w+i+2,(j+2)*w+i+2,(j+2)*w+i+1].map(k=>H[k]),x=x0+i*step,z=z0+j*step,P=[[x,hh[0],z],[x+step,hh[1],z],[x+step,hh[2],z+step],[x,hh[3],z+step]],mx=Math.max(...hh);
-  if(mx>-8||W.tel){let m=MAT[biomeHere(x+step/2,z+step/2)];if(W.cyn&&cynD(x+step/2,z+step/2)<330)m=14;if(m===6&&W.i>1&&(W.i!==14||banksMarsh(x,z))&&mx<.72&&Math.min(...hh)>-3)m=9;for(const q of[0,2,1,0,3,2])M.v(P[q],N[id[q]],C[id[q]],m)}
+  if(mx>-8||W.tel){let m=MAT[biomeHere(x+step/2,z+step/2)];if(W.cyn&&cynD(x+step/2,z+step/2)<330)m=14;if(m===6&&W.i>1&&biomeHere(x,z)!=='usvi'&&(W.i!==14||banksMarsh(x,z))&&mx<.72&&Math.min(...hh)>-3)m=9;for(const q of[0,2,1,0,3,2])M.v(P[q],N[id[q]],C[id[q]],m)}
   {const lk=lakeAt(x+step/2,z+step/2,1.9+step*.012),lv=lk?lk.lv:W.tel&&step>40?-999:seaAt(x+step/2,z+step/2);if(Math.min(...hh)<lv)for(const q of[0,2,1,0,3,2]){const[ty,xp]=lk?[-.5-.5*lk.g,.12]:wat(P[q][0],P[q][2]);Wt.o.push(P[q][0],lv,P[q][2],0,1,0,lk&&lakeD(lk,P[q][0],P[q][2])>1.12?-2:cl(lv-hh[q],-2,30),ty,xp,0)}}}
  if(W.riv&&size<=1600){/* the river is its own smooth ribbon, with gravel along the bends */const s=step<=20?10:step<=40?20:step>=160?80:40,rx=z=>ax(rvx(az(z))),gy=(x,z)=>height(x,z)+.14;for(let z=z0;z<z0+size;z+=s){const a=rx(z),b=rx(z+s),c=(a+b)/2;if(c<x0||c>=x0+size||height(c,z+s/2)>1.6)continue;const lk=lakeAt(c,z,1);if(lk&&lakeD(lk,c,z)<.8)continue;const w=step>=160?30:17.5,V=(x,z,d)=>Wt.o.push(x,1.35,z,0,1,0,d,-.86,-1,0);for(const[p,q,dp,dq]of[[-w,0,.02,2.4],[0,w,2.4,.02]]){V(a+p,z,dp);V(b+q,z+s,dq);V(a+q,z,dq);V(a+p,z,dp);V(b+p,z+s,dp);V(b+q,z+s,dq)}
    if(near){const cv=z=>rx(z+32)+rx(z-32)-2*rx(z),bw=(z,q)=>w+5+4*ns(z*.03,q)+cl(cv(z)*q*1.6,0,17);for(const q of[-1,1]){const A=bw(z,q),B=bw(z+s,q),g=hs(Math.round(z/s),q+4)*.08,k=[.58+g,.54+g,.46+g],P=[[a+q*(w-1.5),1.26,z],[b+q*(w-1.5),1.26,z+s],[b+q*B,gy(b+q*B,z+s),z+s],[a+q*A,gy(a+q*A,z),z]];q>0?M.quad(P[0],P[1],P[2],P[3],k,0):M.quad(P[3],P[2],P[1],P[0],k,0)}}}}
@@ -520,7 +522,8 @@ function buildChunk(cx,cz,step,size=CH){
  for(let q=0;q<cnt;q++){const r=hs(cx*131+q,cz*71+q*7),x=x0+hs(cx*17+q,cz+q*31)*CH,z=z0+hs(cx+q*53,cz*29+q)*CH;if(nearAp(x,z)||padAt(x,z,16)||W.stops&&W.stops.some(T=>Math.abs(T.x-x)<46&&Math.abs(T.z-z)<46))continue;const h=height(x,z),b=biomeHere(x,z),k=.8+r*.9;
   if((b==='keys')&&Math.abs(ax(x)-chain(az(z)))<13)continue;
   if(b==='keys'&&h>-1.5&&h<.95&&r<.86){for(let t=0;t<3;t++){const X=x+(hs(q,t)-.5)*17,Z=z+(hs(t,q+3)-.5)*17,H=height(X,Z);if(H>-1.8&&H<1.2)mangrove(M,X,Z,.8+hs(t,q)*.7)}continue}
-  if(h<seaAt(x,z)-.3){if(!W.job.duty&&(b==='keys'||b==='coast'||b==='sea')&&q<3&&r<.5&&h<-1.5)boat(M,x,z,r*12,pick3(r,[[.1,.3,.6],[.75,.12,.1],[.1,.5,.45],[.95,.95,.95]]));if(b==='glades'&&r<.4&&h>-2)shrub(M,x,-.4,z,k,[.3,.46,.2]);continue}
+  if(h<seaAt(x,z)-.3){if(!W.job.duty&&(b==='keys'||b==='coast'||b==='sea'||b==='usvi')&&q<3&&r<.5&&h<-1.5)boat(M,x,z,r*12,pick3(r,[[.1,.3,.6],[.75,.12,.1],[.1,.5,.45],[.95,.95,.95]]));if(b==='glades'&&r<.4&&h>-2)shrub(M,x,-.4,z,k,[.3,.46,.2]);continue}
+  if(b==='usvi'){tjScatter(M,x,h,z,r,q);continue}
   if(b==='keys'||b==='sea'){if(r<.5)palm(M,x,h-.4,z,.8+r);else if(r<.8){shrub(M,x,h-.3,z,1.5,[.18,.42,.22]);shrub(M,x+3,h-.4,z+2,1.1,[.24,.5,.25])}else if(h>1.8){const c=pick3(r*7,[[1,.66,.62],[.6,.86,.84],[1,.88,.6],[.98,.97,.93]]);house(M,x,h,z,10,8,4.4,c,[.90,.92,.94],r*9);if(r>.92)M.box(x+9,h+.05,z,5,.12,8,[.15,.75,.85],13)}}
   else if(b==='glades'){if(r<.3)tree(M,x,h-1,z,.6+r,[.28,.42,.18]);else if(r<.75)shrub(M,x,h-.6,z,.8+r,[.36,.48,.2]);else palm(M,x,h-.4,z,.7)}
   else if(b==='city'){const gx=Math.floor(x/80)*80+46,gz=Math.floor(z/80)*80+46;if(inCorridor(gx,gz)){if(q%3===0&&h>2)palm(M,gx-46+13.6,h,z,.9);continue}
@@ -557,7 +560,7 @@ function buildLake(A){const M=MB(),z=A.z,y=RW.y,L=[],log=[.48,.32,.20],W_=[.62,.
  for(let k=0;k<70;k++){const a=k/70*6.283,X=-190+Math.cos(a)*(190+hs(k,2)*70),Z=z-355+Math.sin(a)*(500+hs(k,3)*50),h=height(X,Z);if(h<.6||X>-116&&X<-10&&Z<z+80&&Z>z-90)continue;const c=W.snow?[.32,.44,.40]:[.13,.27,.17];hs(k,7)<.8?spruce(M,X,h-.5,Z,1.1+hs(k,4)*.9,c):aspen(M,X,h-.4,Z,1.1,W.snow?[.62,.58,.50]:[.94,.72,.18])}
  for(let k=0;k<26;k++){const a=k/26*6.283,X=-190+Math.cos(a)*(120+hs(k,5)*60),Z=z-355+Math.sin(a)*(470+hs(k,6)*30),h=height(X,Z);if(h<-1.2||h>2.2)continue;M.blob(X,h,Z,2+hs(k,1)*2,1.1+hs(k,2),1.6+hs(k,8)*2,[.52,.50,.48],6,4)}
  L.push({x:-100,y:12,z:z-34,t:A.nm+' dock',ap:1});return{m:M.o,labels:L}}
-function buildAirport(A){if(A.lake)return buildLake(A);if(A.id==='ctz')return buildClinton(A);const M=MB(),z=A.z,y=RW.y,id=A.id,L=[],white=[.96,.96,.92];
+function buildAirport(A){if(A.lake)return buildLake(A);if(A.id==='stj')return buildStJohn(A);if(A.id==='ctz')return buildClinton(A);const M=MB(),z=A.z,y=RW.y,id=A.id,L=[],white=[.96,.96,.92];
  const ap=APT[id]||{},seg=(X,Z,w,l,c,h=.09)=>M.box(X,y+h-.05,Z,w,.05,l,c),black=[.13,.135,.15],yel=[1,.80,.16],lt=[.46,.47,.48];
  /* shoulders, runway, joints, rubber, markings */
  M.box(0,y-1.02,z-RW.len/2,RW.w+9,1.02,RW.len+26,lt,4);M.box(0,y-1,z-RW.len/2,RW.w,1.06,RW.len,[.25,.26,.28],4);
@@ -777,6 +780,8 @@ function buildPerson(o){const M=MB(),sk=o.skin||[.86,.64,.48],b=o.belly||0,W_=o.
  if(o.beard){const B_=o.beard;M.vloft([[1.515,.03,.02,-.12],[1.54,.092,.062,-.105],[1.59,.125,.105,-.065],[1.655,.146,.140,-.025],[1.70,.153,.142,-.008]],14,(i,a)=>sh(B_,.90+.14*Math.sin(a*9)));for(const s of[-1,1])M.blob(s*.036,1.696,-.166,.044,.017,.022,B_,8,4,0,.1);for(const s of[-1,1])M.bar([s*.148,1.70,-.01],[s*.147,1.84,.0],.02,B_)}
  else M.bar([-.034,1.672,-.143],[.034,1.672,-.143],.006,[.62,.32,.28]);
  if(o.grin){M.blob(0,1.664,-.158,.058,.026,.012,[.30,.09,.08],10,5,0,0);M.blob(0,1.675,-.170,.045,.010,.006,[1,1,.97],10,4,0,0);for(const s of[-1,1])M.bar([s*.046,1.668,-.164],[s*.072,1.695,-.150],.008,[.30,.09,.08])}
+ if(o.dreads){const c=o.dreads;M.blob(0,1.93,.035,.235,.17,.23,c,10,7,0,.35);M.blob(0,1.82,.11,.22,.19,.17,sh(c,.9),9,6,0,.35);for(let k=0;k<34;k++){const a=.92+hs(k,7)*4.45,u=hs(k,3),R=.15+u*.07,X=Math.sin(a)*R,Z=-Math.cos(a)*R+.02,top=1.90+u*.07,len=.26+hs(k,9)*.20,X2=X*1.75,Z2=Z*1.55+.04;M.bar([X,top,Z],[X2,top-len*.45,Z2],.026,sh(c,.85+hs(k,5)*.5));M.bar([X2,top-len*.45,Z2],[X2*1.08,top-len,Z2*1.08],.024,sh(c,1+hs(k,11)*.6));M.blob(X2,top-len*.45,Z2,.038,.045,.038,sh(c,1.1),5,3)}
+  [[.90,.16,.12],[1,.80,.10],[.10,.55,.24]].forEach((q,i)=>M.vloft([[1.862+i*.022,.168,.190,.004],[1.884+i*.022,.166,.188,.005]],16,q))}
  if(o.shades)for(const s of[-1,1]){M.box(s*.056,1.758,-.170,.082,.05,.018,[.05,.07,.09],13);M.bar([s*.10,1.785,-.16],[s*.155,1.785,.0],.007,[.06,.06,.07])}
  if(o.capt){M.vloft([[1.845,.160,.180,.005],[1.885,.164,.184,.005]],16,[.10,.13,.20]);M.vloft([[1.885,.165,.185,.005],[1.95,.215,.225,.01],[1.985,.19,.20,.015],[1.995,.01,.01,.015]],16,[.96,.95,.90]);M.vloft([[1.838,.12,.06,-.20],[1.850,.13,.075,-.19]],12,[.07,.08,.10],11);M.blob(0,1.90,-.182,.024,.022,.01,[1,.78,.25],7,4,11,0)}
  if(o.cap){M.vloft([[1.82,.158,.178,.005],[1.90,.150,.168,.01],[1.955,.10,.11,.015],[1.975,.01,.01,.015]],14,o.cap);M.quad([-.10,1.838,-.16],[.10,1.838,-.16],[.085,1.825,-.275],[-.085,1.825,-.275],sh(o.cap,.85));M.blob(0,1.885,-.165,.034,.018,.012,[1,.48,.32],7,4,0,0)}
@@ -1150,7 +1155,7 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  const dest=W.ap[1];if(F.phase==='taxi'&&F.V>13)F.phase='roll';
  if((F.phase==='taxi'||F.phase==='roll')&&F.air&&(agl0>45||F.z<-(F.job.quick?420:900))){F.phase='cruise';ev('cruise')}
  if(F.phase==='cruise'&&!F.arr&&F.z<dest.z+F.apD&&!(F.cq&&!F.cq.done)){F.phase='approach';F.snap={fresh:F.fresh,dmg:F.dmg};ev('approach')}
- if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<(W.to==='ilm'?520:330)){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'&&F.job.dn!==1){F.done=1;F.dead=1;ev('arrive')}}
+ if(!F.air&&F.V<(F.job.quick&&F.grade?7:2.2)){if(F.phase==='approach'&&!F.job.tj&&Math.abs(F.z-(dest.z-RW.len/2))<RW.len/2+420&&Math.abs(F.x+40)<(W.to==='ilm'?520:330)){if(F.free){if(!F.arr){F.arr=1;F.phase='cruise';if(F.belly){F.belly=0;F.gd=F.gr=1;F.dmg=0;msg('They jacked you back up','Wheels down. Take off whenever you like')}else msg('Nice one','Take off again whenever you like');chime()}}else{F.done=1;ev('arrive')}}else if(F.eng==='dead'&&F.phase!=='taxi'&&F.job.dn!==1&&!F.job.tj){F.done=1;F.dead=1;ev('arrive')}}
 }
 /* how wide the funnel is at your height: skinny at the bottom, fat at the top */
 const twR=l=>F.tw.wet?26+l*14+Math.pow(l,3)*150:34+l*l*120;
@@ -1509,7 +1514,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.1744',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.1752',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1911,7 +1916,7 @@ const LV={boats:[],cars:[],pl:null,smoke:[],lodge:null};
 const wetAll=(x,z,d=-1.1)=>height(x,z)<d;
 function placeLive(){for(const l of LV.lodge||[])free(l.m);LV.boats=[];LV.cars=[];LV.pl=null;LV.smoke=[];LV.lodge=[];W.shower=null;
  /* boats run long ovals over open water */
- if(!W.alp&&!W.job.quick||W.i===0){let n=0;for(let i=0;i<120&&n<(W.job.quick?2:6);i++){const f=.05+.92*hs(i,W.i+3),z=-W.L*f,b=biomeHere(0,z);if(!['keys','sea','coast','city','bay'].includes(b))continue;const x=(hs(i,5)-.5)*760,a=170+hs(i,6)*260,c=36+hs(i,8)*60,r=hs(i,9)*3.14,at=u=>{const p=Math.cos(u)*a,q=Math.sin(u)*c;return[x+p*Math.cos(r)-q*Math.sin(r),z+p*Math.sin(r)+q*Math.cos(r)]};let ok=1;for(let k=0;k<20&&ok;k++){const q=at(k/20*6.283);if(!wetAll(q[0],q[1])||W.stops&&W.stops.some(T=>Math.hypot(T.x-q[0],T.z-q[1])<60)||W.float&&Math.abs(q[0]+145)<70)ok=0}if(!ok)continue;const v=n%2?17:8;LV.boats.push({at,w:v/((a+c)*.72),ph:hs(i,2)*6.28,v,k:n%2?1:1.7,m:W.i===14&&n%4?2:n%2,x,z,R:a});n++}}
+ if(!W.alp&&!W.job.quick||W.i===0){let n=0;for(let i=0;i<120&&n<(W.job.quick?2:6);i++){const f=.05+.92*hs(i,W.i+3),z=-W.L*f,b=biomeHere(0,z);if(!['keys','sea','coast','city','bay','usvi'].includes(b))continue;const x=(hs(i,5)-.5)*760,a=170+hs(i,6)*260,c=36+hs(i,8)*60,r=hs(i,9)*3.14,at=u=>{const p=Math.cos(u)*a,q=Math.sin(u)*c;return[x+p*Math.cos(r)-q*Math.sin(r),z+p*Math.sin(r)+q*Math.cos(r)]};let ok=1;for(let k=0;k<20&&ok;k++){const q=at(k/20*6.283);if(!wetAll(q[0],q[1])||W.stops&&W.stops.some(T=>Math.hypot(T.x-q[0],T.z-q[1])<60)||W.float&&Math.abs(q[0]+145)<70)ok=0}if(!ok)continue;const v=n%2?17:8;LV.boats.push({at,w:v/((a+c)*.72),ph:hs(i,2)*6.28,v,k:n%2?1:1.7,m:W.i===14&&n%4?2:n%2,x,z,R:a});n++}}
  /* trucks and cars on the Overseas Highway, headlights on the city streets */
  if(W.seg.some(s=>s[1]==='keys'))for(let k=0;k<26;k++)LV.cars.push({hw:1,s:k%2?1:-1,v:15+hs(k,3)*9,p:hs(k,1)*W.L,m:k%4===0?'truck':'car'+k%3});
  if(W.seg.some(s=>s[1]==='city')){const i=W.seg.findIndex(s=>s[1]==='city'),a=W.seg[i][0]*W.L+500,b=(W.seg[i+1]?W.seg[i+1][0]*W.L:W.L+300);if(b-a>600)for(let k=0;k<18;k++)LV.cars.push({x:[-94,86,166,-174,246][k%5]+(k%2?2.6:-2.6),s:k%2?1:-1,v:11+hs(k,4)*6,p:hs(k,1)*(b-a),a,len:b-a,m:'car'+k%3})}
@@ -1997,7 +2002,7 @@ function fishMesh(col,belly){const M=MB();M.loft([[-1.5,.02,.03,0],[-.9,.24,.36,
 let birds=[];
 let fishT=2;
 /* tuna and dolphins stay in the ocean. mountain lakes get trout */
-const saltAt=(x,z)=>['keys','sea','coast','city','bay'].includes(biomeHere(x,z))&&!W.ap.some(A=>(A.dry||A.id==='stl')&&Math.abs(z-A.z+355)<900&&Math.abs(x)<600);
+const saltAt=(x,z)=>['keys','sea','coast','city','bay','usvi'].includes(biomeHere(x,z))&&!W.ap.some(A=>(A.dry||A.id==='stl')&&Math.abs(z-A.z+355)<900&&Math.abs(x)<600);
 function updateFish(dt){fishT-=dt;if(!fish.length&&fishT<0&&F.y<260&&mode!=='menu'){const a=F.ps+(Math.random()-.5)*1.8,d=60+Math.random()*260,x=F.x+Math.sin(a)*d,z=F.z-Math.cos(a)*d;
   const lk=lakeAt(x,z,.7),fr=lk?lk.lv:W.ap.some(A=>A.lake&&Math.abs(z-A.z+355)<430)&&height(x,z)<-3?0:null;
   if(fr!=null){const h=Math.random()*6.28;fishT=4+Math.random()*7;fish.push({x,z,y:fr-.3,b:fr,vx:Math.sin(h)*4,vz:-Math.cos(h)*4,vy:5.4+Math.random()*1.6,s:.55+Math.random()*.3,m:'trout',ps:h,d:0,up:0})}
@@ -2019,7 +2024,7 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
   if(C_.k==='skim'&&!sd)for(let k=-6;k<7;k++)for(const s of[-1,1])jm(meshes.buoy,C_.x+s*20,Math.sin(F.t*1.6+k)*.15,C_.z+k*32,0)}
  if(C_&&C_.list)for(let k=C_.i;k<Math.min(C_.list.length,C_.i+5);k++){const b=C_.list[k];jm(meshes.gbal,b.x,b.y+Math.sin(F.t*.8+b.ph)*1.2,b.z,F.t*.15+b.ph,1)}
  const T_=F.task;if(T_&&(T_.k==='drop'||T_.k==='qdrop')){if(T_.w&&!C_)jm(meshes.dboat,T_.x,T_.y,T_.z,.6);if(T_.p){const m=basis([1,0,0],[0,1,0],[0,0,-1],[T_.p.x,T_.p.y,T_.p.z],3.4);put(P,meshes.cooler,mul(m,rotX(F.t*5,0,0,0)))}}
- drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);drawChase(P,sd);drawDuty(P,sd);drawOcean(P,sd);drawLive(P,sd);if(F.done!==2||F.down){planeM();if(!(F.down&&(F.down.hi||F.down.t>15))&&(sd||!inCk()||F.down))drawPlane(P)}if(mode==='walk'||mode==='talk')drawPeople(P)}
+ drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);drawChase(P,sd);drawDuty(P,sd);drawOcean(P,sd);tjDraw(P,sd);drawLive(P,sd);if(F.done!==2||F.down){planeM();if(!(F.down&&(F.down.hi||F.down.t>15))&&(sd||!inCk()||F.down))drawPlane(P)}if(mode==='walk'||mode==='talk')drawPeople(P)}
 /* wings bend a little in rough air, the gear squats when you land, and clouds bump you on the way through */
 function feelTick(dt){const tg=RM||!F.air?0:cl((F.g-1)*.010,-.02,.035)+(Math.sin(F.t*17)*.5+Math.sin(F.t*11.3)*.5)*Math.min(.02,F.turb*.05+W.gust*.0012);F.flex=(F.flex||0)+(tg-(F.flex||0))*Math.min(1,dt*9);
  if(F.susV||F.sus){const n=Math.min(4,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){F.susV+=(-(F.sus||0)*190-F.susV*15)*h;F.sus=cl((F.sus||0)+F.susV*h,-.03,.20)}if(Math.abs(F.sus)+Math.abs(F.susV)<.004)F.sus=F.susV=0;if(F.air)F.sus*=.8}
@@ -2033,7 +2038,7 @@ function person(P,h,x,y,z,yaw,o={}){const A=axes(yaw,o.lean||0,o.sway||0),bob=Ma
  const leg=(q,s,c)=>{const t=mul(m,rotX(s*.62+(o.sit?1.35:0),q*.115,.84,0));put(P,h.leg,t);put(P,h.shin,mul(t,rotX(-Math.max(0,.12*(o.amp||0)-c*.85)-(o.sit?1.35:0),0,-.41,0)))};leg(-1,s,c);leg(1,-s,-c);
  const arm=(q,a,b,out)=>{const w=q*.292*(h.wide||1),t=mul(mul(m,rotX(a,w,1.44,0)),rotZ(q*(out||.07),0,0,0));put(P,h.arm,t);put(P,h.fore,mul(t,rotX(b,0,-.285,0)))};
  if(o.carry){arm(-1,.55,.95,-.02);arm(1,.55,.95,-.02);put(P,meshes[o.item||'cooler'],mul(m,rotX(0,0,1.0,-.50)))}else{arm(-1,(o.arm||0)-s*.55,(o.el??.22)+Math.max(0,-s)*.5,o.out);arm(1,(o.arm2||0)+s*.55,(o.el2??.22)+Math.max(0,s)*.5,o.out2)}}
-function drawPeople(P){if(B.dn)return dnPeople(P);const[bx,bz]=barZ(),t=performance.now()/1000,y=RW.y,tk=mode==='talk';
+function drawPeople(P){if(B.dn)return dnPeople(P);if(B.tj)return tjPeople(P);const[bx,bz]=barZ(),t=performance.now()/1000,y=RW.y,tk=mode==='talk';
  if(!(mode==='walk'&&B.stage>=2&&!F.job.ride&&cam&&Math.hypot(cam[0]-B.bob[0],cam[2]-B.bob[1])<4))person(P,B.who,B.bob[0],y,B.bob[1],B.bobYaw,F.job.ride&&B.stage>=2?{ph:B.fph||0,amp:B.fv||0}:{sway:Math.sin(t*1.1)*.045,lean:Math.sin(t*.8)*.025,arm:tk?.75+Math.sin(t*3.1)*.35:.15,el:tk?1.1+Math.sin(t*4.3)*.4:.35,arm2:.55+Math.sin(t*.6)*.05,el2:1.55,out2:.10});
  if(!F.job.ride&&W.from!=='wb'){const A=axes(B.bobYaw,0,0),m=basis(A.r,A.u,A.f,[B.bob[0],y,B.bob[1]],B.who.tall||1);put(P,meshes.mug,mul(m,rotX(0,.33,1.33,-.40)))}
  const H=atHome(),sx=bx-.4,sz=bz+.4;if(H){person(P,meshes.reg1,sx-.6,y-.36,sz-.8,3.1,{sit:1,arm:.7,el:.9,arm2:.6,el2:1.1});person(P,meshes.reg2,sx+.5,y-.36,sz+.8,0,{sit:1,arm:.8+Math.max(0,Math.sin(t*.7))*.6,el:1.2,arm2:.6,el2:.9});person(P,meshes.keep,bx+7.4,y,bz-3.2,-.6,{arm:.3,arm2:1.2+Math.sin(t*2)*.1,el2:1})}
@@ -2043,7 +2048,7 @@ let SKY_=null;
 function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math.round((cv.clientWidth||innerWidth)*dpr),h=Math.round((cv.clientHeight||innerHeight)*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const asp=w/h;
  const menu=mode==='menu'||mode==='end',T=performance.now()/1000,walk=mode==='walk'||mode==='talk';SEA.T=T;SEA.k+=((F&&F.duty?F.duty.sea||0:0)-SEA.k)*Math.min(1,dt*.5);let ex,at,upv=[0,1,0];const CK=inCk()&&!PH;
  if(menu){const a=T*.10+.5,r=loaded==='cg'&&mode==='menu'?(asp<1?31:26):asp<1?(mode==='end'?20:22.5):17;ex=[F.x+Math.sin(a)*r,F.y+2.6,F.z+Math.cos(a)*r];at=asp<1?[F.x,F.y-(mode==='end'?.5:5.55),F.z]:[F.x,F.y,F.z]}
- else if(walk){const tk=mode==='talk',f=[Math.sin(B.cam),-Math.cos(B.cam)];const T_=B.tilt||0,R_=6.2*Math.cos(T_);let tx=B.x-f[0]*R_,tz=B.z-f[1]*R_,ty=B.y+3.1+Math.sin(T_)*6.2,lk=[B.x+f[0]*3,B.y+1.5,B.z+f[1]*3];if(tk){const d=nrm([B.bob[0]-B.x,0,B.bob[1]-B.z]);tx=B.bob[0]-d[0]*2.75-d[2]*.9;tz=B.bob[1]-d[2]*2.75+d[0]*.9;ty=RW.y+1.9;lk=[B.bob[0],RW.y+(asp<1?.72:1.4),B.bob[1]]}
+ else if(walk){const tk=mode==='talk',f=[Math.sin(B.cam),-Math.cos(B.cam)];const T_=B.tilt||0,R_=6.2*Math.cos(T_);let tx=B.x-f[0]*R_,tz=B.z-f[1]*R_,ty=B.y+3.1+Math.sin(T_)*6.2,lk=[B.x+f[0]*3,B.y+1.5,B.z+f[1]*3];if(tk){const d=nrm([B.bob[0]-B.x,0,B.bob[1]-B.z]);tx=B.bob[0]-d[0]*2.75-d[2]*.9;tz=B.bob[1]-d[2]*2.75+d[0]*.9;ty=(B.tj?1.1:RW.y)+1.9;lk=[B.bob[0],(B.tj?1.1:RW.y)+(asp<1?.72:1.4),B.bob[1]]}
   if(!cam){cam=[tx,ty,tz];cam.l=lk}const k=1-Math.exp(-dt*(B.lk?16:7));for(let i=0;i<3;i++){cam[i]+=([tx,ty,tz][i]-cam[i])*k;cam.l[i]+=(lk[i]-cam.l[i])*k}ex=[cam[0],Math.max(cam[1],RW.y+.8),cam[2]];at=cam.l}
  else{const big=F.p.id==='goose'?1.3:F.p.id==='cg'?1.72:1,back=[17.5,34,17.5][view]*big,upk=[4.5,10,4.5][view]*big,lv=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(!F.cf||!cam){F.cf=F.air?F.f.slice():lv;F.cu=[0,1,0];cam=[0,0,0]}
   const st=F.air?Math.max(sm(.60,.92,Math.abs(F.f[1])),sm(.30,-.15,F.u[1])):0,tf=F.air?nrm(mix3(F.f,F.d,.5)):lv,tu=nrm(mix3([0,1,0],F.u,Math.max(st,.20)));if(F.done!==2){F.cf=nrm(mix3(F.cf,tf,1-Math.exp(-dt*4.4)));F.cu=nrm(mix3(F.cu,tu,1-Math.exp(-dt*4)));}
@@ -2126,7 +2131,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  if(0){const D=stopD(T_);for(let j=0;j<22;j++){const a=j/22*6.283+T*.4;glow(T_.x+Math.cos(a)*26,T_.y+2.5+Math.sin(T*3)*.6,T_.z+Math.sin(a)*26,3+D*.004,[1,.55,.3],.95)}for(let j=0;j<16;j++)glow(T_.x,T_.y+12+j*9,T_.z,5+D*.004,[1,.62,.3],.30*(1-j/16)*sm(150,500,D));if(D<800&&stopAhead(T_)&&T_.left>0&&T_.items.every(p=>p.dn)){const s=splashAt(T_.y),ok=dropNow(T_),c=ok?[.4,1,.5]:[.4,.9,1];for(let j=0;j<12;j++){const a=j/12*6.283;glow(s[0]+Math.cos(a)*11,T_.y+2,s[1]+Math.sin(a)*11,ok?4:3,c,.95)}glow(s[0],T_.y+2.5,s[1],5,c,.8)}}
  if(T_&&T_.k==='balloon'){const d=Math.hypot(T_.x-ex[0],T_.y-ex[1],T_.z-ex[2]),r=17+d*.010;for(let j=0;j<18;j++){const a=j/18*6.283+T*.5;spr(T_.x+Math.cos(a)*r,T_.y+Math.sin(a)*r,T_.z,1.1+d*.0032,[1,.42,.10,.95])}}
  if(T_&&(T_.k==='drop'||T_.k==='qdrop')&&!T_.p)for(let j=0;j<22;j++){const a=j/22*6.283+T*.4;glow(T_.x+Math.cos(a)*26,T_.y+2+Math.sin(T*3)*.6,T_.z+Math.sin(a)*26,3,[1,.55,.3],.95)}if(F.eng==='dead'&&Math.random()<.5&&F.PM)add(F.x,F.y+.4,F.z,0,1.5,0,[.2,.2,.22,.4],.5,1.4,-1,2)}
- if(walk){const[bx,bz]=barZ();if(night>.1&&!B.dn)for(let k=0;k<5;k++)glow(bx+2+k*1.1,RW.y+3.1,bz-2-k*1.4,1.8,[1,.75,.4],.5*night);const g=B.stage<1?[B.bob[0],RW.y+2.45*(B.who.tall||1),B.bob[1]]:[F.x,F.y+4.2,F.z];if(mode==='walk'){const b=Math.sin(T*4)*.18;glow(g[0],g[1]+b,g[2],.8+(B.stage?.8:0),[1,.72,.2],.95)}}
+ if(walk){const[bx,bz]=barZ();if(night>.1&&!B.dn&&!B.tj)for(let k=0;k<5;k++)glow(bx+2+k*1.1,RW.y+3.1,bz-2-k*1.4,1.8,[1,.75,.4],.5*night);const g=B.stage<1?[B.bob[0],RW.y+2.45*(B.who.tall||1),B.bob[1]]:[F.x,F.y+4.2,F.z];if(mode==='walk'){const b=Math.sin(T*4)*.18;glow(g[0],g[1]+b,g[2],.8+(B.stage?.8:0),[1,.72,.2],.95)}}
  if(F.done!==2&&shOn<.35){const s=surface(F.x,F.z),ha=F.y-s.y;if(ha<150){const k=.42*(1-ha/150),a=axes(F.ps,0,0);spr(F.x,s.y+.3,F.z,1,[0,0,0,k],1,[[a.r[0]*7,0,a.r[2]*7],[a.f[0]*4.5,0,a.f[2]*4.5]])}}
  q.sort((a,b)=>b.d-a.d);const shut=(q,VP)=>{const n=q.length,buf=new Float32Array(n*54);let o=0;const C=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
  for(const e of q)for(const[i,j]of C){buf[o++]=e.x+e.a[0]*i+e.b[0]*j;buf[o++]=e.y+e.a[1]*i+e.b[1]*j;buf[o++]=e.z+e.a[2]*i+e.b[2]*j;buf[o++]=i;buf[o++]=j;buf[o++]=e.c[0];buf[o++]=e.c[1];buf[o++]=e.c[2];buf[o++]=e.c[3]}
@@ -2140,7 +2145,7 @@ function placeLabels(v,list,maxD){let i=0;const L=$('#labels').children;for(cons
 function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,1),gnd=mix(PL[W.from].alt,PL[W.to].alt,pr);
  document.body.classList.toggle('ck',inCk());F.altFt=(F.y-gearH()-RW.y)*3.281+gnd;put_('#spd b',''+Math.round(F.V*1.944));put_('#alt b',(Math.max(0,Math.round(((F.y-gearH()-RW.y)*3.281+gnd)/10)*10)).toLocaleString('en-US'));
  $('#spd').classList.toggle('bad',F.stall||(F.air&&F.V<p.vs*1.08));
- const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',Cap(W.ap[1].nm)+' '+(dd/1852).toFixed(1)+' nm');{const S=F.phase==='park'?dnAim():F.r35&&x2()&&!F.done?x2Aim():F.task&&(F.task.k==='ride'||F.task.k==='chase'||F.task.k==='balloon')?F.task:F.task&&F.task.k==='duty'?dutyAim(F.task):nextStop();if(S){$('#arrow').style.transform=`rotate(${Math.atan2(S.x-F.x,-(S.z-F.z))-F.ps}rad)`;put_('#dist',(S.k==='balloon'?'Balloon '+(S.i+1):S.k==='ride'?Cap(S.r.n):S.k==='chase'?(F.tw.wet?'Waterspout':'Tornado'):S.st.go)+' '+(stopD(S)/1852).toFixed(1)+' nm')}}{const on=F.phase==='approach'&&W.cwk>=6&&!F.r35,c=W.cw>0;put_('#wind',on?(c?'→ ':'')+W.cwk+' kt crosswind'+(c?'':' ←'):'')}
+ const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',Cap(W.ap[1].nm)+' '+(dd/1852).toFixed(1)+' nm');{const S=F.phase==='park'?(F.job.tj?tjAim():dnAim()):F.r35&&x2()&&!F.done?x2Aim():F.task&&(F.task.k==='ride'||F.task.k==='chase'||F.task.k==='balloon')?F.task:F.task&&F.task.k==='duty'?dutyAim(F.task):nextStop();if(S){$('#arrow').style.transform=`rotate(${Math.atan2(S.x-F.x,-(S.z-F.z))-F.ps}rad)`;put_('#dist',(S.k==='balloon'?'Balloon '+(S.i+1):S.k==='ride'?Cap(S.r.n):S.k==='chase'?(F.tw.wet?'Waterspout':'Tornado'):S.st.go)+' '+(stopD(S)/1852).toFixed(1)+' nm')}}{const on=F.phase==='approach'&&W.cwk>=6&&!F.r35,c=W.cw>0;put_('#wind',on?(c?'→ ':'')+W.cwk+' kt crosswind'+(c?'':' ←'):'')}
  $('#dmg i').style.width=(100-F.dmg*100)+'%';$('#dmg').style.display=F.dmg>.12?'':'none';
  /* coach */
  let tip='',hot=0,hotG=0;const lkA=W.float&&W.ap[0].lake,lane=W.float?'the buoy lane':'the runway',lx=W.float?-145:0,lw=W.float&&W.ap[1].lake?46:0,r2=F.r35&&x2()?x2Run(x2()):null,dT=r2?r2.d:F.z-(W.ap[1].z-90);
@@ -2181,7 +2186,7 @@ function walkStep(dt){const ix=In.x,iy=In.y*(inv?-1:1),v=Math.min(1,Math.hypot(i
  if(v>.12){/* straight back means back up, not turn around */const back=iy<-.15&&Math.abs(ix)<-iy*1.1,go=B.cam+Math.atan2(ix,iy),want=back?B.cam:go,d=Math.atan2(Math.sin(want-B.yaw),Math.cos(want-B.yaw));B.yaw+=d*Math.min(1,dt*9);if(!B.lk&&!back)B.cam+=ix*dt*(iy>-.2?1.7:.9);const sp=(back?4.6:7.6)*v*dt,nx=B.x+Math.sin(go)*sp,nz=B.z-Math.cos(go)*sp,[bx,bz]=barZ(),stuck=wallAt(B.x,B.z),ok=(x,z)=>gY(x,z)>.6&&(stuck||!wallAt(x,z))&&!(B.dn?0:atHome()?(Math.abs(x-bx)<17.6&&z>bz+1.6&&z<bz+15)||(Math.abs(x-bx+.4)<1.9&&Math.abs(z-bz-.4)<1.3):W.from==='ilm'?Math.abs(x-bx-6)<22.4&&z>bz+7.8||Math.hypot(x-bx+5.6,z-bz-3.4)<3.9:Math.abs(x-bx-1)<10.4&&z>bz+3.9)&&Math.hypot(x-B.bob[0],z-B.bob[1])>.75&&!(B.stage<2&&Math.hypot(x-F.x,z-F.z)<4);if(ok(nx,B.z))B.x=nx;if(ok(B.x,nz))B.z=nz;B.ph+=dt*11*v*(back?-.7:1)}
  kyWalk(dt);B.y+=(gY(B.x,B.z)-B.y)*Math.min(1,dt*14);const db=Math.hypot(B.x-B.bob[0],B.z-B.bob[1]);if(F.job.ride&&B.stage>=2){/* your passenger tags along */const go=db>2.6?Math.min(1,(db-2.6)*1.2):0;B.fv=(B.fv||0)+(go-(B.fv||0))*Math.min(1,dt*8);B.bobYaw=Math.atan2(B.x-B.bob[0],-(B.z-B.bob[1]));const s=7.4*B.fv*dt;B.bob=[B.bob[0]+Math.sin(B.bobYaw)*s,B.bob[1]-Math.cos(B.bobYaw)*s];B.fph=(B.fph||0)+dt*11*B.fv}else if(db<9)B.bobYaw=Math.atan2(B.x-B.bob[0],-(B.z-B.bob[1]));
  if(B.stage===0&&db<2.5)talk();if(B.stage===2&&Math.hypot(B.x-F.x,B.z-F.z)<(W.float?8.5:6.2))board()}
-function talk(){B.stage=1;B.lk=null;document.body.classList.add('talking');$('#pad i').style.transform='';hint('');for(const e of $('#labels').children)e.style.display='none';mode='talk';stick=null;In.x=In.y=0;$('#stick').style.display='none';B.yaw=Math.atan2(B.bob[0]-B.x,-(B.bob[1]-B.z));if(B.dn)return dnTalk(0);const R=rideOf(F.job),l=F.job.dn?draw1('dngo',DNGO).replace('{n}',dnItem().n).replace('{N}',Cap(dnItem().n)):R?riderSay(R.w,'hi').replace('{w}',R.n):F.job.er?pick(ERR[F.job.er].say):draw1('bob'+W.from,atHome()?BOB.isl.concat(BOB.more):HOST[W.from].say);blip(l);order(l)}
+function talk(){B.stage=1;B.lk=null;document.body.classList.add('talking');$('#pad i').style.transform='';hint('');for(const e of $('#labels').children)e.style.display='none';mode='talk';stick=null;In.x=In.y=0;$('#stick').style.display='none';B.yaw=Math.atan2(B.bob[0]-B.x,-(B.bob[1]-B.z));if(B.dn)return dnTalk(0);const R=rideOf(F.job),l=F.job.tj?draw1('tjgo',TJGO):F.job.dn?draw1('dngo',DNGO).replace('{n}',dnItem().n).replace('{N}',Cap(dnItem().n)):R?riderSay(R.w,'hi').replace('{w}',R.n):F.job.er?pick(ERR[F.job.er].say):draw1('bob'+W.from,atHome()?BOB.isl.concat(BOB.more):HOST[W.from].say);blip(l);order(l)}
 function order(l){const j=F.job,f=fishBy(j.fish);sheetTalk(`<div class="who">${B.H.n} <small>${B.H.sub}</small></div><p class="say">${l}</p><p class="say"><b>${dl(j)}</b></p><button class="go" data-take="1">Got it</button>`)}
 function sheetTalk(h){const e=$('#talk');e.innerHTML=h;e.hidden=false}
 function takeOrder(){document.body.classList.remove('talking');$('#talk').hidden=true;B.stage=2;mode='walk';B.cam=Math.atan2(F.x-B.x,-(F.z-B.z));hint((rideOf(F.job)?'Walk '+B.H.n:F.job.dn?'Carry the '+dnItem().s:'Carry the cooler')+(W.float?' down the dock to your plane':' to your plane'));chime()}
@@ -2189,7 +2194,7 @@ function board(){if(B&&B.dn&&(mode==='walk'||mode==='talk')){/* skip jumps you a
 
 /* ===== loop ===== */
 function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;sndTick();return}if(mode==='photo'){last=0;photoCam();sndTick();return}let dt=last?Math.min(.08,(t-last)/1000):.016;last=t;
- x2Button();if(mode==='fly'){feelTick(dt);fishuesTick();wildTick(dt);dnTick(dt);kyTick(dt)}
+ x2Button();if(mode==='fly'){feelTick(dt);fishuesTick();wildTick(dt);dnTick(dt);tjTick(dt);kyTick(dt)}
  In.x=K.arrowleft||K.a?-1:K.arrowright||K.d?1:stick?stick.ix:0;In.y=(K.arrowup?1:K.arrowdown?-1:stick?stick.iy:0)*(inv?-1:1);
  if(mode==='walk')walkStep(dt);
  if(mode==='fly'){if(K.w)In.thr=Math.min(1,In.thr+dt*.6);if(K.s)In.thr=Math.max(0,In.thr-dt*.6);In.brake=K.brake||K.b?1:0;
@@ -3306,6 +3311,86 @@ function kyTick(dt){const q=F.ky;if(!q||F.done)return;
   if(l){q.near+=dt;if(!q.see&&kySay('see',8))q.see=1;if(q.near>1.6){q.near=0;q.see=0;q.lm++;q.shot=F.t;l.kyShot=F;const b=BIG[l.l.id]||[34,430];F.snapQ={x:l.x,z:l.z,y:gnd(l.x,l.z)+b[0],r:{id:l.l.id}};F.photoCap=l.l.n;q.last=F.t;radio(draw1('ky_got',KY.got),'Kyle')}}else q.near=0}
  if(!F.photo&&!F.snapQ&&q.air>34&&Math.abs(F.ph)<.4&&-F.z>W.L*.35){F.snapQ={self:1};F.photoCap='Us';q.last=F.t;radio(draw1('ky_self',KY.self),'Kyle')}
  if(q.air>24&&!F.task&&kySay('chat',42))return}
+/* ===== St. John. green volcanoes standing in turquoise water, and Thomas on his dock.
+   float planes only: fly down from the Keys or Miami, set it on the bay, taxi over and hand him his grouper ===== */
+PL.stj={n:'St. John',s:'U.S. Virgin Islands',alt:0};APT.stj={rw:'--'};
+for(const[i,a,L,first]of[[18,'isl',15000,'keys'],[19,'kw',16000,'keys'],[20,'mia',15500,'city']])LEGS[i]={a,b:'stj',L,fish:'grouper',pay:3600+(i-18)*200,seg:[[0,first],[.1,'sea'],[.56,'usvi']],wind:[3,1],t0:1.8,t1:2.7,wx:'clear',brief:'Way down south to the green volcanoes of St. John.'};
+DRY.usvi=[.20,.44,.17];MAT.usvi=6;TROP.usvi=1;EXPO.usvi=.5;
+LOOK.thomas={shirt:[.99,.78,.16],pants:[.10,.52,.58],skin:[.50,.32,.22],dreads:[.17,.11,.07],grin:1,wide:.84,tall:.91,shoe:[.55,.36,.2]};
+PEOPLE.thomas={n:'Thomas',at:'stj',e:'🤙',ok:["Dude. That was the smoothest thing I've seen since this morning's set.","Legend status, bro. Come back whenever the fish are biting.","Totally epic delivery. I'm gonna tell the turtles about you."],bad:["Bro, that landing was all whitewater. Still love you though.","Gnarly arrival, dude. The fish is fine. I'm a little shook."]};
+const TJGO=["Thomas called from St. John. He needs white grouper and he says it's, like, super urgent, bro.","This one's going to Thomas, way down in the islands. White grouper. He said please twice and dude nine times.","Grouper for Thomas. He pays cash and whatever is in the blender. Fly safe."],
+ TJHI=["Duuude! I saw you come around the volcano and I was like, no way. And you were like, way.","Yooo, welcome to paradise. Shoes are optional. Honestly kind of discouraged.","Brooo. That water landing? Glassy. Totally glassy. I almost cried a little.","Dude, I've been manifesting white grouper since Tuesday. It totally worked."],
+ TJTHX=["WHITE grouper. Dude. DUDE. I'm gonna grill this so hard.","Oh man, look at this guy. That is a double overhead fish right there.","Bro, this is the most beautiful thing on the island, and have you seen the island?"];
+const TJDRINK=['Painkiller','Rum Runner'];
+ATC.approach.stj=['St. John radio. Water is flat by the dock and somebody is waving a flip flop.','Green mountains, blue water, one very excited man on a dock. You found it.'];
+const tjJob=i=>({leg:i,dir:1,tj:1,to:'thomas',fish:'grouper',lb:lbOf(fishBy('grouper')),mod:'',seed:rnd(99),pay:LEGS[i].pay,rev:0});
+const tjRow=()=>`<button class="row_ sm" data-fv="stj"><i>🏝️</i><span class="mid"><b>Thomas in St. John</b><small>White grouper to the islands. Float plane only</small></span><strong>›</strong></button>`;
+const tjUI=()=>back('St. John')+`<p class="brief">Thomas wants white grouper. Fly it down, land on the bay and taxi to his dock. ${PLANES.some(p=>p.float&&SAVE.own.includes(p.id))?'':'You borrow a Beaver for this one.'}</p>`+[18,19,20].map(i=>`<button class="row_" data-tj="${i}"><i>🛫</i><span class="mid"><b>From ${PL[LEGS[i].a].n}</b><small>About ${mins(tjJob(i))} min</small></span><strong>${money(payOf(tjJob(i)))}</strong></button>`).join('');
+/* wheels are no use down there */
+function tjPlane(){if(PLANES[SAVE.sel].float)return 0;const own=PORD.filter(i=>PLANES[i].float&&SAVE.own.includes(PLANES[i].id)),i=own.length?own[own.length-1]:PLANES.findIndex(p=>p.id==='bvr');if(SAVE.swap==null)SAVE.swap=SAVE.sel;SAVE.sel=i;return own.length?1:2}
+/* ----- the lay of the land ----- */
+const TJP=[[-830,650,520,330],[760,300,560,390],[-920,-550,480,270],[660,-1050,520,310],[-700,2500,460,260],[740,2250,520,300],[-60,-1750,620,360]];
+const tjShore=dz=>-46+14*Math.sin((dz+300)/150);
+function tjH(h,x,z){const dz=z-W.ap[1].z;if(dz>3400)return h;
+ for(const[X,Z,R,H]of TJP){const u=x-X,v=dz-Z,d=Math.hypot(u,v);if(d<R){const an=Math.atan2(v,u),r=1-d/R;h=Math.max(h,-5+Math.pow(r,1.25)*H*(1+.32*(rdg(ns(an*2.4+X,d*.005))-.5))+7*sm(0,.15,r))}}
+ /* the bay is always open water, all the way in */
+ const bay=Math.max(-330-x,x+40,-920-dz,dz-2700);if(bay<80)h=mix(Math.min(h,-6.5),h,sm(0,80,bay));
+ const sx=tjShore(dz),k=sm(-1050,-880,dz)*sm(620,420,dz)*sm(sx-26,sx-8,x)*sm(720,480,x);
+ if(k>0){const hv=mix(-3,1.6+Math.max(0,x-sx)*.035+sm(70,400,x-sx)*(46+44*ns(x*.006,dz*.006)),sm(-9,7,x-sx));h=mix(h,Math.max(hv,x-sx>150?h:-9),k)}
+ return h}
+/* white sand, then jungle, with dark rock where it is steep */
+function tjCol(c,x,z,h,st){if(h<1.9)return h>-1?[.97,.91,.74]:c;const n=fbm(x*.012,z*.012);let q=mix3([.24,.50,.18],[.08,.29,.15],sm(.38,.62,n));q=mix3(q,[.36,.26,.20],sm(1.1,1.8,st));return mix3([.97,.91,.74],q,sm(1.9,3.4,h))}
+const TJGRN=[[.10,.34,.16],[.16,.42,.16],[.24,.50,.18],[.08,.27,.17]];
+function tjScatter(M,x,h,z,r,q){if(h<3.2){palm(M,x,h-.4,z,.9+r*.6);if(r<.5)palm(M,x+7,height(x+7,z+4)-.4,z+4,.8+r);return}
+ for(let k=0;k<6;k++){const X=x+(hs(q,k)-.5)*62,Z=z+(hs(k,q+5)-.5)*62,H=height(X,Z);if(H<2.4)continue;tree(M,X,H-1.2,Z,1.5+hs(q+k,3)*1.6,TJGRN[Math.floor(hs(k,q)*4)])}
+ if(r<.07&&h<90)house(M,x,h,z,10,8,4.6,pick3(r*40,[[.98,.97,.93],[1,.78,.66],[.66,.88,.86]]),[.80,.22,.14],r*60)}
+/* ----- Thomas's end of the bay ----- */
+function buildStJohn(A){const M=MB(),z=A.z,L=[],wd=[.66,.50,.32],dz=z-300;
+ for(let k=0;k<22;k++)M.box(-44-k*2.86,.75,dz,2.8,.35,5.2,sh(wd,.9+(k&1)*.14));
+ for(let k=0;k<22;k+=4)for(const s of[-1,1])M.cone(-46-k*2.86,-5,dz+s*2.7,.32,.32,6.6,6,[.45,.33,.22]);
+ /* his shack, his boards, his cooler */
+ const Y=Math.max(1.4,height(-28,dz-13));house(M,-28,Y,dz-13,11,9,4.4,[.35,.80,.76],[.96,.55,.18],-1.57);txt(M,"THOMAS",[-33.8,Y+3.4,dz-13],[0,0,1],[0,1,0],1.2,[1,.96,.8]);
+ for(let k=0;k<4;k++){const Z=dz+6+k*2;M.blob(-36,Y+1.7,Z,.14,1.8,.55,[[.96,.30,.22],[1,.82,.18],[.16,.68,.62],[.98,.96,.90]][k],8,6,0,0)}
+ M.box(-49,1.1,dz+1.8,1.4,.8,.9,[.9,.2,.16]);M.box(-49,1.9,dz+1.8,1.45,.16,.95,[.97,.97,.95]);
+ for(let k=0;k<3;k++){const X=-54-k*17;M.cone(X,1.1,dz-2.4,.14,.14,2.2,5,[.5,.36,.22]);M.blob(X,3.45,dz-2.4,.22,.32,.22,[1,.72,.24],6,4,12)}
+ /* the village climbing the hill behind him */
+ for(let k=0;k<30;k++){const X=8+hs(k,3)*190,Z=z+260-hs(k,7)*950;if(Math.hypot(X+28,Z-dz)<34)continue;const H=height(X,Z);if(H<1.2)continue;house(M,X,H-.3,Z,8+hs(k,2)*5,7+hs(k,4)*3,4+hs(k,6)*2,pick3(k*.17,[[1,.72,.62],[.62,.86,.86],[1,.88,.56],[.98,.97,.93],[.82,.90,.70]]),pick3(k*.29,[[.82,.22,.14],[.90,.92,.94],[.12,.48,.56]]),hs(k,9)*6.283)}
+ for(let k=0;k<90;k++){const X=tjShore(-900+k*14.5)+8+hs(k,11)*30,Z=z-900+k*14.5;if(Math.abs(Z-dz)<9||Math.abs(Z-(dz-13))<12&&X<-18)continue;palm(M,X,height(X,Z)-.4,Z,.8+hs(k,12)*.8)}
+ for(let k=0;k<240;k++){const X=30+hs(k,21)*220,Z=z+420-hs(k,23)*1300,H=height(X,Z);if(H<2.4)continue;tree(M,X,H-1,Z,1+hs(k,25)*1.4,TJGRN[k%4])}
+ /* buoys down the lane */
+ for(let k=0;k<=9;k++)for(const s of[-1,1])M.cone(-145+s*34,-.3,z-k*70,1.2,.2,2.8,7,k<1?[.2,.9,.45]:s>0?[1,.35,.12]:[1,.85,.15],12);
+ for(let k=0;k<26;k++){const west=k%2,X=west?-262-hs(k,31)*60:-60-hs(k,33)*26,Z=z+420-hs(k,37)*1350;if(Math.abs(Z-dz)<34||height(X,Z)>-2.5)continue;boat(M,X,Z,hs(k,39)*6.283,pick3(k*.37,[[.97,.97,.95],[.92,.28,.22],[.10,.48,.62],[1,.80,.22]]),.55+hs(k,41)*.45)}
+ L.push({x:-104,y:12,z:dz,t:"Thomas's dock",ap:1});sceneMesh('sail');oceanMesh('tuna');if(!meshes.tuna)meshes.tuna=fishMesh([.07,.16,.32],[.80,.84,.88]);tjMeshes();return{m:M.o,labels:L}}
+function tjMeshes(){if(meshes.wsurf0)return;[[1,.30,.45],[.10,.82,.80],[1,.78,.10]].forEach((c,k)=>{const M=MB();M.blob(0,.12,0,.55,.14,1.7,[.97,.97,.95],10,5,0,0);M.bar([0,.2,-.2],[.35,4.6,.3],.07,[.2,.2,.22]);
+ for(const s of[1,-1]){const a=[.03,.9,-.15],b=[.34,4.5,.3],d=[.55,1.4,1.7],m=[.62,3.1,1.1];s>0?(M.tri(a,b,m,c),M.tri(a,m,d,[.97,.97,.95])):(M.tri(a,m,b,c),M.tri(a,d,m,[.97,.97,.95]))}
+ M.bar([-.1,.2,.5],[0,1.05,.55],.11,[.12,.14,.18]);M.bar([.2,.2,.3],[0,1.05,.55],.11,[.12,.14,.18]);M.blob(-.05,1.45,.55,.24,.42,.2,c,7,5);M.blob(-.05,2.02,.5,.17,.19,.17,[.72,.50,.36],7,5);M.bar([-.05,1.65,.45],[.22,1.9,.1],.07,[.72,.50,.36]);meshes['wsurf'+k]=mesh(M.o)})}
+/* windsurfers carving, boats at anchor, fish in the air */
+function tjDraw(P,sd){if(!W||W.to!=='stj'||!meshes.wsurf0||sd||mode==='menu')return;const z0=W.ap[1].z,t=F.t,I=(k,x,y,zz,ps,s=1,ph=0)=>{const a=axes(ps,0,ph);put(P,meshes[k],basis(a.r,a.u,a.f,[x,y,zz],s))};
+ if(Math.abs(F.z-z0)>4200)return;
+ for(let i=0;i<9;i++){const side=i%3===0?-1:1,cx=side>0?-222:-296,cz=z0+150+i*190,w=.11+hs(i,4)*.05,u=t*w+i*1.7,x=cx+Math.sin(u)*(side>0?20:22),zz=cz+Math.sin(u*.5+i)*90,vx=Math.cos(u),ps=Math.atan2(vx*26*w,-(Math.cos(u*.5+i)*45*w));I('wsurf'+i%3,x,.1+Math.sin(t*2+i)*.08,zz,ps,1.5,vx>0?.22:-.22)}
+ for(const[x,d,a]of[[-285,-80,.4],[-300,-420,1.8],[-265,-640,-.7],[-90,230,2.4],[-295,420,.9]])I('sc_sail',x,.05+Math.sin(t*1.2+d)*.08,z0+d,a,1.5,Math.sin(t+d)*.03);
+ if(meshes.tuna)for(let i=0;i<30;i++){const per=2.6+hs(i,2)*2,u=t/per+hs(i,3),k=Math.floor(u),c=u-k;if(c>.36)continue;const q=c/.36,x=i%2?-190-hs(i,k)*110:-108+hs(i,k)*55,zz=z0+320-hs(k,i)*1100,ps=hs(i,k+4)*6.283,fx=Math.sin(ps),fz=-Math.cos(ps),a=axes(ps,.9*Math.cos(q*3.1416),0);put(P,meshes.tuna,basis(a.r,a.u,a.f,[x+fx*q*6,-.4+Math.sin(q*3.1416)*3.6,zz+fz*q*6],1.5))}}
+/* ----- getting to the dock ----- */
+const tjEnd=()=>[-113,W.ap[1].z-300];
+function tjTick(dt){if(!F||!F.job.tj||F.done||mode!=='fly')return;const[x,z]=tjEnd(),d=Math.hypot(F.x-x,F.z-z);
+ if(F.phase==='approach'&&F.air&&!F.tjSaid&&F.z-W.ap[1].z<1600){F.tjSaid=1;radio('Yo, I can see you! Set her down easy, then cruise on over to my dock.','Thomas')}
+ if(F.phase==='approach'&&!F.air&&F.grade&&F.V<16)F.phase='park';
+ if(F.phase!=='park')return;if(F.air){if(F.y>18)F.phase='approach';return}
+ F.tjT=F.V<1.2?(F.tjT||0)+dt:0;
+ /* alongside, or stopped a good long while: he wades out if he has to */
+ if(F.V<3.2&&d<30||F.tjT>25||F.eng==='dead'&&F.V<1.5)tjMeet()}
+const tjTip=()=>{const[x,z]=tjEnd(),d=Math.hypot(F.x-x,F.z-z);return d<60?'Ease off and stop by the dock':F.V>12?'Power back. Coast on the floats':F.V<1.5?"A little power. Taxi to Thomas's dock":"Taxi to Thomas's dock"};
+const tjAim=()=>{const[x,z]=tjEnd();return{k:'x',x,z,y:RW.y,st:{go:'Dock'}}};
+function tjMeet(){const[x,z]=tjEnd();F.V=0;F.rpm=0;F.x=x;F.z=z;F.ps=0;F.th=0;F.ph=0;Object.assign(F,axes(0,0,0));F.d=[0,0,-1];F.drift=0;radioT=0;$('#radio').classList.remove('on');mode='talk';stick=null;In.x=In.y=0;In.thr=0;$('#stick').style.display='none';$('#cue').style.display='none';cam=null;document.body.className='walking talking';$('#ui').hidden=false;hint('');for(const e of $('#labels').children)e.style.display='none';
+ B={tj:1,H:{n:'Thomas',sub:'Dock captain. Wave enthusiast'},who:hostMesh('thomas'),x:-94,z,y:1.1,yaw:-1.5708,cam:-1.5708,ph:0,v:0,stage:1,bob:[-101,z],bobYaw:1.5708,lk:null};
+ put_('#barname',"Thomas's dock, St. John");F.drink=pick(TJDRINK);tjTalk(0)}
+function tjTalk(n){if(!n){const t=draw1('tjhi',TJHI);blip(t);sheetTalk(`<div class="who">Thomas <small>${B.H.sub}</small></div><p class="say">${t}</p><button class="go" data-tjs="1">Hand over the white grouper</button>`)}
+ else{const t=draw1('tjthx',TJTHX);chime();blip(t);sheetTalk(`<div class="who">Thomas <small>${B.H.sub}</small></div><p class="say">${t}</p><p class="say"><b>Here's your cash, only a little damp. And a ${F.drink}, for after you tie her up for the night.</b></p><button class="go" data-tjs="2">Cheers, Thomas</button>`)}}
+function tjStep(n){if(!B||!B.tj)return;if(n===1){B.gave=1;return tjTalk(1)}B=null;document.body.className='';$('#talk').hidden=true;mode='fly';cam=null;F.done=1;ev('arrive')}
+function tjPeople(P){const t=performance.now()/1000,[x,z]=B.bob,tk=mode==='talk';
+ person(P,B.who,x,1.1,z,B.bobYaw,{sway:Math.sin(t*1.7)*.09,lean:Math.sin(t*.9)*.03,arm:.9+Math.sin(t*3)*.6,el:1.2+Math.sin(t*4.2)*.4,out:.35,arm2:B.gave?1.5:.5,el2:B.gave?1.6:.5,out2:.2});
+ if(B.gave)put(P,meshes.cooler,basis([0,0,1],[0,1,0],[-1,0,0],[x+.9,1.1,z-1.2],1.3));
+ if(F.job.buddy)person(P,hostMesh('kyle'),x-1.5,1.1,z+1.15,B.bobYaw+.35,{sway:Math.sin(t*1.3)*.05,arm:1.15,el:1.5,arm2:1.1,el2:1.5})}
 /* ===== menus ===== */
 const timeName=t=>t<.6?'Night':t<1.6?'Sunrise':t<2.6?'Daytime':t<3.5?'Golden hour':t<4.5?'Sunset':'Night',timeIc=t=>t<.6?'🌙':t<1.6?'🌅':t<2.6?'☀️':t<3.5?'🌤️':t<4.5?'🌇':'🌙';
 /* fish drawn from a few numbers */
@@ -3339,7 +3424,7 @@ const postcard=(id,t)=>{const c=SKYC[Math.round(t)]||SKYC[2],sun=t>.6&&t<4.6;ret
 const jobTo=j=>LEGS[j.leg][j.dir>0?'b':'a'],jobFrom=j=>LEGS[j.leg][j.dir>0?'a':'b'];
 const pal=j=>PEOPLE[j.to]||PEOPLE[pplAt(jobTo(j))[0]],an=n=>/^[aeiou]/i.test(n)?'an':'a';
 /* one plain sentence for every delivery */
-const lbT=j=>`${j.lb} ${j.lb===1?'lb':'lbs'} of ${fishBy(j.fish).n}`,dl=j=>j.dn?dnText(j):j.duty?DUTY[j.duty].b:j.er?ERR[j.er].b:j.ride?`Fly ${RIDERS[j.ride.w].n} to ${PL[jobTo(j)].n}. ${wantTxt(j.ride)}`:j.chase?`Fly two circles around the ${j.chase==='spout'?'waterspout':'tornado'}, then land at ${PL[jobTo(j)].n}`:`Deliver ${lbT(j)} to ${pal(j).n}`,payOf=j=>Math.round(j.pay*(PLANES[SAVE.sel].load||1)/10)*10,mins=j=>{const t=(78+(j.L||LEGS[j.leg].L)/(PLANES[SAVE.sel].vmax*.8))/60,a=Math.max(2,Math.floor(t));return a+' to '+(a+1+(t-a>.7?1:0))};
+const lbT=j=>`${j.lb} ${j.lb===1?'lb':'lbs'} of ${fishBy(j.fish).n}`,dl=j=>j.tj?'Take Thomas his white grouper, down in St. John':j.dn?dnText(j):j.duty?DUTY[j.duty].b:j.er?ERR[j.er].b:j.ride?`Fly ${RIDERS[j.ride.w].n} to ${PL[jobTo(j)].n}. ${wantTxt(j.ride)}`:j.chase?`Fly two circles around the ${j.chase==='spout'?'waterspout':'tornado'}, then land at ${PL[jobTo(j)].n}`:`Deliver ${lbT(j)} to ${pal(j).n}`,payOf=j=>Math.round(j.pay*(PLANES[SAVE.sel].load||1)/10)*10,mins=j=>{const t=(78+(j.L||LEGS[j.leg].L)/(PLANES[SAVE.sel].vmax*.8))/60,a=Math.max(2,Math.floor(t));return a+' to '+(a+1+(t-a>.7?1:0))};
 const lbOf=f=>Math.round(mix(f.lb[0],f.lb[1],Math.pow(Math.random(),1.8))*10)/10;
 function storyJob(i){const g=LEGS[i],again=SAVE.best[i];return{leg:i,dir:1,fish:g.fish,lb:lbOf(fishBy(g.fish)),pay:Math.round(g.pay*(again?.6:1)/10)*10,to:pick(pplAt(g.b)),story:1}}
 const wildJob=()=>({leg:12,dir:1,to:'walt',fish:'mahi',lb:lbOf(fishBy('mahi')),mod:'',seed:rnd(99),pay:2600});
@@ -3362,12 +3447,12 @@ function menu(){downClear();if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.s
 const back=t=>`<div class="bk"><button data-fv="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
 const homeStory=()=>ORD[openPos()],allDone=()=>ORD.every(i=>SAVE.best[i]);
 function flyTab(){const i=homeStory(),g=LEGS[i],s=curJob(),x=WX[g.wx],n=ORD.indexOf(i)+1;
- if(fv==='free')return freeUI();if(fv==='cg')return dutyUI();
+ if(fv==='free')return freeUI();if(fv==='cg')return dutyUI();if(fv==='stj')return tjUI();
  if(fv==='missions')return back('All missions')+`<div class="mg">${ORD.map((i,n)=>{const g=LEGS[i],lock=!isOpen(i);return`<button class="pc ${lock?'lock':''}" data-mission="${i}" ${lock?'disabled':''}>${postcard(g.b,g.t1)}<b>${n+1}. ${PL[g.b].n.replace('the ','')}</b><small>${lock?'Locked':SAVE.best[i]?'Done. Fly it again':'Up next'}</small></button>`}).join('')}</div>`;
  return`${updHome()}<div class="mcard">${postcard(g.b,g.t1)}<div class="mb"><div class="mh">${allDone()?'Every mission done':`Your next mission · ${n} of ${ORD.length}`}</div><h2>Fly to ${PL[g.b].n}</h2><p>${dl(s)}.${climbOn(s)?' One drop, then a climb to 10,000 feet.':stopsOn(g)?' Two drops on the way.':''}</p><p class="mi">${x.i} ${x.n} · ${timeName(g.t0)} · about ${mins(s)} min · <b>${money(payOf(s))}</b></p><button class="go" data-mission="${i}">Fly</button></div></div>
  <button class="row_" data-fv="free"><i>🛩️</i><span class="mid"><b>Just Fly</b><small>Pick a place and wander. No delivery</small></span><strong>›</strong></button>
  ${kyRow()}
- <h3>Side missions</h3>${dutyRow()}${errRow()}${dnRow()}<button class="row_ sm" data-ride="1"><i>${RIDERS[SAVE.ride.ride.w].e}</i><span class="mid"><b>Fly ${RIDERS[SAVE.ride.ride.w].n} to ${PL[jobTo(SAVE.ride)].n}</b><small>${wantTxt(SAVE.ride.ride)}</small></span><strong>${money(payOf(SAVE.ride))}</strong></button>${(c=>`<button class="row_ sm" data-chase="1"><i>🌪️</i><span class="mid"><b>Storm chase, ${c.chase==='spout'?'Florida Keys':'Kansas'}</b><small>Circle the ${c.chase==='spout'?'waterspout':'tornado'} twice. Kyle is bringing his camera</small></span><strong>${money(payOf(c))}</strong></button>`)(chaseJob())}${SAVE.best[13]?'':`<button class="row_ sm" data-tel="1"><i>🏜️</i><span class="mid"><b>Telluride cliff landing</b><small>Over the pass, down the canyon, land on top of the mesa</small></span><strong>${money(payOf(telJob()))}</strong></button>`}${SAVE.best[12]?'':`<button class="row_ sm" data-wild="1"><i>🦌</i><span class="mid"><b>Denver to Missoula</b><small>Feed the bison, follow the river, stop where you like</small></span><strong>${money(payOf(wildJob()))}</strong></button>`}<button class="row_ sm" data-snow="1"><i>🏔️</i><span class="mid"><b>Snow run to Vail</b><small>Three mountain passes, two drops and an icy runway</small></span><strong>${money(payOf(snowJob()))}</strong></button>${(SAVE.board||[]).map((b,k)=>`<button class="row_ sm" data-job="${k}"><i>📦</i><span class="mid"><b>${fishBy(b.fish).n} to ${pal(b).n}</b><small>${PL[jobFrom(b)].n} to ${PL[jobTo(b)].n} · ${b.wx==='hurr'?'🌀 through a hurricane':mins(b)+' min'}</small></span><strong>${money(payOf(b))}</strong></button>`).join('')}${Object.keys(CHAL).map(k=>`<button class="row_ sm" data-ch="${k}"><i>${CHAL[k].e}</i><span class="mid"><b>${CHAL[k].n}</b><small>${CHAL[k].d}${k==='balloon'&&SAVE.bb?`. Best ${SAVE.bb}`:''}</small></span><strong>${money(CHAL[k].pay)}</strong></button>`).join('')}
+ <h3>Side missions</h3>${dutyRow()}${errRow()}${dnRow()}${tjRow()}<button class="row_ sm" data-ride="1"><i>${RIDERS[SAVE.ride.ride.w].e}</i><span class="mid"><b>Fly ${RIDERS[SAVE.ride.ride.w].n} to ${PL[jobTo(SAVE.ride)].n}</b><small>${wantTxt(SAVE.ride.ride)}</small></span><strong>${money(payOf(SAVE.ride))}</strong></button>${(c=>`<button class="row_ sm" data-chase="1"><i>🌪️</i><span class="mid"><b>Storm chase, ${c.chase==='spout'?'Florida Keys':'Kansas'}</b><small>Circle the ${c.chase==='spout'?'waterspout':'tornado'} twice. Kyle is bringing his camera</small></span><strong>${money(payOf(c))}</strong></button>`)(chaseJob())}${SAVE.best[13]?'':`<button class="row_ sm" data-tel="1"><i>🏜️</i><span class="mid"><b>Telluride cliff landing</b><small>Over the pass, down the canyon, land on top of the mesa</small></span><strong>${money(payOf(telJob()))}</strong></button>`}${SAVE.best[12]?'':`<button class="row_ sm" data-wild="1"><i>🦌</i><span class="mid"><b>Denver to Missoula</b><small>Feed the bison, follow the river, stop where you like</small></span><strong>${money(payOf(wildJob()))}</strong></button>`}<button class="row_ sm" data-snow="1"><i>🏔️</i><span class="mid"><b>Snow run to Vail</b><small>Three mountain passes, two drops and an icy runway</small></span><strong>${money(payOf(snowJob()))}</strong></button>${(SAVE.board||[]).map((b,k)=>`<button class="row_ sm" data-job="${k}"><i>📦</i><span class="mid"><b>${fishBy(b.fish).n} to ${pal(b).n}</b><small>${PL[jobFrom(b)].n} to ${PL[jobTo(b)].n} · ${b.wx==='hurr'?'🌀 through a hurricane':mins(b)+' min'}</small></span><strong>${money(payOf(b))}</strong></button>`).join('')}${Object.keys(CHAL).map(k=>`<button class="row_ sm" data-ch="${k}"><i>${CHAL[k].e}</i><span class="mid"><b>${CHAL[k].n}</b><small>${CHAL[k].d}${k==='balloon'&&SAVE.bb?`. Best ${SAVE.bb}`:''}</small></span><strong>${money(CHAL[k].pay)}</strong></button>`).join('')}
  ${Object.keys(SAVE.best).length?'<button class="lk" data-fv="missions">Fly an old mission again</button>':''}${acctHome()}`}
 function hangarTab(){const p=PLANES[SAVE.sel],bar=(n,v)=>`<div class="stat"><span>${n}</span><div>${'<i class="on"></i>'.repeat(v)}${'<i></i>'.repeat(5-v)}</div></div>`;return`<div class="planes">${PORD.map(i=>[PLANES[i],i]).map(([q,i])=>`<button data-plane="${i}" class="${i===SAVE.sel?'sel':''}"><b>${q.n}</b><small>${SAVE.own.includes(q.id)?(i===SAVE.sel?'Flying this one':'Yours'):money(q.price)}</small></button>`).join('')}</div>
  <p class="brief">${p.d}</p>${bar('Speed',p.st[0])}${bar('Cargo',p.st[1])}${bar('Easy to fly',p.st[2])}
@@ -3380,9 +3465,10 @@ function setTab(){return`<h3>Sound and controls</h3>${opts()}${acctSet()}<button
 function fixPlane(){if(!SAVE.own.includes(PLANES[SAVE.sel].id))SAVE.sel=0}
 /* every job starts on foot: find the person with the cooler, then walk it to the plane. Just Fly starts in the plane */
 function begin(j,walk=true){downClear();if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();let sw=0;if(PLANES[SAVE.sel].float&&NOFLOAT.includes(j.leg)){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&!PLANES[i].float);SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=1}
+ const tj=j.tj?tjPlane():0;
  if(j.dn===2)walk=false;
  if(j.duty){if(SAVE.swap==null)SAVE.swap=SAVE.sel;SAVE.sel=CGI;sw=0;walk=false}
- j={...j};if(j.rev==null)j.rev=!j.free&&!j.chase&&SAVE.n>1&&REVOK.includes(j.leg)&&Math.random()<.34?1:0;$('#toasts').replaceChildren();if(sw)toast('🛞','No lake on this trip',`Taking the ${PLANES[SAVE.sel].n} instead`);sndStart();loadWorld(j);F.job={...j};F.job.buddy=!!SAVE.kyle&&kyOK(j)&&!kyName(HOST[W.from]&&HOST[W.from].n);kyStart();F.photoCap='';F.free=!!j.free;acc=0;loaded='x';$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;if(walk)startWalk();else board();if(j.air)airStart()}
+ j={...j};if(j.rev==null)j.rev=!j.free&&!j.chase&&SAVE.n>1&&REVOK.includes(j.leg)&&Math.random()<.34?1:0;$('#toasts').replaceChildren();if(sw)toast('🛞','No lake on this trip',`Taking the ${PLANES[SAVE.sel].n} instead`);if(tj)toast('🛩️','Water only down there',tj===2?'Borrowing a Beaver for this one':`Taking the ${PLANES[SAVE.sel].n}`);sndStart();loadWorld(j);F.job={...j};F.job.buddy=!!SAVE.kyle&&kyOK(j)&&!kyName(HOST[W.from]&&HOST[W.from].n);kyStart();F.photoCap='';F.free=!!j.free;acc=0;loaded='x';$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;if(walk)startWalk();else board();if(j.air)airStart()}
 /* ===== Just Fly: pick a place, a sky and a plane, and go nowhere in particular ===== */
 const FT=[['Sunrise',1],['Daytime',2.1],['Golden hour',3],['Sunset',3.9],['Night',5]],FW=['clear','windy','squall','storm','rain','marine','alpine','snow'];
 const ffGet=()=>{const f=Object.assign({leg:0,dir:1,wx:'clear',t:2,air:0,pl:SAVE.sel},SAVE.ff||{});if(!LEGS[f.leg])f.leg=0;if(!WX[f.wx])f.wx='clear';if(!FT[f.t])f.t=1;if(!PLANES[f.pl]||!SAVE.own.includes(PLANES[f.pl].id))f.pl=SAVE.sel;return f};
@@ -3400,7 +3486,7 @@ function settle(){if(F.job.duty)return dutySettle();const j=F.job,R=j.ride,p=R?{
  SAVE.cash+=tot;if(F.grade==='BUTTER')SAVE.butter++;const key=scoreKey(j);if(F.nb&&F.score>(SAVE.sb[key]||0))SAVE.sb[key]=F.score;
  let fin='';if(!j.quick){SAVE.n++;if(j.story){SAVE.best[j.leg]=Math.max(tot,SAVE.best[j.leg]||0);storyJobs={};if(j.leg===5)fin='You made it to Colorado. Kyle opens the cooler, and Barnacle Bob climbs out.';if(j.leg===11)fin='Coast to coast. Zack takes the fish. The Pacific nods at you.'}mkBoard()}
  store();chime();const say=j.dn===2?draw1('dnok'+j.to,DNOK[j.to]):j.quick||j.chase?'':R?riderSay(R.w,rough?'bad':'ok'):draw1('p'+(j.to||p.n)+!rough,rough?p.bad:p.ok),nx=homeStory(),done=allDone(),er=j.er?`<button data-er="1">Another errand: ${ERR[errNow()].n}</button>`:j.dn===2?'<button data-dn="1">Back up to see Donny</button>':'';
- return`<div class="ey">${F.dead?'Down safe near ':'Welcome to '}${PL[W.to].n}</div><h2 class="grade">${F.dead?'NO ENGINE!':F.grade||'Arrived'}${F.score?` <span>${F.score}</span>`:''}</h2>${F.hint?`<p class="fine">${F.hint}</p>`:''}${F.photo?`<figure class="pola"><img alt="Kyle's photo" src="${F.photo}"><figcaption>${Cap(rideOf(j)?rideOf(j).n:F.photoCap||'Us')}, by Kyle</figcaption></figure><button class="lk" data-pic="kyle">Save this photo</button>`:''}${j.chase?`<p>${F.won?'The weather people are thrilled. They would like you to stop now.':'No reading this time. The storm was shy.'}</p>`:j.quick?`<p>${lost?'You missed this one. Give it another go.':j.bet==='balloon'&&F.ch&&F.ch.list?`${F.ch.c} of ${F.ch.list.length} balloons.`:CHAL[j.bet].n+': done.'}</p>`:`<div class="txtm"><i>${p.e}</i><div><small>${p.n}</small><p>${say}</p></div></div>`}${F.ky&&F.ky.end?`<div class="txtm"><i>📸</i><div><small>Kyle</small><p>${F.ky.end}</p></div></div>`:''}${sightUI()}${fin?`<p>${fin}</p>`:''}
+ return`<div class="ey">${F.dead?'Down safe near ':'Welcome to '}${PL[W.to].n}</div><h2 class="grade">${F.dead?'NO ENGINE!':F.grade||'Arrived'}${F.score?` <span>${F.score}</span>`:''}</h2>${F.hint?`<p class="fine">${F.hint}</p>`:''}${F.photo?`<figure class="pola"><img alt="Kyle's photo" src="${F.photo}"><figcaption>${Cap(rideOf(j)?rideOf(j).n:F.photoCap||'Us')}, by Kyle</figcaption></figure><button class="lk" data-pic="kyle">Save this photo</button>`:''}${j.chase?`<p>${F.won?'The weather people are thrilled. They would like you to stop now.':'No reading this time. The storm was shy.'}</p>`:j.quick?`<p>${lost?'You missed this one. Give it another go.':j.bet==='balloon'&&F.ch&&F.ch.list?`${F.ch.c} of ${F.ch.list.length} balloons.`:CHAL[j.bet].n+': done.'}</p>`:`<div class="txtm"><i>${p.e}</i><div><small>${p.n}</small><p>${say}</p></div></div>`}${j.tj&&F.drink?`<p>Paid in cash, plus one ${F.drink} waiting on the dock for tonight.</p>`:''}${F.ky&&F.ky.end?`<div class="txtm"><i>📸</i><div><small>Kyle</small><p>${F.ky.end}</p></div></div>`:''}${sightUI()}${fin?`<p>${fin}</p>`:''}
  ${tot?`<div class="pays">${lp||wb||sm_||F.bonus?`<div class="rw"><span>${j.quick?'Challenge':R?'Fare':j.er?'Errands':j.dn?'Venison':j.chase?'Storm chase':'Delivery'}</span><b>${money(base)}</b></div>`:''}${lp?`<div class="rw"><span>${F.grade==='BUTTER'?'Butter':'Smooth'} landing</span><b>+${money(lp)}</b></div>`:''}${wb?`<div class="rw"><span>${W.cwk} kt crosswind</span><b>+${money(wb)}</b></div>`:''}${sm_?`<div class="rw"><span>Smooth ride</span><b>+${money(sm_)}</b></div>`:''}${F.bonus?`<div class="rw"><span>${F.climb&&F.climb.done>0?(F.dropN?'Drop and climb':'The climb'):F.stops&&F.dropN?`Drops ${F.dropN} of ${F.stops.length}`:'Extras'}</span><b>+${money(F.bonus)}</b></div>`:''}<div class="rw tot"><span>Paid</span><b>${money(tot)}</b></div></div>`:''}
  ${lost?`<button class="go" data-ch="${j.bet}">Try again</button>`:''}${done?'':`<button class="${lost?'':'go'}" data-next="${nx}">Next mission: ${PL[LEGS[nx].b].n.replace('the ','')}</button>`}${er}${j.quick&&!lost?`<button data-ch="${j.bet}">Try it again</button>`:''}<button class="${done&&!lost?'go':''}" data-menu="1">Back to the Shack</button>`}
 let was='fly';
@@ -3419,7 +3505,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(d.dn)begin(dnJob());
  else if(d.tel)begin(telJob());
  else if(d.wild)begin(wildJob());
- else if(d.ride)begin(SAVE.ride);else if(d.kyle){SAVE.kyle=SAVE.kyle?0:1;store();card.keep=1;menu()}
+ else if(d.ride)begin(SAVE.ride);else if(d.tj){fv='home';begin(tjJob(+d.tj))}else if(d.kyle){SAVE.kyle=SAVE.kyle?0:1;store();card.keep=1;menu()}
  else if(d.chase)begin(chaseJob());
  else if(d.hi){LS.set('hi',1);menu();firstSave()}
  else if(d.photo)photoMode();
@@ -3435,7 +3521,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(d.retry){const j=F.job;loadWorld(j);F.free=!!j.free;acc=0;$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;board();if(j.air)airStart()}
  else if(d.resume){mode=was;$('#panel').hidden=true;if(snd)snd.m.gain.value=1;sndStart()}
  else if(d.opt){if(d.opt==='sound'){sound=!sound;LS.set('sound',sound);if(!sound){stopSpeak();if(snd)snd.m.gain.value=0}else{sndStart();if(mode==='pause'&&snd)snd.m.gain.value=0}}else if(d.opt==='voice'){voice=!voice;LS.set('voice',voice)}else if(d.opt==='music'){music=!music;LS.set('music',music)}else{inv=!inv;LS.set('inv',inv)}if(mode==='pause')pauseUI();else re()}});
-$('#talk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.take)takeOrder();if(b.dataset.dns)dnStep(+b.dataset.dns);});
+$('#talk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.take)takeOrder();if(b.dataset.dns)dnStep(+b.dataset.dns);if(b.dataset.tjs)tjStep(+b.dataset.tjs);});
 $('#skip').addEventListener('click',()=>{if(mode==='walk'||mode==='talk')board()});
 
 /* ===== touch and keys ===== */
