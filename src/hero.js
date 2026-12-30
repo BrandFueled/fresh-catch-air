@@ -13,7 +13,7 @@ const heroWant=()=>F.done===1&&!F.dead&&!F.heroDone&&F.duty&&!F.down&&(F.duty.k=
 let heroAu=null,heroBuf=null;
 /* applause, whoops and a couple of whistles, made on the spot so there is nothing to download */
 function crowdMake(c){const sr=22050,T=HERO_T+1,n=sr*T,b=c.createBuffer(2,n,sr),L=b.getChannelData(0),R=b.getChannelData(1),rnd_=Math.random,
- env=t=>Math.min(1,t/.9)*(t>T-4?Math.max(0,(T-t)/4):1)*(t>3.8&&t<7.5?1.25:1),
+ env=t=>Math.min(1,t/.9)*(t>3.8&&t<7.5?1.25:1),
  lay_=(g,at,amp,pan)=>{const i0=at*sr|0,a=amp*(1-pan),d=amp*pan;for(let i=0;i<g.length&&i0+i<n;i++){L[i0+i]+=g[i]*a;R[i0+i]+=g[i]*d}};
  const claps=Array.from({length:14},()=>{const g=new Float32Array(sr*.028|0),hi=.55+rnd_()*.3,lo=.25+rnd_()*.35;let px=0,h=0,l=0;for(let i=0;i<g.length;i++){const x=(rnd_()*2-1)*Math.exp(-i/(sr*(.0035+hi*.002)));h=hi*(h+x-px);px=x;l+=lo*(h-l);g[i]=l}return g});
  for(let k=0;k<T*150;k++){const t=rnd_()*(T-.1);lay_(claps[k%14],t,(.25+rnd_()*.65)*env(t),.15+rnd_()*.7)}
@@ -25,7 +25,7 @@ function crowdMake(c){const sr=22050,T=HERO_T+1,n=sr*T,b=c.createBuffer(2,n,sr),
  for(const D of[L,R]){const F_=bp(850,.7);for(let i=0;i<n;i++){const t=i/sr;D[i]+=F_(rnd_()*2-1)*.22*env(t)*(1+.35*Math.sin(t*2.3)+.2*Math.sin(t*5.1))}}
  let pk=0;for(const D of[L,R])for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(D[i]));for(const D of[L,R])for(let i=0;i<n;i++)D[i]*=.8/(pk||1);return b}
 function heroSndStop(){if(!heroAu)return;const{s,g}=heroAu;heroAu=null;try{const t=snd.c.currentTime;g.gain.setTargetAtTime(0,t,.25);s.stop(t+1.6)}catch(e){}}
-function heroSnd(){heroSndStop();if(!snd||!sound)return;try{const c=snd.c,s=c.createBufferSource(),g=c.createGain();s.buffer=heroBuf||(heroBuf=crowdMake(c));g.gain.value=.62;s.connect(g);g.connect(snd.m);s.start();heroAu={s,g}}catch(e){}}
+function heroSnd(){heroSndStop();if(!snd||!sound)return;try{const c=snd.c,s=c.createBufferSource(),g=c.createGain();s.buffer=heroBuf||(heroBuf=crowdMake(c));g.gain.value=.62;/* the back half goes round until Continue, and settles down if you sit and enjoy it */s.loop=true;s.loopStart=7.5;s.loopEnd=s.buffer.duration-.15;g.gain.setTargetAtTime(.3,c.currentTime+25,8);s.connect(g);g.connect(snd.m);s.start();heroAu={s,g}}catch(e){}}
 const heroLevel=(x,z)=>{const s=surface(x,z);return s.k==='water'?null:s.y};
 function heroStart(){const f=[Math.sin(F.ps),-Math.cos(F.ps)],r=[Math.cos(F.ps),Math.sin(F.ps)],at=(a,b)=>[F.x+f[0]*a+r[0]*b,F.z+f[1]*a+r[1]*b];
  const C=at(12,0),g0=heroLevel(...C),dock=g0==null,base=dock?surface(...C).y+.35:g0,gy=(x,z)=>dock?base:heroLevel(x,z)??base;
@@ -33,18 +33,20 @@ function heroStart(){const f=[Math.sin(F.ps),-Math.cos(F.ps)],r=[Math.cos(F.ps),
  const P=HERO_CROWD.map((k,i)=>{const side=i%2?1:-1,row=i>>1,a=row<8?side*(.62+row%4*.55+hs(i,3)*.2):side*(1.0+(row%3)*.62),rr=row<4?2.4+hs(i,5)*.5:row<8?3.8+hs(i,7)*.7:5.2+hs(i,9),
    tf=12+Math.cos(a)*rr*.8,ts=Math.sin(a)*rr,sf=8+hs(i,11)*14,ss=side*(17+hs(i,13)*14);
   return{k,i,s:at(sf,ss),t:at(tf,ts),d:.15+hs(i,15)*1.3+(i<4?0:.4),v:6.2+hs(i,17)*2}});
- F.hero={t:0,f,r,C,gy,base,dock,P,at,said:0,view,fov:1.12,caps:Array.from({length:18},(_,i)=>({p:P[(i*5+1)%P.length],t:5+hs(i,21)*1.6+(i>11?3.4:0),vx:(hs(i,23)-.5)*3,vz:(hs(i,25)-.5)*3,vy:6.5+hs(i,27)*3,c:i%3}))};
+ F.hero={t:0,next:2,go:0,f,r,C,gy,base,dock,P,at,said:0,view,fov:1.12,caps:Array.from({length:18},(_,i)=>({p:P[(i*5+1)%P.length],t:5+hs(i,21)*1.6+(i>11?3.4:0),vx:(hs(i,23)-.5)*3,vz:(hs(i,25)-.5)*3,vy:6.5+hs(i,27)*3,c:i%3}))};
  view=0;cam=null;F.rpm=0;F.V=0;F.thr=0;In.thr=0;radioT=0;$('#radio').classList.remove('on');closeAsk();document.body.classList.add('hero');
- const b=document.createElement('button');b.id='herogo';b.textContent='Continue';b.hidden=true;b.onclick=()=>{if(F.hero)F.hero.t=HERO_T};document.body.appendChild(b);
+ const b=document.createElement('button');b.id='herogo';b.textContent='Continue';b.hidden=true;b.onclick=()=>{if(F.hero)F.hero.go=1};document.body.appendChild(b);
  msg('WELCOME HOME',F.duty.q.every(q=>q.ok)?'You brought everybody back':'Heck of a flight');heroSnd()}
-function heroSay(who,text){$('#radio b').textContent=who;$('#radio span').textContent=text;$('#radio').classList.add('on');radioT=3.4}
-const HERO_SAY=[[2,'Mama G','THOSE ARE MY BOYS!'],[6,'Donny','I drove four hours for this. Somebody hold my beer.'],[10,'Kyle','Same time next week? I am kidding. Never again.']];
-function heroTick(dt){if(!F.hero)heroStart();const H=F.hero;H.t+=dt;F.rpm=0;const q=HERO_SAY[H.said];if(q&&H.t>q[0]){H.said++;heroSay(q[1],q[2])}
- const b=$('#herogo');if(b&&H.t>2.5)b.hidden=false;if(H.t>=HERO_T){heroStop();F.heroDone=1;finish()}}
+function heroSay(who,text){$('#radio b').textContent=who;$('#radio span').textContent=text;$('#radio').classList.add('on');radioT=8}
+const HERO_SAY=[['Mama G','THOSE ARE MY BOYS!'],['Donny','I drove four hours for this. Somebody hold my beer.'],['Kyle','Same time next week? I am kidding. Never again.'],
+ ['Mama G','I am so proud of you. You are both grounded.'],['Donny','I brought venison. It has been in the truck since Tuesday. We are eating it anyway.'],['Thomas','Bro, I felt that one all the way down in St. John. So gnarly.'],
+ ['Kyle','Put me down, I have a very delicate everything.'],['Donny','I would have flown it myself. Did not feel like it.']];
+function heroTick(dt){if(!F.hero)heroStart();const H=F.hero;H.t+=dt;F.rpm=0;if(H.t>H.next){const q=HERO_SAY[H.said++%HERO_SAY.length];H.next=H.t+7.5;heroSay(q[0],q[1])}
+ const b=$('#herogo');if(b&&H.t>2.5)b.hidden=false;if(H.go){heroStop();F.heroDone=1;finish()}}
 function heroStop(){const H=F&&F.hero;if(H){view=H.view;F.hero=null;cam=null}document.body.classList.remove('hero');const b=$('#herogo');if(b)b.remove();$('#radio').classList.remove('on');radioT=0;heroSndStop()}
 /* left the flight some other way: take it all down */
 const heroClean=()=>{if((heroAu||$('#herogo'))&&mode!=='pause'&&(mode!=='fly'||!F.hero))heroStop()};
-function heroCam(asp){const H=F.hero,k=sm(0,6,H.t),d=mix(20,10.2,k)*(asp<1?1:.8),a=mix(-.5,.34,sm(0,HERO_T,H.t)),c=Math.cos(a),s=Math.sin(a),f=[H.f[0]*c+H.r[0]*s,H.f[1]*c+H.r[1]*s],x=H.C[0]+f[0]*d,z=H.C[1]+f[1]*d,y=Math.max(H.gy(x,z)+1.5,H.base+mix(5,3.3,k));
+function heroCam(asp){const H=F.hero,k=sm(0,6,H.t),d=mix(20,10.2,k)*(asp<1?1:.8),a=mix(-.5,.34,sm(0,HERO_T,H.t))+sm(14,20,H.t)*Math.sin((H.t-14)*.16)*.4,c=Math.cos(a),s=Math.sin(a),f=[H.f[0]*c+H.r[0]*s,H.f[1]*c+H.r[1]*s],x=H.C[0]+f[0]*d,z=H.C[1]+f[1]*d,y=Math.max(H.gy(x,z)+1.5,H.base+mix(5,3.3,k));
  return{ex:[x,y,z],at:[H.C[0]-f[0]*1.5,H.base+2.1,H.C[1]-f[1]*1.5],fov:asp<1?1.14:.9}}
 function heroMesh(k){const id='hero_'+k;if(!meshes[id]){const M=MB();if(k==='dock')M.box(0,-.32,0,15,.32,17,[.50,.37,.24]);else{const c=[[1,.45,.05],[.96,.96,.93],[.12,.18,.40]][k];M.blob(0,0,0,.17,.10,.18,c,10,6);M.box(0,-.03,-.2,.2,.025,.14,c)}meshes[id]=mesh(M.o)}return meshes[id]}
 function heroDraw(P){const H=F.hero,T=H.t,face=(x,z,tx,tz)=>Math.atan2(tx-x,-(tz-z)),[cx,cz]=H.C;
