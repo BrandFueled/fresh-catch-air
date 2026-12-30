@@ -59,7 +59,8 @@ const WX={
 /* the weather rescues happen in. kept out of the list on purpose, so ordinary flights never draw it */
 Object.defineProperty(WX,'gale',{value:{n:'Gale',i:'🌊',cov:.97,deck:560,gray:.97,rain:.8,st:5,gust:2.4,wm:1.15,pay:1}});
 Object.defineProperty(WX,'spout',{value:{n:'Waterspout',i:'🌪️',cov:.96,deck:900,gray:.97,rain:.42,st:3,gust:3.3,wm:1.1,twister:1,pay:1.35}});
-const spoutJob=j=>!!j&&j.chase==='spout';
+Object.defineProperty(WX,'twist',{value:{n:'Tornado watch',i:'🌪️',cov:.96,deck:1000,gray:.97,rain:.30,st:3,gust:3.3,wm:1.1,twister:1,pay:1.35}});
+const spoutJob=j=>!!j&&!!j.chase,rideOf=j=>j.ride||(j.chase?{w:'kyle',n:j.chase==='spout'?'that waterspout':'that tornado',ch:1}:null);
 const PLANES=[
  {id:'cub',n:'Piper Super Cub',d:'Slow, forgiving, lands on a napkin.',price:0,thr:6,vmax:57,vs:18.5,turn:1.15,hold:1,float:0,tough:1.25,st:[2,2,5]},
  {id:'c172',n:'Cessna 172',d:'Quicker, steadier in wind, better cooler.',price:4000,thr:6.7,vmax:72,vs:22.5,turn:1,hold:1.3,float:0,tough:1.05,st:[3,3,4]},

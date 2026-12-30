@@ -1,8 +1,8 @@
 /* ===== recorded sound: the menu tune, takeoff songs, the mountain tune, waves, gulls, tower chatter, cabin and thunder =====
    small files in audio/, fetched after the first tap. until one arrives (or if it never does) the built in sounds carry on alone.
    number = loop length in seconds. every loop file runs half a second past its end, so the seam never shows */
-const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0,summit:0,storm:0,cgtheme:0,cgrescue:0,cgdown:0,'cg-squall':13,'cg-rain':10,'cg-rotor':10,'cg-thunder':0,'cg-release':0,'cg-mayday':0},AB={},AL={},AF={};let themed=0;
-function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/menu|mountain|theme|chill|water|above|summit|storm|cgrescue|cgdown/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,/^cg/.test(k)?24000:32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
+const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0,summit:0,storm:0,cgtheme:0,cgrescue:0,cgdown:0,'cg-squall':13,'cg-rain':10,'cg-rotor':10,'cg-thunder':0,'cg-release':0,'cg-mayday':0,horizon:0,west:0,dusk:0},AB={},AL={},AF={};let themed=0;
+function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/menu|mountain|theme|chill|water|above|summit|storm|cgrescue|cgdown|horizon|west|dusk/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,/^cg/.test(k)?24000:/horizon|west|dusk/.test(k)?28000:32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
 const auBad=k=>!HOSTED||!AB[k]&&AF[k]&&AF[k]<1e15;
 /* a loop that starts when it is wanted and is put away once it has faded out */
 function lay(k,v,rate=1,tc=.6){const c=snd.c,t=c.currentTime;let L=AL[k];if(!AB[k]){if(v>0)auLoad(k);return 0}
@@ -18,25 +18,54 @@ const isWater=()=>[0,1,2,6,7,8,9,14,15].includes(W.i);
 const sunLow=()=>{const p=cl(-F.z/W.L,0,1),t=mix(W.t0,W.t1,p);return t>2.72&&t<4.45||t>.72&&t<1.7},topSide=()=>W.cov>.6&&!W.X.hurr&&sunLow(),
  /* any cloud layer you climb out on top of gets the song, once a flight. sea fog is on the ground, so that one waits for the sunset */
  overIt=()=>!W.X.hurr&&(W.wxk!=='marine'||sunLow());
-/* two more. one for the high country, on the way out of a mountain town or coming up on one, now and then.
-   one for bad weather: rescues, snow over the passes, storm chases and hurricanes. never both on one flight */
-const MTOWN=['co','vail','den','mso','tel'],roughAir=()=>!!(F.duty||F.job.chase||W.X.hurr||W.snow||W.wxk==='storm');
-function pickSong(){const a=MTOWN.includes(W.from),b=MTOWN.includes(W.to),n=LS.get('sx',0);F.sx={k:''};if(F.job.quick)return;LS.set('sx',n+1);const mt=a||b;if(roughAir()&&!(W.snow&&mt&&n%2))F.sx={k:'storm'};else if(mt&&n%3!==2)F.sx={k:'summit',late:b&&(!a||n%2===1)}}
-function sxNow(){if(!F.sx)pickSong();const q=F.sx,p=cl(-F.z/W.L,0,1),s=F.t-F.la;if(!q.k||SONG.end[q.k])return'';if(SONG.cur&&SONG.cur.k===q.k)return q.k;if(F.phase!=='cruise')return'';if(q.k==='storm')return s>(F.duty?22:46)&&p<.7?'storm':'';return(q.late?p>.52:s>44&&p<.5)?'summit':''}
-function songTick(on,th,st){const c=snd.c,t=c.currentTime,S=SONG;if(S.f!==F){S.f=F;S.at={};S.end={};S.gap=0;F.sg=null}/* after a takeoff song, a while of nothing but airplane */if(th)S.gap=t+45;
- const up=on&&music&&overIt()&&!S.end.above&&F.air&&F.phase==='cruise'&&F.la!=null&&F.t-F.la>18&&!(F.climb&&!F.climb.done&&!F.climb.hi)&&F.y>W.deck+(S.cur&&S.cur.k==='above'?-40:110);
- if(up&&th&&AB.above){hush(snd.th,1.6);th=false}
- let w=null,v=0;if(on&&music&&!th&&!F.job.quick&&F.done!==2&&(F.air||F.V<4&&F.phase==='cruise')&&F.la!=null&&F.t-F.la>7){
-  if(up){w='above';v=.62}
-  else if(sxNow()){if(!mtnNow()&&t>S.gap){w=F.sx.k;v=w==='storm'?.50:.54}}
-  else if(isWater()&&!roughAir()&&!(mtnNow()&&AL.mountain)){if(!F.sg){F.sg='water'+(1+(LS.get('sg',0)&1));LS.set('sg',LS.get('sg',0)+1)}if(S.end[F.sg]&&t>S.gap){const o=F.sg==='water1'?'water2':'water1';if(!S.end[o])F.sg=o}if(!S.end[F.sg]&&t>S.gap){w=F.sg;v=.50}}
-  if(F.phase==='approach')v*=.6;v*=(radioT>0?.75:1)*(1-Math.min(w==='storm'?.22:.6,st*1.2))}
- /* have the next one ready before it is needed, and let go of what is not */
- if(on&&F.air&&music){if(overIt()&&F.y>W.deck*.45&&!S.end.above)auLoad('above');if(F.sx&&F.sx.k&&!S.end[F.sx.k]&&(!F.sx.late||-F.z>W.L*.4))auLoad(F.sx.k);if(F.sg&&!S.end[F.sg])auLoad(F.sg)}
- if(!on)for(const k of['water1','water2','above','summit','storm'])if(AB[k]&&!(S.cur&&S.cur.k===k)){AB[k]=null;AF[k]=0}
- const q=S.cur;if(q&&q.k!==w){S.at[q.k]=q.off+t-q.t0;hush(q,F.done||!on?.5:1.5);S.cur=null}
- if(w&&!S.cur){if(!AB[w])auLoad(w);else{const s=c.createBufferSource(),g=c.createGain(),off=S.at[w]||0;s.buffer=AB[w];g.gain.value=0;s.connect(g);g.connect(snd.m);const o={k:w,s,g,on:1,off,t0:t,f:F};s.onended=()=>{if(o.on){o.on=0;if(S.f===o.f){S.end[w]=1;S.gap=snd.c.currentTime+45}if(S.cur===o)S.cur=null;if(AB[w]){AB[w]=null;AF[w]=0}}};s.start(0,Math.min(off,AB[w].duration-1));S.cur=o}}
- if(S.cur)S.cur.g.gain.setTargetAtTime(v,t,S.cur.k==='above'?2.2:1.6)}
+/* ----- the DJ. one song at a time, picked for the light, the land and the weather, never the same one twice in a row.
+   a song gets a minute or two, then there is a stretch of nothing but airplane ----- */
+const MTOWN=['co','vail','den','mso','tel'],WESTL=[4,5,10,11,12,13],roughAir=()=>!!(F.duty||F.job.chase||W.X.hurr||W.snow||W.wxk==='storm'),isWest=()=>WESTL.includes(W.i);
+const skyT=()=>mix(W.t0,W.t1,cl(-F.z/W.L,0,1)),duskNow=()=>{const t=skyT();return t>2.95||t<.92},highNow=()=>(F.altFt||0)>1e4,eyeNow=()=>!!(F.hu&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<930);
+const DJ={water1:[95,135],water2:[95,135],west:[80,125],summit:[75,120],dusk:[100,150],storm:[90,140],above:[999,999],horizon:[999,999]},DJV={above:.64,dusk:.60,west:.52,summit:.54,storm:.50,water1:.50,water2:.50,horizon:.64},DJL=Object.keys(DJ);
+/* how long before you break out each song has to start, so the good part lands in the sunshine */
+const LEAD={above:3.5,dusk:2.4,west:2.2};
+function djPick(){const S=SONG,P=[],add=(k,w)=>{if(!S.end[k]&&w>0)P.push([k,w])},p=cl(-F.z/W.L,0,1);
+ if(W.X.hurr)add('storm',3);
+ else if(roughAir()){add('storm',3);if(W.snow&&isWest())add('west',2.5);if(duskNow()&&highNow())add('dusk',2)}
+ else{const dk=duskNow(),hi=highNow()||W.cov>.6&&F.y>W.deck+60;if(isWest()){add('west',3);if(MTOWN.includes(W.from)&&p<.36||MTOWN.includes(W.to)&&p>.55)add('summit',3)}if(isWater()){add('water1',dk?.45:2);add('water2',dk?.45:2)}if(dk)add('dusk',isWest()?3.5:5);if(hi)add('dusk',3)}
+ if(!P.length)return'';const L=LS.get('dj',[]),h=Array.isArray(L)?L:[];for(const q of P){const i=h.indexOf(q[0]);if(i>=0)q[1]*=[.12,.4,.75][i]??1;if(S.n&&S.n[q[0]])q[1]*=.3}
+ let r=Math.random()*P.reduce((a,q)=>a+q[1],0);for(const q of P)if((r-=q[1])<=0)return q[0];return P[0][0]}
+const djSaw=k=>{const L=LS.get('dj',[]),h=(Array.isArray(L)?L:[]).filter(x=>x!==k);h.unshift(k);LS.set('dj',h.slice(0,4))};
+/* the song for coming up through the clouds: usually the one written for it, now and then something that suits the light */
+const brkPick=()=>{const n=LS.get('bk',0);LS.set('bk',n+1);return duskNow()&&n%2?'dusk':isWest()&&n%3===2?'west':'above'};
+function songTick(on,th,st){const c=snd.c,t=c.currentTime,S=SONG;if(S.f!==F){S.f=F;S.at={};S.end={};S.n={};S.gap=t+20;S.now=S.next='';S.brk='';S.brkOff=0;S.dk=null;S.vt=0;S.vz=0;S.bon=0;F.mom=0}
+ const ok=on&&music&&!F.job.quick&&F.done!==2&&(F.air||F.V<4&&F.phase==='cruise')&&F.la!=null,thick=W.cov>.6&&overIt()&&F.y>W.deck*.4;
+ /* ----- the moment: up through the gray and out into the sun ----- */
+ if(ok&&!S.brk&&!S.brkOff&&F.air&&(thick||F.climb&&F.climb.hi||highNow()&&F.climb))S.brk=brkPick();
+ /* climb rate with the bumps taken out */{const d=t-(S.vt||t);if(d>.04||!S.vt){if(d>.04&&d<1)S.vz=(S.vz||0)+((F.y-S.vy)/d-(S.vz||0))*Math.min(1,d/1.3);S.vt=t;S.vy=F.y}}
+ const lead=LEAD[S.brk]||3,out_=W.deck+72,soon=thick&&S.vz>2&&(out_-F.y)/S.vz<lead,high=!thick&&highNow(),isB=S.now===S.brk&&!!S.now&&S.bon;
+ let up=ok&&S.brk&&!S.end[S.brk]&&!S.brkOff&&F.phase==='cruise'&&F.t-F.la>10&&(isB?(thick?F.y>W.deck-(t-S.bt<14?320:60):highNow()||F.altFt>9200):(soon&&F.y>W.deck-160||thick&&F.y>out_||high));
+ if(up&&th&&AB[S.brk]){hush(snd.th,1.2);th=false}
+ if(thick&&!F.momT&&F.y>out_-8&&F.air&&F.phase==='cruise')F.momT=F.t;{const e=F.momT?F.t-F.momT:-1;F.mom=e<0?0:sm(0,1.6,e)*(1-sm(17,29,e))}
+ /* after a takeoff song, a while of nothing but airplane */if(th)S.gap=t+45;
+ let w='',tc=1.6,out=1.5;
+ if(ok&&!th){
+  if(up){w=S.brk;if(!S.bon){S.bon=1;S.bt=t;S.now=w;S.till=t+999;djSaw(w)}out=.8}
+  else if(S.bon){S.bon=0;S.now='';S.gap=t+30;if(!thick||F.y<W.deck-60)out=1.1}
+  if(!w&&F.t-F.la>7){
+   /* the calm in the middle of a hurricane has its own */
+   if(eyeNow()&&!S.end.horizon&&F.air){if(S.now!=='horizon'){S.now='horizon';S.till=t+999}out=2.4}else if(S.now==='horizon'){S.now='';S.gap=t+16;out=2.4}
+   /* the sun goes down in the middle of a song: blend across instead of stopping */
+   const dk=duskNow();if(S.dk===false&&dk&&S.now&&!['dusk','above','horizon'].includes(S.now)&&!roughAir()&&!S.end.dusk&&AB.dusk&&S.cur&&t-S.cur.t0>25){S.now='dusk';S.till=t+DJ.dusk[1];djSaw('dusk');S.mesh=t+9;S.dk=dk}else if(S.dk!==false||!dk||!S.now)S.dk=dk;
+   if(S.now&&(t>S.till||S.end[S.now])){S.now='';S.gap=t+32+Math.random()*26;S.next='';out=3}
+   if(!S.now&&t>S.gap-9&&!S.next&&F.phase==='cruise')S.next=djPick();
+   if(!S.now&&S.next&&t>S.gap&&F.phase==='cruise'&&!mtnNow()&&AB[S.next]){S.now=S.next;S.next='';const q=DJ[S.now];S.till=t+q[0]+Math.random()*(q[1]-q[0]);S.n[S.now]=1;djSaw(S.now)}
+   w=S.now||''}}
+ if(t<(S.mesh||0)){tc=3.2;out=3.4}else if(!S.bon)tc=2.6;
+ let v=0;if(w){v=DJV[w];if(S.bon){tc=.4;if(thick)v*=sm(W.deck-150,W.deck+40,F.y)}if(F.phase==='approach')v*=.6;v*=(radioT>0?.78:1)*(1-Math.min(w==='storm'||w==='horizon'?.2:.55,st*1.2))}
+ /* fetch the next one before it is needed, let go of the rest */
+ const dkSoon=on&&!roughAir()&&!duskNow()&&mix(W.t0,W.t1,cl(-F.z/W.L+.12,0,1))>2.95,keep=[S.now,S.next,S.brk&&!S.end[S.brk]?S.brk:'',dkSoon?'dusk':'',F&&F.hu&&!F.duty&&!S.end.horizon&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<3600?'horizon':''];
+ if(on&&F.air&&music)for(const k of keep)if(k&&!S.end[k])auLoad(k);
+ const cg=F&&(F.duty||spoutJob(F.job))&&mode!=='menu';for(const k of DJL)if(AB[k]&&!(on&&keep.includes(k))&&!(S.cur&&S.cur.k===k)&&!(cg&&k==='horizon')){AB[k]=null;AF[k]=0}
+ const q=S.cur;if(q&&q.k!==w){S.at[q.k]=q.off+t-q.t0;hush(q,F.done||!on?.5:out);S.cur=null}
+ if(w&&!S.cur&&AB[w]){const s=c.createBufferSource(),g=c.createGain(),off=S.at[w]||0;s.buffer=AB[w];g.gain.value=S.bon?v:0;s.connect(g);g.connect(snd.m);const o={k:w,s,g,on:1,off,t0:t,f:F};s.onended=()=>{if(o.on){o.on=0;if(S.f===o.f){S.end[w]=1;S.gap=snd.c.currentTime+45}if(S.cur===o)S.cur=null}};s.start(0,Math.min(off,AB[w].duration-1));S.cur=o}
+ if(S.cur)S.cur.g.gain.setTargetAtTime(v,t,tc)}
 const mtnNow=()=>AL.mountain&&snd.c.currentTime-AL.mountain.q<.2;
 const CAB={cub:1.06,c172:1,bvr:.80,goose:.85,porter:1.2,extra:1.28,stear:.72};
 function auTick(on,T,V,qk){const c=snd.c,t=c.currentTime,q=mode==='pause'||mode==='photo',gd=['menu','end','walk','talk'].includes(mode);if(q||!sound){if(CGM.cur){CGM.at[CGM.cur.k]=CGM.cur.off+t-CGM.cur.t0;hush(CGM.cur,.1);CGM.cur=null}const o=SONG.cur;if(o){SONG.at[o.k]=o.off+t-o.t0;hush(o,.1);SONG.cur=null}return}
