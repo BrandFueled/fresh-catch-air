@@ -117,7 +117,7 @@ function buildChunk(cx,cz,step,size=CH){
    else if((b==='range'||b==='mont'||b==='front')&&r>.915&&h<60&&st<.12&&!(W.riv&&Math.abs(ax(x)-rvx(az(z)))<72)){const X=x,Z=z;if(hs(q,cx+cz)<.35){house(M,X,h,Z,11,8,5,[.42,.28,.18],W.snow?[.95,.97,1]:[.30,.34,.32],r*60);if(b==='range')house(M,X+22,height(X+22,Z+8),Z+8,18,11,7,[.55,.16,.12],[.5,.5,.5],r*60)}}}
   else if(b==='foothill'){if(r<.55)pine(M,x,h-.5,z,.9+r,[.22,.36,.22]);else if(r<.7)M.blob(x,h,z,3*k,2*k,3*k,[.52,.38,.3],5,3)}
   else if(b==='mtn'){if(h<250)for(let t=0;t<(step<=20?3:2);t++){const X=x+(hs(q,t)-.5)*40,Z=z+(hs(t,q+3)-.5)*40;pine(M,X,height(X,Z)-1,Z,1.2+r,W.snow?[.32,.44,.40]:[.17,.32,.2])}}}
- if(step<=40&&!W.alp&&hs(cx*7+3,cz*13+W.i)<.16){const s=hs(cx,cz)<.5?-1:1,x=x0+200+s*40,z=z0+210,b=biomeHere(x,z);if(Math.abs(x)<460&&!inCorridor(x,z)&&height(x,z)>1.5&&b!=='mtn'&&b!=='city')billboard(M,x,height(x,z),z,Math.floor(hs(cz,cx+W.i)*97))}
+ if(step<=40&&!W.alp&&hs(cx*7+3,cz*13+W.i)<.16){const s=hs(cx,cz)<.5?-1:1,x=x0+200+s*40,z=z0+210,b=biomeHere(x,z);if(Math.abs(x)<460&&!inCorridor(x,z)&&height(x,z)>1.5&&b!=='mtn'&&b!=='city'&&b!=='usvi')billboard(M,x,height(x,z),z,Math.floor(hs(cz,cx+W.i)*97))}
  return{m:M.o,w:Wt.o,obs}}
 
 /* ===== airports ===== */
