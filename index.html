@@ -407,7 +407,7 @@ function dynSolids(){DYN.length=0;const add=(k,x,z,ps,s)=>{const b=BSZ[k];if(!b|
  if(F.gf)add('dboat',F.gf.x,F.gf.z,F.gf.ry,1);const C=F.ch;if(C&&C.w)add('dboat',C.x+(C.k==='skim'?34:0),C.z,0,1);
  for(const T of W.stops||[])if(T.st.wet)for(const[m,x,z,r,s]of FLOAT[T.sc]||FLOAT.cc)add(m,T.x+x,T.z+z,r,s);
  for(const b of LV.boats||[]){const u=F.t*b.w+b.ph,q=b.at(u);if(Math.abs(q[0]-F.x)>90||Math.abs(q[1]-F.z)>90)continue;const n=b.at(u+.02);add('lb'+b.m,q[0],q[1],Math.atan2(n[0]-q[0],-(n[1]-q[1])),1.28)}
- if(F.duty)for(const q of F.duty.q){if(q.h==='skiff')add('lb1',q.x,q.z,q.a+F.t*.03,1.25);if(q.h==='sail')add('wreck',q.x,q.z,q.a+F.t*.03,1.35);if(q.r&&q.r.k==='cutter')add('sc_cutter',q.r.x,q.r.z,q.r.ps||0,2.3)}
+ if(F.duty)for(const q of F.duty.q){if(q.h==='skiff'&&!(q.sk>.6))add('lb1',q.x,q.z,q.a+F.t*.03,1.25);if(q.h==='sail')add('wreck',q.x,q.z,q.a+F.t*.03,1.35);if(q.r&&q.r.k==='cutter')add('sc_cutter',q.r.x,q.r.z,q.r.ps||0,2.3)}
  oceanSolids(add);return DYN}
 /* are we inside this one? gives back how far in, measured in its own directions */
 const inSolid=(o,x,z,pad)=>{const dx=x-o.x,dz=z-o.z;if(Math.abs(dx)>o.r+pad||Math.abs(dz)>o.r+pad)return null;const a=dx*o.c-dz*o.s,c=dx*o.s+dz*o.c,p=o.hw+pad-Math.abs(a),q=o.hd+pad-Math.abs(c);return p>0&&q>0?[p,q,a,c]:null};
@@ -519,7 +519,7 @@ function buildChunk(cx,cz,step,size=CH){
  for(let q=0;q<cnt;q++){const r=hs(cx*131+q,cz*71+q*7),x=x0+hs(cx*17+q,cz+q*31)*CH,z=z0+hs(cx+q*53,cz*29+q)*CH;if(nearAp(x,z)||padAt(x,z,16)||W.stops&&W.stops.some(T=>Math.abs(T.x-x)<46&&Math.abs(T.z-z)<46))continue;const h=height(x,z),b=biomeHere(x,z),k=.8+r*.9;
   if((b==='keys')&&Math.abs(ax(x)-chain(az(z)))<13)continue;
   if(b==='keys'&&h>-1.5&&h<.95&&r<.86){for(let t=0;t<3;t++){const X=x+(hs(q,t)-.5)*17,Z=z+(hs(t,q+3)-.5)*17,H=height(X,Z);if(H>-1.8&&H<1.2)mangrove(M,X,Z,.8+hs(t,q)*.7)}continue}
-  if(h<seaAt(x,z)-.3){if((b==='keys'||b==='coast'||b==='sea')&&q<3&&r<.5&&h<-1.5)boat(M,x,z,r*12,pick3(r,[[.1,.3,.6],[.75,.12,.1],[.1,.5,.45],[.95,.95,.95]]));if(b==='glades'&&r<.4&&h>-2)shrub(M,x,-.4,z,k,[.3,.46,.2]);continue}
+  if(h<seaAt(x,z)-.3){if(!W.job.duty&&(b==='keys'||b==='coast'||b==='sea')&&q<3&&r<.5&&h<-1.5)boat(M,x,z,r*12,pick3(r,[[.1,.3,.6],[.75,.12,.1],[.1,.5,.45],[.95,.95,.95]]));if(b==='glades'&&r<.4&&h>-2)shrub(M,x,-.4,z,k,[.3,.46,.2]);continue}
   if(b==='keys'||b==='sea'){if(r<.5)palm(M,x,h-.4,z,.8+r);else if(r<.8){shrub(M,x,h-.3,z,1.5,[.18,.42,.22]);shrub(M,x+3,h-.4,z+2,1.1,[.24,.5,.25])}else if(h>1.8){const c=pick3(r*7,[[1,.66,.62],[.6,.86,.84],[1,.88,.6],[.98,.97,.93]]);house(M,x,h,z,10,8,4.4,c,[.90,.92,.94],r*9);if(r>.92)M.box(x+9,h+.05,z,5,.12,8,[.15,.75,.85],13)}}
   else if(b==='glades'){if(r<.3)tree(M,x,h-1,z,.6+r,[.28,.42,.18]);else if(r<.75)shrub(M,x,h-.6,z,.8+r,[.36,.48,.2]);else palm(M,x,h-.4,z,.7)}
   else if(b==='city'){const gx=Math.floor(x/80)*80+46,gz=Math.floor(z/80)*80+46;if(inCorridor(gx,gz)){if(q%3===0&&h>2)palm(M,gx-46+13.6,h,z,.9);continue}
@@ -1508,7 +1508,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.1739',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.30.1742',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -2504,6 +2504,7 @@ function dutyDone(q,ok){const D=F.duty;q.done=ok?1:-1;if(ok)q.dt=F.t;if(F.task==
  {const nx=D.q.find(o=>!o.done);if(nx&&nx.call&&!nx.cd){nx.cd=1;setTimeout(()=>{if(F&&F.duty===D)vo('next',nx)||cgSay(nx.call)},3200)}}if(D.q.every(q=>q.done)){D.all=1;const w=D.q.filter(q=>q.ok).length;setTimeout(()=>{if(F&&F.duty===D&&w){vo('all');cgSay(D.D.got)}},ok&&q.n?2600:200)}else if(ok&&q.ok&&q.okl)cgSay(q.okl)}
 function dutyTick(dt){fuelTick(dt);dutyWx(dt);dangerTick(dt);stormTakes(dt);if(F.done&&!F.down&&F.done!==1)return;if(F.phase==='roll'&&F.V>8)once('dgo',()=>cgSay(pick(['Rescue 604, cleared for takeoff. Bring them home.','Cleared for takeoff. Wind is all over the place. Go get them.',"You're cleared. Everybody else is staying inside today."])),1e9);const D=F.duty,air=F.air&&F.phase==='cruise';
  for(const q of D.q){/* the current does what it wants */if(q.dr&&!q.ass&&F.t>8){const x=q.x+q.dv[0]*dt,z=q.z+q.dv[1]*dt;if(height(x+q.dv[0]*30,z+q.dv[1]*30)<-1.5){q.x=x;q.z=z}else{q.dv[0]*=-1;q.dv[1]*=-1}}
+  if(q.h==='skiff'&&!q.empty&&!q.sk&&(q.done||q.ass&&Math.hypot(q.x-F.x,q.z-F.z)>320))q.sk=.01;
   if(q.sk&&q.sk<1)q.sk=Math.min(1,q.sk+dt/16);
   for(const p of q.items)if(!p.dn){p.vy-=9.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-dt*.12;p.vz*=1-dt*.12;p.r=(p.r||0)+dt*5;p.a=(p.a||0)+dt;const s=surface(p.x,p.z),g=Math.max(s.y,q.st.wet?0:-1e9);if(p.y<=g+(s.k==='water'?swell(p.x,p.z):0)+.3){p.y=g;p.dn=1;p.wet=s.k==='water';dutyLand(q,p)}}else if(q.ok!==1&&q.dr){p.x+=q.dv[0]*dt;p.z+=q.dv[1]*dt}
   respTick(q,dt)}

@@ -60,6 +60,7 @@ function dutyDone(q,ok){const D=F.duty;q.done=ok?1:-1;if(ok)q.dt=F.t;if(F.task==
  {const nx=D.q.find(o=>!o.done);if(nx&&nx.call&&!nx.cd){nx.cd=1;setTimeout(()=>{if(F&&F.duty===D)vo('next',nx)||cgSay(nx.call)},3200)}}if(D.q.every(q=>q.done)){D.all=1;const w=D.q.filter(q=>q.ok).length;setTimeout(()=>{if(F&&F.duty===D&&w){vo('all');cgSay(D.D.got)}},ok&&q.n?2600:200)}else if(ok&&q.ok&&q.okl)cgSay(q.okl)}
 function dutyTick(dt){fuelTick(dt);dutyWx(dt);dangerTick(dt);stormTakes(dt);if(F.done&&!F.down&&F.done!==1)return;if(F.phase==='roll'&&F.V>8)once('dgo',()=>cgSay(pick(['Rescue 604, cleared for takeoff. Bring them home.','Cleared for takeoff. Wind is all over the place. Go get them.',"You're cleared. Everybody else is staying inside today."])),1e9);const D=F.duty,air=F.air&&F.phase==='cruise';
  for(const q of D.q){/* the current does what it wants */if(q.dr&&!q.ass&&F.t>8){const x=q.x+q.dv[0]*dt,z=q.z+q.dv[1]*dt;if(height(x+q.dv[0]*30,z+q.dv[1]*30)<-1.5){q.x=x;q.z=z}else{q.dv[0]*=-1;q.dv[1]*=-1}}
+  if(q.h==='skiff'&&!q.empty&&!q.sk&&(q.done||q.ass&&Math.hypot(q.x-F.x,q.z-F.z)>320))q.sk=.01;
   if(q.sk&&q.sk<1)q.sk=Math.min(1,q.sk+dt/16);
   for(const p of q.items)if(!p.dn){p.vy-=9.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-dt*.12;p.vz*=1-dt*.12;p.r=(p.r||0)+dt*5;p.a=(p.a||0)+dt;const s=surface(p.x,p.z),g=Math.max(s.y,q.st.wet?0:-1e9);if(p.y<=g+(s.k==='water'?swell(p.x,p.z):0)+.3){p.y=g;p.dn=1;p.wet=s.k==='water';dutyLand(q,p)}}else if(q.ok!==1&&q.dr){p.x+=q.dv[0]*dt;p.z+=q.dv[1]*dt}
   respTick(q,dt)}
