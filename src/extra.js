@@ -40,7 +40,7 @@ function rideTick(dt){const q=F.rq;if(!q)return;const w=q.r.w,n=RIDERS[w].n;if(F
  else if(F.z<q.z-1500||F.phase==='approach'){q.done=-1;F.task=null;radio(riderSay(w,'miss'),n)}}
 
 /* ===== storm chasing: hang around near the scary thing until the gauge fills ===== */
-const chaseJob=()=>SAVE.chN%2?{leg:4,dir:1,chase:'cell',wx:'windy',wm:.6,gm:.5,L:9500,t0:2.7,t1:3.4,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:2200}:{leg:0,dir:1,chase:'spout',wx:'windy',wm:.5,gm:.4,t0:2.7,t1:3.5,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:1500};
+const chaseJob=()=>SAVE.chN%2?{leg:4,dir:1,chase:'cell',wx:'windy',wm:.6,gm:.5,L:9500,t0:2.7,t1:3.4,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:2200}:{leg:0,dir:1,chase:'spout',wx:'spout',wm:.5,gm:.4,t0:2.7,t1:3.5,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:1500};
 /* two laps: a wide one, then a close one. only real circling counts, and turning back unwinds it */
 function placeChase(){if(!F.job.chase)return;const wet=F.job.chase==='spout',r=wet?170:205,k=F.p.vmax>100?1.45:1;F.tw={x:0,z:-W.L*.49,r,wet};F.cq={k:'chase',x:0,y:150,z:F.tw.z,lap:0,sw:0,p:0,lim:[r*5.6*k,r*3.6*k],R:[r*3.7*k,r*2.75*k]}}
 function chaseTick(dt){const q=F.cq;if(!q||q.done)return;q.x=F.tw.x;if(F.phase==='cruise'&&F.air&&!F.task)F.task=q;if(!F.air)return;const dx=F.x-q.x,dz=F.z-q.z,d=q.d=Math.hypot(dx,dz),a=Math.atan2(dx,dz);

@@ -49,10 +49,10 @@ function kyleSettle(){const c=SAVE.cg||(SAVE.cg={d:{},ppl:0,packs:0,n:0}),q=F.du
 function dutyWx(dt){const D=F.duty,X=CGX[D.k]||CGX.last;let s=X.sea,b=.35+.4*Math.min(1,F.turb*2);if(F.hu){const d=Math.hypot(F.x-F.hu.x,F.z-F.hu.z);D.eye=1-sm(560,900,d);const wall=sm(2700,1600,d)*(1-D.eye);s=mix(mix(.72,1.2,wall),.72,D.eye);b=mix(.45+.55*wall,.06,D.eye)}else D.eye=0;D.sea=s;D.band=(D.band||0)+(b-(D.band||0))*Math.min(1,dt*.8);const up=sm(W.deck-60,W.deck+140,F.y);D.up=up}
 /* ----- music: one for the briefing and the search, one for when you find them, one for when it goes wrong ----- */
 const CGM={cur:null,at:{}};
-function dutyMus(){if(!music||!sound)return null;if(mode==='menu')return fv==='cg'&&tab==='fly'?['cgtheme',.85]:null;const D=F&&F.duty;if(!D||mode==='photo')return null;if(D.mdy)return['cgtheme',.22];if(F.down)return['cgdown',.95];if(mode==='end')return F.done===4||D.k!=='kyle'&&!D.q.some(q=>q.ok)||D.k==='kyle'&&!D.q[0].ok?['cgdown',.85]:['cgrescue',.80];
+function dutyMus(){if(!music||!sound)return null;if(mode==='menu')return fv==='cg'&&tab==='fly'?['cgtheme',.85]:null;const D=F&&F.duty;if(!D&&F&&spoutJob(F.job)){/* the waterspout chase borrows the same music: one for the way out, the big one while you circle it */if(mode!=='fly')return null;if(F.done===2)return['cgdown',.85];const c=F.cq,go=c&&!c.done&&(c.lap||c.p>.02||c.d<c.lim[0]);return go?['cgrescue',radioT>0?.80:.95]:['cgtheme',radioT>0?.72:.88]}if(!D||mode==='photo')return null;if(D.mdy)return['cgtheme',.22];if(F.down)return['cgdown',.95];if(mode==='end')return F.done===4||D.k!=='kyle'&&!D.q.some(q=>q.ok)||D.k==='kyle'&&!D.q[0].ok?['cgdown',.85]:['cgrescue',.80];
  const act=D.q.some(q=>q.seen&&!q.done&&q.h!=='camp'||q.ok&&q.dt!=null&&F.t-q.dt<16);D.act=act;return act?['cgrescue',radioT>0?.86:1.02]:['cgtheme',radioT>0?.74:.92]}
 function cgmTick(){const c=snd.c,t=c.currentTime,m=mode==='pause'?null:dutyMus(),k=m&&m[0],q=CGM.cur;
- if(k){auLoad(k);if(k==='cgtheme'&&F&&F.duty&&mode==='fly'&&F.la!=null)auLoad('cgrescue');if(F&&F.duty&&(F.duty.bingo||F.dmg>.5))auLoad('cgdown')}
+ if(k){auLoad(k);if(k==='cgtheme'&&F&&(F.duty||spoutJob(F.job))&&mode==='fly'&&F.la!=null)auLoad('cgrescue');if(F&&F.duty&&(F.duty.bingo||F.dmg>.5))auLoad('cgdown')}
  if(q&&q.k!==k){CGM.at[q.k]=q.k==='cgtheme'?q.off+t-q.t0:0;hush(q,k==='cgdown'?.25:mode==='pause'?.1:.9);CGM.cur=null}
  if(k&&!CGM.cur&&AB[k]){const s=c.createBufferSource(),g=c.createGain(),off=Math.min(CGM.at[k]||0,AB[k].duration-2);s.buffer=AB[k];g.gain.value=0;s.connect(g);g.connect(snd.m);const o={k,s,g,on:1,off,t0:t};s.onended=()=>{if(o.on){o.on=0;CGM.at[k]=0;if(CGM.cur===o)CGM.cur=null}};s.start(0,off);CGM.cur=o}
  if(CGM.cur)CGM.cur.g.gain.setTargetAtTime(m[1],t,k==='cgtheme'?1.1:.5);
@@ -61,7 +61,7 @@ function dutySnd(){maydayTick();if(mode==='menu'&&fv==='cg'||F&&F.duty&&mode!=='
  let h=1e9;if(on)for(const q of D.q)if(q.r&&q.r.k==='helo'&&q.r.out<60)h=Math.min(h,Math.hypot(q.r.x-F.x,q.r.y-F.y,q.r.z-F.z));lay('cg-rotor',h<900?.85*Math.pow(1-h/900,1.6):0,1,.3);if(on){auLoad('cg-thunder');auLoad('cg-release')}}
 /* ----- weather you can see ----- */
 const SD=[-.30,.954];
-function stormSprites(spr,glow,ex,amb,night,T){const D=F.duty,k0=.42+.58*amb,X=CGX[D.k]||CGX.last,up=D.up||0,eye=D.eye||0,low=1-up;
+function stormSprites(spr,glow,ex,amb,night,T){const D=F.duty||(F.sky_||(F.sky_={k:'last',q:[]})),k0=.42+.58*amb,X=CGX[D.k]||CGX.last,up=D.up||0,eye=D.eye||0,low=1-up;
  /* spray torn off the crests, blowing downwind */
  if(SEA.k>.3&&F.y<520)for(let i=0;i<96;i++){const c=T*.42+hs(i,1),g=Math.floor(c),u=c-g,x=ex[0]+Math.sin(F.ps)*170+(hs(i,g+3)-.5)*620,z=ex[2]-Math.cos(F.ps)*170+(hs(g+7,i)-.5)*620,r=seaRaw(x,z);if(r[0]<2.9||height(x,z)>-8)continue;const y=r[0]*SEA.k,dx=x-ex[0],dz=z-ex[2],d=Math.hypot(dx,dz);if(d<14)continue;const a=.56*Math.sin(u*3.1416)*sm(2.9,5.4,r[0])*sm(430,200,d)*sm(14,40,d),L=7+u*13;for(let j=0;j<3;j++){const o=u*20+j*9;spr(x+SD[0]*o,y+1.2+u*3.2+j*1.1,z+SD[1]*o,1,[.80*k0+.12,.90*k0+.10,.95*k0+.10,a*(1-j*.27)],1,[[SD[0]*L,.8,SD[1]*L],[0,2.4+u*3.4+j,0]])}}
  /* gray curtains of rain sweeping across */
