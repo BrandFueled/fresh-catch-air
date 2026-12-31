@@ -1,4 +1,5 @@
 /* ===== Kyle leaves the airplane: a jump for treasure, or a wing stunt that runs out of wing ===== */
+LOOK.kyle_sc={...LOOK.kyle,scuba:1,cap:null,shades:0,shirt:[.07,.08,.10],pants:[.07,.08,.10],shoe:[.07,.08,.10],flippers:[1,.78,.08]};
 const BAILS={36:{run:'city',wait:7},37:{run:'duck',wait:12}};
 function bailTry(){const c=BAILS[F.job.leg];if(!c||!F.job.story||!F.rq||F.rq.done!==1||mode!=='fly'||!F.air)return;F.bt=F.bt||F.t;if(F.t-F.bt<c.wait||F.y<25||height(F.x,F.z)>-1)return;bailStart(c.run)}
 function bailStart(run){const f=[Math.sin(F.ps),-Math.cos(F.ps)];wingOff();F.wg={st:3};F.bail={run,t:0,f,v:Math.min(34,Math.max(20,F.v||28)),side:1,y0:F.y};if(!F.job.test){SAVE.resc=run;store()}
@@ -15,5 +16,5 @@ function bailTick(dt){const g=F.bail;if(!g)return;g.t+=dt;F.t+=dt;const t=g.t,du
  else{if(!g.cam)g.cam=[k.x+s[0]*26-g.f[0]*6,k.z+s[1]*26-g.f[1]*6];PH={ex:[g.cam[0],Math.max(4,k.y*.75+6),g.cam[1]],at:[k.x,k.y+1,k.z],fov:1.0}}
  if(g.sp&&t-g.sp>3.4&&!g.card){g.card=1;chapSay('');card(`<div class="sheet end"><h2 class="grade">${duck?'KYLE OVERBOARD':'KYLE WENT DIVING'}</h2><p>${duck?'He had a great photo and no wing under him. Thomas is warming up the outboards.':'Matt has some thoughts. Thomas is warming up the outboards.'}</p><button class="go" data-boat="${g.run}">Take Thomas's boat and get him</button><button data-menu="1">Back to the Shack</button></div>`,'mid')}}
 function bailDraw(P){const g=F&&F.bail;if(!g||mode!=='bail'||!g.k)return;const k=g.k,a=axes(F.t*.5,g.sp?0:Math.sin(k.t*3)*1.3,g.sp?0:k.t*(g.run==='duck'?4:1.2)),age=g.sp?g.t-g.sp:0;
- if(!g.sp||age>.5)person(P,hostMesh('kyle'),0,0,0,0,{M:basis(a.r,a.u,a.f,[k.x,g.sp?-.7+Math.sin(g.t*4)*.1:k.y,k.z],1),arm:2.6+Math.sin(g.t*12)*.5,arm2:2.6+Math.cos(g.t*11)*.5,el:.3})}
+ if(!g.sp||age>.5)person(P,hostMesh(g.run==='city'?'kyle_sc':'kyle'),0,0,0,0,{M:basis(a.r,a.u,a.f,[k.x,g.sp?-.7+Math.sin(g.t*4)*.1:k.y,k.z],1),arm:2.6+Math.sin(g.t*12)*.5,arm2:2.6+Math.cos(g.t*11)*.5,el:.3})}
 function bailSprites(spr){const g=F&&F.bail;if(!g||mode!=='bail'||!g.sp)return;const q=g.t-g.sp;if(q>1.6)return;for(let i=0;i<30;i++){const a=i*2.4,d=(1+q*7)*(.3+hs(i,3));spr(g.k.x+Math.cos(a)*d,Math.max(.2,q*(9+hs(i,5)*9)-q*q*11),g.k.z+Math.sin(a)*d,.8+hs(i,1),[.95,.98,1,.8*(1-q/1.6)])}}

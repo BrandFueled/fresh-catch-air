@@ -1,5 +1,5 @@
 /* ===== the boat rides: who needs Thomas this time, what goes wrong on the way, and the dock ===== */
-const KY_=()=>RIDERS.kyle.look;
+const KY_=()=>F.boat&&F.boat.run==='city'?'kyle_sc':RIDERS.kyle.look;
 const RUNS={
  first:{who:['me','kyle'],wreck:1,arms:1,donny:1,pay:14000,leg:39,name:'Matt & Kyle',
   open:()=>SAVE.sunk?"Hang on, mon. I'm coming.":"Matt and Kyle went in the drink off Bermuda. I'm going, mon.",
@@ -27,7 +27,7 @@ const runOf=b=>RUNS[b&&b.run]||RUNS.first;
 function bvInit(b){const k=['unit','sand','marlin','breach'];for(let i=k.length-1;i;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}
  b.ev=[[15,k[0]],[42,k[1]],[84,k[2]]].map(([t,k])=>({k,at:t+Math.random()*7}));b.evHome=k[3];b.unit=0;b.sands=[];b.ml=null;b.br=null;b.chatN=0}
 function bvFire(b,k){const f=[Math.sin(b.ps),-Math.cos(b.ps)],r=[-f[1],f[0]],s=Math.random()<.5?-1:1,at=(a,c)=>({x:b.x+f[0]*a+r[0]*c,z:b.z+f[1]*a+r[1]*c});
- if(k==='unit'){b.unit=20;b.unitS=0;burstN(.3,.3,220,'lowpass');chapSay("NO. No no no. That is my LOWER UNIT!",'Thomas',3.5)}
+ if(k==='unit'){b.unit=13;b.unitS=0;burstN(.3,.3,220,'lowpass');chapSay("NO. No no no. That is my LOWER UNIT!",'Thomas',3.5)}
  if(k==='sand'){const d=Math.max(110,b.v*3.4);b.sands.push({...at(d,s*4),hit:0},{...at(d+170,-s*24),hit:0});chapSay("Skinny water ahead, mon. See the pale patch? Go around.",'Thomas',3.5)}
  if(k==='marlin'){const d=Math.max(90,b.v*2.6);b.ml={...at(d,s*28),dx:-r[0]*s*13,dz:-r[1]*s*13,t:0};chapSay("MARLIN! Look at the SIZE of that fish!",'Thomas',3.5)}
  if(k==='breach'){const d=Math.max(130,b.v*3.2);b.br={...at(d,s*30),t:0,ps:b.ps+s*1.2};chapSay("Whale coming up! She's a whole school bus!",'Thomas',3.5)}}
@@ -67,4 +67,4 @@ function dockMesh(){if(meshes.tbdock)return;const M=MB(),wd=[.62,.45,.28],dk=[.4
  for(let k=0;k<3;k++)M.cone(-11,1.2,4+k*1.3,.45,.45,.9,10,[.85,.2,.15]);meshes.tbdock=mesh(M.o)}
 function duckMesh(){if(meshes.tbduck)return;const M=MB(),y=[1,.85,.08];M.blob(0,1,0,2.4,1.8,3.2,y,14,9);M.blob(0,3.4,-1.9,1.5,1.4,1.4,y,12,9);M.box(0,2.9,-3.4,1.1,.35,1,[.95,.45,.05]);M.box(0,3.65,-3.22,2.3,.55,.12,[.05,.05,.06]);meshes.tbduck=mesh(M.o)}
 /* what gets said and who is standing there when you tie up */
-const DOCKCAST={city:[['me',-1.2,4.4,{arm:2.7,el:.5,arm2:2.7,el2:.5}],['kyle',1.1,4.4,{arm:1.6,el:.9}],['thomas',-2.4,3.6,{arm:.2,arm2:.2}]],duck:[['me',-1.3,4.4,{arm:.5,el:1.5,arm2:.5,el2:1.5}],['kyle',.6,4.6,{arm:2.8,el:.2,arm2:2.8,el2:.2}],['thomas',2.1,3.6,{arm:.2,arm2:.2}]]};
+const DOCKCAST={city:[['me',-1.2,4.4,{arm:2.7,el:.5,arm2:2.7,el2:.5}],['kyle_sc',1.1,4.4,{arm:1.6,el:.9}],['thomas',-2.4,3.6,{arm:.2,arm2:.2}]],duck:[['me',-1.3,4.4,{arm:.5,el:1.5,arm2:.5,el2:1.5}],['kyle',.6,4.6,{arm:2.8,el:.2,arm2:2.8,el2:.2}],['thomas',2.1,3.6,{arm:.2,arm2:.2}]]};
