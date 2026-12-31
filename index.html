@@ -1574,7 +1574,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.31.1622',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.31.1626',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -2154,7 +2154,7 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
   if(C_.k==='skim'&&!sd)for(let k=-6;k<7;k++)for(const s of[-1,1])jm(meshes.buoy,C_.x+s*20,Math.sin(F.t*1.6+k)*.15,C_.z+k*32,0)}
  if(C_&&C_.list)for(let k=C_.i;k<Math.min(C_.list.length,C_.i+5);k++){const b=C_.list[k];jm(meshes.gbal,b.x,b.y+Math.sin(F.t*.8+b.ph)*1.2,b.z,F.t*.15+b.ph,1)}
  const T_=F.task;if(T_&&(T_.k==='drop'||T_.k==='qdrop')){if(T_.w&&!C_)jm(meshes.dboat,T_.x,T_.y,T_.z,.6);if(T_.p){const m=basis([1,0,0],[0,1,0],[0,0,-1],[T_.p.x,T_.p.y,T_.p.z],3.4);put(P,meshes.cooler,mul(m,rotX(F.t*5,0,0,0)))}}
- drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);drawChase(P,sd);if(mode==='hoist')htDraw(P,sd);else drawDuty(P,sd);drawOcean(P,sd);tjDraw(P,sd);drawLive(P,sd);if(mode!=='hoist'&&(F.done!==2||F.down)&&!(PH&&PH.noPlane)){planeM();if(!(F.down&&(F.down.hi||F.down.t>15))&&(sd||!inCk()||F.down))drawPlane(P);wingKyle(P)}if(F.hero)heroDraw(P);if(mode==='walk'||mode==='talk')drawPeople(P)}
+ drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);tentDraw(P);drawChase(P,sd);if(mode==='hoist')htDraw(P,sd);else drawDuty(P,sd);drawOcean(P,sd);tjDraw(P,sd);drawLive(P,sd);if(mode!=='hoist'&&(F.done!==2||F.down)&&!(PH&&PH.noPlane)){planeM();if(!(F.down&&(F.down.hi||F.down.t>15))&&(sd||!inCk()||F.down))drawPlane(P);wingKyle(P)}if(F.hero)heroDraw(P);if(mode==='walk'||mode==='talk')drawPeople(P)}
 /* wings bend a little in rough air, the gear squats when you land, and clouds bump you on the way through */
 function feelTick(dt){const tg=RM||!F.air?0:cl((F.g-1)*.010,-.02,.035)+(Math.sin(F.t*17)*.5+Math.sin(F.t*11.3)*.5)*Math.min(.02,F.turb*.05+W.gust*.0012);F.flex=(F.flex||0)+(tg-(F.flex||0))*Math.min(1,dt*9);
  if(F.susV||F.sus){const n=Math.min(4,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){F.susV+=(-(F.sus||0)*190-F.susV*15)*h;F.sus=cl((F.sus||0)+F.susV*h,-.03,.20)}if(Math.abs(F.sus)+Math.abs(F.susV)<.004)F.sus=F.susV=0;if(F.air)F.sus*=.8}
@@ -4083,10 +4083,20 @@ function windmills(M,x,y,z){const Y=Math.max(y,4)+10;M.cone(x,-14,z,70,44,Y+14,1
 function sunkCity(M,x,y,z){const s=[.46,.66,.60],d=[.30,.48,.46],g=[.96,.80,.30];for(let k=0;k<30;k++){const a=k*2.4,r=24+hs(k,1)*80,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r,h=4+hs(k,4)*22;M.cone(X,-14,Z,3.6,3,14+h,8,k%3?s:d);if(k%3===0)M.box(X,h,Z,10,2.4,10,s)}for(let k=0;k<4;k++)M.box(x,-12+k*7,z,62-k*13,7,62-k*13,k%2?s:d);M.blob(x,18,z,16,15,16,g,14,9);M.cone(x,31,z,2,0,18,8,g);for(const a of[-1,1]){const X=x+a*52;M.cone(X,-14,z+20,8,6,30,10,d);M.blob(X,21,z+20,7,8,7,s,10,8);for(const e of[-2.6,2.6])M.blob(X+e,23,z+26.4,1.5,1.5,1,[.5,1,.8],6,4,12)}
  /* the sign. ancient, and very clear about it */M.bar([x-12,-6,z+52],[x-12,39,z+52],.8,[.5,.36,.2]);M.bar([x+12,-6,z+52],[x+12,39,z+52],.8,[.5,.36,.2]);M.box(x,38,z+52,34,11,1,[.98,.96,.90]);for(const s_ of[-1,1])txt(M,'NO WAKE',[x,43.5,z+52+s_*.6],[s_,0,0],[0,1,0],6,[.75,.10,.10],0,1.2)}
 function duck(M,x,y,z){const c=[1,.82,.08],o=[1,.46,.05];M.blob(x,13,z,34,22,42,c,18,12);M.blob(x,28,z-32,11,13,16,c,10,7);M.blob(x,44,z+24,19,19,19,c,16,11);M.blob(x,40,z+44,9,3.6,11,o,10,6);M.blob(x,36,z+42,7,2,9,sh(o,.8),10,5);for(const s of[-1,1]){M.blob(x+s*31,14,z-4,6,11,22,sh(c,.92),10,7);M.blob(x+s*9,50,z+40.5,6,4.6,1.4,[.05,.05,.07],10,6)}M.box(x,50.5,z+41.6,8,1.2,1,[.05,.05,.07]);for(let k=0;k<12;k++){const a=k/12*6.283;M.blob(x+Math.cos(a)*48,0,z+Math.sin(a)*55,9,1.2,9,[.93,.97,1],7,3)}boat(M,x+70,z+30,2,[.75,.12,.1])}
-function cthulhu(M,x,y,z){const g=[.22,.48,.36],d=[.15,.34,.28];M.blob(x,14,z,36,30,30,d,18,12);M.blob(x,58,z+4,28,34,26,g,18,14);for(const s of[-1,1]){M.blob(x+s*11,63,z+27,7,8,4,[1,.86,.25],12,8,12);M.blob(x+s*11,62,z+30.6,2,5,1,[.06,.06,.06],8,6);M.bar([x+s*6,72,z+29],[x+s*19,75,z+25],1.8,d);/* little wings */M.quad([x+s*26,40,z-18],[x+s*78,82,z-30],[x+s*66,48,z-28],[x+s*34,26,z-20],sh(d,.85));M.bar([x+s*26,40,z-18],[x+s*78,82,z-30],1.6,g)}
- for(let k=0;k<8;k++){const a=(k-3.5)*5.4;let p=[x+a,50,z+28];for(let j=1;j<=5;j++){const n=[x+a*(1+j*.11)+Math.sin(k*2+j*1.3)*3,50-j*9.5,z+28+Math.sin(j*.8+k)*7+j*2];M.bar(p,n,4.6-j*.7,j%2?g:sh(g,1.1));p=n}}
- /* the flamingo floatie and the coconut drink. he is on vacation too */for(let k=0;k<22;k++){const a=k/22*6.283;M.blob(x+Math.cos(a)*48,2,z+Math.sin(a)*42,9,7,9,[1,.45,.62],8,6)}M.bar([x-48,4,z],[x-56,30,z+10],4,[1,.45,.62]);M.blob(x-56,33,z+11,7,6,8,[1,.45,.62],10,7);M.cone(x-56,31,z+17,2.6,.3,8,7,[.12,.10,.12]);
- M.bar([x+26,20,z+14],[x+54,38,z+32],6,g);M.blob(x+56,43,z+34,8,8,8,[.45,.28,.14],10,8);M.bar([x+56,49,z+34],[x+60,62,z+36],.7,[1,1,1]);M.cone(x+59,57,z+36,8,0,5,9,[1,.25,.35]);for(let k=0;k<14;k++){const a=k/14*6.283;M.blob(x+Math.cos(a)*66,0,z+Math.sin(a)*60,10,1.3,10,[.93,.97,1],7,3)}}
+/* the still part is only the churned up water. the arms are drawn every frame so they can move */
+function cthulhu(M,x,y,z){for(let k=0;k<54;k++){const a=k*2.4,r=14+hs(k,3)*92;M.blob(x+Math.cos(a)*r,0,z+Math.sin(a)*r,4+hs(k,5)*9,.9,4+hs(k,7)*9,hs(k,9)<.5?[.93,.97,1]:[.62,.86,.86],7,3)}}
+/* nine of them. each one: where it comes up, how long, how thick, and its own timing */
+const TENT=[[0,0,150,12,0],[-42,16,112,9,1.3],[44,10,120,9.5,2.6],[-22,-40,96,8,3.9],[30,-36,104,8.5,5.1],[-68,-14,78,6.5,.7],[70,-20,84,7,2],[-30,48,72,6,4.4],[36,50,90,7,5.8]];
+function tentMesh(){if(meshes.tent)return;const M=MB();M.cone(0,0,0,1,.86,1.08,12,[.20,.44,.34]);for(const h of[.25,.7])M.blob(0,h,.96,.34,.16,.16,[.93,.62,.66],8,5);meshes.tent=mesh(M.o);
+ const J=MB();J.blob(0,0,0,1,1,1,[.19,.42,.32],12,8);meshes.tentj=mesh(J.o);
+ const C=MB();C.blob(0,0,0,7,7,7,[.45,.28,.14],12,9);C.bar([0,5,0],[4,19,0],.6,[1,1,1]);C.bar([-2,6,0],[-7,17,0],.3,[.9,.9,.9]);C.cone(-7,15,0,7,0,4.5,10,[1,.24,.36]);meshes.coco=mesh(C.o)}
+function tentDraw(P){if(!W||W.i!==38)return;const l=lmMesh.find(q=>q.l.id==='cthulhu');if(!l)return;tentMesh();const t=F.t*.62,N=15;
+ TENT.forEach(([ox,oz,len,rad,ph],i)=>{const out=Math.atan2(ox,oz||1),seg=len/N;let p=[l.x+ox,-7,l.z+oz];
+  for(let k=0;k<N;k++){const q=k/N,lean=(i?.24:0)+q*q*(1.5*Math.sin(t*.8+ph)+.55)+q*.75*Math.sin(t*1.5-k*.42+ph),side=q*1.25*Math.sin(t*1.1-k*.36+ph*1.7),
+    d=nrm([Math.sin(out)*Math.sin(lean)+Math.cos(out)*Math.sin(side),Math.cos(lean)*Math.cos(side),Math.cos(out)*Math.sin(lean)-Math.sin(out)*Math.sin(side)]),
+    r=nrm(crs(d,[-Math.sin(out),0,-Math.cos(out)])),f=crs(d,r),w=rad*(1-q*.86),n=[p[0]+d[0]*seg,p[1]+d[1]*seg,p[2]+d[2]*seg];
+   put(P,meshes.tent,basis([r[0]*w,r[1]*w,r[2]*w],[d[0]*seg,d[1]*seg,d[2]*seg],[f[0]*w,f[1]*w,f[2]*w],p));put(P,meshes.tentj,basis([w*.9,0,0],[0,w*.9,0],[0,0,w*.9],n));p=n}
+  /* one of them has a drink */if(i===2)put(P,meshes.coco,basis([1,0,0],[0,1,0],[0,0,1],p))})}
 
 /* ----- the legs ----- */
 const CHAP={
@@ -4100,7 +4110,7 @@ const EUL={
  35:{a:'grc',b:'kw',L:22000,pay:24000,fish:'kingfish',to:'sunny',jet:1,t:'The long way home',wx:'squall',t0:1.6,t1:3.7,seg:[[0,'grc'],[.14,'sea'],[.86,'keys']],brief:'All the way home to Key West. Sunny has been holding your sandwich since June.'},
  36:{a:'kw',b:'bda',L:12500,pay:9000,fish:'yellowtail',to:'kyle',ride:'suncity',rn:'that city under the water',t:'The city under the water',wx:'clear',t0:2,t1:2.8,seg:[[0,'keys'],[.1,'sea'],[.82,'bda']],brief:'Kyle heard there is a lost city out here. He charged one battery.'},
  37:{a:'bda',b:'kw',L:12500,pay:10500,fish:'mahi',to:'kyle',ride:'bigduck',rn:'whatever that yellow thing is',t:'The yellow thing',wx:'overcast',t0:2.5,t1:3.4,seg:[[0,'bda'],[.16,'sea'],[.88,'keys']],brief:'Fishermen keep reporting something very large and very yellow.'},
- 38:{a:'kw',b:'bda',L:13000,pay:18000,fish:'sword',to:'kyle',ride:'cthulhu',rn:'Cthulhu himself',t:'He is real',wx:'clear',t0:2.7,t1:3.3,seg:[[0,'keys'],[.1,'sea'],[.82,'bda']],brief:'Something green is out in the Triangle. Kyle would like it smiling.'}};
+ 38:{a:'kw',b:'bda',L:13000,pay:18000,fish:'sword',to:'kyle',ride:'cthulhu',rn:'whatever owns those arms',t:'Something green',wx:'clear',t0:2.7,t1:3.3,seg:[[0,'keys'],[.1,'sea'],[.82,'bda']],brief:'Something green is moving out in the Triangle. Kyle would like all of it in one picture.'}};
 for(const[i,g]of Object.entries(EUL))LEGS[i]={wind:[4,1],...g};
 /* what gets said on the way. [how far along, who, what] */
 const EUSAY={
@@ -4113,7 +4123,7 @@ const EUSAY={
  37:[[.34,'Donny',"Big yellow thing? That's a school bus. Y'all found a bus."],[.42,'Kyle','Donny, it is floating.'],[.46,'Donny','Then it is a good bus.']],
  38:[[.28,'Kyle','The fish finder just said "no thank you."'],[.38,'Donny',"If it's got tentacles, that's calamari. Bring a big pot."]]};
 /* and what Donny makes of the pictures */
-const EUGOT={36:["A whole city and they forgot to build a boat ramp.","Zoom in. Is that a NO WAKE sign? Even Atlantis got rules."],37:["That ain't a bus. I owe y'all a apology.","Wearin' sunglasses. That duck's got more swag than me."],38:["He got a flamingo floatie! He ain't no monster. He's on PTO.","Is he drinkin' out a coconut? Tell him I said Virgo season's mine."]};
+const EUGOT={36:["A whole city and they forgot to build a boat ramp.","Zoom in. Is that a NO WAKE sign? Even Atlantis got rules."],37:["That ain't a bus. I owe y'all a apology.","Wearin' sunglasses. That duck's got more swag than me."],38:["That's a lot of arms and one of 'em's got a drink. He's on PTO.","Tell him whatever he is, Virgo season's mine."]};
 function chapTick(dt){const L=EUSAY[F.job.leg];if(!L||!F.job.story)return;if(F.air&&(F.phase==='cruise'||F.phase==='approach')){const p=-F.z/W.L,k=F.chk||0;if(k<L.length&&p>=L[k][0]&&F.t-(F.cht||-9)>6){F.chk=k+1;F.cht=F.t;radio(L[k][2],L[k][1])}}
  const g=EUGOT[F.job.leg];if(g&&F.rq&&F.rq.done===1){F.gt=F.gt||F.t;const n=F.gn||0;if(n<g.length&&F.t-F.gt>4.5+n*6){F.gn=n+1;F.cht=F.t;radio(g[n],'Donny')}}}
 Object.assign(ATC.approach,{ice:['Iceland tower. It is chilly. Runway is the grey stripe on the black stuff.'],eng:['Cheerio. You are cleared to land, mind the sheep.'],par:['Bonsoir. Paris welcomes you. Try to land with some style.'],grc:['Kalimera, captain. Runway is by the sea. Everything is by the sea.'],bda:['Bermuda tower. You made it. Most do.']});
@@ -4123,10 +4133,10 @@ for(const[id,n,f,x,e,fact,fn]of[
  ['clock',33,.06,270,'🕰️','The bell inside is the one called Big Ben.',bigClock],['bridge',33,.14,-250,'🌉','It opens for tall boats.',towerBridge],['cathedral',33,.795,-290,'⛪','Gargoyles included at no charge.',cathedral],['arch',33,.905,270,'🏛️','A roundabout nobody has ever left.',arch],['eiffel',33,.93,-250,'🗼','Built for a fair. They kept it.',eiffel],
  ['eiffel2',34,.035,260,'🗼','One more look on the way out.',eiffel],['santorini',34,.86,360,'🔵','The whole town is built on the rim of a volcano.',caldera],['temple',34,.91,-300,'🏛️','Columns. Still standing. Show off.',temple],['mills',34,.955,240,'🌾','For grinding grain and posing in pictures.',windmills],
  ['santorini2',35,.05,-340,'🔵','Wave.',caldera],['temple2',35,.09,300,'🏛️','Still standing.',temple],
- ['suncity',36,.55,330,'🔱','Not on any chart. Has a NO WAKE zone.',sunkCity],['bigduck',37,.52,-300,'🦆','Nobody will say whose it is.',duck],['cthulhu',38,.56,320,'🐙','Ancient, terrible, and on vacation.',cthulhu]]){
+ ['suncity',36,.55,330,'🔱','Not on any chart. Has a NO WAKE zone.',sunkCity],['bigduck',37,.52,-300,'🦆','Nobody will say whose it is.',duck],['cthulhu',38,.56,320,'🐙','Ancient, terrible, and holding a drink.',cthulhu]]){
  LMK.push({id,leg:n,f,x,n:{volcano:'The volcano',geyser:'The geyser',falls:'Waterfall',cliffsw:'White cliffs',cliffse:'',henge:'Stonehenge',castle:'The castle',clock:'Big Ben',bridge:'Tower Bridge',cathedral:'Notre Dame',arch:'Arc de Triomphe',eiffel:'Eiffel Tower',eiffel2:'Eiffel Tower',santorini:'Santorini',temple:'The Parthenon',mills:'Windmills',santorini2:'Santorini',temple2:'The Parthenon',suncity:'???',bigduck:'???',cthulhu:'???'}[id],e,fact,b(M,X,y,Z){fn(M,X,y,Z)}})}
 Object.assign(BIG,{suncity:[55,820],bigduck:[60,780],cthulhu:[80,860]});
-Object.assign(BIGHIT,{suncity:[18,18,34],bigduck:[30,40,62],cthulhu:[30,28,92],eiffel:[22,22,200],eiffel2:[22,22,200],clock:[10,10,126],arch:[24,10,46],cathedral:[16,40,80],castle:[40,40,45]});
+Object.assign(BIGHIT,{suncity:[18,18,34],bigduck:[30,40,62],cthulhu:[20,20,90],eiffel:[22,22,200],eiffel2:[22,22,200],clock:[10,10,126],arch:[24,10,46],cathedral:[16,40,80],castle:[40,40,45]});
 
 /* ----- people ----- */
 Object.assign(LOOK,{sigga:{shirt:[.82,.20,.18],pants:[.20,.22,.28],hair:[.92,.82,.56],long:1,skin:[.93,.74,.62],smile:1},nigel:{shirt:[.30,.36,.22],pants:[.45,.36,.26],hair:[.62,.60,.58],skin:[.90,.68,.56]},margaux:{shirt:[.97,.97,.95],pants:[.14,.14,.16],hair:[.22,.13,.09],long:1,skin:[.90,.70,.56]},yiannis:{shirt:[.14,.34,.66],pants:[.90,.88,.80],hair:[.14,.10,.08],skin:[.76,.54,.38],smile:1}});
