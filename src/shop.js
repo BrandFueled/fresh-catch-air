@@ -1,6 +1,6 @@
 /* ===== the hangar store, split into aisles so there is not so much to look at at once ===== */
 let aisle='planes';
-const AISLES=[['planes','✈️','Planes'],['shop','🔧','Upgrades'],['crew','🐶','Cockpit'],['radio','📻','Jukebox']];
+const AISLES=[['planes','✈️','Planes'],['shop','🔧','Upgrades'],['crew','🐶','Cockpit'],['radio','📻','Jukebox'],['dock','🏝️','Dock']];
 const kit=()=>SAVE.kit||(SAVE.kit={own:[],off:{}});
 const kitHas=id=>kit().own.includes(id),kitOn=id=>kitHas(id)&&!kit().off[id];
 const tile=(attr,icon,name,note,tag,on,dis)=>`<button class="tile ${on?'on':''}" ${attr} ${dis?'disabled':''}><i>${icon}</i><b>${name}</b><small>${note}</small><strong>${tag}</strong></button>`;
@@ -25,12 +25,12 @@ const jukeKey=()=>SAVE.jukeOwn&&SAVE.juke&&SONGS.some(s=>s[0]===SAVE.juke)?SAVE.
 const radioRows=()=>!SAVE.jukeOwn?`<h3>Jukebox</h3><p class="fine">Pick the song you fly to, instead of the radio picking for you.</p><div class="tiles one">${tile('data-juke="buy"','📻','Buy the jukebox','All your songs, one purchase',money(JUKE_P),0,SAVE.cash<JUKE_P)}</div>`:
  `<h3>Now playing</h3><p class="fine">Tap a song to hear it. It plays on every flight and boat ride until you pick Radio.</p><button class="row_ ${jukeKey()?'':'on'}" data-juke="off"><span class="mid"><b>Radio</b><small>The usual mix for wherever you are</small></span><strong>${jukeKey()?'':'▶'}</strong></button>${SONGS.map(([k,n])=>`<button class="row_ ${jukeKey()===k?'on':''}" data-juke="${k}"><span class="mid"><b>${n}</b></span><strong>${jukeKey()===k?'▶':''}</strong></button>`).join('')}`;
 
-function storeUI(planes){return`<div class="aisles">${AISLES.map(([k,i,n])=>`<button data-aisle="${k}" class="${aisle===k?'on':''}"><i>${i}</i>${n}</button>`).join('')}</div>${aisle==='shop'?shopRows():aisle==='crew'?crewRows():aisle==='radio'?radioRows():planes}`}
+function storeUI(planes){return`<div class="aisles">${AISLES.map(([k,i,n])=>`<button data-aisle="${k}" class="${aisle===k?'on':''}"><i>${i}</i>${n}</button>`).join('')}</div>${aisle==='shop'?shopRows():aisle==='crew'?crewRows():aisle==='radio'?radioRows():aisle==='dock'?dockRows():planes}`}
 
 /* returns true when something changed */
 function storeTap(d,b){const sure=()=>{if(b.dataset.sure)return true;b.dataset.sure=1;const s=b.querySelector('strong');if(s)s.textContent='Tap again';return false};
  if(d.aisle){aisle=d.aisle;const s=$('#panel .sheet');if(s)s.scrollTop=0;return true}
- if(d.kit){const k=KIT.find(q=>q.id===d.kit),K=kit();if(!kitHas(k.id)){if(SAVE.cash<k.p||!sure())return false;SAVE.cash-=k.p;K.own.push(k.id);chime()}else K.off[k.id]=!K.off[k.id];if(k.m)dressMatt();store();return true}
+ if(d.kit){const k=KIT.concat(DECOR).find(q=>q.id===d.kit),K=kit();if(!kitHas(k.id)){if(SAVE.cash<k.p||!sure())return false;SAVE.cash-=k.p;K.own.push(k.id);chime()}else K.off[k.id]=!K.off[k.id];if(k.m)dressMatt();store();return true}
  if(d.juke){if(d.juke==='buy'){if(SAVE.cash<JUKE_P||!sure())return false;SAVE.cash-=JUKE_P;SAVE.jukeOwn=1;chime()}else SAVE.juke=d.juke==='off'?'':d.juke;store();return true}
  if(d.tail){const v=($('#tailIn').value||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,6);if(!SAVE.tailOwn){if(!v||SAVE.cash<500)return false;SAVE.cash-=500;SAVE.tailOwn=1}SAVE.tail=v;store();chime();loaded='';return true}
  return false}

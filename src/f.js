@@ -65,7 +65,7 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
   if(C_.k==='skim'&&!sd)for(let k=-6;k<7;k++)for(const s of[-1,1])jm(meshes.buoy,C_.x+s*20,Math.sin(F.t*1.6+k)*.15,C_.z+k*32,0)}
  if(C_&&C_.list)for(let k=C_.i;k<Math.min(C_.list.length,C_.i+5);k++){const b=C_.list[k];jm(meshes.gbal,b.x,b.y+Math.sin(F.t*.8+b.ph)*1.2,b.z,F.t*.15+b.ph,1)}
  const T_=F.task;if(T_&&(T_.k==='drop'||T_.k==='qdrop')){if(T_.w&&!C_)jm(meshes.dboat,T_.x,T_.y,T_.z,.6);if(T_.p){const m=basis([1,0,0],[0,1,0],[0,0,-1],[T_.p.x,T_.p.y,T_.p.z],3.4);put(P,meshes.cooler,mul(m,rotX(F.t*5,0,0,0)))}}
- drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);tentDraw(P);drawChase(P,sd);if(mode==='hoist')htDraw(P,sd);else drawDuty(P,sd);drawOcean(P,sd);tjDraw(P,sd);drawLive(P,sd);if(mode!=='hoist'&&(F.done!==2||F.down)&&!(PH&&PH.noPlane)){planeM();if(!(F.down&&(F.down.hi||F.down.t>15))&&(sd||!inCk()||F.down))drawPlane(P);wingKyle(P);dogWindow(P)}if(F.hero)heroDraw(P);if(mode==='walk'||mode==='talk')drawPeople(P)}
+ drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);tentDraw(P);drawChase(P,sd);if(mode==='hoist')htDraw(P,sd);else drawDuty(P,sd);drawOcean(P,sd);tjDraw(P,sd);dockDraw(P);drawLive(P,sd);if(mode!=='hoist'&&(F.done!==2||F.down)&&!(PH&&PH.noPlane)){planeM();if(!(F.down&&(F.down.hi||F.down.t>15))&&(sd||!inCk()||F.down))drawPlane(P);wingKyle(P);dogWindow(P)}if(F.hero)heroDraw(P);if(mode==='walk'||mode==='talk')drawPeople(P)}
 /* wings bend a little in rough air, the gear squats when you land, and clouds bump you on the way through */
 function feelTick(dt){const tg=RM||!F.air?0:cl((F.g-1)*.010,-.02,.035)+(Math.sin(F.t*17)*.5+Math.sin(F.t*11.3)*.5)*Math.min(.02,F.turb*.05+W.gust*.0012);F.flex=(F.flex||0)+(tg-(F.flex||0))*Math.min(1,dt*9);
  if(F.susV||F.sus){const n=Math.min(4,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){F.susV+=(-(F.sus||0)*190-F.susV*15)*h;F.sus=cl((F.sus||0)+F.susV*h,-.03,.20)}if(Math.abs(F.sus)+Math.abs(F.susV)<.004)F.sus=F.susV=0;if(F.air)F.sus*=.8}
@@ -244,6 +244,7 @@ function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;snd
   if(F.down)downTick(dt);else if(heroWant()&&F.endT>.7)heroTick(dt);else if(F.done&&F.endT>(F.done===2?1.8:F.job.quick?1.1:2.2))finish()}
  if(mode==='menu')cgMenuTick(dt);
  if(mode==='grab'){chapSayTick(dt);grabTick(dt)}if(mode==='bail'){chapSayTick(dt);bailTick(dt)}if(mode==='boat'){chapSayTick(dt);boatTick(dt)}
+ if(mode==='dock'){chapSayTick(dt);dockTick(dt)}
  if(mode==='hoist')htTick(dt);htAskTick(dt);
  tick(dt);tuneQ(dt)}
 /* only drop sharpness if the phone is really struggling, and undo it if dropping did not help */

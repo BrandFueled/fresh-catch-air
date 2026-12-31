@@ -72,7 +72,7 @@ const REG={cur:null,n:0,at:0},regOn=()=>!!(F&&F.job&&music&&(jukeHear()||(F.job.
 function regHush(tc){const q=REG.cur;if(!q)return;REG.at=q.off+snd.c.currentTime-q.t0;REG.cur=null;hush(q,tc)}
 /* the Triangle has its own jukebox: each mission and its ride home share a song, the rest is island reggae */
 const MINE=['goodday','beer','crane'],RUNTUNE={first:'goodday',city:'crane',duck:'beer',sand:'beer',volc:'water1',pirate:'crane'},LEGTUNE={36:'crane',37:'beer'};
-const tuneNow=()=>{if(jukeHear())return jukeKey();const j=F.job;return(j.boat?RUNTUNE[j.run]||'goodday':j.chap&&LEGTUNE[j.leg])||(REG.n%2?'water2':'water1')};
+const tuneNow=()=>{if(jukeHear())return jukeKey();const j=F.job;return(j.dock?'water1':j.boat?RUNTUNE[j.run]||'goodday':j.chap&&LEGTUNE[j.leg])||(REG.n%2?'water2':'water1')};
 const tuneFree=keep=>{for(const k of MINE)if(k!==keep&&AB[k]){AB[k]=null;AF[k]=0}};
 function regTick(){if(!regOn()){regHush(.6);REG.at=0;tuneFree();return}const c=snd.c,t=c.currentTime,k=tuneNow();
  if(REG.cur&&!REG.cur.on){REG.cur=null;REG.at=0;REG.n++}

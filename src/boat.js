@@ -20,7 +20,7 @@ function grabTick(dt){const g=F.grab;if(!g)return;g.t+=dt;F.t+=dt;const t=g.t,a=
 /* ----- the words across the top ----- */
 function chapSay(t,who,sec=4){let e=$('#csay');if(!e){e=document.createElement('div');e.id='csay';e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 132px);z-index:6;pointer-events:none;text-align:center;color:#fff;font:600 15px/1.35 system-ui';document.body.appendChild(e)}e.innerHTML=t?`<span style="display:inline-block;background:#062a3ae0;border:2px solid #ffc845;border-radius:14px;padding:8px 14px">${who?`<b style="color:#ffc845">${who}: </b>`:''}${t}</span>`:'';e.t=t?sec:0}
 function chapSayTick(dt){const e=$('#csay');if(e&&e.t>0&&(e.t-=dt)<=0)e.innerHTML=''}
-function chapClean(){for(const k of['#boat','#csay']){const e=$(k);if(e)e.remove()}if(F&&(F.grab||F.boat||F.bail)){F.grab=null;F.bail=null;F.wk=null;F.boat=null;PH=null;SEA.k=0}}
+function chapClean(){dockEnd();for(const k of['#boat','#csay']){const e=$(k);if(e)e.remove()}if(F&&(F.grab||F.boat||F.bail)){F.grab=null;F.bail=null;F.wk=null;F.boat=null;PH=null;SEA.k=0}}
 
 /* ----- the boat run ----- */
 const BT={D:5200,x0:-190,z0:-300};

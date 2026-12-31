@@ -73,6 +73,7 @@ function flyTab(){const i=homeStory(),g=LEGS[i],s=curJob(),x=WX[g.wx],n=ORD.inde
  if(fv.startsWith&&fv.startsWith('ch_'))return chapUI(fv.slice(3),back);
  if(fv==='missions')return back('All missions')+`<div class="mg">${ORD.map((i,n)=>{const g=LEGS[i],lock=!isOpen(i);return`<button class="pc ${lock?'lock':''}" data-mission="${i}" ${lock?'disabled':''}>${postcard(PLANT[i]?'sph':g.b,g.t1)}<b>${n+1}. ${PLANT[i]?PLANT[i].t:PL[g.b].n.replace('the ','')}</b><small>${lock?'Locked':SAVE.best[i]?'Done. Fly it again':'Up next'}</small></button>`}).join('')}</div>`;
  return`${updHome()}<div class="mcard">${postcard(PLANT[i]?'sph':g.b,g.t1)}<div class="mb"><div class="mh">${allDone()?'Every mission done':`Your next mission · ${n} of ${ORD.length}`}</div><h2>${PLANT[i]?PLANT[i].t:'Fly to '+PL[g.b].n}</h2><p>${dl(s)}.${PLANT[i]?' Starts at Steph\'s Plants and Zodiac.':climbOn(s)?' One drop, then a climb to 10,000 feet.':stopsOn(g)?' Two drops on the way.':''}</p><p class="mi">${x.i} ${x.n} · ${timeName(g.t0)} · about ${mins(s)} min · <b>${money(payOf(s))}</b></p><button class="go" data-mission="${i}">Fly</button></div></div>
+ <button class="row_" data-dock="1"><i>🏝️</i><span class="mid"><b>Your dock</b><small>Your planes, a sunset and a fishing pier</small></span><strong>›</strong></button>
  <button class="row_" data-fv="free"><i>🛩️</i><span class="mid"><b>Just Fly</b><small>Pick a place and wander. No delivery</small></span><strong>›</strong></button>
  ${kyRow()}
  ${chapRows()}<h3>Side missions</h3>${sideRows(0)}<button class="row_ sm" data-ride="1"><i>${RIDERS[SAVE.ride.ride.w].e}</i><span class="mid"><b>Fly ${RIDERS[SAVE.ride.ride.w].n} to ${PL[jobTo(SAVE.ride)].n}</b><small>${wantTxt(SAVE.ride.ride)}</small></span><strong>${money(payOf(SAVE.ride))}</strong></button>${(SAVE.board||[]).map((b,k)=>`<button class="row_ sm" data-job="${k}"><i>📦</i><span class="mid"><b>${fishBy(b.fish).n} to ${pal(b).n}</b><small>${PL[jobFrom(b)].n} to ${PL[jobTo(b)].n} · ${b.wx==='hurr'?'🌀 through a hurricane':mins(b)+' min'}</small></span><strong>${money(payOf(b))}</strong></button>`).join('')}${Object.keys(CHAL).map(k=>`<button class="row_ sm" data-ch="${k}"><i>${CHAL[k].e}</i><span class="mid"><b>${CHAL[k].n}</b><small>${CHAL[k].d}${k==='balloon'&&SAVE.bb?`. Best ${SAVE.bb}`:''}</small></span><strong>${money(CHAL[k].pay)}</strong></button>`).join('')}
@@ -121,6 +122,7 @@ const pauseUI=()=>card(`<div class="sheet end"><h2>Paused</h2><button class="go"
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;sndStart();tap();const re=()=>{card.keep=1;menu()};
  if(d.try){d.try==='boat'?boatStart(1):d.try.startsWith('run:')?boatStart(1,d.try.slice(4)):begin({...storyJob(+d.try),rev:0,test:1},false)}
  else if(d.boat)boatStart(0,d.boat);
+ else if(d.dock)dockStart();
  else if(d.ctl)setCtl(d.ctl);
  else if(d.app)retryApproach();
  else if(d.ff){ffStep(d.ff);re()}
