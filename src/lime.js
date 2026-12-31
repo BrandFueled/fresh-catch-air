@@ -13,7 +13,7 @@ function limeMesh(){if(meshes.tbbar)return;const M=MB(),lime=[.46,.82,.20],dk=[.
  /* lime floats tied off alongside, with customers */for(let k=0;k<6;k++){const x=13.6+(k%2)*2.6,z=-4+Math.floor(k/2)*4.4;M.bar([x,.2,z-1.5],[x,.2,z+1.5],.55,fl);M.blob(x,.2,z-1.6,.55,.5,.4,fl,8,5);M.blob(x,.2,z+1.6,.55,.5,.4,fl,8,5);if(k%3!==2){M.blob(x,.95,z,.35,.5,.3,pick3(k*.29,[[.85,.25,.2],[.15,.35,.75],[.98,.95,.9]]),8,5);M.blob(x,1.6,z,.24,.26,.24,[.78,.55,.40],8,5)}}
  meshes.tbbar=mesh(M.o);const C=MB();C.box(0,0,0,.34,.22,.16,[.08,.08,.09]);C.cone(0,.04,.06,.07,.07,.08,10,[.25,.3,.36]);meshes.tbcam=mesh(C.o)}
 function donnyPlane(){if(!meshes.tbdonny)meshes.tbdonny=mesh(bake(buildPlane(PLANES[2],PAINT[4])))}
-function goHome(b){const z=BT.z0-BT.D;b.home=1;b.done=0;b.v=0;b.sx=0;b.st=0;b.barPs=Math.atan2(BAR.x-b.x,-(BAR.z-b.z));b.ps=b.barPs;chapSay("Now we celebrate. Lime Time, one kilometer. First round is on Kyle.",'Thomas',5)}
+function goHome(b){const z=BT.z0-BT.D;b.home=1;b.done=0;b.v=0;b.sx=0;b.st=0;b.barPs=Math.atan2(BAR.x-b.x,-(BAR.z-b.z));b.ps=b.barPs;chapSay(runOf(b).home,'Thomas',5)}
 /* Donny, checking in from upstairs, straight across the bow */
 function donnyTick(b,dt){const q=b.dn;if(!q){const far=(BT.z0-b.z)/BT.D;if(!b.home&&far>.59&&far<.68){b.dn={t:0};donnyPlane()}return}if(q.done)return;q.t+=dt;const f=[Math.sin(b.ps),-Math.cos(b.ps)],r=[-f[1],f[0]],s=q.t-4.2,lat=-(s*8+s*s*s*1.5),fwd=38+Math.max(0,q.t-6)*14;
  q.x=b.x+f[0]*fwd+r[0]*lat;q.z=b.z+f[1]*fwd+r[1]*lat;q.y=13.5+Math.abs(lat)*.05;q.ps=b.ps-1.5708;q.bank=Math.sin(q.t*3)*.12+(q.t>6?.5:0);
@@ -24,12 +24,12 @@ function boatSprites(spr,amb){const b=F&&F.boat;if(!b||!b.tr)return;const k0=.45
  if(!b.air&&b.v>14){const f=[Math.sin(b.ps),-Math.cos(b.ps)];for(const e of[-1,1])for(let j=0;j<4;j++)lane(b.x+f[0]*(3.5-j*2.6)-f[1]*e*(1.9+j*.5),b.z+f[1]*(3.5-j*2.6)+f[0]*e*(1.9+j*.5),b.ps-e*.2,.55+j*.2,1.9,(.5-j*.09)*Math.min(1,b.v/30))}}
 /* tied up: three drinks, three grins and one photograph */
 function barScene(b,dt){b.scene=(b.scene||0)+dt;const t=b.scene,[dx,dz]=barAt(b,-17,7);b.x=dx;b.z=dz;b.y=Math.sin(b.t*2.1)*.06;b.ps=wrapA(b.barPs);b.v=0;b.tr=[];
- if(!b.said.cheers){b.said.cheers=1;for(const k of['#boat']){const e=$(k);if(e)e.style.display='none'}chapSay("Cheers, mon. To not getting eaten.",'Thomas',2.6)}
- if(t>2.4&&!b.said.hold){b.said.hold=1;chapSay("Hold still. Big smiles. This one goes on the fridge.",'Kyle',3)}
+ const R=runOf(b);if(!b.said.ui){b.said.ui=1;const e=$('#boat');if(e)e.style.display='none'}R.lines.forEach(([at_,who,text],i)=>{if(t>=at_&&!b.said['l'+i]){b.said['l'+i]=1;chapSay(text,who,3)}});
  const e=barAt(b,.2,14.6),a=barAt(b,.1,4.5);PH={ex:[e[0],3.6,e[1]],at:[a[0],2.85,a[1]],fov:innerWidth<innerHeight?1.05:.8,noPlane:1};F.x=BAR.x;F.z=BAR.z;F.y=2;
- if(t>4.4&&!b.shot){b.shot=1;flash=0;draw(0);F.photo=grab(720,620);flash=.9;burstN(.05,.35,3800,'highpass');setTimeout(()=>burstN(.05,.25,2600,'highpass'),70)}
- if(t>5.6&&!b.card){b.card=1;boatEnd()}}
-function barDraw(P,b,t){if(!b.home)return;limeMesh();tentMesh();const at=(x,z,y,ps,s=1)=>{const a=axes(ps,0,0);return basis(a.r,a.u,a.f,[x,y,z],s)};put(P,meshes.tbbar,at(BAR.x,BAR.z,Math.sin(t*1.1)*.05,b.barPs));
+ const snap=R.lines[R.lines.length-1][0]+2;
+ if(t>snap&&!b.shot){b.shot=1;flash=0;draw(0);F.photo=grab(720,620);flash=.9;burstN(.05,.35,3800,'highpass');setTimeout(()=>burstN(.05,.25,2600,'highpass'),70)}
+ if(t>snap+1.2&&!b.card){b.card=1;boatEnd()}}
+function barDraw(P,b,t){if(!b.home)return;if(runOf(b).dest==='dock'){dockMesh();const a=axes(b.barPs,0,0);put(P,meshes.tbdock,basis(a.r,a.u,a.f,[BAR.x,0,BAR.z],1));if(b.scene!=null)for(const[k,lx,lz,o]of DOCKCAST[b.run]){const[x,z]=barAt(b,lx,lz);person(P,hostMesh(k==='kyle'?KY_():k),x,1.2,z,b.barPs+Math.PI,o)}return}limeMesh();tentMesh();const at=(x,z,y,ps,s=1)=>{const a=axes(ps,0,0);return basis(a.r,a.u,a.f,[x,y,z],s)};put(P,meshes.tbbar,at(BAR.x,BAR.z,Math.sin(t*1.1)*.05,b.barPs));
  if(b.scene==null)return;LOOK.me_s={...LOOK.me,grin:1};LOOK.kyle_s={...LOOK.kyle,grin:1};const face=b.barPs+Math.PI,lift=Math.max(0,Math.sin(t*1.7))*.18;
  for(const[k,lx,lz,o,glass]of[['thomas',-1.35,4.3,{arm:.9+lift,el:1.25,arm2:.15},.82],['me_s',.05,4.1,{arm:.15,arm2:.9+lift,el2:1.25},-.82],['kyle_s',1.3,4.9,{arm:.85+lift,el:1.25,arm2:1.55,el2:.15,out2:.25},.82]]){const[x,z]=barAt(b,lx,lz);person(P,hostMesh(k),x,1.2,z,face,o);const[gx,gz]=barAt(b,lx+glass*.42,lz+.55);put(P,meshes.coco,at(gx,gz,2.3+lift*.6,b.barPs,.022))}
  if(!b.shot){const[x,z]=barAt(b,.82,5.65);put(P,meshes.tbcam,at(x,z,2.55,b.barPs))}}

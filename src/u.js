@@ -121,8 +121,8 @@ let was='fly';
 function pause(){if(mode!=='fly'&&mode!=='walk')return;was=mode;mode='pause';stick=null;look=null;$('#stick').style.display='none';stopSpeak();if(snd)snd.m.gain.value=0;pauseUI()}
 const pauseUI=()=>card(`<div class="sheet end"><h2>Paused</h2><button class="go" data-resume="1">Keep going</button>${was==='fly'?'<button data-photo="1">Take a photo</button>':''}<button data-cm="pause">Comments</button>${opts()}<button data-retry="1">Restart</button><button data-menu="1">Back to the Shack</button></div>`,'mid');
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;sndStart();tap();const re=()=>{card.keep=1;menu()};
- if(d.try){d.try==='boat'?boatStart(1):begin({...storyJob(38),rev:0,test:1},false)}
- else if(d.boat)boatStart();
+ if(d.try){d.try==='boat'?boatStart(1):begin({...storyJob(+d.try),rev:0,test:1},false)}
+ else if(d.boat)boatStart(0,d.boat);
  else if(d.ctl)setCtl(d.ctl);
  else if(d.app)retryApproach();
  else if(d.ff){ffStep(d.ff);re()}
