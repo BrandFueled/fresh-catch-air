@@ -174,6 +174,10 @@ const seaAt=()=>W.tel?-999:0;
 const gnd=(x,z)=>Math.max(seaAt(x,z),height(x,z));
 function mesa(h,x,dz){const ox=Math.max(-238-x,x-900,0),oz=Math.max(dz-64,-RW.len-46-dz,0),T=RW.y-.2;let d=Math.hypot(ox,oz);if(d>0){const u=x+dz*.9,g=rdg(ns(u*.019,3.3)),g2=rdg(ns(u*.047+9,7.1));d=Math.max(.1,d+((ns(x*.022,dz*.022)-.5)*30+Math.pow(g,3)*30-g2*11)*sm(0,24,d));/* two ledges */d-=9*sm(12,15,d)*sm(27,19,d)+12*sm(40,46,d)*sm(66,54,d)}
  const top=T+sm(270,800,x)*(26+fbm(x*.006,dz*.006)*40),m=d<=0?top:d<48?mix(top,T-104,Math.pow(d/48,.72)):T-104-68*sm(48,215,d);if(d<120)h=Math.min(h,mix(T+sm(250,760,x)*640,h,sm(0,120,d)));return Math.max(h,m)}
+/* San Francisco: a real strait under the Golden Gate, with a headland at each end for the deck to land on */
+function ggH(h,X,Z){const u=Z+W.L*.925+(fbm(X*.004+9,Z*.002)-.5)*90,v=Math.abs(u),q=Math.abs(X+330+(fbm(Z*.006,X*.006+4)-.5)*60);
+ if(v<520){const k=sm(330,455,v);h=mix(Math.min(h,-10),h,k)}
+ const k=sm(300,90,q)*sm(350,440,v)*sm(820,560,v);return k>0?mix(h,Math.max(h,64+(fbm(X*.02,Z*.02)-.5)*8),k):h}
 function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,Z):mix(bh(a,X,Z),bh(b,X,Z),sm(0,1,t));
  /* hand-placed mountains: the wooded ridge under the Flatirons, and the big horn above the turquoise lake */
  if(W.i===12||W.i===10){const zc=-W.L*(W.i===12?.115:.07),u=(X+700)/210,v=(Z-zc)/340,q=u*u+v*v;if(q<6)h+=215*Math.exp(-q)*(1+.25*(ns(X*.02,Z*.02)-.5))}
@@ -191,6 +195,7 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
  if(W.cyn)h=cynH(h,X,Z);
  if(W.pads&&W.pads.length)h=padH(h,X,Z);
  if(W.to==='stj')h=tjH(h,x,z);
+ if(W.i===11)h=ggH(h,X,Z);
  for(const A of W.ap){if(A.id==='stj')continue;const dz=z-A.z,out=Math.max(dz,-RW.len-dz);
   if(!(A.id==='tel'&&dz<0)&&out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+(W.passes?Math.max(0,out-650)*.62:0)+sm(150,480,Math.abs(x))*600);
   if(dz>520||dz<-(RW.len+500))continue;
