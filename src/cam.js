@@ -42,7 +42,7 @@ function buildCockpit(p,paint){const M=MB(),O=MB(),S=SPEC[p.id],st=FUS[p.id],c=p
  return{in:M.o,out:O.o,ndl:N.o,stk:K_.o,thr:T_.o,flp:L_.o}}
 function loadCockpit(p,paint){const b=buildCockpit(p,paint);for(const k of['ckI','ckO','ckN','ckD','ckK','ckT','ckL'])free(meshes[k]);meshes.ckK=mesh(b.stk);meshes.ckT=mesh(b.thr);meshes.ckL=mesh(b.flp);meshes.ckI=mesh(b.in);meshes.ckO=mesh(b.out);meshes.ckN=mesh(b.ndl);meshes.ckD=null;F.dg=''}
 /* drawn last, on top of the finished outside world, with its own close-up lens */
-function drawCockpit(U1,VPc,shut,amb,wetK,snowK,dt){const m=F.PM,E=EYE[F.p.id],e=mul(m,rotX(0,E[0],E[1],E[2])),kt=Math.round(F.V*1.944),ft=Math.max(0,F.altFt||0);
+function drawCockpit(U1,VPc,shut,amb,wetK,snowK,dt){const m=F.PM,E=EYE[F.p.id],e=mul(m,rotX(0,E[0],E[1],E[2])),kt=Math.round(F.V*1.944),ft=F.showFt||0;
  gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);attr(4);U1(P1);gl.uniformMatrix4fv(P1.u.VP,false,VPc);gl.uniform1f(P1.u.uShOn,0);
  put(P1,meshes.ckO,m);if(F.rpm<.3)for(const p of meshes.props)put(P1,meshes.prop,mul(m,rotZ(F.spin||0,p[0],p[1],p[2])));put(P1,meshes.ckI,e);
  const W_=SPEC[F.p.id].ckw||.58,nd=(x,y,t,k=1)=>put(P1,meshes.ckN,mul(mul(e,rotZ(-(cl(t,-.02,1.03)*4.712-2.356),x,y,GZ+.026)),new Float32Array([k,0,0,0,0,k,0,0,0,0,1,0,0,0,0,1])));nd(GA[0][0],GY,kt/(F.p.vmax*1.944*1.35));nd(GA[1][0],GY,(ft%1000)/1000);nd(GB[0][0],GB[0][1],F.rpm*.92+.04,.86);nd(GB[1][0],GB[1][1],.5+cl(F.vsi/30,-.5,.5),.86);nd(GB[4][0],GB[4][1],cl((F.g+2)/8,0,1),.86);

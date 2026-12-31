@@ -35,18 +35,25 @@ function callTick(dt){const j=F.job;if(j.duty||j.quick||F.done||F.wg&&(F.wg.st==
 
 /* ===== once in a great while Kyle climbs out on the wing for the shot ===== */
 function wingTick(dt){const j=F.job,R=rideOf(j);if(!(j.buddy||R&&R.w==='kyle')||j.duty||j.quick||F.p.id==='jet'||F.done){wingOff();return}
- let w=F.wg;if(!w){w=F.wg={st:0,t:0,air:0,on:Math.random()<(SAVE.wingN?.12:.4),at:30+Math.random()*50,side:Math.random()<.5?-1:1}}
- if(!w.on||w.st>2)return;const level=Math.abs(F.ph)<.22&&Math.abs(F.th)<.20;
- if(!w.st){if(!F.air||F.phase!=='cruise'){return}w.air+=dt;if(w.air<w.at||!level||radioT>0||ASK||F.y<40||F.y>W.deck-40||-F.z>W.L*.8||F.task&&!F.task.p&&Math.hypot(F.task.x-F.x,F.task.z-F.z)<1500)return;
-  w.st=1;w.t=0;if(view===2){w.view=2;view=0;cam=null}SAVE.wingN=(SAVE.wingN||0)+1;store();radio(draw1('ky_wing',KY.wing),'Kyle');msg('HOLD IT STEADY','Kyle is climbing out on the wing');return}
- w.t+=dt;/* his weight drags that wing down a little. hold it up */
+ let w=F.wg;if(!w){w=F.wg={st:0,t:0,air:0,calm:0,bad:0,on:Math.random()<(SAVE.wingN?.3:.6),at:30+Math.random()*50,side:Math.random()<.5?-1:1}}
+ if(!w.on||w.st===3)return;const level=Math.abs(F.ph)<.22&&Math.abs(F.th)<.20,cruising=F.air&&F.phase==='cruise';
+ if(!w.st){if(!cruising)return;w.air+=dt;w.calm=level&&Math.abs(F.inp.x)<.2?w.calm+dt:0;if(w.air<w.at||w.calm<2||radioT>0||ASK||F.y<40||F.y>W.deck-40||-F.z>W.L*.7||F.task&&!F.task.p&&Math.hypot(F.task.x-F.x,F.task.z-F.z)<1500)return;
+  w.st=4;w.t=0;w.btn=1;radio(draw1('ky_wing',KY.wing),'Kyle');return}
+ /* he asks first and waits, so it never lands on you in the middle of a turn */
+ if(w.st===4){w.t+=dt;if(!cruising||w.t>30)return wingEnd(w);actB('KYLE OUT?','Tap when ready');return}
+ /* his weight drags that wing down a little. hold it up */
  {const a=w.side*(.045+.05*Math.sin(F.t*2.1)+(w.st===2?.02:0))*dt;F.r=nrm(rot(F.r,F.f,a));F.u=nrm(rot(F.u,F.f,a))}
- if(!F.air||F.stall||F.sp||Math.abs(F.ph)>.55||Math.abs(F.th)>.40||F.g>2.6||F.g<.2){actB();F.wk=null;w.st=3;radio(draw1('ky_wingno',KY.wingno),'Kyle');msg('He is back inside','Barely. No photo');return wingView(w)}
- if(w.st===1){F.wk={side:w.side,k:cl(w.t/2.5,0,1),face:Math.PI};if(w.t>2.5){w.st=2;w.t=0;radio(draw1('ky_onwing',KY.onwing),'Kyle')}return}
- actB('HOLD STEADY',Math.max(1,Math.ceil(8-w.t))+'',level?'go':'bad');
- if(w.t>=8){actB();wingShot(w);w.st=3;F.wk=null;cash(750,'Wing shot');radio(draw1('ky_wingok',KY.wingok),'Kyle');wingView(w)}}
+ /* a wobble gets a warning and stops the clock. four seconds of it, or a spin, sends him back */
+ const bad=F.stall||Math.abs(F.ph)>.55||Math.abs(F.th)>.40||F.g>2.6||F.g<.2;w.bad=bad?w.bad+dt:Math.max(0,w.bad-dt);
+ if(!F.air||F.sp||Math.abs(F.ph)>1.5||w.bad>4){wingEnd(w);radio(draw1('ky_wingno',KY.wingno),'Kyle');msg('He is back inside','Barely. No photo');return}
+ if(!bad)w.t+=dt;
+ if(w.st===1){F.wk={side:w.side,k:cl(w.t/2,0,1),face:Math.PI};if(bad)actB('LEVEL OFF','Kyle is hanging on','bad');else actB('HOLD STEADY','He is climbing out','go');if(w.t>2){w.st=2;w.t=0;radio(draw1('ky_onwing',KY.onwing),'Kyle')}return}
+ if(bad)actB('LEVEL OFF','Kyle is hanging on','bad');else actB('HOLD STEADY',Math.max(1,Math.ceil(6-w.t))+'','go');
+ if(w.t>=6){wingEnd(w,1);wingShot(w);cash(750,'Wing shot');radio(draw1('ky_wingok',KY.wingok),'Kyle');wingView(w)}}
+function wingGo(){const w=F.wg;tap();w.st=1;w.t=0;w.bad=0;if(view===2){w.view=2;view=0;cam=null}SAVE.wingN=(SAVE.wingN||0)+1;store();msg('HOLD IT STEADY','Kyle is climbing out on the wing')}
+function wingEnd(w,keep){actB();w.btn=0;w.st=3;F.wk=null;if(!keep)wingView(w)}
 function wingView(w){if(w.view){view=w.view;w.view=0;cam=null}}
-function wingOff(){if(F.wg&&F.wg.st&&F.wg.st<3){actB();wingView(F.wg);F.wg.st=3}F.wk=null}
+function wingOff(){if(F.wg&&F.wg.st&&F.wg.st!==3)wingEnd(F.wg);F.wk=null}
 function wingAt(k,side){const S=SPEC[F.p.id],x=side*S.s*.46*k;return[x,S.y+.10+.8*(1-k),S.le+S.ch*.42+(S.sw||0)*.46*k]}
 function wingKyle(P){const g=F.wk;if(!g||!F.PM)return;const a=axes(g.face,0,Math.sin(F.t*4.3)*.09),o=wingAt(g.k,g.side),m=mul(F.PM,basis(a.r,a.u,a.f,o,1));person(P,hostMesh('kyle_c'),0,0,0,0,{M:m,arm:1.55+Math.sin(F.t*7)*.08,el:.5,arm2:g.face?2.4+Math.sin(F.t*5)*.4:1.5,el2:g.face?.3:.6,out2:.4})}
 function wingShot(w){planeM();const m=F.PM,at_=p=>[0,1,2].map(i=>m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]+m[12+i]),o=wingAt(1,w.side),ex=at_([w.side*(o[0]*w.side+4.5),o[1]+2.2,o[2]-9]),at=at_([o[0]*.55,o[1]+.4,o[2]]),cv=$('#cv'),asp=(cv.clientWidth||innerWidth)/(cv.clientHeight||innerHeight);

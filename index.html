@@ -153,7 +153,7 @@ body.hoisting #cv{filter:brightness(1.3) saturate(1.08)}
  <div id="labels"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
  <div class="g fl" id="spd"><small>Speed kt</small><b>0</b></div>
  <div class="g fl" id="fuel" style="display:none"><small>Fuel</small><b>100%</b><s><i></i><u></u></s></div>
- <div class="g fl" id="alt"><small>Altitude ft</small><b>0</b></div>
+ <div class="g fl" id="alt"><small>Height ft</small><b>0</b></div>
  <div class="top"><button id="cam" class="fl" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 11l7-4v10l-7-4z"/></svg></button><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
  <div id="nav" class="fl"><div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z"/></svg></div><div><span id="dist"></span><div id="wind"></div></div></div>
  <div id="bars" class="fl"><div id="dmg">Airplane<div class="bar"><i></i></div></div></div>
@@ -245,11 +245,11 @@ const PLANES=[
  {id:'porter',n:'Pilatus Porter',d:'Bush plane. Lands and leaves in half the space of a Cub.',price:18000,thr:8.6,vmax:63,vs:15.6,turn:1.05,hold:1.5,float:0,tough:1.6,load:1.15,pt:'coral',st:[2,4,4]},
  {id:'extra',n:'Extra 300',d:'Aerobatic. Snaps into rolls, loops tight, loves being upside down.',price:26000,thr:10.4,vmax:92,vs:23.5,turn:1.1,roll:1.75,pit:1.3,hold:.9,float:0,tough:1.1,pt:'marlin',st:[4,1,2]},
  {id:'stear',n:'Stearman Biplane',d:'Open cockpit, two wings, loud wind. In no hurry at all.',price:8000,thr:6.4,vmax:54,vs:18,turn:1.12,roll:1.1,hold:1.05,float:0,tough:1.3,pt:'biplane',st:[1,2,4]},
- {id:'jet',n:'Citation Jet',d:'Small private jet. Long trips get short. Start down early.',price:90000,thr:9.6,vmax:132,vs:29,turn:.95,hold:1.9,float:0,tough:1.15,load:1.5,pt:'conch',st:[5,4,2]},
+ {id:'jet',n:'Citation Jet',d:'Small private jet. Long trips get short. Start down early.',price:90000,thr:16.5,vmax:175,vs:29,turn:.95,hold:1.9,float:0,tough:1.15,load:1.5,pt:'conch',st:[5,4,2]},
  /* on loan from the Coast Guard, only for rescue flights. never for sale */
  {id:'cg',n:'Rescue Plane',d:'Twin turboprop search plane.',price:1e9,duty:1,thr:9,vmax:92,vs:20.5,turn:.98,hold:2,float:0,tough:1.9,pnt:{id:'cg',a:[.97,.97,.96],b:[.91,.25,.09],c:[.09,.20,.44]},st:[4,4,5]},
  {id:'p51',n:'P-51 Mustang',d:'The dream. Warbird fast and rolls like it is nothing. Lands hot, so plan ahead.',price:250000,thr:11,vmax:150,vs:27,turn:1.05,roll:1.5,pit:1.2,hold:1,float:0,tough:1.25,load:1.3,pt:'warbird',st:[5,3,2]},
- {id:'kingair',n:'King Air 350',d:'Twin turboprop. Fast, smooth and roomy. The grown up airplane.',price:150000,thr:9.8,vmax:115,vs:23,turn:.96,hold:2,float:0,tough:1.3,load:1.6,pt:'conch',st:[4,5,5]}];
+ {id:'kingair',n:'King Air 350',d:'Twin turboprop. Fast, smooth and roomy. The grown up airplane.',price:150000,thr:12.5,vmax:128,vs:23,turn:.96,hold:2,float:0,tough:1.3,load:1.6,pt:'conch',st:[4,5,5]}];
 /* in the hangar they line up by price */
 const PORD=PLANES.map((_,i)=>i).filter(i=>!PLANES[i].duty).sort((a,b)=>PLANES[a].price-PLANES[b].price);
 const PAINT=[{id:'biplane',n:'Barnstormer',a:[.80,.12,.10],b:[.97,.93,.80],c:[.12,.20,.42],p:0},{id:'cubyel',n:'Cub Yellow',a:[1,.76,.14],b:[.09,.15,.30],c:[.96,.95,.90],p:0},{id:'conch',n:'Conch White',a:[.97,.96,.93],b:[.11,.29,.70],c:[.42,.70,.95],p:0},{id:'reef',n:'Reef Teal',a:[.04,.6,.62],b:[1,.92,.74],p:800},{id:'coral',n:'Sunset Coral',a:[1,.4,.29],b:[1,.93,.78],p:800},{id:'mahi',n:'Mahi Green',a:[.36,.74,.18],b:[.02,.36,.66],p:1500},{id:'marlin',n:'Marlin Blue',a:[.03,.2,.52],b:[.55,.9,.95],p:1500},{id:'gold',n:'Diamond Shrimp Gold',a:[1,.74,.16],b:[1,.97,.86],c:[.55,.95,1],p:0,lock:1},
@@ -1089,7 +1089,7 @@ const rot=(v,a,t)=>{const c=Math.cos(t),s=Math.sin(t),k=dot(a,v)*(1-c),x=crs(a,v
 function newFlight(job,plane){const p=PLANES[plane],w=W.float,dn=job.dn===2,ps=dn?0:w?-.9:-1.5708;
  const q={p,job,free:!!job.free,gr:1,gd:1,x:dn?0:w?-124:84,y:0,z:dn?-28:w?-30:-40,ps,th:0,ph:0,gam:0,V:0,thr:0,rpm:0,flap:0,flapA:0,air:false,t:0,ft:0,dmg:0,ice:0,fresh:100,phase:'taxi',done:0,crashed:'',vsi:0,stall:false,said:{},turb:0,endT:0,grade:'',bounces:0,
   storms:makeStorms(),tw:W.X.twister?{x:0,z:-W.L*.6,r:230}:null,hu:W.X.hurr?{x:0,z:-W.L*.5}:null,stamps:[],maxAlt:0,zaps:0,low:0,over:false,inp:{x:0,y:0},
-  wp:0,wq:0,g:1,grey:0,out:0,sp:0,spT:0,rec:0,inv:0,rollA:0,loopA:0,stunts:0,stuntPay:0,eng:'ok',airv:0,bonus:0,evN:0,evT:job.bet==='quiz'?16:32,apD:job.quick?900:Math.min(3200*cl(p.vmax/80,1,1.35),W.L*(p.vmax>100?.42:.36),...(W.passes||[]).map(q=>W.L*(W.dir>0?1-q[0]:q[0])-690)),tr:[],busy:false,noTr:false};
+  wp:0,wq:0,g:1,grey:0,out:0,sp:0,spT:0,rec:0,inv:0,rollA:0,loopA:0,stunts:0,stuntPay:0,eng:'ok',airv:0,bonus:0,evN:0,evT:job.bet==='quiz'?16:32,apD:job.quick?900:Math.min(3200*cl(p.vmax/80,1,1.7),W.L*(p.vmax>100?.42:.36),...(W.passes||[]).map(q=>W.L*(W.dir>0?1-q[0]:q[0])-690)),tr:[],busy:false,noTr:false};
  Object.assign(q,axes(ps,0,0));q.d=q.f.slice();return q}
 const syncAng=()=>{F.ps=Math.atan2(F.f[0],-F.f[2]);F.th=Math.asin(cl(F.f[1],-1,1));const r0=[Math.cos(F.ps),0,Math.sin(F.ps)],u0=crs(r0,F.f);F.ph=Math.atan2(-dot(F.r,u0),dot(F.r,r0))};
 function makeStorms(){if(W.job.quick)return[];const a=[],n=Math.round(W.X.st*cl(W.L/9000,1,1.9)),sd=W.i*7+(W.job.seed||0);for(let i=0;i<n;i++){const f=.2+.6*(i+.5)/n;a.push({x:i%3===2?(hs(i,sd)-.5)*160:(i%2?1:-1)*(170+hs(i,sd+5)*330),z:-W.L*f+(hs(i,sd+3)-.5)*200,base:360+hs(i,sd)*140,top:1500+hs(i,sd+9)*1000,r:150+hs(sd,i+2)*95,v:hs(i,sd+7)})}return a}
@@ -1555,7 +1555,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.30.2346',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.31.1515',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1664,7 +1664,7 @@ function buildCockpit(p,paint){const M=MB(),O=MB(),S=SPEC[p.id],st=FUS[p.id],c=p
  return{in:M.o,out:O.o,ndl:N.o,stk:K_.o,thr:T_.o,flp:L_.o}}
 function loadCockpit(p,paint){const b=buildCockpit(p,paint);for(const k of['ckI','ckO','ckN','ckD','ckK','ckT','ckL'])free(meshes[k]);meshes.ckK=mesh(b.stk);meshes.ckT=mesh(b.thr);meshes.ckL=mesh(b.flp);meshes.ckI=mesh(b.in);meshes.ckO=mesh(b.out);meshes.ckN=mesh(b.ndl);meshes.ckD=null;F.dg=''}
 /* drawn last, on top of the finished outside world, with its own close-up lens */
-function drawCockpit(U1,VPc,shut,amb,wetK,snowK,dt){const m=F.PM,E=EYE[F.p.id],e=mul(m,rotX(0,E[0],E[1],E[2])),kt=Math.round(F.V*1.944),ft=Math.max(0,F.altFt||0);
+function drawCockpit(U1,VPc,shut,amb,wetK,snowK,dt){const m=F.PM,E=EYE[F.p.id],e=mul(m,rotX(0,E[0],E[1],E[2])),kt=Math.round(F.V*1.944),ft=F.showFt||0;
  gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);attr(4);U1(P1);gl.uniformMatrix4fv(P1.u.VP,false,VPc);gl.uniform1f(P1.u.uShOn,0);
  put(P1,meshes.ckO,m);if(F.rpm<.3)for(const p of meshes.props)put(P1,meshes.prop,mul(m,rotZ(F.spin||0,p[0],p[1],p[2])));put(P1,meshes.ckI,e);
  const W_=SPEC[F.p.id].ckw||.58,nd=(x,y,t,k=1)=>put(P1,meshes.ckN,mul(mul(e,rotZ(-(cl(t,-.02,1.03)*4.712-2.356),x,y,GZ+.026)),new Float32Array([k,0,0,0,0,k,0,0,0,0,1,0,0,0,0,1])));nd(GA[0][0],GY,kt/(F.p.vmax*1.944*1.35));nd(GA[1][0],GY,(ft%1000)/1000);nd(GB[0][0],GB[0][1],F.rpm*.92+.04,.86);nd(GB[1][0],GB[1][1],.5+cl(F.vsi/30,-.5,.5),.86);nd(GB[4][0],GB[4][1],cl((F.g+2)/8,0,1),.86);
@@ -2252,7 +2252,7 @@ const HUGM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-14,0,1]);const FARM=new 
 const FL=['UP','HALF','FULL'],put_=(s,t)=>{const e=$(s);if(e._t!==t){e._t=t;e.textContent=t}};
 function placeLabels(v,list,maxD){let i=0;const L=$('#labels').children;for(const l of list){const m=v.VP,w=m[3]*l.x+m[7]*l.y+m[11]*l.z+m[15],d=Math.hypot(l.x-F.x,l.z-F.z);if(w<=1||(d>(l.lm?2600:l.ap?3500:900)&&!l.go)||i>=L.length)continue;const x=(m[0]*l.x+m[4]*l.y+m[8]*l.z+m[12])/w,y=(m[1]*l.x+m[5]*l.y+m[9]*l.z+m[13])/w;if(Math.abs(x)>.82||y>.52||y<-.8)continue;const e=L[i++];e.textContent=l.t;e.className=l.lm?(SAVE.stamps[l.lm.id]?'':'new'):l.see?'new':l.go?'go':'';e.style.display='block';e.style.left=(x*50+50)+'%';e.style.top=(50-y*50)+'%'}for(;i<L.length;i++)L[i].style.display='none'}
 function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,1),gnd=mix(PL[W.from].alt,PL[W.to].alt,pr);
- document.body.classList.toggle('ck',inCk());F.altFt=(F.y-gearH()-RW.y)*3.281+gnd;put_('#spd b',''+Math.round(F.V*1.944));put_('#alt b',(Math.max(0,Math.round(((F.y-gearH()-RW.y)*3.281+gnd)/10)*10)).toLocaleString('en-US'));
+ document.body.classList.toggle('ck',inCk());F.altFt=(F.y-gearH()-RW.y)*3.281+gnd;put_('#spd b',''+Math.round(F.V*1.944));{const sea=!!F.climb&&F.task===F.climb,h=sea?F.altFt:(F.phase==='cruise'?agl:F.y-gearH()-RW.y)*3.281,st=!sea&&h<200?5:10;F.showFt=Math.max(0,Math.round(h/st)*st);put_('#alt small',sea?'Altitude ft':'Height ft');put_('#alt b',F.showFt.toLocaleString('en-US'))}
  $('#spd').classList.toggle('bad',F.stall||(F.air&&F.V<p.vs*1.08));
  const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',Cap(W.ap[1].nm)+' '+(dd/1852).toFixed(1)+' nm');{const S=F.phase==='park'?(F.job.tj?tjAim():dnAim()):F.r35&&x2()&&!F.done?x2Aim():F.task&&(F.task.k==='ride'||F.task.k==='chase'||F.task.k==='balloon')?F.task:F.task&&F.task.k==='duty'?dutyAim(F.task):nextStop();if(S){$('#arrow').style.transform=`rotate(${Math.atan2(S.x-F.x,-(S.z-F.z))-F.ps}rad)`;put_('#dist',(S.k==='balloon'?'Balloon '+(S.i+1):S.k==='ride'?Cap(S.r.n):S.k==='chase'?(F.tw.wet?'Waterspout':'Tornado'):S.st.go)+' '+(stopD(S)/1852).toFixed(1)+' nm')}}{const on=F.phase==='approach'&&W.cwk>=6&&!F.r35,c=W.cw>0;put_('#wind',on?(c?'→ ':'')+W.cwk+' kt crosswind'+(c?'':' ←'):'')}
  $('#dmg i').style.width=(100-F.dmg*100)+'%';$('#dmg').style.display=F.dmg>.12?'':'none';
@@ -2979,7 +2979,7 @@ function lockEv(dt,L,r){const D=F.duty;let v=L.ev;if(!v){L.rt+=r<LKO.R+60?dt:0;i
  else{if(F.eng==='dead'){actB('RESTART','Tap fast '+'●'.repeat(v.n)+'○'.repeat(6-v.n),'bad');if(e%.5<dt)beep(520,.09,.05,'square')}
   if(v.n>=6&&!v.ok){v.ok=1;v.at=e;F.eng='ok';actB();burstN(.7,.4,500);beep(150,.5,.08,'sawtooth',0,330);msg('Engines are back','Nice hands');L.up=3}
   if(v.ok&&e>v.at+3)L.ev=null}}
-function actTap(){const D=F&&F.duty,L=D&&D.lock,v=L&&L.ev;if(!v)return;tap();if(v.k==='rogue'&&v.n===1){v.n=2;L.up=11;actB();burstN(.9,.35,700);msg('Full power','Hold on')}else if(v.k==='strike'&&F.eng==='dead'&&v.n<6){v.n++;burstN(.25,.4,350);beep(95,.22,.09,'sawtooth',0,130)}}
+function actTap(){if(F&&F.wg&&F.wg.st===4)return wingGo();const D=F&&F.duty,L=D&&D.lock,v=L&&L.ev;if(!v)return;tap();if(v.k==='rogue'&&v.n===1){v.n=2;L.up=11;actB();burstN(.9,.35,700);msg('Full power','Hold on')}else if(v.k==='strike'&&F.eng==='dead'&&v.n<6){v.n++;burstN(.25,.4,350);beep(95,.22,.09,'sawtooth',0,130)}}
 function lkTap(){const D=F&&F.duty;if(!D)return;if(D.lock){if(!D.lock.ev||F.eng!=='dead')lockOff(1)}else{const q=lockable();if(q)lockOn(q)}}
 const lockable=()=>{const D=F&&F.duty;return D&&F.air&&F.phase==='cruise'&&!F.done?D.q.find(q=>q.h!=='camp'&&q.ass&&!q.done&&stopD(q)<900&&F.y<W.deck-20):null};
 /* ----- the rest of the trip ----- */
@@ -3009,7 +3009,7 @@ function lockCam(asp){const L=F.duty.lock||F.duty.lkL;if(!L)return null;F.duty.l
  /* high enough that the airplane sits below them in the picture, low enough to keep the horizon in it */let U=22;for(let i=0;i<4;i++)U=mix(U,cl(B*Math.tan(Math.min(1.2,Math.atan((F.y+U)/(r+B))+(p?.20:.17))),14,70),.7);L.U=(L.U??U)+(U-(L.U??U))*.08;
  const x=F.x+ux*B+tx*S,z=F.z+uz*B+tz*S,wy=Math.max(-3,seaY(q.x,q.z)),hv=q.r&&(q.r.at||q.r.k==='helo'&&Math.hypot(q.r.x-q.x,q.r.z-q.z)<150)?1:0;L.hv=(L.hv||0)+(hv-(L.hv||0))*.025;L.ay=(L.ay??wy)+(wy-(L.ay??wy))*.05;
  return{ex:[x,Math.max(F.y+L.U,seaY(x,z)+9),z],at:[q.x,L.ay+mix(3,8,L.hv),q.z],fov:p?mix(1.02,.86,L.hv):mix(.84,.70,L.hv)}}
-function dangerHud(){const D=F&&F.duty,on=!!D&&mode==='fly'&&!F.down,L=on&&D.lock,b=$('#lkx');document.body.classList.toggle('lockd',!!L);if(!L||!L.ev)actB();const s=L?(L.out||L.ev&&F.eng==='dead'?'':'Fly it yourself'):on&&lockable()?'Lock on':'';b.style.display=s?'':'none';if(s&&b._t!==s){b._t=s;b.textContent=s}}
+function dangerHud(){const D=F&&F.duty,on=!!D&&mode==='fly'&&!F.down,L=on&&D.lock,b=$('#lkx');document.body.classList.toggle('lockd',!!L);if((!L||!L.ev)&&!(F&&F.wg&&F.wg.btn))actB();const s=L?(L.out||L.ev&&F.eng==='dead'?'':'Fly it yourself'):on&&lockable()?'Lock on':'';b.style.display=s?'':'none';if(s&&b._t!==s){b._t=s;b.textContent=s}}
 /* ===== Coast Guard, part four: the hurricane that takes you with it, and the rescue you have to land for ===== */
 
 /* ----- the hurricane: nobody flies back out of this one. reach the wall and it takes both engines, and Kyle comes in after you ----- */
@@ -3808,18 +3808,25 @@ function callTick(dt){const j=F.job;if(j.duty||j.quick||F.done||F.wg&&(F.wg.st==
 
 /* ===== once in a great while Kyle climbs out on the wing for the shot ===== */
 function wingTick(dt){const j=F.job,R=rideOf(j);if(!(j.buddy||R&&R.w==='kyle')||j.duty||j.quick||F.p.id==='jet'||F.done){wingOff();return}
- let w=F.wg;if(!w){w=F.wg={st:0,t:0,air:0,on:Math.random()<(SAVE.wingN?.12:.4),at:30+Math.random()*50,side:Math.random()<.5?-1:1}}
- if(!w.on||w.st>2)return;const level=Math.abs(F.ph)<.22&&Math.abs(F.th)<.20;
- if(!w.st){if(!F.air||F.phase!=='cruise'){return}w.air+=dt;if(w.air<w.at||!level||radioT>0||ASK||F.y<40||F.y>W.deck-40||-F.z>W.L*.8||F.task&&!F.task.p&&Math.hypot(F.task.x-F.x,F.task.z-F.z)<1500)return;
-  w.st=1;w.t=0;if(view===2){w.view=2;view=0;cam=null}SAVE.wingN=(SAVE.wingN||0)+1;store();radio(draw1('ky_wing',KY.wing),'Kyle');msg('HOLD IT STEADY','Kyle is climbing out on the wing');return}
- w.t+=dt;/* his weight drags that wing down a little. hold it up */
+ let w=F.wg;if(!w){w=F.wg={st:0,t:0,air:0,calm:0,bad:0,on:Math.random()<(SAVE.wingN?.3:.6),at:30+Math.random()*50,side:Math.random()<.5?-1:1}}
+ if(!w.on||w.st===3)return;const level=Math.abs(F.ph)<.22&&Math.abs(F.th)<.20,cruising=F.air&&F.phase==='cruise';
+ if(!w.st){if(!cruising)return;w.air+=dt;w.calm=level&&Math.abs(F.inp.x)<.2?w.calm+dt:0;if(w.air<w.at||w.calm<2||radioT>0||ASK||F.y<40||F.y>W.deck-40||-F.z>W.L*.7||F.task&&!F.task.p&&Math.hypot(F.task.x-F.x,F.task.z-F.z)<1500)return;
+  w.st=4;w.t=0;w.btn=1;radio(draw1('ky_wing',KY.wing),'Kyle');return}
+ /* he asks first and waits, so it never lands on you in the middle of a turn */
+ if(w.st===4){w.t+=dt;if(!cruising||w.t>30)return wingEnd(w);actB('KYLE OUT?','Tap when ready');return}
+ /* his weight drags that wing down a little. hold it up */
  {const a=w.side*(.045+.05*Math.sin(F.t*2.1)+(w.st===2?.02:0))*dt;F.r=nrm(rot(F.r,F.f,a));F.u=nrm(rot(F.u,F.f,a))}
- if(!F.air||F.stall||F.sp||Math.abs(F.ph)>.55||Math.abs(F.th)>.40||F.g>2.6||F.g<.2){actB();F.wk=null;w.st=3;radio(draw1('ky_wingno',KY.wingno),'Kyle');msg('He is back inside','Barely. No photo');return wingView(w)}
- if(w.st===1){F.wk={side:w.side,k:cl(w.t/2.5,0,1),face:Math.PI};if(w.t>2.5){w.st=2;w.t=0;radio(draw1('ky_onwing',KY.onwing),'Kyle')}return}
- actB('HOLD STEADY',Math.max(1,Math.ceil(8-w.t))+'',level?'go':'bad');
- if(w.t>=8){actB();wingShot(w);w.st=3;F.wk=null;cash(750,'Wing shot');radio(draw1('ky_wingok',KY.wingok),'Kyle');wingView(w)}}
+ /* a wobble gets a warning and stops the clock. four seconds of it, or a spin, sends him back */
+ const bad=F.stall||Math.abs(F.ph)>.55||Math.abs(F.th)>.40||F.g>2.6||F.g<.2;w.bad=bad?w.bad+dt:Math.max(0,w.bad-dt);
+ if(!F.air||F.sp||Math.abs(F.ph)>1.5||w.bad>4){wingEnd(w);radio(draw1('ky_wingno',KY.wingno),'Kyle');msg('He is back inside','Barely. No photo');return}
+ if(!bad)w.t+=dt;
+ if(w.st===1){F.wk={side:w.side,k:cl(w.t/2,0,1),face:Math.PI};if(bad)actB('LEVEL OFF','Kyle is hanging on','bad');else actB('HOLD STEADY','He is climbing out','go');if(w.t>2){w.st=2;w.t=0;radio(draw1('ky_onwing',KY.onwing),'Kyle')}return}
+ if(bad)actB('LEVEL OFF','Kyle is hanging on','bad');else actB('HOLD STEADY',Math.max(1,Math.ceil(6-w.t))+'','go');
+ if(w.t>=6){wingEnd(w,1);wingShot(w);cash(750,'Wing shot');radio(draw1('ky_wingok',KY.wingok),'Kyle');wingView(w)}}
+function wingGo(){const w=F.wg;tap();w.st=1;w.t=0;w.bad=0;if(view===2){w.view=2;view=0;cam=null}SAVE.wingN=(SAVE.wingN||0)+1;store();msg('HOLD IT STEADY','Kyle is climbing out on the wing')}
+function wingEnd(w,keep){actB();w.btn=0;w.st=3;F.wk=null;if(!keep)wingView(w)}
 function wingView(w){if(w.view){view=w.view;w.view=0;cam=null}}
-function wingOff(){if(F.wg&&F.wg.st&&F.wg.st<3){actB();wingView(F.wg);F.wg.st=3}F.wk=null}
+function wingOff(){if(F.wg&&F.wg.st&&F.wg.st!==3)wingEnd(F.wg);F.wk=null}
 function wingAt(k,side){const S=SPEC[F.p.id],x=side*S.s*.46*k;return[x,S.y+.10+.8*(1-k),S.le+S.ch*.42+(S.sw||0)*.46*k]}
 function wingKyle(P){const g=F.wk;if(!g||!F.PM)return;const a=axes(g.face,0,Math.sin(F.t*4.3)*.09),o=wingAt(g.k,g.side),m=mul(F.PM,basis(a.r,a.u,a.f,o,1));person(P,hostMesh('kyle_c'),0,0,0,0,{M:m,arm:1.55+Math.sin(F.t*7)*.08,el:.5,arm2:g.face?2.4+Math.sin(F.t*5)*.4:1.5,el2:g.face?.3:.6,out2:.4})}
 function wingShot(w){planeM();const m=F.PM,at_=p=>[0,1,2].map(i=>m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]+m[12+i]),o=wingAt(1,w.side),ex=at_([w.side*(o[0]*w.side+4.5),o[1]+2.2,o[2]-9]),at=at_([o[0]*.55,o[1]+.4,o[2]]),cv=$('#cv'),asp=(cv.clientWidth||innerWidth)/(cv.clientHeight||innerHeight);

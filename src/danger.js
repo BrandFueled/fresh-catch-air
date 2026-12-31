@@ -45,7 +45,7 @@ function lockEv(dt,L,r){const D=F.duty;let v=L.ev;if(!v){L.rt+=r<LKO.R+60?dt:0;i
  else{if(F.eng==='dead'){actB('RESTART','Tap fast '+'●'.repeat(v.n)+'○'.repeat(6-v.n),'bad');if(e%.5<dt)beep(520,.09,.05,'square')}
   if(v.n>=6&&!v.ok){v.ok=1;v.at=e;F.eng='ok';actB();burstN(.7,.4,500);beep(150,.5,.08,'sawtooth',0,330);msg('Engines are back','Nice hands');L.up=3}
   if(v.ok&&e>v.at+3)L.ev=null}}
-function actTap(){const D=F&&F.duty,L=D&&D.lock,v=L&&L.ev;if(!v)return;tap();if(v.k==='rogue'&&v.n===1){v.n=2;L.up=11;actB();burstN(.9,.35,700);msg('Full power','Hold on')}else if(v.k==='strike'&&F.eng==='dead'&&v.n<6){v.n++;burstN(.25,.4,350);beep(95,.22,.09,'sawtooth',0,130)}}
+function actTap(){if(F&&F.wg&&F.wg.st===4)return wingGo();const D=F&&F.duty,L=D&&D.lock,v=L&&L.ev;if(!v)return;tap();if(v.k==='rogue'&&v.n===1){v.n=2;L.up=11;actB();burstN(.9,.35,700);msg('Full power','Hold on')}else if(v.k==='strike'&&F.eng==='dead'&&v.n<6){v.n++;burstN(.25,.4,350);beep(95,.22,.09,'sawtooth',0,130)}}
 function lkTap(){const D=F&&F.duty;if(!D)return;if(D.lock){if(!D.lock.ev||F.eng!=='dead')lockOff(1)}else{const q=lockable();if(q)lockOn(q)}}
 const lockable=()=>{const D=F&&F.duty;return D&&F.air&&F.phase==='cruise'&&!F.done?D.q.find(q=>q.h!=='camp'&&q.ass&&!q.done&&stopD(q)<900&&F.y<W.deck-20):null};
 /* ----- the rest of the trip ----- */
@@ -75,4 +75,4 @@ function lockCam(asp){const L=F.duty.lock||F.duty.lkL;if(!L)return null;F.duty.l
  /* high enough that the airplane sits below them in the picture, low enough to keep the horizon in it */let U=22;for(let i=0;i<4;i++)U=mix(U,cl(B*Math.tan(Math.min(1.2,Math.atan((F.y+U)/(r+B))+(p?.20:.17))),14,70),.7);L.U=(L.U??U)+(U-(L.U??U))*.08;
  const x=F.x+ux*B+tx*S,z=F.z+uz*B+tz*S,wy=Math.max(-3,seaY(q.x,q.z)),hv=q.r&&(q.r.at||q.r.k==='helo'&&Math.hypot(q.r.x-q.x,q.r.z-q.z)<150)?1:0;L.hv=(L.hv||0)+(hv-(L.hv||0))*.025;L.ay=(L.ay??wy)+(wy-(L.ay??wy))*.05;
  return{ex:[x,Math.max(F.y+L.U,seaY(x,z)+9),z],at:[q.x,L.ay+mix(3,8,L.hv),q.z],fov:p?mix(1.02,.86,L.hv):mix(.84,.70,L.hv)}}
-function dangerHud(){const D=F&&F.duty,on=!!D&&mode==='fly'&&!F.down,L=on&&D.lock,b=$('#lkx');document.body.classList.toggle('lockd',!!L);if(!L||!L.ev)actB();const s=L?(L.out||L.ev&&F.eng==='dead'?'':'Fly it yourself'):on&&lockable()?'Lock on':'';b.style.display=s?'':'none';if(s&&b._t!==s){b._t=s;b.textContent=s}}
+function dangerHud(){const D=F&&F.duty,on=!!D&&mode==='fly'&&!F.down,L=on&&D.lock,b=$('#lkx');document.body.classList.toggle('lockd',!!L);if((!L||!L.ev)&&!(F&&F.wg&&F.wg.btn))actB();const s=L?(L.out||L.ev&&F.eng==='dead'?'':'Fly it yourself'):on&&lockable()?'Lock on':'';b.style.display=s?'':'none';if(s&&b._t!==s){b._t=s;b.textContent=s}}
