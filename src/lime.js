@@ -15,8 +15,8 @@ function limeMesh(){if(meshes.tbbar)return;const M=MB(),lime=[.46,.82,.20],dk=[.
 function donnyPlane(){if(!meshes.tbdonny)meshes.tbdonny=mesh(bake(buildPlane(PLANES[2],PAINT[4])))}
 function goHome(b){const z=BT.z0-BT.D;b.home=1;b.done=0;b.v=0;b.sx=0;b.st=0;b.barPs=Math.atan2(BAR.x-b.x,-(BAR.z-b.z));b.ps=b.barPs;chapSay("Now we celebrate. Lime Time, one kilometer. First round is on Kyle.",'Thomas',5)}
 /* Donny, checking in from upstairs, straight across the bow */
-function donnyTick(b,dt){const q=b.dn;if(!q){const far=(BT.z0-b.z)/BT.D;if(!b.home&&far>.59&&far<.68){b.dn={t:0};donnyPlane()}return}if(q.done)return;q.t+=dt;const f=[Math.sin(b.ps),-Math.cos(b.ps)],r=[-f[1],f[0]],lat=260-q.t*62,fwd=48+Math.max(0,q.t-5)*14;
- q.x=b.x+f[0]*fwd+r[0]*lat;q.z=b.z+f[1]*fwd+r[1]*lat;q.y=8+Math.abs(lat)*.07;q.ps=b.ps-1.5708;q.bank=Math.sin(q.t*3)*.12+(q.t>4.6?.5:0);
+function donnyTick(b,dt){const q=b.dn;if(!q){const far=(BT.z0-b.z)/BT.D;if(!b.home&&far>.59&&far<.68){b.dn={t:0};donnyPlane()}return}if(q.done)return;q.t+=dt;const f=[Math.sin(b.ps),-Math.cos(b.ps)],r=[-f[1],f[0]],s=q.t-4.2,lat=-(s*8+s*s*s*1.5),fwd=38+Math.max(0,q.t-6)*14;
+ q.x=b.x+f[0]*fwd+r[0]*lat;q.z=b.z+f[1]*fwd+r[1]*lat;q.y=13.5+Math.abs(lat)*.05;q.ps=b.ps-1.5708;q.bank=Math.sin(q.t*3)*.12+(q.t>6?.5:0);
  if(q.t>2.6&&!q.said){q.said=1;burstN(.5,.16,240,'lowpass');chapSay(b.drinks?"Thomas! From up here your wake is spelling your drink order, son. Cursive.":"Thomas! Not ONE drink? Blink twice if the sober people have you.",'Donny',5.5)}if(q.t>10)q.done=1}
 function wakeTick(b,dt){b.tr=b.tr||[];b.trT=(b.trT||0)-dt;if(!b.air&&b.v>4&&b.trT<=0){b.trT=.08;const f=[Math.sin(b.ps),-Math.cos(b.ps)];b.tr.push({x:b.x-f[0]*6.6,z:b.z-f[1]*6.6,ps:b.ps,v:b.v,t:b.t});if(b.tr.length>36)b.tr.shift()}}
 function boatSprites(spr,amb){const b=F&&F.boat;if(!b||!b.tr)return;const k0=.45+.55*amb,w=a=>[.94*k0,.98*k0,k0,a],lane=(x,z,ps,wd,ln,a)=>{const sx=Math.cos(ps),sz=Math.sin(ps);spr(x,.3,z,1,w(a),1,[[sx*wd,0,sz*wd],[sz*ln,0,-sx*ln]])};
