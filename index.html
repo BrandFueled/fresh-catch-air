@@ -1596,7 +1596,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.31.1908',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.31.1923',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -2176,7 +2176,7 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
   if(C_.k==='skim'&&!sd)for(let k=-6;k<7;k++)for(const s of[-1,1])jm(meshes.buoy,C_.x+s*20,Math.sin(F.t*1.6+k)*.15,C_.z+k*32,0)}
  if(C_&&C_.list)for(let k=C_.i;k<Math.min(C_.list.length,C_.i+5);k++){const b=C_.list[k];jm(meshes.gbal,b.x,b.y+Math.sin(F.t*.8+b.ph)*1.2,b.z,F.t*.15+b.ph,1)}
  const T_=F.task;if(T_&&(T_.k==='drop'||T_.k==='qdrop')){if(T_.w&&!C_)jm(meshes.dboat,T_.x,T_.y,T_.z,.6);if(T_.p){const m=basis([1,0,0],[0,1,0],[0,0,-1],[T_.p.x,T_.p.y,T_.p.z],3.4);put(P,meshes.cooler,mul(m,rotX(F.t*5,0,0,0)))}}
- drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);tentDraw(P);drawChase(P,sd);if(mode==='hoist')htDraw(P,sd);else drawDuty(P,sd);drawOcean(P,sd);tjDraw(P,sd);dockDraw(P);drawLive(P,sd);if(mode!=='hoist'&&(F.done!==2||F.down)&&!(PH&&PH.noPlane)){planeM();if(!(F.down&&(F.down.hi||F.down.t>15))&&(sd||!inCk()||F.down))drawPlane(P);wingKyle(P);dogWindow(P)}if(F.hero)heroDraw(P);if(mode==='walk'||mode==='talk')drawPeople(P)}
+ critDraw(P);drawFishues(P,sd);drawWild(P,sd);drawStops(P,sd);tentDraw(P);drawChase(P,sd);if(mode==='hoist')htDraw(P,sd);else drawDuty(P,sd);drawOcean(P,sd);tjDraw(P,sd);dockDraw(P);drawLive(P,sd);if(mode!=='hoist'&&(F.done!==2||F.down)&&!(PH&&PH.noPlane)){planeM();if(!(F.down&&(F.down.hi||F.down.t>15))&&(sd||!inCk()||F.down))drawPlane(P);wingKyle(P);dogWindow(P)}if(F.hero)heroDraw(P);if(mode==='walk'||mode==='talk')drawPeople(P)}
 /* wings bend a little in rough air, the gear squats when you land, and clouds bump you on the way through */
 function feelTick(dt){const tg=RM||!F.air?0:cl((F.g-1)*.010,-.02,.035)+(Math.sin(F.t*17)*.5+Math.sin(F.t*11.3)*.5)*Math.min(.02,F.turb*.05+W.gust*.0012);F.flex=(F.flex||0)+(tg-(F.flex||0))*Math.min(1,dt*9);
  if(F.susV||F.sus){const n=Math.min(4,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){F.susV+=(-(F.sus||0)*190-F.susV*15)*h;F.sus=cl((F.sus||0)+F.susV*h,-.03,.20)}if(Math.abs(F.sus)+Math.abs(F.susV)<.004)F.sus=F.susV=0;if(F.air)F.sus*=.8}
@@ -2293,7 +2293,7 @@ const HUGM=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-14,0,1]);const FARM=new 
 
 /* ===== HUD ===== */
 const FL=['UP','HALF','FULL'],put_=(s,t)=>{const e=$(s);if(e._t!==t){e._t=t;e.textContent=t}};
-function placeLabels(v,list,maxD){let i=0;const L=$('#labels').children;for(const l of list){const m=v.VP,w=m[3]*l.x+m[7]*l.y+m[11]*l.z+m[15],d=Math.hypot(l.x-F.x,l.z-F.z);if(w<=1||(d>(l.lm?2600:l.ap?3500:900)&&!l.go)||i>=L.length)continue;const x=(m[0]*l.x+m[4]*l.y+m[8]*l.z+m[12])/w,y=(m[1]*l.x+m[5]*l.y+m[9]*l.z+m[13])/w;if(Math.abs(x)>.82||y>.52||y<-.8)continue;const e=L[i++];e.textContent=l.t;e.className=l.lm?(SAVE.stamps[l.lm.id]?'':'new'):l.see?'new':l.go?'go':'';e.style.display='block';e.style.left=(x*50+50)+'%';e.style.top=(50-y*50)+'%'}for(;i<L.length;i++)L[i].style.display='none'}
+function placeLabels(v,list,maxD){let i=0;const L=$('#labels').children,used=[],top=l=>l.go?2:l.t===PL[W.to].n||l.t===PL[W.from].n?1:0;for(const l of[...list].sort((a,b)=>top(b)-top(a))){const m=v.VP,w=m[3]*l.x+m[7]*l.y+m[11]*l.z+m[15],d=Math.hypot(l.x-F.x,l.z-F.z);if(w<=1||(d>(l.lm?2600:l.ap?3500:900)&&!l.go)||i>=L.length)continue;const x=(m[0]*l.x+m[4]*l.y+m[8]*l.z+m[12])/w,y=(m[1]*l.x+m[5]*l.y+m[9]*l.z+m[13])/w;if(Math.abs(x)>.82||y>.52||y<-.8)continue;const hw=.03+l.t.length*.017;if(used.some(u=>Math.abs(u[0]-x)<u[2]+hw&&Math.abs(u[1]-y)<.075))continue;used.push([x,y,hw]);const e=L[i++];e.textContent=l.t;e.className=l.lm?(SAVE.stamps[l.lm.id]?'':'new'):l.see?'new':l.go?'go':'';e.style.display='block';e.style.left=(x*50+50)+'%';e.style.top=(50-y*50)+'%'}for(;i<L.length;i++)L[i].style.display='none'}
 function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,1),gnd=mix(PL[W.from].alt,PL[W.to].alt,pr);
  document.body.classList.toggle('ck',inCk());F.altFt=(F.y-gearH()-RW.y)*3.281+gnd;put_('#spd b',''+Math.round(F.V*1.944));{const sea=!!F.climb&&F.task===F.climb,h=sea?F.altFt:(F.phase==='cruise'?agl:F.y-gearH()-RW.y)*3.281,st=!sea&&h<200?5:10;F.showFt=Math.max(0,Math.round(h/st)*st);put_('#alt small',sea?'Altitude ft':'Height ft');put_('#alt b',F.showFt.toLocaleString('en-US'))}
  $('#spd').classList.toggle('bad',F.stall||(F.air&&F.V<p.vs*1.08));
@@ -4828,6 +4828,35 @@ function boatChat(dt){const b=F&&F.boat;if(!b||mode!=='boat'||b.scene!=null||b.r
  c.quiet=(c.quiet||0)+dt;c.at-=dt;
  if(c.ex){if(c.quiet<.5)return;const l=chatLine(c.ex,c.i++);if(!l){c.ex='';c.at=30+Math.random()*20;return}chapSay(l[1],l[0],Math.max(3.6,l[1].length*.07));c.quiet=0;return}
  if(c.n>=3||c.at>0||c.quiet<4)return;c.n++;c.ex=draw1('chat_'+k,CHAT[k]);c.i=0}
+/* ----- the little locals. they hang about on the walk to the shop and clear off when you get close ----- */
+const CRKIND={ice:'puffin',eng:'sheep',par:'pigeon',bda:'crab',ks:'hen',stl:'pigeon',ctz:'hen',co:'raven',den:'raven',vail:'raven',tel:'raven',mso:'raven',sph:'fly'};
+const CRNUM={puffin:5,sheep:3,pigeon:6,crab:5,hen:5,raven:4,fly:6,gull:5};
+function critMesh(k){const key='cr_'+k;if(meshes[key])return key;const M=MB(),eye=[.05,.05,.06];
+ const legs=(c,h,w)=>{for(const s of[-1,1])M.bar([s*w,0,0],[s*w,h,0],.012,c)};
+ if(k==='crab'){const r=[.86,.27,.16];M.blob(0,.09,0,.17,.07,.12,r,10,6);for(const s of[-1,1]){for(let i=0;i<3;i++)M.bar([s*.13,.08,-.05+i*.06],[s*.28,0,-.08+i*.09],.016,r);M.bar([s*.1,.1,-.08],[s*.2,.15,-.19],.022,r);M.blob(s*.21,.16,-.21,.055,.045,.055,r,7,5);M.bar([s*.04,.13,-.09],[s*.05,.21,-.1],.012,r);M.blob(s*.05,.22,-.1,.022,.022,.022,eye,6,4)}}
+ else if(k==='sheep'){const w=[.93,.91,.86],d=[.14,.12,.12];for(const s of[-1,1])for(const z of[-.24,.24])M.bar([s*.18,0,z],[s*.18,.4,z],.045,d);M.blob(0,.62,.02,.33,.3,.47,w,12,8);M.blob(0,.82,-.5,.13,.15,.18,d,9,6);M.blob(0,.95,-.45,.13,.08,.11,w,8,5);for(const s of[-1,1]){M.blob(s*.15,.85,-.45,.09,.03,.05,d,6,4);M.blob(s*.06,.86,-.66,.022,.022,.022,w,6,4)}M.blob(0,.66,.5,.08,.09,.08,w,7,5)}
+ else if(k==='fly'){for(const s of[-1,1]){const c=[.98,.58,.12];M.tri([0,0,-.02],[s*.2,.06,-.11],[s*.17,.05,.02],c);M.tri([0,0,.01],[s*.17,.05,.02],[s*.11,.03,.12],[.98,.8,.2]);M.tri([0,0,-.02],[s*.17,.05,.02],[s*.2,.06,-.11],c);M.tri([0,0,.01],[s*.11,.03,.12],[s*.17,.05,.02],[.98,.8,.2])}M.bar([0,0,-.09],[0,0,.09],.014,eye)}
+ else{const body={gull:[.96,.96,.97],pigeon:[.55,.58,.66],puffin:[.07,.07,.09],hen:[.72,.36,.17],raven:[.08,.08,.11]}[k],wing={gull:[.55,.6,.68],pigeon:[.38,.4,.48],puffin:[.07,.07,.09],hen:[.55,.24,.1],raven:[.14,.14,.2]}[k],beak={gull:[.98,.72,.1],pigeon:[.3,.3,.32],puffin:[.98,.42,.08],hen:[.98,.72,.15],raven:[.2,.2,.22]}[k],feet=k==='raven'?[.15,.15,.16]:[.96,.55,.14];
+  legs(feet,.13,.05);M.blob(0,.23,.02,.11,.11,.18,body,10,7);if(k==='puffin')M.blob(0,.22,-.07,.085,.09,.1,[.96,.96,.96],9,6);M.blob(0,.38,-.12,.075,.075,.08,body,9,6);if(k==='puffin')for(const s of[-1,1])M.blob(s*.05,.385,-.15,.035,.045,.04,[.96,.96,.96],7,5);
+  M.bar([0,.37,-.18],[0,.36,-.27],k==='puffin'?.035:.018,beak);for(const s of[-1,1]){M.blob(s*.055,.41,-.17,.012,.012,.012,eye,5,4);M.blob(s*.1,.25,.04,.035,.07,.15,wing,8,5)}M.tri([-.05,.25,.16],[.05,.25,.16],[0,.3,.34],wing);M.tri([.05,.25,.16],[-.05,.25,.16],[0,.3,.34],wing);
+  if(k==='hen'){M.blob(0,.47,-.12,.02,.04,.05,[.9,.14,.1],6,4);M.blob(0,.31,-.18,.018,.035,.018,[.9,.14,.1],6,4)}}
+ meshes[key]=mesh(M.o);return key}
+function critSetup(){const k=CRKIND[W.from]||'gull',[tx,tz]=B.bob,dx=tx-B.x,dz=tz-B.z,L=Math.hypot(dx,dz)||1,fx=dx/L,fz=dz/L,list=[];
+ const at=[[.16,-1.9],[.27,2.3],[.42,-2.9],[.55,3.3],[.68,-2.2],[.36,1.7]];
+ for(let i=0;i<CRNUM[k];i++){const[t,o]=at[i],along=Math.min(t*L,L-2),x=B.x+fx*along-fz*o+(Math.random()-.5),z=B.z+fz*along+fx*o+(Math.random()-.5);list.push({x,z,hx:x,hz:z,y:0,yaw:Math.random()*6.28,ph:Math.random()*9,st:0,t:0})}
+ F.crit={k,list,w:W,last:performance.now()}}
+function critDraw(P){if(!F||!B||(mode!=='walk'&&mode!=='talk')||B.dn)return;if(!F.crit||F.crit.w!==W)critSetup();
+ const C=F.crit,k=C.k,key=critMesh(k),now=performance.now(),dt=Math.min(.05,(now-C.last)/1000),T=now/1000;C.last=now;
+ for(const c of C.list){const d=Math.hypot(B.x-c.x,B.z-c.z),g=gY(c.x,c.z);let y=g,ph=0,th=0,yaw=c.yaw;
+  if(k==='fly'){c.x=c.hx+Math.sin(T*.9+c.ph)*.9;c.z=c.hz+Math.cos(T*.7+c.ph*2)*.9;y=gY(c.x,c.z)+1+Math.sin(T*2.3+c.ph)*.35+(d<2?.9:0);yaw=T*.9+c.ph;th=Math.sin(T*17+c.ph)*.5}
+  else if(c.st===0){const bird=k!=='crab'&&k!=='sheep';if(bird){const q=Math.sin(T*2.2+c.ph);ph=q>.55?-(q-.55)*1.5:0;if(Math.sin(T*.6+c.ph*3)>.96)y+=Math.abs(Math.sin(T*9))*.09}else if(k==='sheep')ph=Math.sin(T*.5+c.ph)>.3?-.2:0;else{c.x=c.hx+Math.sin(T*1.3+c.ph)*.5;yaw=0}
+   if(d<(k==='sheep'?2.4:3.6)){c.st=1;c.t=0;const a=Math.atan2(c.x-B.x,-(c.z-B.z))+(Math.random()-.5)*.8;c.yaw=a}}
+  else{c.t+=dt;const sx=Math.sin(c.yaw),sz=-Math.cos(c.yaw);
+   if(k==='crab'){if(c.t<1.6){c.x+=sx*2.4*dt;c.z+=sz*2.4*dt}yaw=c.yaw+1.5708+Math.sin(T*30)*.1;if(c.t>7&&d>6){c.st=0;c.hx=c.x}}
+   else if(k==='sheep'){if(c.t<1.8){c.x+=sx*1.5*dt;c.z+=sz*1.5*dt;y+=Math.abs(Math.sin(T*9))*.07}if(c.t>3&&d>3.5)c.st=0}
+   else{c.x+=sx*(3+c.t*2)*dt;c.z+=sz*(3+c.t*2)*dt;c.y+=(k==='hen'?(c.t<.7?1.6:-1.6):2.6+c.t*1.5)*dt;if(k==='hen')c.y=Math.max(0,c.y);y+=c.y;th=Math.sin(T*24+c.ph)*.45;ph=.25;
+    if(k==='hen'){if(c.t>2&&d>5){c.st=0;c.y=0;c.hx=c.x;c.hz=c.z}}else if(c.t>14&&Math.hypot(B.x-c.hx,B.z-c.hz)>6){c.st=0;c.y=0;c.x=c.hx;c.z=c.hz}else if(c.t>3.5)continue}}
+  const a=axes(yaw,th,ph);put(P,meshes[key],basis(a.r,a.u,a.f,[c.x,y,c.z],k==='sheep'?1.15:k==='fly'?1.5:1.35))}}
 /* ===== the long way over: dark water, towers of weather a long way off, the airlines up top, and something to read ===== */
 const atlOn=()=>!!(F&&W&&W.job&&W.job.chap&&mode!=='menu'&&mode!=='boat');
 const TRIVIA=[
@@ -4871,6 +4900,9 @@ function atlMesh(){if(meshes.liner)return;const M=MB(),w=[.96,.96,.97],g=[.62,.6
 function atlPlanes(P){const a=F&&F.pln;if(!a||!atlOn()||!F.air)return;atlMesh();const ps=a.vx?Math.atan2(a.vx,0):0,z=F.z+a.dz;a.p=[a.x,a.y,z,ps];const q=axes(ps,0,0);put(P,meshes.liner,basis(q.r,q.u,q.f,[a.x,a.y,z],1.5))}
 function atlSprites(spr,glow,ex,amb,night,T){if(!atlOn())return;
  const a=F.pln;if(a&&a.p){const[x,y,z,ps]=a.p,f=[Math.sin(ps),-Math.cos(ps)];for(let k=0;k<26;k++){const d=45+k*30,r=3+k*.8;for(const s of[-1,1])spr(x-f[0]*d+f[1]*s*(9+k*.3),y-1,z-f[1]*d-f[0]*s*(9+k*.3),r,[.97*amb+.03,.98*amb+.02,amb,.5*(1-k/26)],.8)}}
+  if(hiLeg()&&F.air&&!F.done&&F.y>3800&&F.r){const q=F.trl&&F.t-F.trl.t<1?F.trl:F.trl={t:F.t,p:[]};if(F.t-q.t>.06){q.t=F.t;q.p.unshift([F.x,F.y,F.z,F.r[0],F.r[1],F.r[2]]);if(q.p.length>44)q.p.pop()}const k=sm(3800,5200,F.y);
+  /* thin and close behind the engines, so you can see it from your own seat */for(let d=4;d<30;d+=.9)for(const s of[-1,1])spr(F.x-F.f[0]*d+F.r[0]*s*2.2,F.y+1.5-F.f[1]*d+F.r[1]*s*2.2,F.z-F.f[2]*d+F.r[2]*s*2.2,.4+d*.04,[.98*amb+.02,.99*amb+.01,amb,.6*k*(1-d/34)],.9);
+  for(let i=2;i<q.p.length;i++){const[x,y,z,a,b,c]=q.p[i],u=i/44;for(const s of[-1,1])spr(x+a*s*2.4,y+b*s*2.4,z+c*s*2.4,1+u*5,[.97*amb+.03,.98*amb+.02,amb,.42*k*(1-u)],.85)}}else F.trl=null;
  /* thunderheads, far enough off that they are only ever scenery */
  const S=5200,i0=Math.round(-F.z/S);for(let i=i0-1;i<=i0+2;i++){if(i<1||hs(i,W.i+40)>.85)continue;const sd=hs(i,W.i+41)<.5?-1:1,x=sd*(1700+hs(i,42)*2100),z=-i*S-hs(i,43)*1800;if(-z<W.L*.1||-z>W.L*1.1)continue;
   const d=Math.hypot(x-ex[0],z-ex[2]),fa=sm(13000,9000,d)*sm(2600,3800,d);if(fa<=0)continue;const H=2100+hs(i,44)*900;

@@ -41,6 +41,9 @@ function atlMesh(){if(meshes.liner)return;const M=MB(),w=[.96,.96,.97],g=[.62,.6
 function atlPlanes(P){const a=F&&F.pln;if(!a||!atlOn()||!F.air)return;atlMesh();const ps=a.vx?Math.atan2(a.vx,0):0,z=F.z+a.dz;a.p=[a.x,a.y,z,ps];const q=axes(ps,0,0);put(P,meshes.liner,basis(q.r,q.u,q.f,[a.x,a.y,z],1.5))}
 function atlSprites(spr,glow,ex,amb,night,T){if(!atlOn())return;
  const a=F.pln;if(a&&a.p){const[x,y,z,ps]=a.p,f=[Math.sin(ps),-Math.cos(ps)];for(let k=0;k<26;k++){const d=45+k*30,r=3+k*.8;for(const s of[-1,1])spr(x-f[0]*d+f[1]*s*(9+k*.3),y-1,z-f[1]*d-f[0]*s*(9+k*.3),r,[.97*amb+.03,.98*amb+.02,amb,.5*(1-k/26)],.8)}}
+  if(hiLeg()&&F.air&&!F.done&&F.y>3800&&F.r){const q=F.trl&&F.t-F.trl.t<1?F.trl:F.trl={t:F.t,p:[]};if(F.t-q.t>.06){q.t=F.t;q.p.unshift([F.x,F.y,F.z,F.r[0],F.r[1],F.r[2]]);if(q.p.length>44)q.p.pop()}const k=sm(3800,5200,F.y);
+  /* thin and close behind the engines, so you can see it from your own seat */for(let d=4;d<30;d+=.9)for(const s of[-1,1])spr(F.x-F.f[0]*d+F.r[0]*s*2.2,F.y+1.5-F.f[1]*d+F.r[1]*s*2.2,F.z-F.f[2]*d+F.r[2]*s*2.2,.4+d*.04,[.98*amb+.02,.99*amb+.01,amb,.6*k*(1-d/34)],.9);
+  for(let i=2;i<q.p.length;i++){const[x,y,z,a,b,c]=q.p[i],u=i/44;for(const s of[-1,1])spr(x+a*s*2.4,y+b*s*2.4,z+c*s*2.4,1+u*5,[.97*amb+.03,.98*amb+.02,amb,.42*k*(1-u)],.85)}}else F.trl=null;
  /* thunderheads, far enough off that they are only ever scenery */
  const S=5200,i0=Math.round(-F.z/S);for(let i=i0-1;i<=i0+2;i++){if(i<1||hs(i,W.i+40)>.85)continue;const sd=hs(i,W.i+41)<.5?-1:1,x=sd*(1700+hs(i,42)*2100),z=-i*S-hs(i,43)*1800;if(-z<W.L*.1||-z>W.L*1.1)continue;
   const d=Math.hypot(x-ex[0],z-ex[2]),fa=sm(13000,9000,d)*sm(2600,3800,d);if(fa<=0)continue;const H=2100+hs(i,44)*900;
