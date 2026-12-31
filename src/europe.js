@@ -134,7 +134,7 @@ const EUSAY={
  38:[[.28,'Kyle','The fish finder just said "no thank you."'],[.38,'Donny',"If it's got tentacles, that's calamari. Bring a big pot."]]};
 /* and what Donny makes of the pictures */
 const EUGOT={36:["A whole city and they forgot to build a boat ramp.","Zoom in. Is that a NO WAKE sign? Even Atlantis got rules."],37:["That ain't a bus. I owe y'all a apology.","Wearin' sunglasses. That duck's got more swag than me."],38:["That's a lot of arms and one of 'em's got a drink. He's on PTO.","Tell him whatever he is, Virgo season's mine."]};
-function chapTick(dt){chapSayTick(dt);atlTick(dt);if(F.job.chap&&F.job.ride&&F.rq&&!F.rq.done&&F.air&&Math.hypot(F.rq.x-F.x,F.rq.z-F.z)<1600&&!F.said.c400){F.said.c400=1;radio('Closer than that. Four hundred feet or it is just a picture of water.','Kyle')}
+function chapTick(dt){chapSayTick(dt);gearSay();atlTick(dt);if(F.job.chap&&F.job.ride&&F.rq&&!F.rq.done&&F.air&&Math.hypot(F.rq.x-F.x,F.rq.z-F.z)<1600&&!F.said.c400){F.said.c400=1;radio('Closer than that. Four hundred feet or it is just a picture of water.','Kyle')}
  bailTry();if(mode!=='fly')return;
  if(F.job.story&&F.job.leg===38&&F.rq&&F.rq.done===1&&mode==='fly'&&F.air){F.gat=F.gat||F.t;if(F.t-F.gat>1.6){grabStart();return}}
 const L=EUSAY[F.job.leg];if(!L||!F.job.story)return;if(F.air&&(F.phase==='cruise'||F.phase==='approach')){const p=-F.z/W.L,k=F.chk||0;if(k<L.length&&p>=L[k][0]&&F.t-(F.cht||-9)>6){F.chk=k+1;F.cht=F.t;radio(L[k][2],L[k][1])}}

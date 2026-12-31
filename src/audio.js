@@ -67,11 +67,12 @@ function songTick(on,th,st){const c=snd.c,t=c.currentTime,S=SONG;if(S.f!==F){S.f
  if(w&&!S.cur&&AB[w]){const s=c.createBufferSource(),g=c.createGain(),off=S.at[w]||0;s.buffer=AB[w];g.gain.value=S.bon?v:0;s.connect(g);g.connect(snd.m);const o={k:w,s,g,on:1,off,t0:t,f:F};s.onended=()=>{if(o.on){o.on=0;if(S.f===o.f){S.end[w]=1;S.gap=snd.c.currentTime+45}if(S.cur===o)S.cur=null}};s.start(0,Math.min(off,AB[w].duration-1));S.cur=o}
  if(S.cur)S.cur.g.gain.setTargetAtTime(v,t,tc)}
 /* St. John runs on reggae: the two island songs back to back, from takeoff to the dock */
-const REG={cur:null,n:0,at:0},regOn=()=>!!(F&&F.job&&(F.job.tj||F.job.reg)&&music&&mode!=='menu');
+const jukeHear=()=>!!jukeKey()&&!(F.job&&F.job.duty)&&(mode!=='menu'||tab==='hangar'&&aisle==='radio');
+const REG={cur:null,n:0,at:0},regOn=()=>!!(F&&F.job&&music&&(jukeHear()||(F.job.tj||F.job.reg)&&mode!=='menu'));
 function regHush(tc){const q=REG.cur;if(!q)return;REG.at=q.off+snd.c.currentTime-q.t0;REG.cur=null;hush(q,tc)}
 /* the Triangle has its own jukebox: each mission and its ride home share a song, the rest is island reggae */
 const MINE=['goodday','beer','crane'],RUNTUNE={first:'goodday',city:'crane',duck:'beer',sand:'beer',volc:'water1',pirate:'crane'},LEGTUNE={36:'crane',37:'beer'};
-const tuneNow=()=>{const j=F.job;return(j.boat?RUNTUNE[j.run]||'goodday':j.chap&&LEGTUNE[j.leg])||(REG.n%2?'water2':'water1')};
+const tuneNow=()=>{if(jukeHear())return jukeKey();const j=F.job;return(j.boat?RUNTUNE[j.run]||'goodday':j.chap&&LEGTUNE[j.leg])||(REG.n%2?'water2':'water1')};
 const tuneFree=keep=>{for(const k of MINE)if(k!==keep&&AB[k]){AB[k]=null;AF[k]=0}};
 function regTick(){if(!regOn()){regHush(.6);REG.at=0;tuneFree();return}const c=snd.c,t=c.currentTime,k=tuneNow();
  if(REG.cur&&!REG.cur.on){REG.cur=null;REG.at=0;REG.n++}
@@ -87,7 +88,7 @@ function auTick(on,T,V,qk){const c=snd.c,t=c.currentTime,q=mode==='pause'||mode=
  auLoad('menu');if(AB.menu||auBad('menu')){auLoad('waves');auLoad('theme')}if(mode==='walk'||mode==='talk'||on){for(const k of['takeoff','cabin','tower','gulls','flyby',themed?'chill':'theme'])auLoad(k);if(mt)auLoad('mountain')}
  const cg=cgmTick();dutySnd();const th=snd.th&&snd.th.on;lay('menu',!cg&&music&&gd&&!regOn()&&!(mt&&AB.mountain)?(mode==='menu'||mode==='end'?.62:.34):0,1,gd?.9:1.3);
  /* Colorado and Montana have their own tune: on foot, through the takeoff, then it drifts off as you climb away */
- if(on&&F.air&&F.la==null)F.la=F.t;lay('mountain',!cg&&music&&!th&&mt&&!F.job.quick?(gd?.42:on&&F.phase!=='approach'&&F.z>-W.L/2&&(F.la==null||F.t-F.la<24)?.46:0):0,1,on&&F.air?4:.9);
+ if(on&&F.air&&F.la==null)F.la=F.t;lay('mountain',!cg&&music&&!th&&!regOn()&&mt&&!F.job.quick?(gd?.42:on&&F.phase!=='approach'&&F.z>-W.L/2&&(F.la==null||F.t-F.la<24)?.46:0):0,1,on&&F.air?4:.9);
  lay('waves',gd&&sea?(mode==='menu'?.16:.30):low?.26*(1-agl/70)*(1+SEA.k*1.3):0,1,1);
  /* gulls come and go, only by salt water */
  if(sea&&(gd||on&&F.y<90)){if(!(snd.gn>0))snd.gn=t+5+Math.random()*8;if(t>snd.gn){const g=once_('gulls',mode==='menu'?.13:gd?.24:.12,Math.random()*1.2-.6);if(g){snd.gl=g;snd.gn=t+38+Math.random()*45}}}else{hush(snd.gl,1);if(snd.gn<t+3)snd.gn=t+6}
@@ -95,11 +96,11 @@ function auTick(on,T,V,qk){const c=snd.c,t=c.currentTime,q=mode==='pause'||mode=
  lay('tower',on&&voice&&!th&&!F.job.quick&&(F.phase==='taxi'||F.phase==='roll'||F.phase==='approach')&&F.done!==1?(F.duty?.03:radioT>0?.05:.11):0,1,.7);
  lay('cabin',on&&CAB[kin(F.p)]&&F.eng!=='dead'?(.07+T*.20)*(F.air?1:.6)*qk*(th?.6:1)*(vBusy()?.65:1):0,on?(CAB[kin(F.p)]||1)*(.80+.18*T+V*.0014):1,.25);
  /* thunder rolls in as you get close, and rain when you are under it */
- let st=0;if(on){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);st=Math.max(st,sm(s.r*3.6,s.r*1.1,d)*.40)}if(F.tw)st=Math.max(st,sm(1700,400,Math.hypot(F.x-F.tw.x,F.z-F.tw.z))*.42);if(F.hu)st=Math.max(st,F.eye&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<760?.04:.4);const un=F.y<W.deck?1:.15;st=Math.max(st,(F.wet||0)*.5,W.rain*.30*un)}lay('thunder',F&&F.duty?st*.3:st,1,1);songTick(on&&!(F&&(F.duty||spoutJob(F.job)||F.job.tj||F.job.reg)),th,st);regTick();
+ let st=0;if(on){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);st=Math.max(st,sm(s.r*3.6,s.r*1.1,d)*.40)}if(F.tw)st=Math.max(st,sm(1700,400,Math.hypot(F.x-F.tw.x,F.z-F.tw.z))*.42);if(F.hu)st=Math.max(st,F.eye&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<760?.04:.4);const un=F.y<W.deck?1:.15;st=Math.max(st,(F.wet||0)*.5,W.rain*.30*un)}lay('thunder',F&&F.duty?st*.3:st,1,1);songTick(on&&!regOn()&&!(F&&(F.duty||spoutJob(F.job)||F.job.tj||F.job.reg)),th,st);regTick();
  /* the roll: an airplane getting going, and the first time after opening the game, a tune to go with it */
  const roll=on&&!F.air&&In.thr>.45&&F.V>3&&F.phase!=='approach'&&!F.done;if(roll&&!F.tkS&&kin(F.p)!=='jet'){const o=once_('takeoff',.42);if(o){F.tkS=1;snd.tk=o}}if(on&&!F.air&&F.V<2)F.tkS=0;
  /* the big song gets the first takeoff of the day. after that a mellow one, except in the mountains, which have their own */
- if(roll&&music&&!F.job.quick&&!F.duty&&!spoutJob(F.job)&&!F.job.tj&&!F.job.reg&&!F.muS&&!(snd.th&&snd.th.on)){let o=themed?null:once_('theme',.56);if(o)themed=1;else if(!(mt&&AB.mountain)&&t>(snd.mz||0))o=once_('chill',.60);if(o){F.muS=1;snd.th=o;o.t0=t;snd.mz=t+100}else if(mt&&themed)F.muS=1}
+ if(roll&&music&&!regOn()&&!F.job.quick&&!F.duty&&!spoutJob(F.job)&&!F.job.tj&&!F.job.reg&&!F.muS&&!(snd.th&&snd.th.on)){let o=themed?null:once_('theme',.56);if(o)themed=1;else if(!(mt&&AB.mountain)&&t>(snd.mz||0))o=once_('chill',.60);if(o){F.muS=1;snd.th=o;o.t0=t;snd.mz=t+100}else if(mt&&themed)F.muS=1}
  /* that other airplane, timed so the loudest part lands as it goes by */
  {const p=LV.pl;if(on&&!W.float&&F.air&&p&&!F.fb&&F.t>25){const k=F.t-25,x=p.x+p.vx*k-F.x,z=p.z+p.vz*k-F.z,vx=p.vx-F.d[0]*F.V,vz=p.vz-F.d[2]*F.V,s=-(x*vx+z*vz)/(vx*vx+vz*vz+1),m=Math.hypot(x+vx*s,z+vz*s,p.y-F.y);if(s>0&&s<4.9&&m<800){const o=once_('flyby',.55*(1-m/950),x+vx*(s+2)>0?.5:-.5);if(o){F.fb=1;snd.fb=o}}}
   if((mode==='walk')&&!W.float&&!mt&&(APT[A.id]||{}).tr&&t>(snd.fz||(snd.fz=t+6))){if(once_('flyby',.22,.3))snd.fz=t+70}}
