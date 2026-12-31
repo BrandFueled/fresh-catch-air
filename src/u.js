@@ -62,7 +62,7 @@ const homeStory=()=>ORD[openPos()],allDone=()=>ORD.every(i=>SAVE.best[i]);
 /* side missions move to the Replay menu once you have flown them */
 const chalRow=k=>`<button class="row_ sm" data-ch="${k}"><i>${CHAL[k].e}</i><span class="mid"><b>${CHAL[k].n}</b><small>${CHAL[k].d}${k==='balloon'&&SAVE.bb?`. Best ${SAVE.bb}`:''}</small></span><strong>${money(CHAL[k].pay)}</strong></button>`;
 const sideDone=k=>CHAL[k]?!!((SAVE.sd||{})['c'+k]||SAVE.sb['c'+k]):!!((SAVE.sd||{})[k]||({er:()=>(SAVE.mgN||0)>=EORD.length,dn:()=>!SAVE.dn&&SAVE.dnN>0,chase:()=>SAVE.chN>=2,tel:()=>SAVE.best[13],wild:()=>SAVE.best[12],stj:()=>[18,19,20].every(i=>SAVE.sb['L'+i]||(SAVE.sd||{})['tj'+i]),cg:()=>DORD.every(q=>((SAVE.cg||{}).d||{})[q])}[k]||(()=>0))());
-function sideRows(done){const R={cg:()=>dutyRow(),er:()=>errRow(),dn:()=>dnRow(),stj:()=>tjRow(),
+function sideRows(done){const R={er:()=>errRow(),dn:()=>dnRow(),stj:()=>tjRow(),
  chase:()=>`${(c=>`<button class="row_ sm" data-chase="1"><i>🌪️</i><span class="mid"><b>Storm chase, ${c.chase==='spout'?'Florida Keys':'Kansas'}</b><small>Circle the ${c.chase==='spout'?'waterspout':'tornado'} twice. Kyle is bringing his camera</small></span><strong>${money(payOf(c))}</strong></button>`)(chaseJob())}`,
  tel:()=>`<button class="row_ sm" data-tel="1"><i>🏜️</i><span class="mid"><b>Telluride cliff landing</b><small>Over the pass, down the canyon, land on top of the mesa</small></span><strong>${money(payOf(telJob()))}</strong></button>`,
  wild:()=>`<button class="row_ sm" data-wild="1"><i>🦌</i><span class="mid"><b>Denver to Missoula</b><small>Feed the bison, follow the river, stop where you like</small></span><strong>${money(payOf(wildJob()))}</strong></button>`,
@@ -94,8 +94,21 @@ function fixPlane(){if(!SAVE.own.includes(PLANES[SAVE.sel].id))SAVE.sel=0}
 /* before a mission, choose from the planes you own that can actually fly it */
 let pickGo=null;
 function planesFor(j){const g=LEGS[j.leg];return PORD.filter(i=>{const p=PLANES[i],jet=kin(p)==='jet';if(!SAVE.own.includes(p.id)||p.duty)return false;if(j.tj)return!!p.float;if(g.jet&&!j.quick&&!jet)return false;if(g.nojet&&(jet||p.float))return false;return!(p.float&&NOFLOAT.includes(j.leg))})}
+/* a little picture of each plane in its own paint, so you know which is which */
+const shotC={};
+function planeShot(i){const p=PLANES[i],pt=paintOf(p),key=p.id+pt.id+(SAVE.tail||'');if(shotC[key])return shotC[key];
+ const o=bake(buildPlane(p,pt,0,{tail:SAVE.tail})),wd=360,hi=216,d=nrm([-.80,.38,-.50]),r=nrm(crs([0,1,0],d)),u=crs(d,r),L=nrm([-.45,.75,-.45]),V=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ for(let k=0;k<o.length;k+=10){const q=[o[k],o[k+1],o[k+2]],x=dot(q,r),y=dot(q,u);V.push(x,y,dot(q,d));x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const s=Math.min((wd-10)/(x1-x0),(hi-10)/(y1-y0)),cv=document.createElement('canvas');cv.width=wd;cv.height=hi;const g=cv.getContext('2d'),im=g.createImageData(wd,hi),Z=new Float32Array(wd*hi).fill(-1e9);
+ for(let k=0;k<V.length;k+=9){const X=[],Y=[],D=[];for(let v=0;v<3;v++){X.push((V[k+v*3]-(x0+x1)/2)*s+wd/2);Y.push(hi/2-(V[k+v*3+1]-(y0+y1)/2)*s);D.push(V[k+v*3+2])}
+  const area=(X[1]-X[0])*(Y[2]-Y[0])-(X[2]-X[0])*(Y[1]-Y[0]);if(Math.abs(area)<.01)continue;const a=k/9*30;let n=[o[a+3],o[a+4],o[a+5]];if(dot(n,d)<0)n=[-n[0],-n[1],-n[2]];
+  const sh_=o[a+9]===12?1:.60+.52*Math.max(0,dot(n,L)),c=[0,1,2].map(q=>cl(o[a+6+q]*sh_,0,1)*255);
+  for(let y=Math.max(0,Math.floor(Math.min(...Y)));y<=Math.min(hi-1,Math.ceil(Math.max(...Y)));y++)for(let x=Math.max(0,Math.floor(Math.min(...X)));x<=Math.min(wd-1,Math.ceil(Math.max(...X)));x++){
+   const px=x+.5,py=y+.5,w0=((X[1]-px)*(Y[2]-py)-(X[2]-px)*(Y[1]-py))/area,w1=((X[2]-px)*(Y[0]-py)-(X[0]-px)*(Y[2]-py))/area,w2=1-w0-w1;if(w0<-.002||w1<-.002||w2<-.002)continue;
+   const z=w0*D[0]+w1*D[1]+w2*D[2],q=y*wd+x;if(z<=Z[q])continue;Z[q]=z;im.data[q*4]=c[0];im.data[q*4+1]=c[1];im.data[q*4+2]=c[2];im.data[q*4+3]=255}}
+ g.putImageData(im,0,0);return shotC[key]=cv.toDataURL()}
 function pickPlane(j,go){if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();const o=planesFor(j);if(o.length<2)return go();pickGo=go;const last=o.includes(SAVE.sel)?SAVE.sel:-1;
- card(`<div class="sheet end"><h2>Which plane?</h2>${[...o].sort((a,b)=>(b===last)-(a===last)).map(i=>`<button class="row_" data-pp="${i}"><span class="mid"><b>${PLANES[i].n}</b>${i===last?'<small>Flew this one last</small>':''}</span><strong>›</strong></button>`).join('')}<button data-menu="1">Back</button></div>`,'mid')}
+ card(`<div class="sheet end"><h2>Which plane?</h2><div class="ppg">${[...o].sort((a,b)=>(b===last)-(a===last)).map(i=>`<button data-pp="${i}" class="${i===last?'last':''}"><img src="${planeShot(i)}" alt=""><b>${PLANES[i].n}</b>${i===last?'<small>Flew this one last</small>':''}</button>`).join('')}</div><button data-menu="1">Back</button></div>`,'mid')}
 const fly_=j=>pickPlane(j,()=>begin(j));
 /* every job starts on foot: find the person with the cooler, then walk it to the plane. Just Fly starts in the plane */
 function begin(j,walk=true){chapClean();downClear();if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();let sw=0;if(LEGS[j.leg].jet&&!j.quick&&!j.duty&&kin(PLANES[SAVE.sel])!=='jet'){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&kin(PLANES[i])==='jet');if(!o.length){tab='hangar';return menu()}SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1];sw=2}if(PLANES[SAVE.sel].float&&NOFLOAT.includes(j.leg)){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&!PLANES[i].float);SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=1}
