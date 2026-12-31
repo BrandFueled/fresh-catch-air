@@ -83,8 +83,8 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
   /* the cliff edge: wind spills over the lip and takes the air down with it */
   if(W.to==='tel'){const q=F.z-W.ap[1].z;if(q>50&&q<560&&F.y<170){av-=2.6*sm(50,150,q)*sm(560,380,q);if(q<430)ev('lip')}}
   if(F.duty){if(F.eng==='dead')av-=4.4;av+=dutyAir()}F.airv+=(av-F.airv)*Math.min(1,dt*1.6);
-  const lift=1+1.05*sm(50,260,agl)+(F.climb&&!F.climb.top&&F.task===F.climb&&F.d[1]>0?.95*cl(p.vmax/60,1,2):0)+(F.climb&&F.climb.done>0&&F.d[1]<0?.95*cl(p.vmax/60,1,2)*sm(350,900,agl):0);let vy=F.V*F.d[1]*lift+(Math.sin(F.t*7.3)*7+Math.sin(F.t*3.1)*5)*F.turb+F.airv;if(F.task&&F.task.k==='skim'&&sf.k==='water'&&agl<4.5&&vy<0)vy*=Math.max(p.float?.3:.10,agl/4.5);F.vsi=vy;
-  const wk=.3+.7*sm(2,80,agl);F.drift=w[0]*mix(.85,1,sm(2,80,agl));F.x+=(F.d[0]*F.V+F.drift)*dt;F.z+=(F.d[2]*F.V+w[1]*wk)*dt;F.y+=vy*dt;if(F.y>CEIL)F.y=CEIL;F.maxAlt=Math.max(F.maxAlt,F.y);
+  const lift=1+1.05*sm(50,260,agl)+(F.climb&&!F.climb.top&&F.task===F.climb&&F.d[1]>0?.95*cl(p.vmax/60,1,2):0)+(F.climb&&F.climb.done>0&&F.d[1]<0?.95*cl(p.vmax/60,1,2)*sm(350,900,agl):0)+(hiLeg()?1.5*sm(250,900,agl):0);let vy=F.V*F.d[1]*lift+(Math.sin(F.t*7.3)*7+Math.sin(F.t*3.1)*5)*F.turb+F.airv;if(F.task&&F.task.k==='skim'&&sf.k==='water'&&agl<4.5&&vy<0)vy*=Math.max(p.float?.3:.10,agl/4.5);F.vsi=vy;
+  const wk=.3+.7*sm(2,80,agl);F.drift=w[0]*mix(.85,1,sm(2,80,agl));F.x+=(F.d[0]*F.V+F.drift)*dt;F.z+=(F.d[2]*F.V+w[1]*wk)*dt;F.y+=vy*dt;{const top=hiLeg()?8600:CEIL;if(F.y>top)F.y=top}F.maxAlt=Math.max(F.maxAlt,F.y);
   const s2=surface(F.x,F.z);if(F.y<=s2.y+gh)touchdown(s2,-vy,s2.y+gh);if(F.done)return;
   if(agl<34&&F.phase==='cruise')F.low+=dt;
  }
