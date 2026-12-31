@@ -13,7 +13,7 @@ function limeMesh(){if(meshes.tbbar)return;const M=MB(),lime=[.46,.82,.20],dk=[.
  /* lime floats tied off alongside, with customers */for(let k=0;k<6;k++){const x=13.6+(k%2)*2.6,z=-4+Math.floor(k/2)*4.4;M.bar([x,.2,z-1.5],[x,.2,z+1.5],.55,fl);M.blob(x,.2,z-1.6,.55,.5,.4,fl,8,5);M.blob(x,.2,z+1.6,.55,.5,.4,fl,8,5);if(k%3!==2){M.blob(x,.95,z,.35,.5,.3,pick3(k*.29,[[.85,.25,.2],[.15,.35,.75],[.98,.95,.9]]),8,5);M.blob(x,1.6,z,.24,.26,.24,[.78,.55,.40],8,5)}}
  meshes.tbbar=mesh(M.o);const C=MB();C.box(0,0,0,.34,.22,.16,[.08,.08,.09]);C.cone(0,.04,.06,.07,.07,.08,10,[.25,.3,.36]);meshes.tbcam=mesh(C.o)}
 function donnyPlane(){if(!meshes.tbdonny)meshes.tbdonny=mesh(bake(buildPlane(PLANES[2],PAINT[4])))}
-function goHome(b){const z=BT.z0-BT.D;b.home=1;b.done=0;b.v=0;b.sx=0;b.st=0;b.barPs=Math.atan2(BAR.x-b.x,-(BAR.z-b.z));b.ps=b.barPs;chapSay(runOf(b).home,'Thomas',5)}
+function goHome(b){const z=BT.z0-BT.D;b.home=1;b.done=0;b.v=0;b.sx=0;b.st=0;b.barPs=Math.atan2(BAR.x-b.x,-(BAR.z-b.z));b.ps=b.barPs;chapSay(runOf(b).home,runOf(b).homeWho||'Thomas',5)}
 /* Donny, checking in from upstairs, straight across the bow */
 function donnyTick(b,dt){const q=b.dn;if(!q){const far=(BT.z0-b.z)/BT.D;if(!b.home&&far>.59&&far<.68){b.dn={t:0};donnyPlane()}return}if(q.done)return;q.t+=dt;const f=[Math.sin(b.ps),-Math.cos(b.ps)],r=[-f[1],f[0]],s=q.t-4.2,lat=-(s*8+s*s*s*1.5),fwd=38+Math.max(0,q.t-6)*14;
  q.x=b.x+f[0]*fwd+r[0]*lat;q.z=b.z+f[1]*fwd+r[1]*lat;q.y=13.5+Math.abs(lat)*.05;q.ps=b.ps-1.5708;q.bank=Math.sin(q.t*3)*.12+(q.t>6?.5:0);

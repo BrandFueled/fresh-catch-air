@@ -42,7 +42,7 @@ function sandMesh(){if(meshes.tbsand)return;const M=MB();M.blob(0,0,0,16,.16,13,
 function evDraw(P,b,at,sea){sandMesh();for(const s of b.sands||[])if(Math.hypot(s.x-b.x,s.z-b.z)<600)put(P,meshes.tbsand,at(s.x,s.z,.02,0));
  const m=b.ml;if(m){const q=Math.sin(m.t*2.2);if(q>-.25){const h=Math.atan2(m.dx,-m.dz);put(P,meshes.tbfish,at(m.x,m.z,q*5.5,h,Math.cos(m.t*2.2)*.9,0,3.4))}}
  const w=b.br;if(w&&w.t<5){const q=cl((w.t-1)/3,0,1);put(P,meshes.tbwhale,at(w.x,w.z,-7+Math.sin(q*3.1416)*11,w.ps,.95-q*1.8,Math.sin(q*3.1416)*.5,1.15))}}
-function evSprites(spr,b){const w=b.br,puff=(x,z,n,sp,h)=>{for(let i=0;i<n;i++){const a=i*2.4,d=sp*(.3+hs(i,3));spr(x+Math.cos(a)*d,.5+hs(i,7)*h,z+Math.sin(a)*d,1+hs(i,1)*1.6,[.95,.98,1,.55])}};
+function evSprites(spr,b){const R=runOf(b);if(R.spr)R.spr(spr,b);const w=b.br,puff=(x,z,n,sp,h)=>{for(let i=0;i<n;i++){const a=i*2.4,d=sp*(.3+hs(i,3));spr(x+Math.cos(a)*d,.5+hs(i,7)*h,z+Math.sin(a)*d,1+hs(i,1)*1.6,[.95,.98,1,.55])}};
  if(w){if(w.t>1&&w.t<2)puff(w.x,w.z,14,6,4);if(w.t>3.4&&w.t<4.6)puff(w.x,w.z,26,11,6)}
  if(b.unit>0){const f=[Math.sin(b.ps),-Math.cos(b.ps)];for(let i=0;i<7;i++){const q=(F.t*1.3+i/7)%1;spr(b.x-f[0]*(7+q*9)+Math.sin(i*5)*q*2,2+q*5,b.z-f[1]*(7+q*9),.7+q*2,[.16,.15,.15,.75*(1-q)])}}}
 

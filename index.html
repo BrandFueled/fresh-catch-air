@@ -1582,7 +1582,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.31.1755',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.31.1800',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -4198,9 +4198,9 @@ const chapNow=k=>CHAP[k].legs.find(i=>!SAVE.best[i]);
 const boatDone=()=>!!(SAVE.best[39]||SAVE.best[38]||SAVE.best[36]);
 const legOpen=(k,i)=>chapOpen(k)&&(k!=='bm'||boatDone())&&CHAP[k].legs.slice(0,CHAP[k].legs.indexOf(i)).every(j=>SAVE.best[j]);
 /* his own login gets a door straight to the tentacles and the boat, for trying them out */
-const testRows=()=>htMine()?'<h3>Test, only you see this</h3><button class="row_" data-try="38"><i>🐙</i><span class="mid"><b>Tentacle grab</b><small>Get within 400 feet. Does not count toward your game</small></span><strong>›</strong></button><button class="row_" data-try="36"><i>🤿</i><span class="mid"><b>Lost city dive</b><small>Get the photo, then watch Kyle</small></span><strong>›</strong></button><button class="row_" data-try="37"><i>🦆</i><span class="mid"><b>Yellow duck wing stunt</b><small>Get the photo and head home</small></span><strong>›</strong></button><button class="row_" data-try="boat"><i>🚤</i><span class="mid"><b>Thomas\'s boat run</b><small>Skip straight to the water</small></span><strong>›</strong></button>':'';
-const chapRows=()=>testRows()+('<h3>Far away places</h3>'+Object.entries(CHAP).filter(([k])=>k==='bm'||SAVE.best[13]).map(([k,c])=>{const bm=k==='bm'?1:0,n=c.legs.filter(i=>SAVE.best[i]).length+(bm&&boatDone()?1:0),all=c.legs.length+bm,need=k==='eu'&&!hasJet();return`<button class="row_" data-fv="ch_${k}"><i>${c.i}</i><span class="mid"><b>${c.n}</b><small>${need?'Buy the Citation Jet to cross the ocean':n===all?'All done. Go again':bm&&!boatDone()?"Thomas\'s boat run is up first":c.sub}</small></span><strong>${n}/${all} ›</strong></button>`}).join(''));
-const chapUI=(k,back)=>{const c=CHAP[k];return back(c.n)+(k==='bm'&&SAVE.resc&&RUNS[SAVE.resc]?`<button class="row_" data-boat="${SAVE.resc}"><i>🚤</i><span class="mid"><b>Thomas is waiting</b><small>Somebody still needs picking up</small></span><strong>›</strong></button>`:'')+(k==='eu'&&!hasJet()?'<p class="fine">Nothing smaller than a jet makes it across. The Citation is waiting in the hangar.</p>':'')+`<div class="mg">${k==='bm'?`<button class="pc" data-boat="1">${postcard('bda',3.1)}<b>1. Thomas to the rescue</b><small>${boatDone()?'Done. Drive it again':'Up next'}</small></button>`:''}${c.legs.map((i,n)=>{const g=LEGS[i],lock=!legOpen(k,i);return`<button class="pc ${lock?'lock':''}" data-mission="${i}" ${lock?'disabled':''}>${postcard(g.b==='kw'?'kw':g.b,g.t1)}<b>${n+(k==='bm'?2:1)}. ${g.t}</b><small>${lock?'Locked':SAVE.best[i]?'Done. Fly it again':'Up next'}</small></button>`}).join('')}</div>`};
+const testRows=()=>htMine()?`<h3>Test, only you see this</h3><button class="row_" data-try="38"><i>🐙</i><span class="mid"><b>Tentacle grab</b><small>Get within 400 feet. Does not count toward your game</small></span><strong>›</strong></button><button class="row_" data-try="36"><i>🤿</i><span class="mid"><b>Lost city dive</b><small>Get the photo, then watch Kyle</small></span><strong>›</strong></button><button class="row_" data-try="37"><i>🦆</i><span class="mid"><b>Yellow duck wing stunt</b><small>Get the photo and head home</small></span><strong>›</strong></button>${[['sand','🏝️'],['volc','🌋'],['pirate','🏴‍☠️']].map(([k,i])=>`<button class="row_" data-try="run:${k}"><i>${i}</i><span class="mid"><b>${RUNS[k].title}</b><small>Boat run. Does not count toward your game</small></span><strong>›</strong></button>`).join('')}<button class="row_" data-try="boat"><i>🚤</i><span class="mid"><b>Thomas\'s boat run</b><small>Skip straight to the water</small></span><strong>›</strong></button>`:'';
+const chapRows=()=>testRows()+('<h3>Far away places</h3>'+Object.entries(CHAP).filter(([k])=>k==='bm'||SAVE.best[13]).map(([k,c])=>{const bm=k==='bm'?1:0,n=c.legs.filter(i=>SAVE.best[i]).length+(bm&&boatDone()?1:0)+(bm?RUNX.filter(runDone).length:0),all=c.legs.length+bm+(bm?RUNX.length:0),need=k==='eu'&&!hasJet();return`<button class="row_" data-fv="ch_${k}"><i>${c.i}</i><span class="mid"><b>${c.n}</b><small>${need?'Buy the Citation Jet to cross the ocean':n===all?'All done. Go again':bm&&!boatDone()?"Thomas\'s boat run is up first":c.sub}</small></span><strong>${n}/${all} ›</strong></button>`}).join(''));
+const chapUI=(k,back)=>{const c=CHAP[k];return back(c.n)+(k==='bm'&&SAVE.resc&&RUNS[SAVE.resc]?`<button class="row_" data-boat="${SAVE.resc}"><i>🚤</i><span class="mid"><b>Thomas is waiting</b><small>Somebody still needs picking up</small></span><strong>›</strong></button>`:'')+(k==='eu'&&!hasJet()?'<p class="fine">Nothing smaller than a jet makes it across. The Citation is waiting in the hangar.</p>':'')+`<div class="mg">${k==='bm'?`<button class="pc" data-boat="1">${postcard('bda',3.1)}<b>1. Thomas to the rescue</b><small>${boatDone()?'Done. Drive it again':'Up next'}</small></button>`:''}${c.legs.map((i,n)=>{const g=LEGS[i],lock=!legOpen(k,i);return`<button class="pc ${lock?'lock':''}" data-mission="${i}" ${lock?'disabled':''}>${postcard(g.b==='kw'?'kw':g.b,g.t1)}<b>${n+(k==='bm'?2:1)}. ${g.t}</b><small>${lock?'Locked':SAVE.best[i]?'Done. Fly it again':'Up next'}</small></button>`}).join('')}${k==='bm'?RUNX.map((r,n)=>{const lock=!runOpen(r)&&!runDone(r);return`<button class="pc ${lock?'lock':''}" data-boat="${r}" ${lock?'disabled':''}>${postcard('bda',[2.2,3.9,3.1][n])}<b>${n+5}. ${RUNS[r].title}</b><small>${lock?'Locked':runDone(r)?'Done. Drive it again':'Up next'}</small></button>`}).join(''):''}</div>`};
 const chapNext=i=>{const k=Object.keys(CHAP).find(k=>CHAP[k].legs.includes(i)),n=k&&chapNow(k);return n&&legOpen(k,n)?`<button class="go" data-next="${n}">Next: ${LEGS[n].t}</button>`:''};
 const euJob=i=>{const g=EUL[i];return g.ride?{to:'kyle',ride:{w:'kyle',id:g.ride,n:g.rn},rev:0,chap:1,reg:1}:{to:g.to,rev:0,chap:1}};
 /* ===== the arm comes up and takes the plane, and Thomas goes out in his boat to get them ===== */
@@ -4265,7 +4265,7 @@ function boatStart(t,run){run=RUNS[run]?run:'first';const test=t||!!(F&&F.job&&F
  for(let k=0;k<22;k++){const f=.14+.74*(k/22);logs.push({x:btX(BT.z0-D*f-70)+(hs(k,23)-.5)*170,z:BT.z0-D*f-70,a:hs(k,4)*3})}
  for(const f of[.2,.45,.72])fsh.push({x:btX(BT.z0-D*f),z:BT.z0-D*f});
  F.boat={run,x:BT.x0,z:BT.z0,ps:0,v:0,y:0,vy:0,vs:0,air:0,at:0,th:0,ph:0,thr:.7,st:0,sx:0,tips:0,drinks:0,bonus:0,sea:.25,t:0,cam:0,items,logs,fsh,said:{},cool:0,done:0};
- evInit(F.boat);F.bail=null;F.photo=null;look=null;LK.y=LK.p=0;F.air=false;F.x=BT.x0;F.z=BT.z0;F.y=1;SEA.k=.25;boatMeshes();for(let i=0;i<80;i++)stream(F.x,F.z,4);mode='boat';$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#radio').classList.remove('on');document.body.className='';boatUI();
+ evInit(F.boat);if(RUNS[run].init)RUNS[run].init(F.boat);F.bail=null;F.photo=null;look=null;LK.y=LK.p=0;F.air=false;F.x=BT.x0;F.z=BT.z0;F.y=1;SEA.k=.25;boatMeshes();for(let i=0;i<80;i++)stream(F.x,F.z,4);mode='boat';$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#radio').classList.remove('on');document.body.className='';boatUI();
  chapSay(runOf(F.boat).open()+" Drag to steer, second finger to look around.",'Thomas',5.5)}
 function boatUI(){const d=document.createElement('div');d.id='boat';d.style.cssText='position:fixed;inset:0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;font:600 14px system-ui';const box='background:#062a3acc;border:1px solid #2b6f80;border-radius:16px;';
  d.innerHTML=`<div style="position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:8px;align-items:center"><div style="${box}padding:8px 12px;display:flex;gap:10px;align-items:center"><span id="btA" style="display:inline-block;color:#ffc845;font-size:20px">▲</span><span id="btD" style="white-space:nowrap"></span></div><div style="${box}padding:10px 12px" id="btM">$0</div><button id="btV" aria-label="Change view" style="${box}margin-left:auto;width:44px;height:44px;color:#fff;font-size:18px">🎥</button><button id="btX" aria-label="Leave" style="${box}width:44px;height:44px;color:#fff;font-size:18px">✕</button></div>
@@ -4303,38 +4303,38 @@ function boatTick(dt){const b=F.boat;if(!b)return;b.t+=dt;F.t+=dt;const D=BT.D,f
  for(const c of b.logs)if(!b.air&&!b.cool&&Math.hypot(c.x-b.x,c.z-b.z)<4.6){b.cool=1.4;b.v*=.3;flash=.35;burstN(.3,.25,300,'lowpass');chapSay('LOG! My poor gel coat.','Thomas',2.5)}
  for(const c of b.fsh){const d=Math.hypot(c.x-b.x,c.z-b.z);if(d<330&&!c.seen){c.seen=1;chapSay('Look at dem jump! Run through the middle.','Thomas')}if(!c.got&&d<20){c.got=1;boatPay(300,'A mahi jumped in the boat!')}}
  if(far>.5&&!b.wh)b.wh={x:b.x-80,z:b.z-190,t:0};if(b.wh){const w=b.wh;w.t+=dt;w.x+=9*dt;if(!b.cool&&!b.air&&w.t<20&&Math.hypot(w.x-b.x,w.z-b.z)<9){b.cool=2;b.v*=.2;flash=.35;chapSay('THAT WAS A WHALE.','Thomas',3)}else boatOnce('whale','Whale! Big one, crossing. Give her room.')}
- const R=runOf(b);evTick(b,dt);if(R.donny&&!b.home&&far>.38&&far<.6)boatOnce('pizza','I could sure use some Pizza Hut right now!');
+ const R=runOf(b);evTick(b,dt);if(R.tick)R.tick(b,dt);if(R.donny&&!b.home&&far>.38&&far<.6)boatOnce('pizza','I could sure use some Pizza Hut right now!');
  if(R.donny)donnyTick(b,dt);wakeTick(b,dt);
  if(R.arms&&!b.home&&far>.82)boatOnce('arms',"I see arms in the water. Not people arms.");
  /* the arms again, between him and them */
  if(R.arms&&!b.cool)for(const[ox_,oz_]of TENT){const x=wx+150+ox_,z=wz-90+oz_;if(Math.hypot(x-b.x,z-b.z)<9){b.cool=1.5;b.v*=.35;b.ps+=(b.x<x?-.5:.5);flash=.4;chapSay('It slapped the boat!','Thomas',2.5);break}}
  if(!b.home){
   if(dist<130&&!b.done){boatOnce('kyle',R.hail[1],R.hail[0]);if(b.v>14)boatOnce('slow','Ease off the throttle or you will run them over, mon.')}
-  if(dist<24&&b.v<13&&!b.done){b.done=.001;chapSay(R.got,'Thomas',3);chime()}
+  if(dist<(R.pickD||24)&&b.v<13&&!b.done){b.done=.001;chapSay(R.got,'Thomas',3);chime()}
   if(b.done){b.done+=dt;if(b.done>2.6)goHome(b)}}
  else{const d=Math.hypot(BAR.x-b.x,BAR.z-b.z);
   if(d<19&&b.scene==null){const k=19/(d||1);b.x=BAR.x+(b.x-BAR.x)*k;b.z=BAR.z+(b.z-BAR.z)*k;b.v*=.3}
   if(d<150&&b.v>16)boatOnce('slowbar',"Easy now. You don't hit the bar, you visit it.");
-  if(d<36&&b.v<14&&!b.done){b.done=.001;chapSay(R.dest==='bar'?"Tie her off, boys. It's lime time.":'Tie her off. Watch your step.','Thomas',2.4);chime()}
+  if(b.tow&&!b.tow.on&&d<60)boatOnce('noplane'+(b.t/10|0),'We are not docking without the airplane, mon. Go get it.');if(d<36&&b.v<14&&!b.done&&!(b.tow&&!b.tow.on)&&!(b.race&&!b.race.won)){b.done=.001;chapSay(R.dest==='bar'?"Tie her off, boys. It's lime time.":'Tie her off. Watch your step.','Thomas',2.4);chime()}
   if(b.done){b.done+=dt;if(b.done>1.8){barScene(b,dt);return}}}
  /* camera: up and behind, and a second finger looks anywhere */
- lookEase(dt);b.cam=wrapA(b.cam+wrapA(b.ps-b.cam)*Math.min(1,dt*3));const[back,hi]=VIEWS[b.view||0],yaw=b.cam+LK.y,pt=cl(Math.atan2(hi,back)+LK.p,.04,1.4),len=Math.hypot(back,hi),lk=sm(0,1,Math.abs(LK.y)+Math.abs(LK.p)),ah=mix(back*.55,0,lk);
+ lookEase(dt);b.cam=wrapA(b.cam+wrapA(b.ps-b.cam)*Math.min(1,dt*3));const far_=b.tow&&b.tow.on?1.5:1,[back,hi]=VIEWS[b.view||0].map(v=>v*far_),yaw=b.cam+LK.y,pt=cl(Math.atan2(hi,back)+LK.p,.04,1.4),len=Math.hypot(back,hi),lk=sm(0,1,Math.abs(LK.y)+Math.abs(LK.p)),ah=mix(back*.55,0,lk);
  const cf=[Math.sin(yaw),-Math.cos(yaw)],cx=b.x-cf[0]*Math.cos(pt)*len,cz=b.z-cf[1]*Math.cos(pt)*len,cy=Math.max(2.4,Math.sin(pt)*len)+b.y*.5;
  F.x=b.x;F.z=b.z;F.y=b.y+1;PH={ex:[cx,cy,cz],at:[b.x+cf[0]*ah,b.y*.6+2,b.z+cf[1]*ah],fov:innerWidth<innerHeight?1.15:.95,noPlane:1};
- const u=$('#boat');if(u&&!b.card){const gx=b.home?BAR.x:far<.4?btX(b.z-350):wx,gz=b.home?BAR.z:far<.4?b.z-350:wz;put_('#btD',b.home?`${R.to} ${(Math.hypot(BAR.x-b.x,BAR.z-b.z)/1852).toFixed(1)} nm`:`${R.name} ${(dist/1852).toFixed(1)} nm`);$('#btA').style.transform=`rotate(${Math.atan2(gx-b.x,-(gz-b.z))-b.ps}rad)`;put_('#btM','$'+b.bonus.toLocaleString());const k=$('#btK'),h=200-78;k.style.top=(30+h*(1-b.thr))+'px'}}
-function boatEnd(){const b=F.boat,R=runOf(b),pay=R.pay,tot=pay+b.bonus;if(!F.job.test){SAVE.cash+=tot;SAVE.best[R.leg]=Math.max(tot,SAVE.best[R.leg]||0);if(b.run==='first'&&SAVE.sunk)SAVE.best[38]=Math.max(tot,SAVE.best[38]||0);delete SAVE.resc;SAVE.n++;store()}const u=$('#boat');if(u)u.remove();chapSay('');
- const nx=CHAP.bm.legs.find(i=>!SAVE.best[i]),next=!F.job.test&&nx&&legOpen('bm',nx)?`<button class="go" data-next="${nx}">Next: ${LEGS[nx].t}</button><button data-menu="1">Back to the Shack</button>`:'<button class="go" data-menu="1">Back to the Shack</button>';
+ const u=$('#boat');if(u&&!b.card){const gx=b.home?BAR.x:far<.4?btX(b.z-350):wx,gz=b.home?BAR.z:far<.4?b.z-350:wz;put_('#btD',b.race&&!b.race.won&&b.hud?b.hud:b.home?`${R.to} ${(Math.hypot(BAR.x-b.x,BAR.z-b.z)/1852).toFixed(1)} nm`:`${R.name} ${(dist/1852).toFixed(1)} nm`);$('#btA').style.transform=`rotate(${Math.atan2(gx-b.x,-(gz-b.z))-b.ps}rad)`;put_('#btM','$'+b.bonus.toLocaleString());const k=$('#btK'),h=200-78;k.style.top=(30+h*(1-b.thr))+'px'}}
+function boatEnd(){const b=F.boat,R=runOf(b),pay=R.pay,tot=pay+b.bonus;if(!F.job.test){SAVE.cash+=tot;if(R.leg)SAVE.best[R.leg]=Math.max(tot,SAVE.best[R.leg]||0);else{SAVE.run=SAVE.run||{};SAVE.run[b.run]=Math.max(tot,SAVE.run[b.run]||0)}if(b.run==='first'&&SAVE.sunk)SAVE.best[38]=Math.max(tot,SAVE.best[38]||0);delete SAVE.resc;SAVE.n++;store()}const u=$('#boat');if(u)u.remove();chapSay('');
+ const nx=CHAP.bm.legs.find(i=>!SAVE.best[i]),rx=RUNX.find(k=>!runDone(k)),go_=nx&&legOpen('bm',nx)?`data-next="${nx}">Next: ${LEGS[nx].t}`:!nx&&rx&&runOpen(rx)?`data-boat="${rx}">Next: ${RUNS[rx].title}`:'',next=!F.job.test&&go_?`<button class="go" ${go_}</button><button data-menu="1">Back to the Shack</button>`:'<button class="go" data-menu="1">Back to the Shack</button>';
  card(`<div class="sheet end"><div class="ey">Back aboard the No Worries</div><h2 class="grade">GOT ${R.who.length>1?"'EM":'HIM'}</h2>${F.photo?`<figure class="pola"><img alt="Photo from the dock" src="${F.photo}"><figcaption>${R.cap}</figcaption></figure><button class="lk" data-pic="kyle">Save this photo</button>`:''}<div class="txtm"><i>🌴</i><div><small>Thomas</small><p>${b.run==='first'?(b.drinks?"Don't tell nobody how I drove. ":'Straight and sober. My mother would be proud. '):''}${R.bye}</p></div></div><div class="pays"><div class="rw"><span>Rescue</span><b>${money(pay)}</b></div>${b.bonus?`<div class="rw"><span>Picked up on the way</span><b>+${money(b.bonus)}</b></div>`:''}<div class="rw tot"><span>Paid</span><b>${money(tot)}</b></div></div>${next}<button data-boat="${b.run}">Drive it again</button></div>`,'mid')}
 function boatDraw(P){const b=F&&F.boat;if(!b||mode!=='boat')return;boatMeshes();const t=F.t,at=(x,z,y,ps,th=0,ph=0,s=1)=>{const a=axes(ps,th,ph);return basis(a.r,a.u,a.f,[x,y,z],s)},sea=(x,z)=>calm(x,z)*.2,R=runOf(b),near=(x,z)=>Math.hypot(x-b.x,z-b.z)<700;
  put(P,meshes.tbhull,at(b.x,b.z,b.y+.12,b.ps,b.th,b.ph));
  for(const k of WAVF){const z=BT.z0-BT.D*k;if(near(btX(z),z))put(P,meshes.tbwave,at(btX(z),z,sea(btX(z),z)-.2,0))}const f=[Math.sin(b.ps),-Math.cos(b.ps)],man=(k,fwd,side,y,o)=>person(P,hostMesh(k),b.x+f[0]*fwd-f[1]*side,y,b.z+f[1]*fwd+f[0]*side,b.ps,o);
- if(b.scene==null)man('thomas',-1.1,0,b.y+1.8,{arm:1.1,el:.5,arm2:1.1,el2:.5,sway:-b.st*.12});if(b.scene==null&&(b.home||b.done>.6)){if(R.who.includes('me'))man('me',-3.6,-.8,b.y+1.8,{arm:2.6,el:.3});man(KY_(),-3.6,.9,b.y+1.8,{arm:.3,arm2:2.6,el2:.3})}evDraw(P,b,at,sea);
+ if(b.scene==null)man('thomas',-1.1,0,b.y+1.8,{arm:1.1,el:.5,arm2:1.1,el2:.5,sway:-b.st*.12});if(b.scene==null&&!b.race&&(b.home||b.done>.6)){if(R.who.includes('me'))man('me',-3.6,-.8,b.y+1.8,{arm:2.6,el:.3});man(KY_(),-3.6,.9,b.y+1.8,{arm:.3,arm2:2.6,el2:.3})}evDraw(P,b,at,sea);
  for(const c of b.items)if(!c.got&&near(c.x,c.z))put(P,meshes.tbcool,at(c.x,c.z,sea(c.x,c.z)+.1,c.x,Math.sin(t*2+c.z)*.15,Math.sin(t*1.6+c.x)*.2,1.3));
  for(const c of b.logs)if(near(c.x,c.z))put(P,meshes.tblog,at(c.x,c.z,sea(c.x,c.z),c.a));
  for(const c of b.fsh)if(near(c.x,c.z))for(let i=0;i<9;i++){const q=(t*.8+i*.137)%1,x=c.x+(hs(i,2)-.5)*44+(q-.5)*9,z=c.z+(hs(i,7)-.5)*40;put(P,meshes.tbfish,at(x,z,sea(x,z)-1+Math.sin(q*3.1416)*5.5,1.57,Math.cos(q*3.1416)*1.1,0,1.3))}
  if(b.wh&&b.wh.t<22&&near(b.wh.x,b.wh.z))put(P,meshes.tbwhale,at(b.wh.x,b.wh.z,sea(b.wh.x,b.wh.z)-1.4+Math.sin(b.wh.t*.9)*1.3,1.57,Math.cos(b.wh.t*.9)*.12));
  const wz=BT.z0-BT.D;barDraw(P,b,t);if(b.dn&&!b.dn.done&&b.dn.x!=null){const q=b.dn;put(P,meshes.tbdonny,at(q.x,q.z,q.y,q.ps,0,q.bank))}
- if(near(0,wz)){const y=sea(0,wz);if(b.run==='duck'){duckMesh();put(P,meshes.tbduck,at(9,wz-4,y-.2+Math.sin(t)*.2,.8))}if(R.wreck)put(P,meshes.tbwreck,at(0,wz,y+.3,0,Math.sin(t*1.3)*.05,Math.sin(t*.9)*.08));if(!b.home&&b.done<=.6)for(const[k,x,q]of[['me',-1.6,0],[KY_(),1.8,1.7]].filter((_,i)=>R.who.length>1||i))person(P,hostMesh(k),x,sea(x,wz)-.55,wz+.3,Math.atan2(b.x-x,-(b.z-wz)),{arm:2.5+Math.sin(t*6+q)*.5,el:.3,arm2:q?2.4+Math.sin(t*5)*.4:.6})}
+ if(R.always)R.always(P,b,at);if(R.draw){if(near(0,wz))R.draw(P,b,at,sea)}else if(near(0,wz)){const y=sea(0,wz);if(b.run==='duck'){duckMesh();put(P,meshes.tbduck,at(9,wz-4,y-.2+Math.sin(t)*.2,.8))}if(R.wreck)put(P,meshes.tbwreck,at(0,wz,y+.3,0,Math.sin(t*1.3)*.05,Math.sin(t*.9)*.08));if(!b.home&&b.done<=.6)for(const[k,x,q]of[['me',-1.6,0],[KY_(),1.8,1.7]].filter((_,i)=>R.who.length>1||i))person(P,hostMesh(k),x,sea(x,wz)-.55,wz+.3,Math.atan2(b.x-x,-(b.z-wz)),{arm:2.5+Math.sin(t*6+q)*.5,el:.3,arm2:q?2.4+Math.sin(t*5)*.4:.6})}
  if(R.arms)tentacles(P,150,wz-90,.75,-1)}
 /* ===== the run to the floating bar: Donny overhead, a wake behind, and a round with all three ===== */
 const BAR={x:-420,z:BT.z0-BT.D+900},VIEWS=[[25,12.5],[13,6.5],[46,24]];
@@ -4351,7 +4351,7 @@ function limeMesh(){if(meshes.tbbar)return;const M=MB(),lime=[.46,.82,.20],dk=[.
  /* lime floats tied off alongside, with customers */for(let k=0;k<6;k++){const x=13.6+(k%2)*2.6,z=-4+Math.floor(k/2)*4.4;M.bar([x,.2,z-1.5],[x,.2,z+1.5],.55,fl);M.blob(x,.2,z-1.6,.55,.5,.4,fl,8,5);M.blob(x,.2,z+1.6,.55,.5,.4,fl,8,5);if(k%3!==2){M.blob(x,.95,z,.35,.5,.3,pick3(k*.29,[[.85,.25,.2],[.15,.35,.75],[.98,.95,.9]]),8,5);M.blob(x,1.6,z,.24,.26,.24,[.78,.55,.40],8,5)}}
  meshes.tbbar=mesh(M.o);const C=MB();C.box(0,0,0,.34,.22,.16,[.08,.08,.09]);C.cone(0,.04,.06,.07,.07,.08,10,[.25,.3,.36]);meshes.tbcam=mesh(C.o)}
 function donnyPlane(){if(!meshes.tbdonny)meshes.tbdonny=mesh(bake(buildPlane(PLANES[2],PAINT[4])))}
-function goHome(b){const z=BT.z0-BT.D;b.home=1;b.done=0;b.v=0;b.sx=0;b.st=0;b.barPs=Math.atan2(BAR.x-b.x,-(BAR.z-b.z));b.ps=b.barPs;chapSay(runOf(b).home,'Thomas',5)}
+function goHome(b){const z=BT.z0-BT.D;b.home=1;b.done=0;b.v=0;b.sx=0;b.st=0;b.barPs=Math.atan2(BAR.x-b.x,-(BAR.z-b.z));b.ps=b.barPs;chapSay(runOf(b).home,runOf(b).homeWho||'Thomas',5)}
 /* Donny, checking in from upstairs, straight across the bow */
 function donnyTick(b,dt){const q=b.dn;if(!q){const far=(BT.z0-b.z)/BT.D;if(!b.home&&far>.59&&far<.68){b.dn={t:0};donnyPlane()}return}if(q.done)return;q.t+=dt;const f=[Math.sin(b.ps),-Math.cos(b.ps)],r=[-f[1],f[0]],s=q.t-4.2,lat=-(s*8+s*s*s*1.5),fwd=38+Math.max(0,q.t-6)*14;
  q.x=b.x+f[0]*fwd+r[0]*lat;q.z=b.z+f[1]*fwd+r[1]*lat;q.y=13.5+Math.abs(lat)*.05;q.ps=b.ps-1.5708;q.bank=Math.sin(q.t*3)*.12+(q.t>6?.5:0);
@@ -4415,7 +4415,7 @@ function sandMesh(){if(meshes.tbsand)return;const M=MB();M.blob(0,0,0,16,.16,13,
 function evDraw(P,b,at,sea){sandMesh();for(const s of b.sands||[])if(Math.hypot(s.x-b.x,s.z-b.z)<600)put(P,meshes.tbsand,at(s.x,s.z,.02,0));
  const m=b.ml;if(m){const q=Math.sin(m.t*2.2);if(q>-.25){const h=Math.atan2(m.dx,-m.dz);put(P,meshes.tbfish,at(m.x,m.z,q*5.5,h,Math.cos(m.t*2.2)*.9,0,3.4))}}
  const w=b.br;if(w&&w.t<5){const q=cl((w.t-1)/3,0,1);put(P,meshes.tbwhale,at(w.x,w.z,-7+Math.sin(q*3.1416)*11,w.ps,.95-q*1.8,Math.sin(q*3.1416)*.5,1.15))}}
-function evSprites(spr,b){const w=b.br,puff=(x,z,n,sp,h)=>{for(let i=0;i<n;i++){const a=i*2.4,d=sp*(.3+hs(i,3));spr(x+Math.cos(a)*d,.5+hs(i,7)*h,z+Math.sin(a)*d,1+hs(i,1)*1.6,[.95,.98,1,.55])}};
+function evSprites(spr,b){const R=runOf(b);if(R.spr)R.spr(spr,b);const w=b.br,puff=(x,z,n,sp,h)=>{for(let i=0;i<n;i++){const a=i*2.4,d=sp*(.3+hs(i,3));spr(x+Math.cos(a)*d,.5+hs(i,7)*h,z+Math.sin(a)*d,1+hs(i,1)*1.6,[.95,.98,1,.55])}};
  if(w){if(w.t>1&&w.t<2)puff(w.x,w.z,14,6,4);if(w.t>3.4&&w.t<4.6)puff(w.x,w.z,26,11,6)}
  if(b.unit>0){const f=[Math.sin(b.ps),-Math.cos(b.ps)];for(let i=0;i<7;i++){const q=(F.t*1.3+i/7)%1;spr(b.x-f[0]*(7+q*9)+Math.sin(i*5)*q*2,2+q*5,b.z-f[1]*(7+q*9),.7+q*2,[.16,.15,.15,.75*(1-q)])}}}
 
@@ -4429,6 +4429,86 @@ function dockMesh(){if(meshes.tbdock)return;const M=MB(),wd=[.62,.45,.28],dk=[.4
 function duckMesh(){if(meshes.tbduck)return;const M=MB(),y=[1,.85,.08];M.blob(0,1,0,2.4,1.8,3.2,y,14,9);M.blob(0,3.4,-1.9,1.5,1.4,1.4,y,12,9);M.box(0,2.9,-3.4,1.1,.35,1,[.95,.45,.05]);M.box(0,3.65,-3.22,2.3,.55,.12,[.05,.05,.06]);meshes.tbduck=mesh(M.o)}
 /* what gets said and who is standing there when you tie up */
 const DOCKCAST={city:[['me',-1.2,4.4,{arm:2.7,el:.5,arm2:2.7,el2:.5}],['kyle',1.1,4.4,{arm:1.6,el:.9}],['thomas',-2.4,3.6,{arm:.2,arm2:.2}]],duck:[['me',-1.3,4.4,{arm:.5,el:1.5,arm2:.5,el2:1.5}],['kyle',.6,4.6,{arm:2.8,el:.2,arm2:2.8,el2:.2}],['thomas',2.1,3.6,{arm:.2,arm2:.2}]]};
+/* ===== three more reasons Thomas has to get the boat out: a sandbar, a volcano and some friendly pirates ===== */
+LOOK.pete={shirt:[.78,.12,.10],pants:[.12,.12,.15],skin:[.80,.58,.42],hair:[.12,.09,.07],cap:[.07,.07,.08],wide:1.18,tall:1.06,grin:1,shoe:[.2,.12,.08]};
+const RUNX=['sand','volc','pirate'];
+const runDone=k=>!!(SAVE.run&&SAVE.run[k]);
+const runOpen=k=>{const i=RUNX.indexOf(k);return chapOpen('bm')&&(i?runDone(RUNX[i-1]):!!SAVE.best[38])};
+const WZ=()=>BT.z0-BT.D;
+const stand=(P,k,x,y,z,ps,o)=>person(P,hostMesh(k==='kyle'?KY_():k),x,y,z,ps,o);
+const toward=(b,x,z)=>Math.atan2(b.x-x,-(b.z-z));
+const hail2=(P,b,t,y,z,dx)=>{for(const[k,x,q]of[['me',dx-1.4,0],['kyle',dx+1.4,1.7]])stand(P,k,x,y,z,toward(b,x,z),{arm:2.5+Math.sin(t*6+q)*.5,el:.3,arm2:q?2.4+Math.sin(t*5)*.4:.6})};
+
+/* a puddle jumper with floats, parked where it should not be, and later on the end of a rope */
+function towMesh(){if(!meshes.tbtow)meshes.tbtow=mesh(bake(buildPlane(PLANES[2],PAINT[1])))}
+function rope(P,a,c,w){if(!meshes.tbrope){const M=MB();M.box(0,-.5,0,1,1,1,[.96,.93,.82]);meshes.tbrope=mesh(M.o)}const v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],L=Math.hypot(...v)||1,d=v.map(q=>q/L),r=nrm(crs(d,[0,1,0])),u=crs(r,d);put(P,meshes.tbrope,basis([r[0]*w,r[1]*w,r[2]*w],[u[0]*w,u[1]*w,u[2]*w],[d[0]*L,d[1]*L,d[2]*L],[(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2],1))}
+function volcMesh(){if(meshes.tbvolc)return;const M=MB(),r=[.20,.16,.15],r2=[.28,.22,.18],lava=[1,.42,.05],g=[.17,.40,.15];
+ M.cone(0,-4,0,95,46,48,22,g);M.cone(0,44,0,46,17,46,22,r);M.cone(0,90,0,17,13,3,22,r2);M.cone(0,92.6,0,12,12,.6,18,lava);
+ for(let k=0;k<7;k++){const a=k*.9+.4,p=(R,y)=>[Math.sin(a)*R,y,Math.cos(a)*R];M.bar(p(16,91),p(33,66),1.5,lava);M.bar(p(33,66),p(47+hs(k,3)*8,44-hs(k,5)*8),1,[1,.62,.08])}meshes.tbvolc=mesh(M.o);
+ const B=MB();B.blob(0,0,-5,13,1.4,8,[.16,.13,.12],14,6);B.blob(7,.2,-2,3,2.2,3,r2,9,6);B.blob(-8,.2,-6,4,3,3,r,9,6);meshes.tbledge=mesh(B.o);
+ const K_=MB();K_.blob(0,0,0,1.7,1.5,1.6,[.22,.12,.09],8,6);K_.blob(.5,.5,.3,.9,.8,.9,lava,7,5);meshes.tbrock=mesh(K_.o)}
+function pirMesh(){if(meshes.tbpir)return;const M=MB(),wd=[.36,.21,.10],dk=[.22,.13,.07],sail=[.08,.08,.09],red=[.82,.10,.08],w=[.96,.95,.9];
+ M.loft([[-15,.1,1.5,3.6],[-10,3.2,2,2.4],[0,4.6,2.2,2.2],[9,4.2,2.1,2.8],[13,3.2,1.8,3.6]],16,(i,q)=>[q>.6?wd:q>.2?red:dk,0]);M.box(0,2.6,0,7.6,.25,20,wd);M.box(0,2.8,9.5,6.6,2.2,5,dk);for(const x of[-2,0,2])M.box(x,3.6,12.05,1.1,.9,.08,[1,.82,.35]);
+ for(const[z,h]of[[-6,19],[4,23]]){M.cone(0,2.6,z,.32,.2,h,8,wd);for(const[y,wi,ht]of[[7,11,6],[14.5,8,4.5]]){M.box(0,y,z-.3,wi,ht,.14,sail);M.bar([-wi/2-.6,y+ht,z],[wi/2+.6,y+ht,z],.16,wd);M.blob(0,y+ht*.55,z-.45,.9,.9,.1,w,10,6);for(const s of[-1,1])M.bar([s*1.3,y+ht*.15,z-.45],[-s*1.3,y+ht*.45,z-.45],.14,w)}M.box(1.3,2.6+h-1.4,z,2.4,1.3,.08,red)}
+ M.bar([0,3.4,-13],[0,6,-20],.18,wd);meshes.tbpir=mesh(M.o);
+ const R=MB();R.loft([[-6,.05,.3,1.4],[-3,1.3,.8,.8],[2,1.6,.85,.6],[5,1.4,.7,.7]],14,(i,q)=>[q>.5?red:sail,0]);R.box(0,1.3,.6,2.4,.15,7,wd);R.box(0,1.4,1.4,1.6,1,1.2,dk);for(const x of[-.55,.55])R.box(x,.6,5.6,.7,1.6,.9,[.14,.14,.16]);R.cone(0,1.4,3.6,.07,.05,3.6,6,wd);R.box(.8,4.3,3.6,1.5,.9,.06,sail);R.blob(.8,4.75,3.6,.22,.22,.1,w,8,5);meshes.tbriv=mesh(R.o)}
+
+/* the race: first one to the dock. lose it and it is best two out of three, and he slows down every time */
+function raceSet(b){const c=Math.cos(b.barPs),s=Math.sin(b.barPs),r=b.race;b.x=r.x0;b.z=r.z0;b.v=0;b.ps=b.cam=b.barPs;b.tr=[];r.x=r.x0+c*9-Math.sin(b.barPs)*-7;r.z=r.z0+s*9-Math.cos(b.barPs)*7;r.v=0;r.wait=4;r.t=0;r.lost=0}
+function raceTick(b,dt){const r=b.race;if(!r)return;r.t+=dt;
+ if(r.wait>0){r.wait-=dt;b.v=0;b.x=r.x0;b.z=r.z0;b.ps=b.barPs;if(r.wait<=0){chapSay('GO!','Pirate Pete',1.5);beep(520,.5,.2,'square',0,520)}return}
+ const dr=Math.hypot(BAR.x-r.x,BAR.z-r.z),dm=Math.hypot(BAR.x-b.x,BAR.z-b.z),lead=dm-dr;b.hud=Math.abs(lead)<6?'Neck and neck':lead>0?`Pete leads ${Math.round(lead*3.28)} ft`:`You lead ${Math.round(-lead*3.28)} ft`;
+ let want=38-r.n*3+(lead>70?-5:lead<-70?5:0);if(dr<34)want=0;r.v+=(want-r.v)*Math.min(1,dt*(dr<34?3:.8));
+ if(dr>8){const tx=BAR.x+Math.cos(b.barPs)*11,tz=BAR.z+Math.sin(b.barPs)*11,a=Math.atan2(tx-r.x,-(tz-r.z));r.ps=a;r.x+=Math.sin(a)*r.v*dt;r.z-=Math.cos(a)*r.v*dt}
+ if(!r.won&&!r.lost&&dm<60){r.won=1;chapSay("WE GOT HIM! Pay up, Pete!",'Thomas',3);chime()}
+ if(!r.won&&!r.lost&&dr<34){r.lost=.001;chapSay(r.n?"Ha! Best... four out of seven?":"Ha! Too slow! I'm a generous man. Best two out of three.",'Pirate Pete',3.5)}
+ if(r.lost){r.lost+=dt;if(r.lost>3.6){r.n++;raceSet(b)}}}
+
+Object.assign(RUNS,{
+ sand:{who:['me','kyle'],dest:'dock',pay:15000,name:'The sandbar',title:'Sandbar Sunday',pickD:48,
+  open:()=>"Sandbar Sunday, mon. Except they brought the airplane.",
+  chat:[[10,'Donny',"I got the tide chart. Says here... 'Tuesday.'"],[34,'Donny',"Depth is about one Kyle. Maybe a Kyle and a half."],[60,'Matt',"The tide is coming IN. Kyle is sitting on the cooler."],[88,'Donny',"If you can see the bottom, the bottom can see you."]],
+  hail:['Kyle',"THOMAS! We parked! On purpose! Sort of!"],got:"Tie the plane on. And do not touch nothing.",
+  home:"Towing an airplane. Easy on the throttle or that line is going to snap.",to:'The dock',
+  lines:[[0,'Matt',"It was a perfect landing."],[2.4,'Kyle',"On a sandbar."],[4.6,'Matt',"A PERFECT sandbar landing."]],
+  cap:'Sandbar Sunday. Nobody mention the tide.',bye:'Next time, park it in water or on land. Pick one.',
+  draw(P,b,at,sea){const z=WZ(),t=F.t;sandMesh();towMesh();put(P,meshes.tbsand,at(0,z,.05,0,0,0,2));if(!b.home){put(P,meshes.tbtow,at(-6,z-2,2.1,.9,.04,.1));if(b.done<=.6)hail2(P,b,t,.45,z+9,8)}},
+  always(P,b,at){const w=b.tow;if(!w)return;towMesh();put(P,meshes.tbtow,at(w.x,w.z,1.55+Math.sin(F.t*2)*.08,w.ps,0,Math.sin(F.t*1.6)*.05));if(w.on&&b.scene==null){const f=[Math.sin(b.ps),-Math.cos(b.ps)];rope(P,[b.x-f[0]*6.5,1.6,b.z-f[1]*6.5],[w.x+Math.sin(w.ps)*4,1.8,w.z-Math.cos(w.ps)*4],.07)}},
+  tick(b,dt){const z=WZ(),d=Math.hypot(b.x,b.z-z);if(!b.home&&d<31){const k=31/(d||1);b.x*=k;b.z=z+(b.z-z)*k;b.v*=.6;boatOnce('bar'+(b.t/6|0),"Not ON the sand! One stuck vehicle is plenty.")}
+   if(b.home&&!b.tow)b.tow={x:-6,z:z-2,ps:.9,on:1,s:0};const w=b.tow;if(!w||b.scene!=null)return;const dx=b.x-w.x,dz=b.z-w.z,L=Math.hypot(dx,dz);
+   if(w.on){w.s=Math.max(0,w.s+(b.v>25?dt:-dt*2));if(L>18){const k=(L-18)/L;w.x+=dx*k;w.z+=dz*k}w.ps=Math.atan2(dx,-dz);
+    if(w.s>.7&&!w.warn){w.warn=1;chapSay("That line is singing, mon. Ease off!",'Thomas',2.5)}if(w.s<=0)w.warn=0;
+    if(w.s>2.4){w.on=0;w.s=0;burstN(.1,.4,1800,'highpass');chapSay("SNAP. There goes the airplane. Go back and get close to it, slow.",'Thomas',4.5)}}
+   else if(L<19&&b.v<15){w.on=1;w.warn=0;chapSay("Got her again. GENTLE this time.",'Thomas',2.5);chime()}}},
+ volc:{who:['me','kyle'],dest:'dock',pay:19000,name:'The volcano',title:'Volcano Vacation',pickD:28,
+  open:()=>"They picnicking on a volcano, mon. A volcano.",
+  chat:[[12,'Matt',"The sand is warm. Kyle says that's nice. It is not nice."],[44,'Kyle',"Is it supposed to smoke that much?"],[76,'Matt',"Thomas. It just burped."]],
+  hail:['Matt',"THOMAS! The mountain is angry!"],got:"IN! IN THE BOAT! NOW!",
+  home:"Hold on to something. Watch the sky and drive, mon, DRIVE.",to:'The dock',
+  lines:[[0,'Kyle',"I got a great shot of the lava."],[2.4,'Matt',"You stood IN it."],[4.6,'Kyle',"Near it."]],
+  cap:'Volcano Vacation. Eyebrows: mostly fine.',bye:'No more islands that smoke. That is a rule now.',
+  init(b){b.rocks=[];b.rk=2},
+  draw(P,b,at){volcMesh();const z=WZ();if(!b.home&&b.done<=.6)hail2(P,b,F.t,1.25,z-3,0)},
+  always(P,b,at){volcMesh();const z=WZ();if(Math.hypot(b.x,b.z-z+170)<2200){put(P,meshes.tbvolc,at(0,z-170,0,0));put(P,meshes.tbledge,at(0,z,0,0))}for(const k of b.rocks)if(k.t<2)put(P,meshes.tbrock,at(k.x,k.z,85*(1-k.t*k.t/4),k.t*3,k.t*4,k.t*2,1.2))},
+  tick(b,dt){const z=WZ(),vz=z-170,d=Math.hypot(b.x,b.z-vz);if(d<100){const k=100/(d||1);b.x*=k;b.z=vz+(b.z-vz)*k;b.v*=.6}
+   const hot=b.home?d<800:(BT.z0-b.z)/BT.D>.78;if(hot&&b.scene==null){boatOnce('awake',"SHE'S AWAKE! Rocks coming down. Watch for the orange rings!");b.rk-=dt;if(b.rk<=0){b.rk=1.15+Math.random()*.7;const f=[Math.sin(b.ps),-Math.cos(b.ps)],s=(Math.random()-.5)*46,a=Math.max(18,b.v*2);b.rocks.push({x:b.x+f[0]*a-f[1]*s,z:b.z+f[1]*a+f[0]*s,t:0})}}
+   for(const k of b.rocks){k.t+=dt;if(k.t>=2&&!k.sp){k.sp=1;burstN(.35,.25,380,'lowpass');if(Math.hypot(k.x-b.x,k.z-b.z)<9){b.v*=.45;flash=.4;chapSay(pick(["MY HARDTOP!","That one had my name on it!","Who is throwing these?!"]),'Thomas',2.2)}}}b.rocks=b.rocks.filter(k=>k.t<3.2)},
+  spr(spr,b){const z=WZ(),t=F.t;for(let i=0;i<22;i++){const q=(t*.07+i/22)%1;spr(Math.sin(i*2.4)*q*30+q*q*70,94+q*110,z-170+Math.cos(i*3.1)*q*24,6+q*24,[.20,.17,.17,.8*(1-q)])}for(let i=0;i<10;i++){const q=(t*.8+i/10)%1;spr(Math.sin(i*5)*8*q,93+q*16,z-170+Math.cos(i*7)*8*q,1.4*(1-q)+.4,[1,.5,.05,1-q])}
+   for(const k of b.rocks){if(k.t<2)for(let i=0;i<14;i++){const a=i*.449;spr(k.x+Math.cos(a)*6,.5,k.z+Math.sin(a)*6,.55+k.t*.2,[1,.45,.05,.9])}else for(let i=0;i<14;i++){const a=i*2.4,q=(k.t-2)/1.2,d=(1+q*8)*(.4+hs(i,3));spr(k.x+Math.cos(a)*d,.5+q*(8+hs(i,5)*8)-q*q*9,k.z+Math.sin(a)*d,1+hs(i,1),[.95,.98,1,.8*(1-q)])}}}},
+ pirate:{who:['me','kyle'],dest:'dock',homeWho:'Pirate Pete',pay:22000,name:'The pirates',title:'Pirate Happy Hour',pickD:44,
+  open:()=>"Matt and Kyle at a pirate party, mon. They say they can't leave.",
+  chat:[[10,'Matt',"Very friendly pirates. They will not let us go home."],[40,'Kyle',"I've been made first mate. There's paperwork."],[72,'Donny',"Ask them pirates if they deer hunt."]],
+  hail:['Pirate Pete',"AHOY! Your friends lost at dominoes! They're MINE now!"],got:"Pete. Race me for them.",
+  home:"You want 'em? Beat me to the dock! Ready your engines!",to:'The dock',
+  lines:[[0,'Pirate Pete',"A fair race. Drinks are on me."],[2.6,'Kyle',"Can I keep the hat?"],[4.8,'Matt',"You cannot keep the hat."]],
+  cap:'Pirate Happy Hour. Everybody made it, including Pete.',bye:'Never play dominoes with a man who has a parrot budget.',
+  draw(P,b,at){pirMesh();const z=WZ(),t=F.t;put(P,meshes.tbpir,at(0,z-6,Math.sin(t*.9)*.15,1.5708,0,Math.sin(t*.7)*.03));if(!b.home){hail2(P,b,t,2.75,z-6+2.2,-2);stand(P,'pete',5,2.75,z-3.6,toward(b,5,z-3.6),{arm:2.2+Math.sin(t*4)*.3,el:.6})}},
+  always(P,b,at){const r=b.race;if(!r)return;pirMesh();const z=WZ();if(Math.hypot(b.x,b.z-z)<700)put(P,meshes.tbpir,at(0,z-6,0,1.5708));if(b.scene!=null)return;put(P,meshes.tbriv,at(r.x,r.z,Math.sin(F.t*2.3)*.08,r.ps||b.barPs,-Math.min(.1,r.v*.003)));const f=[Math.sin(r.ps||b.barPs),-Math.cos(r.ps||b.barPs)];for(const[k,a,s,y,o]of[['pete',-1.6,0,1.45,{arm:1.1,arm2:1.1,el:.5,el2:.5}],['me',.6,-.7,1.45,{arm:2.6,el:.3}],['kyle',.6,.7,1.45,{arm2:2.6,el2:.3}]])stand(P,k,r.x+f[0]*a-f[1]*s,y,r.z+f[1]*a+f[0]*s,r.ps||b.barPs,o)},
+  tick(b,dt){const z=WZ();if(!b.home){if(Math.abs(b.x)<22&&Math.abs(b.z-z+6)<13){b.z=z+7;b.v*=.4}return}if(!b.race){b.race={x0:b.x,z0:b.z,n:0};b.evHome=0;raceSet(b)}raceTick(b,dt)},
+  spr(spr,b){const r=b.race;if(!r||r.v<6||b.scene!=null)return;const f=[Math.sin(r.ps),-Math.cos(r.ps)];for(let i=1;i<14;i++)spr(r.x-f[0]*(6+i*3),.4,r.z-f[1]*(6+i*3),.8+i*.25,[.95,.98,1,.55*(1-i/14)])}}});
+Object.assign(DOCKCAST,{sand:[['me',-1.3,4.4,{arm:.5,el:1.5,arm2:.5,el2:1.5}],['kyle',.6,4.6,{arm:.3,arm2:.3}],['thomas',2.1,3.6,{arm:.2,arm2:.2}]],
+ volc:[['me',-1.3,4.4,{arm:1.2,el:1}],['kyle',.6,4.6,{arm:2.4,el:.8,arm2:.3}],['thomas',2.1,3.6,{arm:2.7,el:.3,arm2:2.7,el2:.3}]],
+ pirate:[['me',-1.5,4.5,{arm:.9,el:1.25}],['kyle',0,4.7,{arm:2.8,el:.2,arm2:2.8,el2:.2}],['pete',1.6,4.2,{arm:.9,el:1.25}],['thomas',-.7,3,{arm:2.6,el:.3}]]});
 /* ===== Kyle leaves the airplane: a jump for treasure, or a wing stunt that runs out of wing ===== */
 const BAILS={36:{run:'city',wait:7},37:{run:'duck',wait:12}};
 function bailTry(){const c=BAILS[F.job.leg];if(!c||!F.job.story||!F.rq||F.rq.done!==1||mode!=='fly'||!F.air)return;F.bt=F.bt||F.t;if(F.t-F.bt<c.wait||F.y<25||height(F.x,F.z)>-1)return;bailStart(c.run)}
@@ -4679,7 +4759,7 @@ let was='fly';
 function pause(){if(mode!=='fly'&&mode!=='walk')return;was=mode;mode='pause';stick=null;look=null;$('#stick').style.display='none';stopSpeak();if(snd)snd.m.gain.value=0;pauseUI()}
 const pauseUI=()=>card(`<div class="sheet end"><h2>Paused</h2><button class="go" data-resume="1">Keep going</button>${was==='fly'?'<button data-photo="1">Take a photo</button>':''}<button data-cm="pause">Comments</button>${opts()}<button data-retry="1">Restart</button><button data-menu="1">Back to the Shack</button></div>`,'mid');
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;sndStart();tap();const re=()=>{card.keep=1;menu()};
- if(d.try){d.try==='boat'?boatStart(1):begin({...storyJob(+d.try),rev:0,test:1},false)}
+ if(d.try){d.try==='boat'?boatStart(1):d.try.startsWith('run:')?boatStart(1,d.try.slice(4)):begin({...storyJob(+d.try),rev:0,test:1},false)}
  else if(d.boat)boatStart(0,d.boat);
  else if(d.ctl)setCtl(d.ctl);
  else if(d.app)retryApproach();
