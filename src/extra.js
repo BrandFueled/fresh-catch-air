@@ -36,8 +36,8 @@ function placeRide(){F.rq=null;const r=F.job.ride;if(!r)return;let x,z,y,R;if(r.
 function rideTick(dt){const q=F.rq;if(!q)return;const w=q.r.w,n=RIDERS[w].n;if(F.air&&(F.g>4||F.g<-.2||F.sp||F.u[1]<-.1))once('scare',()=>{F.scn=(F.scn||0)+1;radio(riderSay(w,'scare'),n)},18);
  if(q.done)return;if(F.phase==='cruise'&&F.air&&!F.task)F.task=q;if(F.phase!=='cruise'&&F.phase!=='approach')return;const d=Math.hypot(q.x-F.x,q.z-F.z);
  if(d<q.R+900&&stopAhead(q))once('rsee',()=>radio(riderSay(w,'see'),n));
- if(d<q.R&&F.air&&(q.r.storm?d>q.R-880:1)&&clearView(q,d)){q.t+=dt;if(q.t>.8){q.done=1;F.task=null;if(w==='kyle'){F.snapQ=q;F.photoCap=q.r.n||'Us';cash(400,'Got the shot')}else cash(250,'Happy passenger');radio(riderSay(w,'got'),n)}}
- else if(F.z<q.z-1500||F.phase==='approach'){q.done=-1;F.task=null;radio(riderSay(w,'miss'),n)}}
+ if(F.job.chap?F.air&&chapD(q)<PIC_M:d<q.R&&F.air&&(q.r.storm?d>q.R-880:1)&&clearView(q,d)){q.t+=dt;if(q.t>(F.job.chap?.1:.8)){q.done=1;F.task=null;if(w==='kyle'){F.snapQ=q;F.photoCap=q.r.n||'Us';cash(400,'Got the shot')}else cash(250,'Happy passenger');radio(riderSay(w,'got'),n)}}
+ else if(!F.job.chap&&(F.z<q.z-1500||F.phase==='approach')){q.done=-1;F.task=null;radio(riderSay(w,'miss'),n)}}
 
 /* ===== storm chasing: hang around near the scary thing until the gauge fills ===== */
 const chaseJob=()=>SAVE.chN%2?{leg:4,dir:1,chase:'cell',wx:'twist',wm:.6,gm:.5,L:9500,t0:2.7,t1:3.4,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:2200}:{leg:0,dir:1,chase:'spout',wx:'spout',wm:.5,gm:.4,t0:2.7,t1:3.5,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:1500};

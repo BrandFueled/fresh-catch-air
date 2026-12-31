@@ -43,8 +43,8 @@ function boat(M,x,z,ry,hull,k=1){hit(x,z+0,2*k,6*k,4.2*k,ry,'boat');const C=Math
  for(const s of[-1,1]){M.bar(P(s*1.2,1.3,2.6),P(s*1.2,4,2.6),.07*k,[.8,.82,.85]);M.bar(P(s*1.7,2.6,0),P(s*5,8.5,3),.06*k,[.85,.87,.9])}
  for(const s of[-.6,.6]){const e=P(s,.6,5.5);M.box(e[0],e[1],e[2],.6*k,1.5*k,.8*k,[.14,.15,.17],0,ry)}}
 
-const CH=400,DRY={keys:[.46,.60,.34],sea:[.46,.60,.34],glades:[.50,.53,.24],city:[.56,.56,.55],coast:[.44,.56,.32],forest:[.36,.50,.27],piney:[.40,.50,.23],farm:[.42,.52,.22],plains:[.80,.64,.28],desert:[.82,.55,.36],bay:[.66,.60,.34],foothill:[.55,.50,.29],mtn:[.42,.50,.35],front:[.66,.58,.32],rock:[.42,.50,.35],range:[.68,.61,.34],mont:[.44,.53,.27],box:[.45,.51,.30]},
- MAT={keys:6,sea:6,coast:6,forest:6,piney:6,glades:9,city:5,farm:1,plains:7,desert:8,bay:6,foothill:8,mtn:8,front:8,rock:8,range:8,mont:8,box:8};
+const CH=400,DRY={atl:[.46,.60,.34],keys:[.46,.60,.34],sea:[.46,.60,.34],glades:[.50,.53,.24],city:[.56,.56,.55],coast:[.44,.56,.32],forest:[.36,.50,.27],piney:[.40,.50,.23],farm:[.42,.52,.22],plains:[.80,.64,.28],desert:[.82,.55,.36],bay:[.66,.60,.34],foothill:[.55,.50,.29],mtn:[.42,.50,.35],front:[.66,.58,.32],rock:[.42,.50,.35],range:[.68,.61,.34],mont:[.44,.53,.27],box:[.45,.51,.30]},
+ MAT={atl:6,keys:6,sea:6,coast:6,forest:6,piney:6,glades:9,city:5,farm:1,plains:7,desert:8,bay:6,foothill:8,mtn:8,front:8,rock:8,range:8,mont:8,box:8};
 /* how much forest grows here: patches with clearings, none on cliffs, lake beds or above the timberline */
 const ALP={box:1,mtn:1,rock:1,mont:1,front:.22,range:.16,foothill:.5};
 function wood(x,z,h,b,st=0){const X=ax(x),Z=az(z);let f=sm(.40,.54,ns(X*.0052+11,Z*.0052)*.62+ns(X*.017,Z*.017+5)*.38)*(1-sm(300,430,h+ns(X*.01,Z*.01)*90))*(1-sm(.75,1.25,st))*(ALP[b]||0);if(W.riv)f*=sm(38,75,Math.abs(X-rvx(Z)));if(W.tel&&h<-100)f*=sm(30,60,Math.abs(x-tvx(Z)));return f}
@@ -72,7 +72,7 @@ function cityFill(M,x0,z0,near){for(let gx=x0;gx<x0+CH;gx+=80)for(let gz=z0;gz<z
 function road(M,pts,w=8){for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,q=[-dz/l*w/2,dx/l*w/2],L=(p,s,u=0)=>[p[0]+q[0]*s,p[1]+u,p[2]+q[1]*s];M.quad(L(a,-1),L(b,-1),L(b,1),L(a,1),[.35,.36,.38],4);for(const s of[-1,1])M.quad(L(a,s,.9),L(b,s,.9),L(b,s,-.9),L(a,s,-.9),[.76,.75,.70]);if(i%3===1&&a[1]>5)M.box(a[0],2,a[2],1.8,a[1]-2.6,1.8,[.68,.67,.62])}}
 /* step 20/40/80 for near tiles, size 1600 for the far view */
 /* what kind of water: [tropical, exposed]. bay side of the Keys, marinas and rivers stay calm */
-const TROP={keys:1,sea:1,glades:.7,city:1,coast:.45,bay:.25},EXPO={keys:.8,sea:1,glades:.15,city:.55,coast:1,bay:.5};
+const TROP={atl:0,keys:1,sea:1,glades:.7,city:1,coast:.45,bay:.25},EXPO={atl:1,keys:.8,sea:1,glades:.15,city:.55,coast:1,bay:.5};
 function wat(x,z){if(W.ap.some(A=>A.lake&&Math.abs(z-A.z+355)<640&&x<10&&x>-430)||cynD(x,z)<120)return[-.62,.12];if(W.riv&&ALP[biomeHere(x,z)])return[-.86,-1];const[a,b,t]=biomeAt(z),q=sm(0,1,t),v=(T,d)=>a===b?(T[a]??d):mix(T[a]??d,T[b]??d,q);let e=v(EXPO,.12);const X=ax(x),k=(a==='keys'?1:0)*(1-(a===b?0:q))+(b==='keys'&&a!==b?q:0);if(k)e*=mix(1,mix(1,.34,sm(-60,200,X-chain(az(z)))*(1-sm(1500,2600,X-chain(az(z))))),k);for(const A of W.ap){const dz=z-A.z;if(dz<150&&dz>-860)e*=mix(.3,1,sm(40,160,Math.abs(x+145)-48))}let tr=v(TROP,0);if(W.i===2||W.i===7)tr=mix(1,.45,sm(.42,.75,cl(-az(z)/W.L,0,1)));return[tr,e]}
 function buildChunk(cx,cz,step,size=CH){
  const M=MB(),Wt=MB(),obs=[],n=size/step,x0=cx*size,z0=cz*size,w=n+3,H=new Float32Array(w*w),near=size===CH;

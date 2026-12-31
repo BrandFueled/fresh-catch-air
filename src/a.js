@@ -58,6 +58,7 @@ const WX={
  snow:{n:'Snow',i:'❄️',cov:.9,deck:760,gray:.5,rain:0,snow:1,st:0,gust:2.6,wm:1,pay:1.35}};
 /* the weather rescues happen in. kept out of the list on purpose, so ordinary flights never draw it */
 Object.defineProperty(WX,'gale',{value:{n:'Gale',i:'🌊',cov:.97,deck:560,gray:.97,rain:.8,st:5,gust:2.4,wm:1.15,pay:1}});
+Object.defineProperty(WX,'atl',{value:{n:'Above the clouds',i:'🌥️',cov:.56,deck:800,gray:.1,rain:0,st:0,gust:.8,wm:.9,pay:1}});
 Object.defineProperty(WX,'spout',{value:{n:'Waterspout',i:'🌪️',cov:.96,deck:900,gray:.97,rain:.42,st:3,gust:3.3,wm:1.1,twister:1,pay:1.35}});
 Object.defineProperty(WX,'twist',{value:{n:'Tornado watch',i:'🌪️',cov:.96,deck:1000,gray:.97,rain:.30,st:3,gust:3.3,wm:1.1,twister:1,pay:1.35}});
 const spoutJob=j=>!!j&&!!j.chase,rideOf=j=>j.ride||(j.chase?{w:'kyle',n:j.chase==='spout'?'that waterspout':'that tornado',ch:1}:null);
@@ -95,6 +96,7 @@ let W=null;
 /* job: {leg, dir (1 or -1), t0,t1, wx, fish, pay, mod, free, story} */
 function setWorld(job){const g=LEGS[job.leg],d=job.dir||1,x=WX[job.wx||g.wx];
  const off=job.duty&&job.duty!=='island'?{seg:[[0,'coast'],[.045,'sea'],[.875,'coast']]}:{};/* rescues at sea go straight out over deep water */
+ /* the jet needs room: chapter airfields get a long, wide runway */RW.len=job.chap?1500:640;RW.w=job.chap?56:40;
  W={...g,...off,open:!!off.seg,job,dir:d,i:job.leg,from:d>0?g.a:g.b,to:d>0?g.b:g.a,t0:job.t0??g.t0,t1:job.t1??g.t1,wxk:job.wx||g.wx,X:x,wind:[g.wind[0]*x.wm*d*(job.wm??1),g.wind[1]*x.wm*(job.wm??1)],gust:x.gust*(job.gm??1),L:job.L||g.L,snow:x.snow||0,rain:x.rain,cov:x.cov,deck:x.deck};
  /* crosswind on the runway, in knots, by where you land. it blows harder in rough weather */
  {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7,obx:10,wb:7,ctz:8,stj:6,ice:9,eng:8,par:7,grc:8,bda:8}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:job.cw||Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.cwz=0;if(W.to==='ilm'&&!job.quick){W.cw=Math.abs(W.cw);W.cwz=W.cw*.364}/* at Wilmington it always blows down 35 */W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
@@ -130,7 +132,7 @@ function banksH(x,z){const f=-z/W.L,t=sm(.45,.53,f);let A=0,B=0;
   if(e>0){const du=Math.exp(-Math.pow((o-w*.55)/24,2))*(3+4*ns(z*.012,4));B=Math.min(1.7+fbm(x*.011,z*.011)*3.4+du,e*.075+.25)}else B=o>0?Math.max(-16,e*.05-.4):Math.max(-3.4,e*.05-.3)+(1-sm(300,420,-e))*2.9*sm(.56,.62,fbm(x*.0085+9,z*.0085))*sm(20,60,-e);
   B=mix(B,-4.5,cut)}
  return t<=0?A:t>=1?B:mix(A,B,t)}
-function bh(b,x,z){if(b==='ice'||b==='eng'||b==='fra'||b==='par'||b==='grc'||b==='bda')return euH(b,x,z);
+function bh(b,x,z){if(b==='atl')return -60;if(b==='ice'||b==='eng'||b==='fra'||b==='par'||b==='grc'||b==='bda')return euH(b,x,z);
  if(b==='keys'){const d=Math.abs(x-chain(z)),w=sm(.3,.55,keysLand(z))*330-100,e=(w-d)/70+(fbm(x*.007,z*.007)-.5)*2.9+1.5*sm(.60,.85,rdg(ns(x*.011+7,z*.0045)))*sm(1.9,.2,Math.abs((w-d)/70));
   let h=-3.2+7*sm(-1.4,1,e)-14*sm(300,1500,chain(z)-x-380)-6*sm(900,2600,x-chain(z));
   const m=fbm(x*.0034+31,z*.0034);h+=sm(.62,.74,m)*(x<250?7+Math.min(0,h+3)*-1:4.4);return Math.min(h,4.6)}

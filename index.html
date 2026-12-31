@@ -234,6 +234,7 @@ const WX={
  snow:{n:'Snow',i:'❄️',cov:.9,deck:760,gray:.5,rain:0,snow:1,st:0,gust:2.6,wm:1,pay:1.35}};
 /* the weather rescues happen in. kept out of the list on purpose, so ordinary flights never draw it */
 Object.defineProperty(WX,'gale',{value:{n:'Gale',i:'🌊',cov:.97,deck:560,gray:.97,rain:.8,st:5,gust:2.4,wm:1.15,pay:1}});
+Object.defineProperty(WX,'atl',{value:{n:'Above the clouds',i:'🌥️',cov:.56,deck:800,gray:.1,rain:0,st:0,gust:.8,wm:.9,pay:1}});
 Object.defineProperty(WX,'spout',{value:{n:'Waterspout',i:'🌪️',cov:.96,deck:900,gray:.97,rain:.42,st:3,gust:3.3,wm:1.1,twister:1,pay:1.35}});
 Object.defineProperty(WX,'twist',{value:{n:'Tornado watch',i:'🌪️',cov:.96,deck:1000,gray:.97,rain:.30,st:3,gust:3.3,wm:1.1,twister:1,pay:1.35}});
 const spoutJob=j=>!!j&&!!j.chase,rideOf=j=>j.ride||(j.chase?{w:'kyle',n:j.chase==='spout'?'that waterspout':'that tornado',ch:1}:null);
@@ -271,6 +272,7 @@ let W=null;
 /* job: {leg, dir (1 or -1), t0,t1, wx, fish, pay, mod, free, story} */
 function setWorld(job){const g=LEGS[job.leg],d=job.dir||1,x=WX[job.wx||g.wx];
  const off=job.duty&&job.duty!=='island'?{seg:[[0,'coast'],[.045,'sea'],[.875,'coast']]}:{};/* rescues at sea go straight out over deep water */
+ /* the jet needs room: chapter airfields get a long, wide runway */RW.len=job.chap?1500:640;RW.w=job.chap?56:40;
  W={...g,...off,open:!!off.seg,job,dir:d,i:job.leg,from:d>0?g.a:g.b,to:d>0?g.b:g.a,t0:job.t0??g.t0,t1:job.t1??g.t1,wxk:job.wx||g.wx,X:x,wind:[g.wind[0]*x.wm*d*(job.wm??1),g.wind[1]*x.wm*(job.wm??1)],gust:x.gust*(job.gm??1),L:job.L||g.L,snow:x.snow||0,rain:x.rain,cov:x.cov,deck:x.deck};
  /* crosswind on the runway, in knots, by where you land. it blows harder in rough weather */
  {const kt={isl:6,kw:6,mia:8,ilm:9,myr:11,mur:7,nj:13,mv:15,stl:9,ks:16,co:11,vail:12,sf:12,den:9,mso:8,tel:7,obx:10,wb:7,ctz:8,stj:6,ice:9,eng:8,par:7,grc:8,bda:8}[W.to]*({clear:.85,windy:1.1,storm:1.15,squall:1.05}[W.wxk]||1);W.cwk=job.quick?4:job.cw||Math.round(cl(kt,4,17));W.cw=W.cwk/1.944*(hs(W.i*3+(job.seed||1),8)<.5?-1:1);W.cwz=0;if(W.to==='ilm'&&!job.quick){W.cw=Math.abs(W.cw);W.cwz=W.cw*.364}/* at Wilmington it always blows down 35 */W.icy=!!W.snow&&(W.to==='co'||W.to==='vail'||W.to==='tel')}
@@ -306,7 +308,7 @@ function banksH(x,z){const f=-z/W.L,t=sm(.45,.53,f);let A=0,B=0;
   if(e>0){const du=Math.exp(-Math.pow((o-w*.55)/24,2))*(3+4*ns(z*.012,4));B=Math.min(1.7+fbm(x*.011,z*.011)*3.4+du,e*.075+.25)}else B=o>0?Math.max(-16,e*.05-.4):Math.max(-3.4,e*.05-.3)+(1-sm(300,420,-e))*2.9*sm(.56,.62,fbm(x*.0085+9,z*.0085))*sm(20,60,-e);
   B=mix(B,-4.5,cut)}
  return t<=0?A:t>=1?B:mix(A,B,t)}
-function bh(b,x,z){if(b==='ice'||b==='eng'||b==='fra'||b==='par'||b==='grc'||b==='bda')return euH(b,x,z);
+function bh(b,x,z){if(b==='atl')return -60;if(b==='ice'||b==='eng'||b==='fra'||b==='par'||b==='grc'||b==='bda')return euH(b,x,z);
  if(b==='keys'){const d=Math.abs(x-chain(z)),w=sm(.3,.55,keysLand(z))*330-100,e=(w-d)/70+(fbm(x*.007,z*.007)-.5)*2.9+1.5*sm(.60,.85,rdg(ns(x*.011+7,z*.0045)))*sm(1.9,.2,Math.abs((w-d)/70));
   let h=-3.2+7*sm(-1.4,1,e)-14*sm(300,1500,chain(z)-x-380)-6*sm(900,2600,x-chain(z));
   const m=fbm(x*.0034+31,z*.0034);h+=sm(.62,.74,m)*(x<250?7+Math.min(0,h+3)*-1:4.4);return Math.min(h,4.6)}
@@ -494,8 +496,8 @@ function boat(M,x,z,ry,hull,k=1){hit(x,z+0,2*k,6*k,4.2*k,ry,'boat');const C=Math
  for(const s of[-1,1]){M.bar(P(s*1.2,1.3,2.6),P(s*1.2,4,2.6),.07*k,[.8,.82,.85]);M.bar(P(s*1.7,2.6,0),P(s*5,8.5,3),.06*k,[.85,.87,.9])}
  for(const s of[-.6,.6]){const e=P(s,.6,5.5);M.box(e[0],e[1],e[2],.6*k,1.5*k,.8*k,[.14,.15,.17],0,ry)}}
 
-const CH=400,DRY={keys:[.46,.60,.34],sea:[.46,.60,.34],glades:[.50,.53,.24],city:[.56,.56,.55],coast:[.44,.56,.32],forest:[.36,.50,.27],piney:[.40,.50,.23],farm:[.42,.52,.22],plains:[.80,.64,.28],desert:[.82,.55,.36],bay:[.66,.60,.34],foothill:[.55,.50,.29],mtn:[.42,.50,.35],front:[.66,.58,.32],rock:[.42,.50,.35],range:[.68,.61,.34],mont:[.44,.53,.27],box:[.45,.51,.30]},
- MAT={keys:6,sea:6,coast:6,forest:6,piney:6,glades:9,city:5,farm:1,plains:7,desert:8,bay:6,foothill:8,mtn:8,front:8,rock:8,range:8,mont:8,box:8};
+const CH=400,DRY={atl:[.46,.60,.34],keys:[.46,.60,.34],sea:[.46,.60,.34],glades:[.50,.53,.24],city:[.56,.56,.55],coast:[.44,.56,.32],forest:[.36,.50,.27],piney:[.40,.50,.23],farm:[.42,.52,.22],plains:[.80,.64,.28],desert:[.82,.55,.36],bay:[.66,.60,.34],foothill:[.55,.50,.29],mtn:[.42,.50,.35],front:[.66,.58,.32],rock:[.42,.50,.35],range:[.68,.61,.34],mont:[.44,.53,.27],box:[.45,.51,.30]},
+ MAT={atl:6,keys:6,sea:6,coast:6,forest:6,piney:6,glades:9,city:5,farm:1,plains:7,desert:8,bay:6,foothill:8,mtn:8,front:8,rock:8,range:8,mont:8,box:8};
 /* how much forest grows here: patches with clearings, none on cliffs, lake beds or above the timberline */
 const ALP={box:1,mtn:1,rock:1,mont:1,front:.22,range:.16,foothill:.5};
 function wood(x,z,h,b,st=0){const X=ax(x),Z=az(z);let f=sm(.40,.54,ns(X*.0052+11,Z*.0052)*.62+ns(X*.017,Z*.017+5)*.38)*(1-sm(300,430,h+ns(X*.01,Z*.01)*90))*(1-sm(.75,1.25,st))*(ALP[b]||0);if(W.riv)f*=sm(38,75,Math.abs(X-rvx(Z)));if(W.tel&&h<-100)f*=sm(30,60,Math.abs(x-tvx(Z)));return f}
@@ -523,7 +525,7 @@ function cityFill(M,x0,z0,near){for(let gx=x0;gx<x0+CH;gx+=80)for(let gz=z0;gz<z
 function road(M,pts,w=8){for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,q=[-dz/l*w/2,dx/l*w/2],L=(p,s,u=0)=>[p[0]+q[0]*s,p[1]+u,p[2]+q[1]*s];M.quad(L(a,-1),L(b,-1),L(b,1),L(a,1),[.35,.36,.38],4);for(const s of[-1,1])M.quad(L(a,s,.9),L(b,s,.9),L(b,s,-.9),L(a,s,-.9),[.76,.75,.70]);if(i%3===1&&a[1]>5)M.box(a[0],2,a[2],1.8,a[1]-2.6,1.8,[.68,.67,.62])}}
 /* step 20/40/80 for near tiles, size 1600 for the far view */
 /* what kind of water: [tropical, exposed]. bay side of the Keys, marinas and rivers stay calm */
-const TROP={keys:1,sea:1,glades:.7,city:1,coast:.45,bay:.25},EXPO={keys:.8,sea:1,glades:.15,city:.55,coast:1,bay:.5};
+const TROP={atl:0,keys:1,sea:1,glades:.7,city:1,coast:.45,bay:.25},EXPO={atl:1,keys:.8,sea:1,glades:.15,city:.55,coast:1,bay:.5};
 function wat(x,z){if(W.ap.some(A=>A.lake&&Math.abs(z-A.z+355)<640&&x<10&&x>-430)||cynD(x,z)<120)return[-.62,.12];if(W.riv&&ALP[biomeHere(x,z)])return[-.86,-1];const[a,b,t]=biomeAt(z),q=sm(0,1,t),v=(T,d)=>a===b?(T[a]??d):mix(T[a]??d,T[b]??d,q);let e=v(EXPO,.12);const X=ax(x),k=(a==='keys'?1:0)*(1-(a===b?0:q))+(b==='keys'&&a!==b?q:0);if(k)e*=mix(1,mix(1,.34,sm(-60,200,X-chain(az(z)))*(1-sm(1500,2600,X-chain(az(z))))),k);for(const A of W.ap){const dz=z-A.z;if(dz<150&&dz>-860)e*=mix(.3,1,sm(40,160,Math.abs(x+145)-48))}let tr=v(TROP,0);if(W.i===2||W.i===7)tr=mix(1,.45,sm(.42,.75,cl(-az(z)/W.L,0,1)));return[tr,e]}
 function buildChunk(cx,cz,step,size=CH){
  const M=MB(),Wt=MB(),obs=[],n=size/step,x0=cx*size,z0=cz*size,w=n+3,H=new Float32Array(w*w),near=size===CH;
@@ -759,7 +761,7 @@ function buildPlane(p,paint,parked,up={}){const T_=up.tire||0,E_=up.eng||0,K_=up
   for(let k=0;k<K_*2;k++){const q=.95-k*.06;M.bar([s*X(q),y+.03,S.le+S.ch*.98+(S.sw||0)*q],[s*X(q),y+.08,S.le+S.ch+.42+(S.sw||0)*q],.018,[1,.85,.3],2)}M.box(s*X(1.0),y+.02,S.le+S.ch*.30+(S.sw||0),.16,.12,.3,s<0?[1,.12,.1]:[.1,1,.35],12);
   if(S.bi){const y2=-.44,L2=-1.05,s2=5.1,st2=(f,ch=1)=>[s*f*s2,y2+.10*f,L2+1.35*(1-ch)*.42,1.35*ch];foil(M,st2(0),st2(.94),.20,0,1,ac,sh(ac,.9));foil(M,st2(.94),st2(1.0,.6),.14,0,1,ac,ac);for(const z of[0,.85])M.bar([s*3.7,y2+.12,L2+.2+z],[s*3.9,y,S.le+.2+z],.045,c,w);M.bar([s*3.7,y2+.12,L2+1.05],[s*3.9,y,S.le+.2],.035,c,w);for(const[a,b]of[[[.5,-.3,-.9],[3.85,y,-1.3]],[[3.7,y2,-.7],[.5,y,-1.4]]])M.bar([s*a[0],a[1],a[2]],[s*b[0],b[1],b[2]],.012,[.75,.77,.8]);for(const z of[-1.6,-.7])M.bar([s*.42,.6,z],[s*.75,y,z-.1],.035,c,w)}
   if(S.strut){const r=st[5][1],q=S.s*.57;M.bar([s*r*.95,-.4,-.8],[s*q,y-.03,S.le+.5],.07,c,w);M.bar([s*r*.95,-.4,-.62],[s*q,y-.03,S.le+S.ch*.62],.055,c,w);M.bar([s*(r+q)*.5,.45,-.72],[s*(r+q)*.5,y,-.6],.03,met)}}
- txt(WG[-1],reg,[-X(.42),y+.27,S.le+S.ch*.36],[1,0,0],[0,0,-1],.8,ac,0,1);M.box(0,y+.2,S.le+.6,.14,.12,.2,[1,.15,.1],12);
+ {/* on a swept wing the letters follow the sweep, or they hang off the back */const sw=S.sw||0,L=Math.hypot(S.s,sw),f=.42;txt(WG[-1],reg,[-X(f),y+.27,sw?S.le+sw*f+S.ch*(1-.35*f)*.46:S.le+S.ch*.36],[S.s/L,0,-sw/L],[-sw/L,0,-S.s/L],sw?Math.min(.62,S.ch*.34):.8,ac,0,1)};M.box(0,y+.2,S.le+.6,.14,.12,.2,[1,.15,.1],12);
  const mv=(a,b,k)=>{const o=MB(),q=f=>[a<0||b<0?-Math.abs(f)*S.s:f*S.s,y-hy,S.le-hz+(S.sw||0)*Math.abs(f),S.ch*(S.sw?1-.35*Math.abs(f):1)];foil(o,q(a),q(b),.22,H,1,k,sh(k,.94));return o.o},flap=[...mv(.13,.56,c),...mv(-.13,-.56,c)],ail=[mv(.565,.70,c).concat(mv(.70,.90,ac)),mv(-.565,-.70,c).concat(mv(-.70,-.90,ac))];
  /* tail */
  const T=S.tail,ty=S.ty,big=S.ka?1.22:goose?1.4:S.tw?1.62:kin(p)==='bvr'||p.id==='porter'?1.28:p.id==='extra'?.86:S.jet?1.1:1.04,sw=p.id==='porter'?.12:S.ka?.95:S.jet?1.1:p.id==='cub'?.25:.6,Q=(z,h)=>[z,h];
@@ -881,7 +883,7 @@ function shop(M,x,y,z,H){const w=20,Z=z+9.5,c=H.wall,aw=H.aw,X=x+1;house(M,X,y,Z
  else if(id==='mia')for(const s of[-1,1]){M.box(X+s*11.4,y,Z-6,2,4.4,2,[.08,.08,.10]);for(const q of[1.2,3.1])M.blob(X+s*11.4,y+q,Z-7.02,.7,.7,.1,[.30,.32,.36],12,5)}
  else{/* a smoker, because everybody else has one */M.vloft([[y+1,.6,1.5],[y+1.5,.85,1.9],[y+2.1,.6,1.5]].map(q=>[q[0],q[1],q[2],z+.4,X+11.4]),12,[.12,.12,.13],11);M.cone(X+11.4,y+2,z+1.6,.18,.18,1.7,8,[.14,.14,.15]);for(const s of[-1,1])M.bar([X+11.4,y+1.1,z+.4+s],[X+11.4,y,z+.4+s*1.2],.09,[.1,.1,.1])}
  for(let k=0;k<2;k++)if(['kw','mia','myr','mur'].includes(id))palm(M,X+(k?14:-14),y,Z-2,.95)}
-function buildBar(){const M=MB(),[x,z]=barZ(),y=RW.y,wh=[.95,.945,.92];if(W.from==='ctz')return M.o;/* nothing at Clinton but what Donny brought */
+function buildBar(){const M=MB(),[x,z]=barZ(),y=RW.y,wh=[.95,.945,.92];if(W.from==='ctz'||W.from==='stj')return M.o;/* nothing at Clinton but what Donny brought */
  if(atHome()){const Z=z+8;/* building, long front facing the ramp */
   M.box(x,y,Z,34,4.2,12,wh);M.box(x,y,Z,34.2,.5,12.2,[.72,.72,.70]);
   /* steep blue metal roof with standing seams */const e=Z-6.9,t=Z-3.4,b=Z+6.9;M.quad([x+17.7,y+4,e],[x-17.7,y+4,e],[x-17,y+7.6,t],[x+17,y+7.6,t],BLU,11);M.quad([x-17.7,y+4,b],[x+17.7,y+4,b],[x+17,y+7.6,b-3.4],[x-17,y+7.6,b-3.4],BLU,11);for(const s of[-1,1])M.quad([x+s*17.7,y+4,e],[x+s*17.7,y+4,b],[x+s*17,y+7.6,b-3.4],[x+s*17,y+7.6,t],sh(BLU,.9),11);M.box(x,y+7.5,Z,34,.2,6.9,[.80,.82,.82]);for(let k=0;k<=44;k++){const X=x-17.4+k*.79;M.bar([X,y+4.05,e-.02],[x+(X-x)*.96,y+7.62,t],.05,sh(BLU,.86),11)}M.box(x,y+3.8,e+.1,35.4,.26,.3,[.9,.92,.92]);
@@ -969,6 +971,7 @@ void main(){vec3 v=Wp-eye;float d=length(v);v/=d;if(uFar>.5&&length(Wp.xz-eye.xz
  float path=z*(1.+.85/mu)*.5;vec3 K=mix(vec3(.62,.30,.42),vec3(.52,.090,.086),tr),S=mix(vec3(.045,.135,.135),mix(vec3(.020,.332,.392),vec3(.006,.080,.205),smoothstep(3.6,15.,z)),tr);
  if(al>0.){bot=mix(vec3(.40,.38,.33),vec3(.58,.56,.50),n2(p*.35))*(.65+.6*n2(p*.09));K=mix(vec3(.42,.13,.10),vec3(.75,.16,.14),glc);S=mix(mix(vec3(.014,.115,.215),vec3(.03,.24,.22),smoothstep(.1,.5,glc)),vec3(.11,.45,.47),smoothstep(.45,1.,glc));}
  float gy=clamp(uSea*1.25-.55,0.,1.)*step(al,.01);S=mix(S,vec3(.060,.190,.200),gy*.72);K=mix(K,vec3(.60,.24,.27),gy*.7);
+ /* open ocean: nothing under it to shine back up */S=mix(S,vec3(.002,.016,.105),smoothstep(24.,29.5,D)*(1.-al));K=mix(K,vec3(.60,.30,.30),smoothstep(24.,29.5,D));
  float tx=clamp(-dot(g,normalize(uSun.xz+1e-4))*(1.6-uSun.y)*1.3+dot(g,v.xz)*1.1,-.42,.60);vec3 base=(bot*exp(-K*path*1.25)+S*(1.-exp(-path*mix(.30,.22,tr))))*lit*(1.+tx);base+=S*uSunC*max(hm*1.6+h,0.)*1.5*(1.-gy*.5)*sh*(.35+.65*pow(max(dot(vec3(v.x,0.,v.z),vec3(uSun.x,0.,uSun.z)),0.),2.));
  /* sky and clouds in the surface */
  float rg=sqrt(vr),fr=.02+.98*pow(1.-max(dot(-v,n),0.),5.)/(1.+rg*5.);vec3 r=reflect(v,n);r.y=abs(r.y)+rg*.42;r=normalize(r);vec3 sk=skyc(r);
@@ -989,6 +992,7 @@ void main(){vec3 v=Wp-eye;float d=length(v);v/=d;if(uFar>.5&&length(Wp.xz-eye.xz
  if(al>0.)surf*=.35*(1.-rap)+rap*.6;if(rap>.5){float rf_=smoothstep(.56,.74,nl(vec2(p.x*.9,p.y*.35+uT*2.6),.30,fw)*.55+nl(vec2(p.x,p.y*.5+uT*4.),.11,fw)*.45)*smoothstep(.50,.66,n2(vec2(p.x*.004,p.y*.0065)+3.));wf=max(wf,rf_*.95);}
  vec3 fc=vec3(.93,.96,.97)*(amb(vec3(0,1,0))*1.02+uSunC*(.15+.45*sh)*max(uSun.y+.25,.3));float fo=clamp(cap*.85+surf*.85+bk*.8+wf*.9,0.,.94);col=mix(col,fc,fo);
  col+=vec3(.05,.75,.80)*wf*uNight*tr*.55;
+ col*=mix(vec3(1.),vec3(.48,.78,1.20),smoothstep(24.,29.5,D)*(1.-al)*(1.-fo));
  col=fogit(col,v,d);o=vec4(mix(grade(col),vec3(1.),uFlash),1.);}`;
 /* the cloud deck: white on top, grey underneath */
 const LFS=HEAD+`uniform float uCov;uniform vec3 uEye;
@@ -1476,7 +1480,7 @@ function songTick(on,th,st){const c=snd.c,t=c.currentTime,S=SONG;if(S.f!==F){S.f
  if(w&&!S.cur&&AB[w]){const s=c.createBufferSource(),g=c.createGain(),off=S.at[w]||0;s.buffer=AB[w];g.gain.value=S.bon?v:0;s.connect(g);g.connect(snd.m);const o={k:w,s,g,on:1,off,t0:t,f:F};s.onended=()=>{if(o.on){o.on=0;if(S.f===o.f){S.end[w]=1;S.gap=snd.c.currentTime+45}if(S.cur===o)S.cur=null}};s.start(0,Math.min(off,AB[w].duration-1));S.cur=o}
  if(S.cur)S.cur.g.gain.setTargetAtTime(v,t,tc)}
 /* St. John runs on reggae: the two island songs back to back, from takeoff to the dock */
-const REG={cur:null,n:0,at:0},regOn=()=>!!(F&&F.job&&F.job.tj&&music&&mode!=='menu');
+const REG={cur:null,n:0,at:0},regOn=()=>!!(F&&F.job&&(F.job.tj||F.job.reg)&&music&&mode!=='menu');
 function regHush(tc){const q=REG.cur;if(!q)return;REG.at=q.off+snd.c.currentTime-q.t0;REG.cur=null;hush(q,tc)}
 function regTick(){if(!regOn()){regHush(.6);REG.at=0;return}const c=snd.c,t=c.currentTime;
  if(REG.cur&&!REG.cur.on){REG.cur=null;REG.at=0;REG.n++}
@@ -1499,11 +1503,11 @@ function auTick(on,T,V,qk){const c=snd.c,t=c.currentTime,q=mode==='pause'||mode=
  lay('tower',on&&voice&&!th&&!F.job.quick&&(F.phase==='taxi'||F.phase==='roll'||F.phase==='approach')&&F.done!==1?(F.duty?.03:radioT>0?.05:.11):0,1,.7);
  lay('cabin',on&&CAB[kin(F.p)]&&F.eng!=='dead'?(.07+T*.20)*(F.air?1:.6)*qk*(th?.6:1)*(vBusy()?.65:1):0,on?(CAB[kin(F.p)]||1)*(.80+.18*T+V*.0014):1,.25);
  /* thunder rolls in as you get close, and rain when you are under it */
- let st=0;if(on){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);st=Math.max(st,sm(s.r*3.6,s.r*1.1,d)*.40)}if(F.tw)st=Math.max(st,sm(1700,400,Math.hypot(F.x-F.tw.x,F.z-F.tw.z))*.42);if(F.hu)st=Math.max(st,F.eye&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<760?.04:.4);const un=F.y<W.deck?1:.15;st=Math.max(st,(F.wet||0)*.5,W.rain*.30*un)}lay('thunder',F&&F.duty?st*.3:st,1,1);songTick(on&&!(F&&(F.duty||spoutJob(F.job)||F.job.tj)),th,st);regTick();
+ let st=0;if(on){for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);st=Math.max(st,sm(s.r*3.6,s.r*1.1,d)*.40)}if(F.tw)st=Math.max(st,sm(1700,400,Math.hypot(F.x-F.tw.x,F.z-F.tw.z))*.42);if(F.hu)st=Math.max(st,F.eye&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<760?.04:.4);const un=F.y<W.deck?1:.15;st=Math.max(st,(F.wet||0)*.5,W.rain*.30*un)}lay('thunder',F&&F.duty?st*.3:st,1,1);songTick(on&&!(F&&(F.duty||spoutJob(F.job)||F.job.tj||F.job.reg)),th,st);regTick();
  /* the roll: an airplane getting going, and the first time after opening the game, a tune to go with it */
  const roll=on&&!F.air&&In.thr>.45&&F.V>3&&F.phase!=='approach'&&!F.done;if(roll&&!F.tkS&&kin(F.p)!=='jet'){const o=once_('takeoff',.42);if(o){F.tkS=1;snd.tk=o}}if(on&&!F.air&&F.V<2)F.tkS=0;
  /* the big song gets the first takeoff of the day. after that a mellow one, except in the mountains, which have their own */
- if(roll&&music&&!F.job.quick&&!F.duty&&!spoutJob(F.job)&&!F.job.tj&&!F.muS&&!(snd.th&&snd.th.on)){let o=themed?null:once_('theme',.56);if(o)themed=1;else if(!(mt&&AB.mountain)&&t>(snd.mz||0))o=once_('chill',.60);if(o){F.muS=1;snd.th=o;o.t0=t;snd.mz=t+100}else if(mt&&themed)F.muS=1}
+ if(roll&&music&&!F.job.quick&&!F.duty&&!spoutJob(F.job)&&!F.job.tj&&!F.job.reg&&!F.muS&&!(snd.th&&snd.th.on)){let o=themed?null:once_('theme',.56);if(o)themed=1;else if(!(mt&&AB.mountain)&&t>(snd.mz||0))o=once_('chill',.60);if(o){F.muS=1;snd.th=o;o.t0=t;snd.mz=t+100}else if(mt&&themed)F.muS=1}
  /* that other airplane, timed so the loudest part lands as it goes by */
  {const p=LV.pl;if(on&&!W.float&&F.air&&p&&!F.fb&&F.t>25){const k=F.t-25,x=p.x+p.vx*k-F.x,z=p.z+p.vz*k-F.z,vx=p.vx-F.d[0]*F.V,vz=p.vz-F.d[2]*F.V,s=-(x*vx+z*vz)/(vx*vx+vz*vz+1),m=Math.hypot(x+vx*s,z+vz*s,p.y-F.y);if(s>0&&s<4.9&&m<800){const o=once_('flyby',.55*(1-m/950),x+vx*(s+2)>0?.5:-.5);if(o){F.fb=1;snd.fb=o}}}
   if((mode==='walk')&&!W.float&&!mt&&(APT[A.id]||{}).tr&&t>(snd.fz||(snd.fz=t+6))){if(once_('flyby',.22,.3))snd.fz=t+70}}
@@ -1574,7 +1578,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.31.1626',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.31.1654',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -1878,7 +1882,7 @@ function climbTick(dt){const q=F.climb;if(!q||q.done)return;if(F.phase==='approa
  if(!F.task){F.task=q;q.a0=a;if(!q.said){q.said=1;msg('Climb to 10,000 feet','Full power, nose up');radio(line('clb'))}}if(F.task!==q)return;
  if(a>9500)q.hi=1;if(!q.top&&a>=1e4){q.top=1;msg('10,000 feet','Level off and enjoy it');chime()}
  if(q.top&&a>9750)q.t+=dt;if(q.t>=q.hold){q.done=1;F.task=null;F.fresh=Math.min(100,F.fresh+8);cash(400,'Top of the world');radio(line('clbok'))}}
-function placeStops(){W.stops=F.stops=[];F.dropN=0;F.climb=null;if(F.job.quick||W.job.free||F.job.dn||F.job.duty||F.job.ride||F.job.chase||W.wxk==='marine'||W.wxk==='hurr')return;
+function placeStops(){W.stops=F.stops=[];F.dropN=0;F.climb=null;if(F.job.quick||F.job.chap||W.job.free||F.job.dn||F.job.duty||F.job.ride||F.job.chase||W.wxk==='marine'||W.wxk==='hurr')return;
  const sd=W.i*31+(F.job.seed||0)%50,clb=climbOn(F.job)||!F.job.story&&CLB.includes(W.i)&&!W.X.twister&&Math.random()<.4,fs=F.job.er?ERR[F.job.er].st:clb?[W.i===2?.16:.19]:W.st?(W.dir>0?W.st:W.st.map(f=>f==='pad'?f:Array.isArray(f)?[1-f[0],f[1]]:1-f).reverse()):W.X.twister?[.24,.42]:[.31,.57];
  if(clb)F.climb={k:'climb',hold:cl(880/F.p.vmax,8,14),t:0,a:0,a0:0};
  /* seaplanes hand one over in person now and then */
@@ -2073,7 +2077,7 @@ function drawLive(P,sd){if(!LV.boats||mode==='walk'||mode==='talk')return;const 
  for(const l of LV.lodge)if(Math.hypot(l.x-F.x,l.z-F.z)<(sd?420:2600))put(P,l.m,I4);
  const D=(W.pads||[]).find(p=>p.id==='lodge');if(D&&!sd&&Math.hypot(ax(D.x)-F.x,az(D.z)-F.z)<420){const X=ax(D.x-19),Z=az(D.z+22);person(P,meshes.reg2,X,height(X,Z),Z,W.dir>0?1.5:-1.5,{arm:F.lodge?2.6+Math.sin(t*6)*.4:.3,arm2:.3});person(P,meshes.hunt,X,height(X,Z-6),Z-6,W.dir>0?1.2:-1.8,{arm:.8,el:1.2,arm2:.2})}}
 /* soft things: wakes, smoke that leans with the wind, headlights, the curtain of rain */
-function liveSprites(spr,glow,ex,amb,night,T){markSprites(spr,ex,amb,T);dutySprites(spr,glow,ex,amb,night,T);oceanSprites(spr,glow,ex,amb,night,T);if(!F.duty&&spoutJob(F.job))stormSprites(spr,glow,ex,amb,night,T);const t=F.t,wd=windAt(t,40),wl=Math.hypot(wd[0],wd[1])||1;
+function liveSprites(spr,glow,ex,amb,night,T){atlSprites(spr,glow,ex,amb,night,T);markSprites(spr,ex,amb,T);dutySprites(spr,glow,ex,amb,night,T);oceanSprites(spr,glow,ex,amb,night,T);if(!F.duty&&spoutJob(F.job))stormSprites(spr,glow,ex,amb,night,T);const t=F.t,wd=windAt(t,40),wl=Math.hypot(wd[0],wd[1])||1;
  for(const b of LV.boats){const u=t*b.w+b.ph,q=b.at(u),d=Math.hypot(q[0]-ex[0],q[1]-ex[2]);if(d>2400)continue;const N=d<900?20:9,st=(d<900?1.05:2.3)*b.w*.9;for(let k=1;k<N;k++){const a=b.at(u-k*st*.55),c=b.at(u-k*st*.55+.01),dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz)||1,fx=dx/l,fz=dz/l,f=k/N,wv=(1.2+k*(b.v>12?.75:.42)*(d<900?1:2.1))*b.k*.8,al=.55*(1-f)*(1-f)*sm(2400,1500,d)*(.35+.65*amb),w0=b.v*.55*(d<900?1:2);
    spr(a[0],.22,a[1],1,[.95*amb+.05,.98*amb+.05,amb+.05,al*.75],1,[[-fz*wv*.55,0,fx*wv*.55],[fx*w0,0,fz*w0]]);for(const s of[-1,1])spr(a[0]-fz*s*wv,.2,a[1]+fx*s*wv,1,[.95*amb+.05,.98*amb+.05,amb+.05,al],1,[[-fz*(.8+f*1.6),0,fx*(.8+f*1.6)],[(fx-fz*s*-.35)*w0,0,(fz+fx*s*-.35)*w0]])}}
  for(const s of LV.smoke){const d=Math.hypot(s[0]-ex[0],s[2]-ex[2]);if(d>3600)continue;const N=d<1200?15:8,H=s[3]*56;for(let k=0;k<N;k++){const u=((T*.055+k/N)%1),r=(1.3+u*8)*s[3]*(d>1200?1.5:1),ln=u*u*Math.min(9,wl)*5.5*s[3]+u*8;spr(s[0]+wd[0]/wl*ln+Math.sin(k*2+T*.4)*u*2,s[1]+Math.pow(u,.8)*H,s[2]+wd[1]/wl*ln,r,[.80*amb+.04,.80*amb+.04,.83*amb+.05,.42*(1-u)*sm(0,.06,u)*sm(3600,2600,d)],.5)}}
@@ -2132,7 +2136,7 @@ function fishMesh(col,belly){const M=MB();M.loft([[-1.5,.02,.03,0],[-.9,.24,.36,
 let birds=[];
 let fishT=2;
 /* tuna and dolphins stay in the ocean. mountain lakes get trout */
-const saltAt=(x,z)=>['keys','sea','coast','city','bay','usvi','grc','bda'].includes(biomeHere(x,z))&&!W.ap.some(A=>(A.dry||A.id==='stl')&&Math.abs(z-A.z+355)<900&&Math.abs(x)<600);
+const saltAt=(x,z)=>['keys','sea','atl','coast','city','bay','usvi','grc','bda'].includes(biomeHere(x,z))&&!W.ap.some(A=>(A.dry||A.id==='stl')&&Math.abs(z-A.z+355)<900&&Math.abs(x)<600);
 function updateFish(dt){fishT-=dt;if(!fish.length&&fishT<0&&F.y<260&&mode!=='menu'){const a=F.ps+(Math.random()-.5)*1.8,d=60+Math.random()*260,x=F.x+Math.sin(a)*d,z=F.z-Math.cos(a)*d;
   const lk=lakeAt(x,z,.7),fr=lk?lk.lv:W.ap.some(A=>A.lake&&Math.abs(z-A.z+355)<430)&&height(x,z)<-3?0:null;
   if(fr!=null){const h=Math.random()*6.28;fishT=4+Math.random()*7;fish.push({x,z,y:fr-.3,b:fr,vx:Math.sin(h)*4,vz:-Math.cos(h)*4,vy:5.4+Math.random()*1.6,s:.55+Math.random()*.3,m:'trout',ps:h,d:0,up:0})}
@@ -2176,7 +2180,7 @@ function drawPeople(P){if(B.dn)return dnPeople(P);if(B.tj)return tjPeople(P);con
  kyPerson(P,t);person(P,meshes.me,B.x,B.y,B.z,B.yaw,{ph:B.ph,amp:B.v,carry:B.stage>=2&&!F.job.ride,item:F.job.pl?(plantMesh(),'plant'):dnCarry()})}
 let SKY_=null;
 function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math.round((cv.clientWidth||innerWidth)*dpr),h=Math.round((cv.clientHeight||innerHeight)*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const asp=w/h;
- const menu=mode==='menu'||mode==='end',T=performance.now()/1000,walk=mode==='walk'||mode==='talk';SEA.T=T;SEA.k+=((F&&F.duty?F.duty.sea||0:0)-SEA.k)*Math.min(1,dt*.5);let ex,at,upv=[0,1,0];const CK=inCk()&&!PH;
+ const menu=mode==='menu'||mode==='end',T=performance.now()/1000,walk=mode==='walk'||mode==='talk';SEA.T=T;SEA.k+=((F&&F.boat?F.boat.sea:F&&F.duty?F.duty.sea||0:0)-SEA.k)*Math.min(1,dt*.5);let ex,at,upv=[0,1,0];const CK=inCk()&&!PH;
  if(menu){const a=T*.10+.5,r=loaded==='cg'&&mode==='menu'?(asp<1?31:26):asp<1?(mode==='end'?20:22.5):17;ex=[F.x+Math.sin(a)*r,F.y+2.6,F.z+Math.cos(a)*r];at=asp<1?[F.x,F.y-(mode==='end'?.5:5.55),F.z]:[F.x,F.y,F.z];if(mode==='menu'&&tab==='hangar'){const c=shopCam(asp,a);ex=c.ex;at=c.at}}
  else if(walk){const tk=mode==='talk',f=[Math.sin(B.cam),-Math.cos(B.cam)];const T_=B.tilt||0,R_=6.2*Math.cos(T_);let tx=B.x-f[0]*R_,tz=B.z-f[1]*R_,ty=B.y+3.1+Math.sin(T_)*6.2,lk=[B.x+f[0]*3,B.y+1.5,B.z+f[1]*3];if(tk){const d=nrm([B.bob[0]-B.x,0,B.bob[1]-B.z]);tx=B.bob[0]-d[0]*2.75-d[2]*.9;tz=B.bob[1]-d[2]*2.75+d[0]*.9;ty=(B.tj?1.1:RW.y)+1.9;lk=[B.bob[0],(B.tj?1.1:RW.y)+(asp<1?.72:1.4),B.bob[1]]}
   if(!cam){cam=[tx,ty,tz];cam.l=lk}const k=1-Math.exp(-dt*(B.lk?16:7));for(let i=0;i<3;i++){cam[i]+=([tx,ty,tz][i]-cam[i])*k;cam.l[i]+=(lk[i]-cam.l[i])*k}ex=[cam[0],Math.max(cam[1],RW.y+.8),cam[2]];at=cam.l}
@@ -2275,7 +2279,7 @@ function placeLabels(v,list,maxD){let i=0;const L=$('#labels').children;for(cons
 function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,1),gnd=mix(PL[W.from].alt,PL[W.to].alt,pr);
  document.body.classList.toggle('ck',inCk());F.altFt=(F.y-gearH()-RW.y)*3.281+gnd;put_('#spd b',''+Math.round(F.V*1.944));{const sea=!!F.climb&&F.task===F.climb,h=sea?F.altFt:(F.phase==='cruise'?agl:F.y-gearH()-RW.y)*3.281,st=!sea&&h<200?5:10;F.showFt=Math.max(0,Math.round(h/st)*st);put_('#alt small',sea?'Altitude ft':'Height ft');put_('#alt b',F.showFt.toLocaleString('en-US'))}
  $('#spd').classList.toggle('bad',F.stall||(F.air&&F.V<p.vs*1.08));
- const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',Cap(W.ap[1].nm)+' '+(dd/1852).toFixed(1)+' nm');{const S=F.phase==='park'?(F.job.tj?tjAim():dnAim()):F.r35&&x2()&&!F.done?x2Aim():F.task&&(F.task.k==='ride'||F.task.k==='chase'||F.task.k==='balloon')?F.task:F.task&&F.task.k==='duty'?dutyAim(F.task):nextStop();if(S){$('#arrow').style.transform=`rotate(${Math.atan2(S.x-F.x,-(S.z-F.z))-F.ps}rad)`;put_('#dist',(S.k==='balloon'?'Balloon '+(S.i+1):S.k==='ride'?Cap(S.r.n):S.k==='chase'?(F.tw.wet?'Waterspout':'Tornado'):S.st.go)+' '+(stopD(S)/1852).toFixed(1)+' nm')}}{const on=F.phase==='approach'&&W.cwk>=6&&!F.r35,c=W.cw>0;put_('#wind',on?(c?'→ ':'')+W.cwk+' kt crosswind'+(c?'':' ←'):'')}
+ const dz=W.ap[1].z-90,dd=Math.hypot(F.x,dz-F.z),br=Math.atan2(-F.x,-(dz-F.z))-F.ps;$('#arrow').style.transform=`rotate(${br}rad)`;put_('#dist',Cap(W.ap[1].nm)+' '+(dd/1852).toFixed(1)+' nm');{const S=F.phase==='park'?(F.job.tj?tjAim():dnAim()):F.r35&&x2()&&!F.done?x2Aim():F.task&&(F.task.k==='ride'||F.task.k==='chase'||F.task.k==='balloon')?F.task:F.task&&F.task.k==='duty'?dutyAim(F.task):nextStop();if(S){$('#arrow').style.transform=`rotate(${Math.atan2(S.x-F.x,-(S.z-F.z))-F.ps}rad)`;put_('#dist',(S.k==='balloon'?'Balloon '+(S.i+1):S.k==='ride'&&F.job.chap&&chapD(S)<1500?'Get within 400 ft: '+Math.round(chapD(S)*3.28)+' ft':S.k==='ride'?Cap(S.r.n):S.k==='chase'?(F.tw.wet?'Waterspout':'Tornado'):S.st.go)+' '+(stopD(S)/1852).toFixed(1)+' nm')}}{const on=F.phase==='approach'&&W.cwk>=6&&!F.r35,c=W.cw>0;put_('#wind',on?(c?'→ ':'')+W.cwk+' kt crosswind'+(c?'':' ←'):'')}
  $('#dmg i').style.width=(100-F.dmg*100)+'%';$('#dmg').style.display=F.dmg>.12?'':'none';
  /* coach */
  let tip='',hot=0,hotG=0;const lkA=W.float&&W.ap[0].lake,lane=W.float?'the buoy lane':'the runway',lx=W.float?-145:0,lw=W.float&&W.ap[1].lake?46:0,r2=F.r35&&x2()?x2Run(x2()):null,dT=r2?r2.d:F.z-(W.ap[1].z-90);
@@ -2332,6 +2336,7 @@ function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;snd
   evTick(dt);
   if(F.down)downTick(dt);else if(heroWant()&&F.endT>.7)heroTick(dt);else if(F.done&&F.endT>(F.done===2?1.8:F.job.quick?1.1:2.2))finish()}
  if(mode==='menu')cgMenuTick(dt);
+ if(mode==='grab'){chapSayTick(dt);grabTick(dt)}if(mode==='boat'){chapSayTick(dt);boatTick(dt)}
  if(mode==='hoist')htTick(dt);htAskTick(dt);
  tick(dt);tuneQ(dt)}
 /* only drop sharpness if the phone is really struggling, and undo it if dropping did not help */
@@ -2460,8 +2465,8 @@ function placeRide(){F.rq=null;const r=F.job.ride;if(!r)return;let x,z,y,R;if(r.
 function rideTick(dt){const q=F.rq;if(!q)return;const w=q.r.w,n=RIDERS[w].n;if(F.air&&(F.g>4||F.g<-.2||F.sp||F.u[1]<-.1))once('scare',()=>{F.scn=(F.scn||0)+1;radio(riderSay(w,'scare'),n)},18);
  if(q.done)return;if(F.phase==='cruise'&&F.air&&!F.task)F.task=q;if(F.phase!=='cruise'&&F.phase!=='approach')return;const d=Math.hypot(q.x-F.x,q.z-F.z);
  if(d<q.R+900&&stopAhead(q))once('rsee',()=>radio(riderSay(w,'see'),n));
- if(d<q.R&&F.air&&(q.r.storm?d>q.R-880:1)&&clearView(q,d)){q.t+=dt;if(q.t>.8){q.done=1;F.task=null;if(w==='kyle'){F.snapQ=q;F.photoCap=q.r.n||'Us';cash(400,'Got the shot')}else cash(250,'Happy passenger');radio(riderSay(w,'got'),n)}}
- else if(F.z<q.z-1500||F.phase==='approach'){q.done=-1;F.task=null;radio(riderSay(w,'miss'),n)}}
+ if(F.job.chap?F.air&&chapD(q)<PIC_M:d<q.R&&F.air&&(q.r.storm?d>q.R-880:1)&&clearView(q,d)){q.t+=dt;if(q.t>(F.job.chap?.1:.8)){q.done=1;F.task=null;if(w==='kyle'){F.snapQ=q;F.photoCap=q.r.n||'Us';cash(400,'Got the shot')}else cash(250,'Happy passenger');radio(riderSay(w,'got'),n)}}
+ else if(!F.job.chap&&(F.z<q.z-1500||F.phase==='approach')){q.done=-1;F.task=null;radio(riderSay(w,'miss'),n)}}
 
 /* ===== storm chasing: hang around near the scary thing until the gauge fills ===== */
 const chaseJob=()=>SAVE.chN%2?{leg:4,dir:1,chase:'cell',wx:'twist',wm:.6,gm:.5,L:9500,t0:2.7,t1:3.4,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:2200}:{leg:0,dir:1,chase:'spout',wx:'spout',wm:.5,gm:.4,t0:2.7,t1:3.5,fish:'yellowtail',lb:0,mod:'',seed:rnd(99),pay:1500};
@@ -4013,16 +4018,19 @@ Object.assign(MAT,{ice:8,eng:1,fra:1,par:5,grc:8,bda:6});
 Object.assign(TROP,{ice:0,eng:.05,fra:.1,par:0,grc:.9,bda:1});
 Object.assign(EXPO,{ice:1,eng:.8,fra:.3,par:.2,grc:.65,bda:.75});
 const VOL={x:-560,f:.9,R:340,H:250},volD=(x,z)=>W.i===31?Math.hypot(x-VOL.x,z+W.L*VOL.f):1e9;
+/* one on each side every so often, never close enough to the middle to sit on a runway */
+function iceCones(z){const out=[],k0=Math.round(z/1300);for(let k=k0-4;k<=k0+2;k++)for(const s of[-1,1])out.push({x:s*(520+hs(k+90,s+3)*560),z:k*1300+(hs(k+90,s+7)-.5)*500,R:300+hs(k+90,s+9)*170,H:150+hs(k+90,s+11)*190,k:hs(k+90,s+13)});return out}
+function iceCone(x,z){const k0=Math.round(z/1300);let best=null;for(let k=k0-1;k<=k0+1;k++)for(const s of[-1,1]){const cx=s*(520+hs(k+90,s+3)*560),cz=k*1300+(hs(k+90,s+7)-.5)*500,R=300+hs(k+90,s+9)*170,d=Math.hypot(x-cx,z-cz);if(d<R&&(!best||1-d/R>best.q))best={q:1-d/R,d,H:150+hs(k+90,s+11)*190}}return best}
 function euH(b,x,z){
  if(b==='ice'){const d=volD(x,z);let h=3+fbm(x*.0036,z*.0036)*16-4*sm(.6,.75,ns(x*.009,z*.009))+sm(280,950,Math.abs(x))*sm(VOL.R*.8,VOL.R*1.7,d)*Math.pow(rdg(fbm(x*.0013+7,z*.0013)),2)*310;
-  if(d<VOL.R){const k=1-d/VOL.R;h+=Math.pow(k,1.35)*VOL.H*(1+.16*(rdg(ns(Math.atan2(x-VOL.x,z+W.L*VOL.f)*5,d*.006))-.5))-sm(46,14,d)*34}return h}
+  if(d<VOL.R){const k=1-d/VOL.R;h+=Math.pow(k,1.35)*VOL.H*(1+.16*(rdg(ns(Math.atan2(x-VOL.x,z+W.L*VOL.f)*5,d*.006))-.5))-sm(46,14,d)*34}else{const c=iceCone(x,z);if(c)h+=(Math.pow(c.q,1.5)*c.H*(.9+.2*ns(x*.02,z*.02))-sm(40,10,c.d)*28)*sm(230,460,Math.abs(x))}return h}
  if(b==='eng')return 3+Math.pow(fbm(x*.0028,z*.0028),2)*70*(.4+.6*sm(150,700,Math.abs(x)));
  if(b==='fra')return 3+fbm(x*.0024,z*.0024)*16+sm(600,1300,Math.abs(x))*fbm(x*.001+9,z*.001)*110;
  if(b==='par')return 4+fbm(x*.002,z*.002)*3;
  if(b==='grc'){const m=fbm(x*.0016+5,z*.0016+9),g=sm(.43,.53,m),side=sm(200,800,Math.abs(x));return mix(-16,3+sm(.5,.74,m)*(22+150*side)*(.45+.85*rdg(ns(x*.0047+3,z*.0047))),g)}
  const m=fbm(x*.0024+21,z*.0024+2),g=sm(.50,.57,m);return mix(-9,2+sm(.55,.72,m)*17,g)}
 const EUC={
- ice:(x,z,h,c)=>{if(h<-.3)return c;const d=volD(ax(x),az(z));if(d<VOL.R){const v=mix3([.15,.13,.13],[.30,.20,.16],ns(x*.03,z*.03));return d<44?[.95,.36,.06]:mix3(c,v,sm(VOL.R,VOL.R*.72,d))}const q=ns(x*.011,z*.011),m=sm(.50,.70,fbm(x*.006+3,z*.006));let k=mix3(c,[.36,.47,.20],m*.92);if(q>.72)k=mix3(k,[.55,.36,.22],sm(.72,.82,q)*.7);return mix3(k,[.93,.95,.98],sm(75,130,h+ns(x*.02,z*.02)*40))},
+ ice:(x,z,h,c)=>{if(h<-.3)return c;const d=volD(ax(x),az(z)),q_=Math.abs(x)>330&&iceCone(ax(x),az(z));if(q_&&q_.q>.28){const lava=rdg(ns(x*.022,z*.022))>.86&&q_.q>.45;return q_.d<36?[.95,.36,.06]:lava?[.92,.30,.05]:mix3(c,mix3([.14,.12,.13],[.34,.22,.17],ns(x*.03,z*.03)),sm(.28,.52,q_.q))}if(d<VOL.R){const v=mix3([.15,.13,.13],[.30,.20,.16],ns(x*.03,z*.03));return d<44?[.95,.36,.06]:mix3(c,v,sm(VOL.R,VOL.R*.72,d))}const q=ns(x*.011,z*.011),m=sm(.50,.70,fbm(x*.006+3,z*.006));let k=mix3(c,[.36,.47,.20],m*.92);if(q>.72)k=mix3(k,[.55,.36,.22],sm(.72,.82,q)*.7);return mix3(k,[.93,.95,.98],sm(75,130,h+ns(x*.02,z*.02)*40))},
  eng:(x,z,h,c)=>{if(h<-.3)return c;if(h<1.4)return[.78,.72,.56];const u=Math.floor((x+ns(z*.004,3)*90)/95),v=Math.floor((z+ns(x*.004,7)*90)/95);return pick3(hs(u,v),[[.30,.52,.18],[.44,.62,.22],[.24,.42,.16],[.70,.66,.30],[.38,.56,.24],[.88,.80,.18]])},
  fra:(x,z,h,c)=>{if(h<-.3)return c;const u=Math.floor(x/150),v=Math.floor((z+x*.3)/190);return pick3(hs(u+31,v),[[.52,.60,.24],[.82,.70,.32],[.46,.36,.62],[.40,.54,.22],[.66,.50,.30],[.86,.76,.40]])},
  par:(x,z,h,c)=>{if(h<-.3)return c;const q=Math.abs(((x%90)+90)%90-45)<7||Math.abs(((z%90)+90)%90-45)<7;return q?[.34,.34,.36]:[.62,.60,.54]},
@@ -4090,13 +4098,17 @@ const TENT=[[0,0,150,12,0],[-42,16,112,9,1.3],[44,10,120,9.5,2.6],[-22,-40,96,8,
 function tentMesh(){if(meshes.tent)return;const M=MB();M.cone(0,0,0,1,.86,1.08,12,[.20,.44,.34]);for(const h of[.25,.7])M.blob(0,h,.96,.34,.16,.16,[.93,.62,.66],8,5);meshes.tent=mesh(M.o);
  const J=MB();J.blob(0,0,0,1,1,1,[.19,.42,.32],12,8);meshes.tentj=mesh(J.o);
  const C=MB();C.blob(0,0,0,7,7,7,[.45,.28,.14],12,9);C.bar([0,5,0],[4,19,0],.6,[1,1,1]);C.bar([-2,6,0],[-7,17,0],.3,[.9,.9,.9]);C.cone(-7,15,0,7,0,4.5,10,[1,.24,.36]);meshes.coco=mesh(C.o)}
-function tentDraw(P){if(!W||W.i!==38)return;const l=lmMesh.find(q=>q.l.id==='cthulhu');if(!l)return;tentMesh();const t=F.t*.62,N=15;
- TENT.forEach(([ox,oz,len,rad,ph],i)=>{const out=Math.atan2(ox,oz||1),seg=len/N;let p=[l.x+ox,-7,l.z+oz];
+const seg3=(P,a,b,w)=>{const v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...v)||1,d=v.map(q=>q/L),r=nrm(crs(d,Math.abs(d[2])>.9?[1,0,0]:[0,0,1])),f=crs(d,r);put(P,meshes.tent,basis([r[0]*w,r[1]*w,r[2]*w],v,[f[0]*w,f[1]*w,f[2]*w],a));put(P,meshes.tentj,basis([w*.9,0,0],[0,w*.9,0],[0,0,w*.9],b))};
+function tentDraw(P){boatDraw(P);atlPlanes(P);if(!W||W.i!==38)return;const l=lmMesh.find(q=>q.l.id==='cthulhu');if(!l)return;tentacles(P,l.x,l.z,1,2);
+ const g=F.grab;if(g){const a=[l.x,-7,l.z],c=[l.x,Math.max(120,g.tip[1]+60),l.z],N=18;let p=a;for(let k=1;k<=N;k++){const q=k/N,n=[0,1,2].map(i=>(1-q)*(1-q)*a[i]+2*(1-q)*q*c[i]+q*q*(g.tip[i]-(i===1?3:0))+(i!==1?Math.sin(q*9+F.t*5)*5*q*(1-q):0));seg3(P,p,n,9*(1-q*.88));p=n}
+  if(g.t>1.2)for(let k=0;k<9;k++){const u=k*.8;seg3(P,[p[0]+Math.cos(u)*3,p[1]+(k-2)*.45,p[2]+Math.sin(u)*3],[p[0]+Math.cos(u+.8)*3,p[1]+(k-1)*.45,p[2]+Math.sin(u+.8)*3],.85)}}}
+function tentacles(P,cx,cz,sc,cup){tentMesh();const t=F.t*.62,N=15;
+ TENT.forEach(([ox,oz,len,rad,ph],i)=>{const out=Math.atan2(ox,oz||1),seg=len*sc/N;let p=[cx+ox,-7,cz+oz];
   for(let k=0;k<N;k++){const q=k/N,lean=(i?.24:0)+q*q*(1.5*Math.sin(t*.8+ph)+.55)+q*.75*Math.sin(t*1.5-k*.42+ph),side=q*1.25*Math.sin(t*1.1-k*.36+ph*1.7),
     d=nrm([Math.sin(out)*Math.sin(lean)+Math.cos(out)*Math.sin(side),Math.cos(lean)*Math.cos(side),Math.cos(out)*Math.sin(lean)-Math.sin(out)*Math.sin(side)]),
-    r=nrm(crs(d,[-Math.sin(out),0,-Math.cos(out)])),f=crs(d,r),w=rad*(1-q*.86),n=[p[0]+d[0]*seg,p[1]+d[1]*seg,p[2]+d[2]*seg];
+    r=nrm(crs(d,[-Math.sin(out),0,-Math.cos(out)])),f=crs(d,r),w=rad*sc*(1-q*.86),n=[p[0]+d[0]*seg,p[1]+d[1]*seg,p[2]+d[2]*seg];
    put(P,meshes.tent,basis([r[0]*w,r[1]*w,r[2]*w],[d[0]*seg,d[1]*seg,d[2]*seg],[f[0]*w,f[1]*w,f[2]*w],p));put(P,meshes.tentj,basis([w*.9,0,0],[0,w*.9,0],[0,0,w*.9],n));p=n}
-  /* one of them has a drink */if(i===2)put(P,meshes.coco,basis([1,0,0],[0,1,0],[0,0,1],p))})}
+  /* one of them has a drink */if(i===cup)put(P,meshes.coco,basis([1,0,0],[0,1,0],[0,0,1],p))})}
 
 /* ----- the legs ----- */
 const CHAP={
@@ -4104,13 +4116,16 @@ const CHAP={
  bm:{n:'The Bermuda Triangle',i:'🔺',legs:[36,37,38],sub:"Kyle has his camera. Donny has opinions"}};
 const EUL={
  31:{a:'kw',b:'ice',L:21000,pay:16000,fish:'mahi',to:'sigga',jet:1,t:'Across the pond',wx:'clear',t0:1.1,t1:2.6,seg:[[0,'keys'],[.09,'sea'],[.74,'ice']],brief:'The long way over the Atlantic to Iceland. Volcano on the left. Do not land on it.'},
- 32:{a:'ice',b:'eng',L:16000,pay:15000,fish:'wahoo',to:'nigel',jet:1,t:'Green fields of England',wx:'overcast',t0:1.8,t1:2.6,seg:[[0,'ice'],[.12,'sea'],[.56,'eng']],brief:'White cliffs, big stones and a castle. It is raining, because of course it is.'},
+ 32:{a:'ice',b:'eng',L:16000,pay:15000,fish:'wahoo',to:'nigel',jet:1,t:'Green fields of England',wx:'overcast',t0:1.8,t1:2.6,seg:[[0,'ice'],[.12,'sea'],[.56,'eng']],brief:'White cliffs, big stones and a castle. It is cloudy, because of course it is.'},
  33:{a:'eng',b:'par',L:14500,pay:16500,fish:'lobster',to:'margaux',jet:1,t:'Dinner in Paris',wx:'clear',t0:3,t1:4.2,seg:[[0,'eng'],[.2,'sea'],[.34,'fra'],[.72,'par']],river:.86,brief:'Over the Channel and into Paris as the lights come on. Lobster for a very serious chef.'},
  34:{a:'par',b:'grc',L:17000,pay:19000,fish:'grouper',to:'yiannis',jet:1,t:'We love Greece',wx:'clear',t0:2,t1:3.1,seg:[[0,'par'],[.14,'fra'],[.46,'sea'],[.68,'grc']],brief:'South until the water turns that color. White houses, blue domes, no notes.'},
  35:{a:'grc',b:'kw',L:22000,pay:24000,fish:'kingfish',to:'sunny',jet:1,t:'The long way home',wx:'squall',t0:1.6,t1:3.7,seg:[[0,'grc'],[.14,'sea'],[.86,'keys']],brief:'All the way home to Key West. Sunny has been holding your sandwich since June.'},
  36:{a:'kw',b:'bda',L:12500,pay:9000,fish:'yellowtail',to:'kyle',ride:'suncity',rn:'that city under the water',t:'The city under the water',wx:'clear',t0:2,t1:2.8,seg:[[0,'keys'],[.1,'sea'],[.82,'bda']],brief:'Kyle heard there is a lost city out here. He charged one battery.'},
  37:{a:'bda',b:'kw',L:12500,pay:10500,fish:'mahi',to:'kyle',ride:'bigduck',rn:'whatever that yellow thing is',t:'The yellow thing',wx:'overcast',t0:2.5,t1:3.4,seg:[[0,'bda'],[.16,'sea'],[.88,'keys']],brief:'Fishermen keep reporting something very large and very yellow.'},
  38:{a:'kw',b:'bda',L:13000,pay:18000,fish:'sword',to:'kyle',ride:'cthulhu',rn:'whatever owns those arms',t:'Something green',wx:'clear',t0:2.7,t1:3.3,seg:[[0,'keys'],[.1,'sea'],[.82,'bda']],brief:'Something green is moving out in the Triangle. Kyle would like all of it in one picture.'}};
+/* the crossings are long now. everything keeps its distance from the ends, and the extra goes into open ocean */
+const STRETCH={31:[30000,.4],32:[28000,.35],33:[28000,.27],34:[31000,.57],35:[35000,.5]},strF={};
+for(const[i,g]of Object.entries(EUL)){const s=STRETCH[i];if(s){const[L,sp]=s,o=g.L,m=f=>(f*o+(f>sp?L-o:0))/L;strF[i]=m;g.seg=g.seg.map(([f,b])=>[m(f),b]);if(g.river)g.river=m(g.river);g.L=L;g.wx='atl'}g.seg=g.seg.map(([f,b])=>[f,b==='sea'?'atl':b])}
 for(const[i,g]of Object.entries(EUL))LEGS[i]={wind:[4,1],...g};
 /* what gets said on the way. [how far along, who, what] */
 const EUSAY={
@@ -4124,17 +4139,20 @@ const EUSAY={
  38:[[.28,'Kyle','The fish finder just said "no thank you."'],[.38,'Donny',"If it's got tentacles, that's calamari. Bring a big pot."]]};
 /* and what Donny makes of the pictures */
 const EUGOT={36:["A whole city and they forgot to build a boat ramp.","Zoom in. Is that a NO WAKE sign? Even Atlantis got rules."],37:["That ain't a bus. I owe y'all a apology.","Wearin' sunglasses. That duck's got more swag than me."],38:["That's a lot of arms and one of 'em's got a drink. He's on PTO.","Tell him whatever he is, Virgo season's mine."]};
-function chapTick(dt){const L=EUSAY[F.job.leg];if(!L||!F.job.story)return;if(F.air&&(F.phase==='cruise'||F.phase==='approach')){const p=-F.z/W.L,k=F.chk||0;if(k<L.length&&p>=L[k][0]&&F.t-(F.cht||-9)>6){F.chk=k+1;F.cht=F.t;radio(L[k][2],L[k][1])}}
+function chapTick(dt){chapSayTick(dt);atlTick(dt);if(F.job.chap&&F.job.ride&&F.rq&&!F.rq.done&&F.air&&Math.hypot(F.rq.x-F.x,F.rq.z-F.z)<1600&&!F.said.c400){F.said.c400=1;radio('Closer than that. Four hundred feet or it is just a picture of water.','Kyle')}
+ if(F.job.story&&F.job.leg===38&&F.rq&&F.rq.done===1&&mode==='fly'&&F.air){F.gat=F.gat||F.t;if(F.t-F.gat>1.6){grabStart();return}}
+const L=EUSAY[F.job.leg];if(!L||!F.job.story)return;if(F.air&&(F.phase==='cruise'||F.phase==='approach')){const p=-F.z/W.L,k=F.chk||0;if(k<L.length&&p>=L[k][0]&&F.t-(F.cht||-9)>6){F.chk=k+1;F.cht=F.t;radio(L[k][2],L[k][1])}}
  const g=EUGOT[F.job.leg];if(g&&F.rq&&F.rq.done===1){F.gt=F.gt||F.t;const n=F.gn||0;if(n<g.length&&F.t-F.gt>4.5+n*6){F.gn=n+1;F.cht=F.t;radio(g[n],'Donny')}}}
 Object.assign(ATC.approach,{ice:['Iceland tower. It is chilly. Runway is the grey stripe on the black stuff.'],eng:['Cheerio. You are cleared to land, mind the sheep.'],par:['Bonsoir. Paris welcomes you. Try to land with some style.'],grc:['Kalimera, captain. Runway is by the sea. Everything is by the sea.'],bda:['Bermuda tower. You made it. Most do.']});
 for(const[id,n,f,x,e,fact,fn]of[
- ['volcano',31,.9,-560,'🌋','It last erupted whenever Kyle stops asking.',volcano],['geyser',31,.945,250,'⛲','Goes off every few minutes. No warning, no manners.',geyser],
+ ['volcano',31,.9,-560,'🌋','It last erupted whenever Kyle stops asking.',volcano],['falls3',31,.855,390,'🌈','Another one. Iceland is showing off.',waterfall],['falls4',31,.975,-330,'🌈','Matt wants to fish it.',waterfall],['falls5',32,.075,360,'🌈','One for the road.',waterfall],['geyser2',31,.875,-290,'⛲','This one has a temper too.',geyser],['geyser',31,.945,250,'⛲','Goes off every few minutes. No warning, no manners.',geyser],
  ['falls',32,.055,-290,'🌈','Cold enough that the rainbow wears a jacket.',waterfall],['cliffsw',32,.578,-420,'⛰️','Chalk. A lot of chalk.',cliffs],['cliffse',32,.578,420,'⛰️','Chalk. More chalk.',cliffs],['henge',32,.76,-230,'🪨','Older than the pyramids. Younger than JimDawg\'s truck.',stonehenge],['castle',32,.89,300,'🏰','One owner. Very drafty.',castle],
  ['clock',33,.06,270,'🕰️','The bell inside is the one called Big Ben.',bigClock],['bridge',33,.14,-250,'🌉','It opens for tall boats.',towerBridge],['cathedral',33,.795,-290,'⛪','Gargoyles included at no charge.',cathedral],['arch',33,.905,270,'🏛️','A roundabout nobody has ever left.',arch],['eiffel',33,.93,-250,'🗼','Built for a fair. They kept it.',eiffel],
  ['eiffel2',34,.035,260,'🗼','One more look on the way out.',eiffel],['santorini',34,.86,360,'🔵','The whole town is built on the rim of a volcano.',caldera],['temple',34,.91,-300,'🏛️','Columns. Still standing. Show off.',temple],['mills',34,.955,240,'🌾','For grinding grain and posing in pictures.',windmills],
  ['santorini2',35,.05,-340,'🔵','Wave.',caldera],['temple2',35,.09,300,'🏛️','Still standing.',temple],
  ['suncity',36,.55,330,'🔱','Not on any chart. Has a NO WAKE zone.',sunkCity],['bigduck',37,.52,-300,'🦆','Nobody will say whose it is.',duck],['cthulhu',38,.56,320,'🐙','Ancient, terrible, and holding a drink.',cthulhu]]){
- LMK.push({id,leg:n,f,x,n:{volcano:'The volcano',geyser:'The geyser',falls:'Waterfall',cliffsw:'White cliffs',cliffse:'',henge:'Stonehenge',castle:'The castle',clock:'Big Ben',bridge:'Tower Bridge',cathedral:'Notre Dame',arch:'Arc de Triomphe',eiffel:'Eiffel Tower',eiffel2:'Eiffel Tower',santorini:'Santorini',temple:'The Parthenon',mills:'Windmills',santorini2:'Santorini',temple2:'The Parthenon',suncity:'???',bigduck:'???',cthulhu:'???'}[id],e,fact,b(M,X,y,Z){fn(M,X,y,Z)}})}
+ LMK.push({id,leg:n,f,x,n:{volcano:'The volcano',falls3:'Waterfall',falls4:'Waterfall',falls5:'Waterfall',geyser2:'Geyser',geyser:'The geyser',falls:'Waterfall',cliffsw:'White cliffs',cliffse:'',henge:'Stonehenge',castle:'The castle',clock:'Big Ben',bridge:'Tower Bridge',cathedral:'Notre Dame',arch:'Arc de Triomphe',eiffel:'Eiffel Tower',eiffel2:'Eiffel Tower',santorini:'Santorini',temple:'The Parthenon',mills:'Windmills',santorini2:'Santorini',temple2:'The Parthenon',suncity:'???',bigduck:'???',cthulhu:'???'}[id],e,fact,b(M,X,y,Z){fn(M,X,y,Z)}})}
+for(const l of LMK)if(strF[l.leg])l.f=strF[l.leg](l.f);VOL.f=strF[31](VOL.f);for(const i in strF)for(const r of EUSAY[i]||[])r[0]=strF[i](r[0]);
 Object.assign(BIG,{suncity:[55,820],bigduck:[60,780],cthulhu:[80,860]});
 Object.assign(BIGHIT,{suncity:[18,18,34],bigduck:[30,40,62],cthulhu:[20,20,90],eiffel:[22,22,200],eiffel2:[22,22,200],clock:[10,10,126],arch:[24,10,46],cathedral:[16,40,80],castle:[40,40,45]});
 
@@ -4167,10 +4185,153 @@ const hasJet=()=>(SAVE.own||[]).some(id=>id==='jet'||id==='gulf');
 const chapOpen=k=>!!SAVE.best[13]&&(k!=='eu'||hasJet());
 const chapNow=k=>CHAP[k].legs.find(i=>!SAVE.best[i]);
 const legOpen=(k,i)=>chapOpen(k)&&CHAP[k].legs.slice(0,CHAP[k].legs.indexOf(i)).every(j=>SAVE.best[j]);
-const chapRows=()=>!SAVE.best[13]?'':'<h3>Far away places</h3>'+Object.entries(CHAP).map(([k,c])=>{const n=c.legs.filter(i=>SAVE.best[i]).length,need=k==='eu'&&!hasJet();return`<button class="row_" data-fv="ch_${k}"><i>${c.i}</i><span class="mid"><b>${c.n}</b><small>${need?'Buy the Citation Jet to cross the ocean':n===c.legs.length?'All done. Fly them again':c.sub}</small></span><strong>${n}/${c.legs.length} ›</strong></button>`}).join('');
-const chapUI=(k,back)=>{const c=CHAP[k];return back(c.n)+(k==='eu'&&!hasJet()?'<p class="fine">Nothing smaller than a jet makes it across. The Citation is waiting in the hangar.</p>':'')+`<div class="mg">${c.legs.map((i,n)=>{const g=LEGS[i],lock=!legOpen(k,i);return`<button class="pc ${lock?'lock':''}" data-mission="${i}" ${lock?'disabled':''}>${postcard(g.b==='kw'?'kw':g.b,g.t1)}<b>${n+1}. ${g.t}</b><small>${lock?'Locked':SAVE.best[i]?'Done. Fly it again':'Up next'}</small></button>`}).join('')}</div>`};
+/* his own login gets a door straight to the tentacles and the boat, for trying them out */
+const testRows=()=>htMine()?'<h3>Test, only you see this</h3><button class="row_" data-try="38"><i>🐙</i><span class="mid"><b>Tentacle grab</b><small>Get within 400 feet. Does not count toward your game</small></span><strong>›</strong></button><button class="row_" data-try="boat"><i>🚤</i><span class="mid"><b>Thomas\'s boat run</b><small>Skip straight to the water</small></span><strong>›</strong></button>':'';
+const chapRows=()=>testRows()+(!SAVE.best[13]?'':'<h3>Far away places</h3>'+Object.entries(CHAP).map(([k,c])=>{const n=c.legs.filter(i=>SAVE.best[i]).length,need=k==='eu'&&!hasJet();return`<button class="row_" data-fv="ch_${k}"><i>${c.i}</i><span class="mid"><b>${c.n}</b><small>${need?'Buy the Citation Jet to cross the ocean':n===c.legs.length?'All done. Fly them again':c.sub}</small></span><strong>${n}/${c.legs.length} ›</strong></button>`}).join(''));
+const chapUI=(k,back)=>{const c=CHAP[k];return back(c.n)+(k==='bm'&&SAVE.sunk?`<button class="row_" data-boat="1"><i>🚤</i><span class="mid"><b>Thomas to the rescue</b><small>Drive the boat out and get Matt and Kyle</small></span><strong>›</strong></button>`:'')+(k==='eu'&&!hasJet()?'<p class="fine">Nothing smaller than a jet makes it across. The Citation is waiting in the hangar.</p>':'')+`<div class="mg">${c.legs.map((i,n)=>{const g=LEGS[i],lock=!legOpen(k,i);return`<button class="pc ${lock?'lock':''}" data-mission="${i}" ${lock?'disabled':''}>${postcard(g.b==='kw'?'kw':g.b,g.t1)}<b>${n+1}. ${g.t}</b><small>${lock?'Locked':SAVE.best[i]?'Done. Fly it again':'Up next'}</small></button>`}).join('')}</div>`};
 const chapNext=i=>{const k=Object.keys(CHAP).find(k=>CHAP[k].legs.includes(i)),n=k&&chapNow(k);return n&&legOpen(k,n)?`<button class="go" data-next="${n}">Next: ${LEGS[n].t}</button>`:''};
-const euJob=i=>{const g=EUL[i];return g.ride?{to:'kyle',ride:{w:'kyle',id:g.ride,n:g.rn},rev:0,chap:1}:{to:g.to,rev:0,chap:1}};
+const euJob=i=>{const g=EUL[i];return g.ride?{to:'kyle',ride:{w:'kyle',id:g.ride,n:g.rn},rev:0,chap:1,reg:1}:{to:g.to,rev:0,chap:1}};
+/* ===== the arm comes up and takes the plane, and Thomas goes out in his boat to get them ===== */
+/* how close is close enough: 400 feet from the thing itself, not from a dot in the middle of it */
+const CHD={suncity:[60,34],bigduck:[40,66],cthulhu:[60,115]},PIC_M=122;
+const chapD=q=>{const[r,top]=CHD[q.r.id]||[40,40];return Math.hypot(Math.max(0,Math.hypot(q.x-F.x,q.z-F.z)-r),Math.max(0,F.y-top))};
+const chapGot=()=>!(F.job.chap&&F.job.ride)||!!(F.rq&&F.rq.done===1);
+LEGS[39]={a:'stj',b:'bda',L:7200,pay:14000,fish:'mahi',seg:[[0,'usvi'],[.1,'sea'],[.9,'bda']],wind:[5,1],t0:2.2,t1:3.1,wx:'clear',brief:'Go get them.'};
+
+/* ----- the grab. a short scene: nothing to steer, nothing to do but watch it happen ----- */
+function grabStart(){const l=lmMesh.find(q=>q.l.id==='cthulhu');if(!l)return;const f=[Math.sin(F.ps),-Math.cos(F.ps)],side=((l.x-F.x)*f[1]-(l.z-F.z)*f[0])>0?1:-1;
+ F.grab={t:0,l,p0:[F.x,Math.max(F.y,45),F.z],ps:F.ps,f,cam:[F.x+f[1]*side*52-f[0]*20,0,F.z-f[0]*side*52-f[1]*20],tip:[l.x,60,l.z]};if(!F.job.test){SAVE.sunk=1;store()}
+ mode='grab';stick=null;look=null;In.thr=0;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#radio').classList.remove('on');document.body.className='';chapSay("SOMETHING'S GOT US!",'Kyle',4);beep(70,1.4,.25,'sawtooth',0,40)}
+function grabTick(dt){const g=F.grab;if(!g)return;g.t+=dt;F.t+=dt;const t=g.t,a=sm(0,1.2,t),b=sm(1.4,3.8,t),base=[g.l.x,-4,g.l.z],fly=[g.p0[0]+g.f[0]*14*a,g.p0[1],g.p0[2]+g.f[1]*14*a],jit=t>1.2&&t<3.8?1:0,
+  p=[0,1,2].map(i=>mix(fly[i],base[i],b)+(i===1?Math.sin(b*3.1416)*26:0)+Math.sin(t*23+i*2)*1.3*jit);
+ F.x=p[0];F.y=p[1];F.z=p[2];F.air=true;Object.assign(F,axes(g.ps+Math.sin(t*5)*.4*jit,-.9*b+Math.sin(t*9)*.25*jit,Math.sin(t*7)*.7*jit+b*1.6));
+ g.tip=[0,1,2].map(i=>mix([g.l.x,70,g.l.z][i],p[i],a));
+ if(t>3.55&&!g.hit){g.hit=1;flash=.8;beep(55,.9,.35,'sawtooth',0,30);burstN(.3,.6,500,'lowpass')}
+ PH={ex:[g.cam[0],Math.max(16,g.p0[1]*.55),g.cam[2]],at:[p[0],Math.max(p[1],4),p[2]],fov:1.05};
+ if(t>4.6&&!g.card){g.card=1;chapSay('');card(`<div class="sheet end"><h2 class="grade">GRABBED!</h2><p>Matt and Kyle are floating on a wing and waving. Thomas heard the whole thing on the radio.</p><button class="go" data-boat="1">Take Thomas's boat and get them</button><button data-menu="1">Back to the Shack</button></div>`,'mid')}}
+
+/* ----- the words across the top ----- */
+function chapSay(t,who,sec=4){let e=$('#csay');if(!e){e=document.createElement('div');e.id='csay';e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 132px);z-index:6;pointer-events:none;text-align:center;color:#fff;font:600 15px/1.35 system-ui';document.body.appendChild(e)}e.innerHTML=t?`<span style="display:inline-block;background:#062a3ae0;border:2px solid #ffc845;border-radius:14px;padding:8px 14px">${who?`<b style="color:#ffc845">${who}: </b>`:''}${t}</span>`:'';e.t=t?sec:0}
+function chapSayTick(dt){const e=$('#csay');if(e&&e.t>0&&(e.t-=dt)<=0)e.innerHTML=''}
+function chapClean(){for(const k of['#boat','#csay']){const e=$(k);if(e)e.remove()}if(F&&(F.grab||F.boat)){F.grab=null;F.boat=null;PH=null;SEA.k=0}}
+
+/* ----- the boat run ----- */
+const BT={D:5200,x0:-190,z0:-300};
+/* the way out: hug the deep water west of the island, then point at Bermuda */
+const btX=z=>{const d=BT.z0-z;return d<1100?mix(BT.x0,-300,sm(0,350,d)):mix(-300,0,sm(1100,2600,d))};
+function boatMeshes(){if(meshes.tbhull)return;const M=MB(),w=[.97,.97,.95],tl=[.06,.62,.66];hullM(M,11,3.6,w,tl);
+ M.box(0,1.9,.6,1.3,1.3,1.1,[.92,.93,.93]);M.box(0,3.2,.15,1.35,.5,.08,[.10,.18,.24],13);for(const a of[-1,1])for(const z of[-.5,1.7])M.bar([a*.95,1.9,z],[a*.9,4.5,z],.07,[.86,.88,.9]);M.box(0,4.5,.6,2.5,.14,3,[1,.78,.16]);
+ for(const a of[-.7,.7]){M.box(a,1.1,5.9,.75,1.5,1,[.10,.11,.13]);M.box(a,.2,6.1,.25,1,.35,[.20,.21,.23])}M.box(0,2,4.1,2.2,.7,1,[.96,.96,.96]);M.box(0,2.7,4.1,2.25,.14,1.05,[.85,.20,.16]);
+ for(const a of[-1.2,1.2])M.bar([a,2.2,4.8],[a*1.5,6.6,6],.03,[.2,.2,.2]);for(const a of[-1,1])txt(M,'NO WORRIES',[a*1.86,1.35,.6],[0,0,-a],[0,1,0],.5,[.05,.30,.36],0,1.1);meshes.tbhull=mesh(M.o);
+ const C=MB();C.box(0,-.1,0,1.3,.9,.9,[.86,.14,.12]);C.box(0,.8,0,1.35,.2,.95,[.97,.97,.95]);meshes.tbcool=mesh(C.o);
+ const L=MB();L.bar([-3,.1,0],[3,.25,0],.55,[.46,.30,.18]);L.bar([1,.2,0],[2,1.1,.6],.2,[.40,.26,.16]);meshes.tblog=mesh(L.o);
+ const S=MB();S.blob(0,0,0,.35,.55,1.5,[.20,.55,.80],8,5);S.blob(0,-.12,.1,.28,.35,1.1,[.95,.93,.60],8,5);S.quad([0,0,1.3],[0,.8,2.2],[0,0,1.8],[0,-.8,2.2],[.14,.40,.62]);meshes.tbfish=mesh(S.o);
+ const H=MB();H.blob(0,0,0,3.4,2.2,9,[.20,.27,.36],14,9);H.blob(0,-.7,-.5,3,1.6,8,[.80,.84,.86],12,7);H.quad([0,.3,8],[-4,.6,11.5],[0,.3,10],[4,.6,11.5],[.18,.24,.32]);meshes.tbwhale=mesh(H.o);
+ /* what is left of the airplane */const P=MB();P.box(0,-.35,0,12,.5,2.6,[.96,.96,.94],0,.35);P.box(5.2,-.3,-1.9,1.8,.56,2.65,[.10,.28,.70],0,.35);P.bar([-4,-1,5],[-4.6,4.4,6.4],.5,[.96,.96,.94]);P.box(-4.5,3.6,6.2,3.6,.3,1.3,[.10,.28,.70],0,.35);meshes.tbwreck=mesh(P.o)}
+function boatStart(t){const test=t||!!(F&&F.job&&F.job.test),s=SAVE.sel;sndStart();chapClean();card.keep=0;loaded='boat';const j={leg:39,dir:1,fish:'mahi',lb:1,mod:'',seed:rnd(99),boat:1,reg:1,test,pay:14000,t0:2.2,t1:3.1};loadWorld(j);F.job={...j};SAVE.sel=s;
+ const D=BT.D,items=[],logs=[],fsh=[];for(let k=0;k<16;k++){const f=.08+.84*(k/16);items.push({x:btX(BT.z0-D*f)+(hs(k,11)-.5)*150,z:BT.z0-D*f})}
+ for(let k=0;k<22;k++){const f=.14+.74*(k/22);logs.push({x:btX(BT.z0-D*f-70)+(hs(k,23)-.5)*170,z:BT.z0-D*f-70,a:hs(k,4)*3})}
+ for(const f of[.2,.45,.72])fsh.push({x:btX(BT.z0-D*f),z:BT.z0-D*f});
+ F.boat={x:BT.x0,z:BT.z0,ps:0,v:0,y:0,vy:0,vs:0,air:0,at:0,th:0,ph:0,thr:.7,st:0,sx:0,tips:0,drinks:0,bonus:0,sea:.25,t:0,cam:0,items,logs,fsh,said:{},cool:0,done:0};
+ F.air=false;F.x=BT.x0;F.z=BT.z0;F.y=1;SEA.k=.25;boatMeshes();for(let i=0;i<80;i++)stream(F.x,F.z,4);mode='boat';$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#radio').classList.remove('on');document.body.className='';boatUI();
+ chapSay("Hang on, mon. I'm coming. Drag to steer, and mind the logs.",'Thomas',5.5)}
+function boatUI(){const d=document.createElement('div');d.id='boat';d.style.cssText='position:fixed;inset:0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;font:600 14px system-ui';const box='background:#062a3acc;border:1px solid #2b6f80;border-radius:16px;';
+ d.innerHTML=`<div style="position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:8px;align-items:center"><div style="${box}padding:8px 12px;display:flex;gap:10px;align-items:center"><span id="btA" style="display:inline-block;color:#ffc845;font-size:20px">▲</span><span id="btD"></span></div><div style="${box}padding:10px 12px" id="btM">$0</div><button id="btX" aria-label="Leave" style="${box}margin-left:auto;width:44px;height:44px;color:#fff;font-size:18px">✕</button></div>
+ <div id="btT" style="position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:84px;height:200px;${box}touch-action:none"><div style="position:absolute;top:8px;width:100%;text-align:center">Throttle</div><div id="btK" style="position:absolute;left:10px;right:10px;height:38px;border-radius:12px;background:#ffc845"></div></div>
+ <button id="btB" style="position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:104px;height:76px;${box}color:#fff;font:600 14px system-ui">🍹<br>Have a drink</button>`;
+ document.body.appendChild(d);let pid=null,px=0,tid=null;const B=()=>F.boat,th=d.querySelector('#btT');
+ const setT=e=>{const r=th.getBoundingClientRect();if(B())B().thr=cl(1-(e.clientY-r.top-40)/(r.height-60),0,1)};
+ th.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tid=e.pointerId;try{th.setPointerCapture(tid)}catch(_){}setT(e)});th.addEventListener('pointermove',e=>{if(e.pointerId===tid)setT(e)});for(const k of['pointerup','pointercancel'])th.addEventListener(k,()=>tid=null);
+ d.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('button,#btT'))return;pid=e.pointerId;px=e.clientX;try{d.setPointerCapture(pid)}catch(_){}});
+ d.addEventListener('pointermove',e=>{if(e.pointerId===pid&&B())B().sx=cl((e.clientX-px)/70,-1,1)});const up=e=>{if(e.pointerId===pid){pid=null;if(B())B().sx=0}};d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);d.addEventListener('contextmenu',e=>e.preventDefault());
+ d.querySelector('#btB').onclick=boatDrink;d.querySelector('#btX').onclick=()=>{chapClean();loaded='';tab='fly';fv='ch_bm';menu()}}
+function boatDrink(){const b=F.boat;if(!b||b.done)return;if(b.tips>=2.6){chapSay("That's enough, mon. Somebody has to drive.",'Thomas');return}b.tips=Math.min(3,b.tips+1);b.drinks++;chapSay(["Cheers. Just the one, yeah?","Why is there two of that log?","Whoa. The ocean is doing a thing."][Math.min(2,Math.ceil(b.tips)-1)],'Thomas')}
+function boatPay(n,t){const b=F.boat;b.bonus+=n;chime();chapSay(`${t} +$${n}`,'',2.2)}
+function boatOnce(k,t,who='Thomas',sec=4){const b=F.boat;if(b.said[k])return;b.said[k]=1;chapSay(t,who,sec)}
+function boatTick(dt){const b=F.boat;if(!b)return;b.t+=dt;F.t+=dt;const D=BT.D,far=cl((BT.z0-b.z)/D,0,1),wx=0,wz=BT.z0-D,dist=Math.hypot(wx-b.x,wz-b.z);
+ b.sea=.25+.85*sm(.12,.32,far)*sm(.94,.78,far);b.tips=Math.max(0,b.tips-dt/28);b.cool=Math.max(0,b.cool-dt);
+ /* the wheel. after a drink or two it is late, and it wanders */
+ const key=K.arrowleft||K.a?-1:K.arrowright||K.d?1:0,inp=b.done?0:key||b.sx;b.st+=(inp-b.st)*Math.min(1,dt*(b.tips>.2?2.4/b.tips:9));
+ const wob=(Math.sin(b.t*1.9)*.34+Math.sin(b.t*.8+2)*.2)*b.tips;b.ps=cl(b.ps+(b.st+wob*(b.done?0:1))*dt*.85*cl(b.v/12,.25,1),-1.9,1.9);if(Math.abs(b.x)>520&&b.x*Math.sin(b.ps)>0)b.ps-=Math.sign(b.x)*dt*1.4;
+ if(!b.air)b.v+=((b.done?0:b.thr*42)-b.v)*Math.min(1,dt*(b.done?2.5:.75));
+ const f=[Math.sin(b.ps),-Math.cos(b.ps)],ox=b.x,oz=b.z;b.x+=f[0]*b.v*dt;b.z+=f[1]*b.v*dt;
+ if(height(b.x,b.z)>-.9){b.x=ox;b.z=oz;b.v*=.6;b.ps=Math.atan2(btX(oz-120)-ox,120);/* she noses back round toward the channel */boatOnce('reef'+(b.t/8|0),'Not the island, mon! Go around.')}
+ /* the waves. run hard over a big one and she leaves the water */
+ const s={dk:sm(4,15,-height(b.x,b.z))},r=oRide(s,b.x,b.z,b.ps,11,3.6),vs=(r.y-(b.ry??r.y))/Math.max(dt,.001);b.ry=r.y;b.hop=(b.hop??2)-dt;
+ if(!b.air){b.y=r.y;if(b.v>27&&b.sea>.7&&b.hop<=0&&vs<b.vs-.5&&b.vs>.6){b.air=1;b.vy=cl(3+b.vs*1.6+(b.v-27)*.22,4,10);b.at=0;b.hop=3.5}}
+ else{b.at+=dt;b.vy-=13*dt;b.y+=b.vy*dt;if(b.y<=r.y&&b.vy<0){const hard=-b.vy;b.y=r.y;b.air=0;for(let i=0;i<7;i++)oBurst(s,b.x+(Math.random()-.5)*6,b.z+(Math.random()-.5)*8,2.2,{up:1.4,y:r.y});burstN(.2,.3,600,'lowpass');if(b.at>.8)boatPay(150,'BIG AIR!');if(hard>8){b.v*=.72;if(b.tips>.3){b.tips=Math.max(0,b.tips-1);chapSay('There goes my drink.','Thomas')}}}}
+ b.vs=vs;b.th=b.air?cl(b.vy*.035,-.3,.35):r.th+Math.min(.12,b.v*.003);b.ph=r.ph*.7-b.st*b.v*.006;
+ b.wk=(b.wk||0)-dt;if(!b.air&&b.v>9&&b.wk<=0){b.wk=.09;for(const q of[-1,1])oBurst(s,b.x-f[0]*6-f[1]*q*1.4,b.z-f[1]*6+f[0]*q*1.4,.7+b.v*.02,{y:r.y,up:.5})}
+ /* what is out here */
+ for(const c of b.items)if(!c.got&&Math.hypot(c.x-b.x,c.z-b.z)<8){c.got=1;boatPay(200,pick(["Kyle's cooler!",'A dry bag!','The good camera case!','One of their shoes!']))}
+ for(const c of b.logs)if(!b.air&&!b.cool&&Math.hypot(c.x-b.x,c.z-b.z)<4.6){b.cool=1.4;b.v*=.3;flash=.35;burstN(.3,.25,300,'lowpass');chapSay('LOG! My poor gel coat.','Thomas',2.5)}
+ for(const c of b.fsh){const d=Math.hypot(c.x-b.x,c.z-b.z);if(d<330&&!c.seen){c.seen=1;chapSay('Look at dem jump! Run through the middle.','Thomas')}if(!c.got&&d<20){c.got=1;boatPay(300,'A mahi jumped in the boat!')}}
+ if(far>.5&&!b.wh)b.wh={x:b.x-80,z:b.z-190,t:0};if(b.wh){const w=b.wh;w.t+=dt;w.x+=9*dt;if(!b.cool&&!b.air&&w.t<20&&Math.hypot(w.x-b.x,w.z-b.z)<9){b.cool=2;b.v*=.2;flash=.35;chapSay('THAT WAS A WHALE.','Thomas',3)}else boatOnce('whale','Whale! Big one, crossing. Give her room.')}
+ if(far>.24)boatOnce('waves',"Big water here. She'll fly if you let her.");if(far>.82)boatOnce('arms',"I see arms in the water. Not people arms.");
+ /* the arms again, between him and them */
+ if(!b.cool)for(const[ox_,oz_]of TENT){const x=wx+150+ox_,z=wz-90+oz_;if(Math.hypot(x-b.x,z-b.z)<9){b.cool=1.5;b.v*=.35;b.ps+=(b.x<x?-.5:.5);flash=.4;chapSay('It slapped the boat!','Thomas',2.5);break}}
+ if(dist<130&&!b.done){boatOnce('kyle',"THOMAS! Over here! I still have the camera!",'Kyle');if(b.v>14)boatOnce('slow','Ease off the throttle or you will run them over.')}
+ if(dist<24&&b.v<13&&!b.done){b.done=.001;chapSay("I got you, mon. Climb in.",'Thomas',3);chime()}
+ if(b.done){b.done+=dt;if(b.done>2.6&&!b.card){b.card=1;boatEnd()}}
+ /* camera, up and behind */
+ b.cam+=(b.ps-b.cam)*Math.min(1,dt*3);const cf=[Math.sin(b.cam),-Math.cos(b.cam)],back=25,cx=b.x-cf[0]*back,cz=b.z-cf[1]*back,cy=Math.max(oRide(s,cx,cz,b.ps,4,4).y+6,b.y*.5+10.5);
+ F.x=b.x;F.z=b.z;F.y=b.y+1;PH={ex:[cx,cy,cz],at:[b.x+cf[0]*14,b.y*.6+2,b.z+cf[1]*14],fov:innerWidth<innerHeight?1.15:.95,noPlane:1};
+ const u=$('#boat');if(u&&!b.card){put_('#btD',`Matt and Kyle ${(dist/1852).toFixed(1)} nm`);$('#btA').style.transform=`rotate(${Math.atan2((far<.4?btX(b.z-350):wx)-b.x,far<.4?350:-(wz-b.z))-b.ps}rad)`;put_('#btM','$'+b.bonus.toLocaleString());const k=$('#btK'),h=200-78;k.style.top=(30+h*(1-b.thr))+'px'}}
+function boatEnd(){const b=F.boat,pay=14000,tot=pay+b.bonus;if(!F.job.test){SAVE.cash+=tot;SAVE.best[38]=Math.max(tot,SAVE.best[38]||0);SAVE.sunk=1;SAVE.n++;store()}const u=$('#boat');if(u)u.remove();chapSay('');
+ card(`<div class="sheet end"><div class="ey">Back aboard the No Worries</div><h2 class="grade">GOT 'EM</h2><div class="txtm"><i>🌴</i><div><small>Thomas</small><p>${b.drinks?"Don't tell nobody how I drove.":'Straight and sober. My mother would be proud.'} You two owe me a fish sandwich.</p></div></div><div class="pays"><div class="rw"><span>Rescue</span><b>${money(pay)}</b></div>${b.bonus?`<div class="rw"><span>Picked up on the way</span><b>+${money(b.bonus)}</b></div>`:''}<div class="rw tot"><span>Paid</span><b>${money(tot)}</b></div></div><button class="go" data-menu="1">Back to the Shack</button><button data-boat="1">Drive it again</button></div>`,'mid')}
+function boatDraw(P){const b=F&&F.boat;if(!b||mode!=='boat')return;boatMeshes();const t=F.t,at=(x,z,y,ps,th=0,ph=0,s=1)=>{const a=axes(ps,th,ph);return basis(a.r,a.u,a.f,[x,y,z],s)},sea=(x,z)=>oRide({dk:sm(4,15,-height(x,z))},x,z,0,4,4).y,near=(x,z)=>Math.hypot(x-b.x,z-b.z)<700;
+ put(P,meshes.tbhull,at(b.x,b.z,b.y-.5,b.ps,b.th,b.ph));const f=[Math.sin(b.ps),-Math.cos(b.ps)],man=(k,fwd,side,y,o)=>person(P,hostMesh(k),b.x+f[0]*fwd-f[1]*side,y,b.z+f[1]*fwd+f[0]*side,b.ps,o);
+ man('thomas',-1.7,0,b.y+1.45,{arm:1.1,el:.5,arm2:1.1,el2:.5,sway:-b.st*.12});if(b.done>.6){man('me',2.4,-.8,b.y+1.3,{arm:2.6,el:.3});man(RIDERS.kyle.look,2.4,.9,b.y+1.3,{arm:.3,arm2:2.6,el2:.3})}
+ for(const c of b.items)if(!c.got&&near(c.x,c.z))put(P,meshes.tbcool,at(c.x,c.z,sea(c.x,c.z)+.1,c.x,Math.sin(t*2+c.z)*.15,Math.sin(t*1.6+c.x)*.2,1.3));
+ for(const c of b.logs)if(near(c.x,c.z))put(P,meshes.tblog,at(c.x,c.z,sea(c.x,c.z),c.a));
+ for(const c of b.fsh)if(near(c.x,c.z))for(let i=0;i<9;i++){const q=(t*.8+i*.137)%1,x=c.x+(hs(i,2)-.5)*44+(q-.5)*9,z=c.z+(hs(i,7)-.5)*40;put(P,meshes.tbfish,at(x,z,sea(x,z)-1+Math.sin(q*3.1416)*5.5,1.57,Math.cos(q*3.1416)*1.1,0,1.3))}
+ if(b.wh&&b.wh.t<22&&near(b.wh.x,b.wh.z))put(P,meshes.tbwhale,at(b.wh.x,b.wh.z,sea(b.wh.x,b.wh.z)-1.4+Math.sin(b.wh.t*.9)*1.3,1.57,Math.cos(b.wh.t*.9)*.12));
+ const wz=BT.z0-BT.D;if(near(0,wz)){const y=sea(0,wz);put(P,meshes.tbwreck,at(0,wz,y+.3,0,Math.sin(t*1.3)*.05,Math.sin(t*.9)*.08));if(b.done<=.6)for(const[k,x,q]of[['me',-1.6,0],[RIDERS.kyle.look,1.8,1.7]])person(P,hostMesh(k),x,sea(x,wz)-.55,wz+.3,Math.atan2(b.x-x,-(b.z-wz)),{arm:2.5+Math.sin(t*6+q)*.5,el:.3,arm2:q?2.4+Math.sin(t*5)*.4:.6})}
+ tentacles(P,150,wz-90,.75,-1)}
+/* ===== the long way over: dark water, towers of weather a long way off, the airlines up top, and something to read ===== */
+const atlOn=()=>!!(F&&W&&W.job&&W.job.chap&&mode!=='menu'&&mode!=='boat');
+const TRIVIA=[
+ "Alcock and Brown made the first nonstop flight across the Atlantic, in 1919.",
+ "Lindbergh took about 33 and a half hours to fly from New York to Paris.",
+ "Flying east across the ocean is usually quicker, thanks to the jet stream.",
+ "The Atlantic gets about an inch wider every year.",
+ "The Sargasso Sea is the only sea with no coastline at all.",
+ "The Gulf Stream moves more water than all the world's rivers put together.",
+ "The Titanic lies about 12,500 feet down.",
+ "A blue whale's heart weighs around 400 pounds.",
+ "An ordinary puffy cloud can weigh about a million pounds.",
+ "Amelia Earhart flew the Atlantic solo in 1932 and landed in a cow pasture.",
+ "Airliners cross the North Atlantic on set tracks, like lanes on a highway."];
+const TRIVL={
+ 31:["Iceland sits where two plates are pulling apart, about an inch a year.","The word geyser comes from a spring in Iceland called Geysir.","Iceland has no mosquitoes. Matt, take notes.","Glaciers cover about a tenth of Iceland."],
+ 32:["Iceland's parliament, the Althing, goes back to around the year 930.","Big Ben is really the nickname of the bell, not the tower.","The first work at Stonehenge started about 5,000 years ago."],
+ 33:["The Eiffel Tower grows about six inches on a hot day.","The Eiffel Tower was only supposed to stand for 20 years.","The tunnel under the English Channel is about 31 miles long."],
+ 34:["Greece has thousands of islands, and only a couple hundred have people on them.","Athens held the first modern Olympics, in 1896."],
+ 35:["The deepest spot in the Atlantic is more than 27,000 feet down.","Bermuda is closer to North Carolina than to any Caribbean island."]};
+function atlTick(dt){if(!W.job.chap||W.i<31||W.i>35||!F.job.story||!F.air||F.done||F.phase!=='cruise')return;
+ if(!F.tvt){F.tvt=F.t+14;F.tvn=0;return}
+ if(F.t<F.tvt||radioT>0||F.t-(F.cht||-9)<5)return;const a=TRIVL[W.i]||[],list=[];for(let i=0;i<Math.max(a.length,TRIVIA.length);i++){if(a[i])list.push(a[i]);const k=(i+(W.i-31)*4)%TRIVIA.length;if(i<TRIVIA.length)list.push(TRIVIA[k])}
+ if(F.tvn<list.length){F.tvt=F.t+45;F.cht=F.t;chapSay(list[F.tvn++],'Did you know',11)}}
+
+/* the airlines, well above the cloud tops */
+function atlMesh(){if(meshes.liner)return;const M=MB(),w=[.96,.96,.97],g=[.62,.65,.70],r=[.80,.16,.14];
+ M.loft([[-19,.2,.2,0],[-16,1.6,1.5,0],[-12,2.1,2.1,0],[10,2.1,2.1,0],[17,.9,1,.6],[21,.15,.2,1.3]],12,()=>[w,11]);
+ for(const s of[-1,1]){M.quad([s*1.8,-.5,-5],[s*19,.6,6],[s*19,.6,8],[s*1.8,-.5,3],w,11);M.quad([s*1.8,-.6,3],[s*19,.5,8],[s*19,.5,6],[s*1.8,-.6,-5],g,11);M.box(s*7,-1.8,-1,1.7,1.7,4.6,g);M.quad([s*.8,.5,13],[s*7.5,.9,19],[s*7.5,.9,20.4],[s*.8,.5,18],w,11);M.quad([s*.8,.4,18],[s*7.5,.8,20.4],[s*7.5,.8,19],[s*.8,.4,13],g,11)}
+ for(const s of[-1,1]){const a=[s*.15,1.5,12],b=[s*.15,9,19],c=[s*.15,9,21.5],d=[s*.15,1.5,19];s>0?M.quad(a,b,c,d,r,11):M.quad(d,c,b,a,r,11)}meshes.liner=mesh(M.o)}
+function atlPlanes(P){if(!atlOn()||!F.air)return;const b=biomeHere(F.x,F.z);
+ if(!F.pln&&F.t>(F.plnT??(F.plnT=F.t+18))&&b==='atl'&&F.y>W.deck*.7){const n=F.plnN=(F.plnN||0)+1,s=n%2?1:-1,cross=n%3===0;
+  F.pln=cross?{x:F.x-s*1500,z:F.z-1500,y:F.y+110,vx:s*150,vz:10,t:F.t}:{x:F.x+s*(330+n%4*60),z:F.z-(n%2?1900:-700),y:Math.max(W.deck+260,F.y+(n%2?60:-40)),vx:0,vz:n%2?110:-230,t:F.t}}
+ const a=F.pln;if(!a)return;const u=F.t-a.t,x=a.x+a.vx*u,z=a.z+a.vz*u,ps=Math.atan2(a.vx,-a.vz);a.p=[x,a.y,z,ps];
+ if(u>26){F.pln=null;F.plnT=F.t+22+hs(F.plnN,3)*18;return}atlMesh();const q=axes(ps,0,0);put(P,meshes.liner,basis(q.r,q.u,q.f,[x,a.y,z],1.5))}
+function atlSprites(spr,glow,ex,amb,night,T){if(!atlOn())return;
+ const a=F.pln;if(a&&a.p){const[x,y,z,ps]=a.p,f=[Math.sin(ps),-Math.cos(ps)];for(let k=0;k<26;k++){const d=45+k*30,r=3+k*.8;for(const s of[-1,1])spr(x-f[0]*d+f[1]*s*(9+k*.3),y-1,z-f[1]*d-f[0]*s*(9+k*.3),r,[.97*amb+.03,.98*amb+.02,amb,.5*(1-k/26)],.8)}}
+ /* thunderheads, far enough off that they are only ever scenery */
+ const S=5200,i0=Math.round(-F.z/S);for(let i=i0-1;i<=i0+2;i++){if(i<1||hs(i,W.i+40)>.85)continue;const sd=hs(i,W.i+41)<.5?-1:1,x=sd*(1700+hs(i,42)*2100),z=-i*S-hs(i,43)*1800;if(-z<W.L*.1||-z>W.L*1.1)continue;
+  const d=Math.hypot(x-ex[0],z-ex[2]),fa=sm(13000,9000,d)*sm(2600,3800,d);if(fa<=0)continue;const H=2100+hs(i,44)*900;
+  for(let k=0;k<22;k++){const l=k/21,top=sm(.72,1,l),r=340+hs(i,k)*230+top*420,c=mix(.48,1.04,sm(0,.6,l))*(.45+.55*amb);spr(x+(hs(k,i+2)-.5)*(420+top*1500),W.deck*.55+l*H,z+(hs(i+k,5)-.5)*500,r,[c*.93,c*.95,c,.82*fa],mix(.85,.45,top))}
+  const fl=(T*.37+hs(i,9)*7)%7;if(fl<.22)glow(x,W.deck+H*.3,z,520,[.8,.85,1],.8*fa*(fl<.07||fl>.13?1:.3))}
+ /* steam off Iceland */
+ if(W.i===31||W.i===32)for(const c of iceCones(F.z)){const d=Math.hypot(c.x-ex[0],c.z-ex[2]);if(d>4200||biomeHere(c.x,c.z)!=='ice'||c.k<.3)continue;const y=height(c.x,c.z)+20;for(let k=0;k<11;k++){const u=(T*.045+k/11+c.k)%1;spr(c.x+u*u*190+Math.sin(k*2+T*.3)*14*u,y+u*330,c.z+Math.cos(k*3)*30*u,18+u*85,[.50*amb+.05,.48*amb+.05,.50*amb+.05,.55*(1-u)*sm(0,.08,u)*sm(4200,3000,d)],.75)}glow(c.x,y,c.z,48,[1,.45,.08],.5+.15*Math.sin(T*3+c.k*9))}}
 /* ===== menus ===== */
 const timeName=t=>t<.6?'Night':t<1.6?'Sunrise':t<2.6?'Daytime':t<3.5?'Golden hour':t<4.5?'Sunset':'Night',timeIc=t=>t<.6?'🌙':t<1.6?'🌅':t<2.6?'☀️':t<3.5?'🌤️':t<4.5?'🌇':'🌙';
 /* fish drawn from a few numbers */
@@ -4264,7 +4425,7 @@ const opts=()=>opt('music','Music',music?'On':'Off')+opt('sound','All sound',sou
 function setTab(){return`<h3>Sound and controls</h3>${opts()}${acctSet()}<button class="row_" data-cm="set"><span class="mid"><b>Comments</b><small>Tell Kyle what to add, change or fix</small></span></button><h3>How to fly</h3><p class="brief"><b>Drag</b> to bank and climb. A full drag left or right holds a hard turn. Let go and she levels out.<br><br><b>Drops:</b> fly at the orange smoke and tap DROP when it counts down to zero. You can drop from high up.<br><br><b>Wheels:</b> the Cessna and the Citation have a GEAR button. Up after takeoff, down before you land.<br><br><b>Barrel roll:</b> flick left or right twice, fast. <b>Upside down:</b> do the same but hold the second flick. Let go to roll upright. <b>Loop:</b> hold the climb.<br><br><b>Look around:</b> while you steer, drag a second finger. The camera button switches between close, far and the cockpit.<br><br><b>Getting down fast:</b> power to zero, push the nose over, and start pulling out early. With power on in a dive you will tear the wings off.<br><br><b>Stall:</b> nose down, power up. <b>Spin:</b> push down and stop turning. <b>Mountains:</b> the back side of a ridge pushes you down.<br><br><b>Landing:</b> full flaps make the controls gentle. Line up early, cut the power over the runway, ease back.</p><p class="fine">Version ${BUILD}</p>`}
 function fixPlane(){if(!SAVE.own.includes(PLANES[SAVE.sel].id))SAVE.sel=0}
 /* every job starts on foot: find the person with the cooler, then walk it to the plane. Just Fly starts in the plane */
-function begin(j,walk=true){downClear();if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();let sw=0;if(LEGS[j.leg].jet&&!j.quick&&!j.duty&&kin(PLANES[SAVE.sel])!=='jet'){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&kin(PLANES[i])==='jet');if(!o.length){tab='hangar';return menu()}SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1];sw=2}if(PLANES[SAVE.sel].float&&NOFLOAT.includes(j.leg)){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&!PLANES[i].float);SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=1}
+function begin(j,walk=true){chapClean();downClear();if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();let sw=0;if(LEGS[j.leg].jet&&!j.quick&&!j.duty&&kin(PLANES[SAVE.sel])!=='jet'){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&kin(PLANES[i])==='jet');if(!o.length){tab='hangar';return menu()}SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1];sw=2}if(PLANES[SAVE.sel].float&&NOFLOAT.includes(j.leg)){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&!PLANES[i].float);SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=1}
  const tj=j.tj?tjPlane():0;
  if(j.dn===2)walk=false;
  if(j.duty){if(SAVE.swap==null)SAVE.swap=SAVE.sel;SAVE.sel=CGI;sw=0;walk=false}
@@ -4284,7 +4445,7 @@ function finish(){if(F.down){F.down.over=1;mode='end';$('#ui').hidden=true;PH=nu
 /* pay once, then point at the next mission */
 function settle(){if(F.job.duty)return dutySettle();const j=F.job,R=j.ride,p=R?{n:RIDERS[R.w].n,e:RIDERS[R.w].e}:pal(j),lost=j.quick&&!F.won,b={BUTTER:.35,SMOOTH:.2}[F.grade]||0,base=lost?0:j.quick?j.pay:Math.round(payOf(j)*(j.chase&&!F.won?.35:1)/10)*10,lp=Math.round(base*b/10)*10,wb=j.quick||W.cwk<8||!b||F.r35?0:Math.round(base*W.cwk*.015/10)*10,sm_=R&&!F.scn&&F.grade!=='ROUGH'?Math.round(base*.25/10)*10:0,tot=base+lp+wb+sm_+F.bonus,rough=F.grade==='ROUGH'||F.dead||R&&F.scn>2;if(R&&!j.chap){SAVE.ride=null;SAVE.rides=(SAVE.rides||0)+1}if(j.chase&&F.won)SAVE.chN=(SAVE.chN||0)+1;if(j.er)SAVE.mgN=(SAVE.mgN||0)+1;if(j.dn===2){SAVE.dnN=(SAVE.dnN||0)+1;delete SAVE.dn}
  SAVE.cash+=tot;if(F.grade==='BUTTER')SAVE.butter++;const key=scoreKey(j);{const q=j.er?'er':j.dn===2?'dn':j.chase?F.won&&'chase':j.side||0,sd=SAVE.sd||(SAVE.sd={});if(j.tj&&!j.pl)sd['tj'+j.leg]=1;/* errands and storm chases come in sets */if(q==='dn'||q==='tel'||q==='wild'||q==='snow')sd[q]=1}if(F.nb&&F.score>(SAVE.sb[key]||0))SAVE.sb[key]=F.score;
- let fin='';if(!j.quick){SAVE.n++;if(j.story){SAVE.best[j.leg]=Math.max(tot,SAVE.best[j.leg]||0);storyJobs={};if(j.leg===5)fin='You made it to Colorado. Kyle opens the cooler, and Barnacle Bob climbs out.';if(j.leg===11)fin='Coast to coast. Zack takes the fish. The Pacific nods at you.'}mkBoard()}
+ let fin='';if(!j.quick){SAVE.n++;if(j.chap&&!chapGot())fin='No picture yet. Fly it again and get within 400 feet.';if(j.story&&chapGot()){SAVE.best[j.leg]=Math.max(tot,SAVE.best[j.leg]||0);storyJobs={};if(j.leg===5)fin='You made it to Colorado. Kyle opens the cooler, and Barnacle Bob climbs out.';if(j.leg===11)fin='Coast to coast. Zack takes the fish. The Pacific nods at you.'}mkBoard()}
  store();chime();const say=j.dn===2?draw1('dnok'+j.to,DNOK[j.to]):j.quick||j.chase?'':R?riderSay(R.w,rough?'bad':'ok'):draw1('p'+(j.to||p.n)+!rough,rough?p.bad:p.ok),nx=homeStory(),done=allDone(),er=j.er?`<button data-er="1">Another errand: ${ERR[errNow()].n}</button>`:j.dn===2?'<button data-dn="1">Back up to see Donny</button>':'';
  return`<div class="ey">${F.dead?'Down safe near ':'Welcome to '}${PL[W.to].n}</div><h2 class="grade">${F.dead?'NO ENGINE!':F.grade||'Arrived'}${F.score?` <span>${F.score}</span>`:''}</h2>${F.hint?`<p class="fine">${F.hint}</p>`:''}${F.photo?`<figure class="pola"><img alt="Kyle's photo" src="${F.photo}"><figcaption>${F.capW||(F.volc&&!j.buddy?'Matt, buzzing Old Smokey':'Matt and Kyle'+(F.photoCap&&F.photoCap!=='Us'?', '+F.photoCap:''))}</figcaption></figure><button class="lk" data-pic="kyle">Save this photo</button>`:''}${j.chase?`<p>${F.won?'The weather people are thrilled. They would like you to stop now.':'No reading this time. The storm was shy.'}</p>`:j.quick?`<p>${lost?'You missed this one. Give it another go.':j.bet==='balloon'&&F.ch&&F.ch.list?`${F.ch.c} of ${F.ch.list.length} balloons.`:CHAL[j.bet].n+': done.'}</p>`:`<div class="txtm"><i>${p.e}</i><div><small>${p.n}</small><p>${say}</p></div></div>`}${j.tj&&F.drink?`<p>Paid in cash, plus one ${F.drink} waiting on the dock for tonight.</p>`:''}${F.ky&&F.ky.end?`<div class="txtm"><i>📸</i><div><small>Kyle</small><p>${F.ky.end}</p></div></div>`:''}${sightUI()}${fin?`<p>${fin}</p>`:''}
  ${tot?`<div class="pays">${lp||wb||sm_||F.bonus?`<div class="rw"><span>${j.quick?'Challenge':R?'Fare':j.er?'Errands':j.dn?'Venison':j.chase?'Storm chase':'Delivery'}</span><b>${money(base)}</b></div>`:''}${lp?`<div class="rw"><span>${F.grade==='BUTTER'?'Butter':'Smooth'} landing</span><b>+${money(lp)}</b></div>`:''}${wb?`<div class="rw"><span>${W.cwk} kt crosswind</span><b>+${money(wb)}</b></div>`:''}${sm_?`<div class="rw"><span>Smooth ride</span><b>+${money(sm_)}</b></div>`:''}${F.bonus?`<div class="rw"><span>${F.volc?'Volcano run':F.climb&&F.climb.done>0?(F.dropN?'Drop and climb':'The climb'):F.stops&&F.dropN?`Drops ${F.dropN} of ${F.stops.length}`:'Extras'}</span><b>+${money(F.bonus)}</b></div>`:''}<div class="rw tot"><span>Paid</span><b>${money(tot)}</b></div></div>`:''}
@@ -4293,7 +4454,9 @@ let was='fly';
 function pause(){if(mode!=='fly'&&mode!=='walk')return;was=mode;mode='pause';stick=null;look=null;$('#stick').style.display='none';stopSpeak();if(snd)snd.m.gain.value=0;pauseUI()}
 const pauseUI=()=>card(`<div class="sheet end"><h2>Paused</h2><button class="go" data-resume="1">Keep going</button>${was==='fly'?'<button data-photo="1">Take a photo</button>':''}<button data-cm="pause">Comments</button>${opts()}<button data-retry="1">Restart</button><button data-menu="1">Back to the Shack</button></div>`,'mid');
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;sndStart();tap();const re=()=>{card.keep=1;menu()};
- if(d.ctl)setCtl(d.ctl);
+ if(d.try){d.try==='boat'?boatStart(1):begin({...storyJob(38),rev:0,test:1},false)}
+ else if(d.boat)boatStart();
+ else if(d.ctl)setCtl(d.ctl);
  else if(d.app)retryApproach();
  else if(d.ff){ffStep(d.ff);re()}
  else if(d.fly){const f=ffGet();SAVE.ff=f;SAVE.sel=f.pl;store();begin(ffJob(f),false)}

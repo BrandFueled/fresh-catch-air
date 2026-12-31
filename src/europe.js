@@ -10,16 +10,19 @@ Object.assign(MAT,{ice:8,eng:1,fra:1,par:5,grc:8,bda:6});
 Object.assign(TROP,{ice:0,eng:.05,fra:.1,par:0,grc:.9,bda:1});
 Object.assign(EXPO,{ice:1,eng:.8,fra:.3,par:.2,grc:.65,bda:.75});
 const VOL={x:-560,f:.9,R:340,H:250},volD=(x,z)=>W.i===31?Math.hypot(x-VOL.x,z+W.L*VOL.f):1e9;
+/* one on each side every so often, never close enough to the middle to sit on a runway */
+function iceCones(z){const out=[],k0=Math.round(z/1300);for(let k=k0-4;k<=k0+2;k++)for(const s of[-1,1])out.push({x:s*(520+hs(k+90,s+3)*560),z:k*1300+(hs(k+90,s+7)-.5)*500,R:300+hs(k+90,s+9)*170,H:150+hs(k+90,s+11)*190,k:hs(k+90,s+13)});return out}
+function iceCone(x,z){const k0=Math.round(z/1300);let best=null;for(let k=k0-1;k<=k0+1;k++)for(const s of[-1,1]){const cx=s*(520+hs(k+90,s+3)*560),cz=k*1300+(hs(k+90,s+7)-.5)*500,R=300+hs(k+90,s+9)*170,d=Math.hypot(x-cx,z-cz);if(d<R&&(!best||1-d/R>best.q))best={q:1-d/R,d,H:150+hs(k+90,s+11)*190}}return best}
 function euH(b,x,z){
  if(b==='ice'){const d=volD(x,z);let h=3+fbm(x*.0036,z*.0036)*16-4*sm(.6,.75,ns(x*.009,z*.009))+sm(280,950,Math.abs(x))*sm(VOL.R*.8,VOL.R*1.7,d)*Math.pow(rdg(fbm(x*.0013+7,z*.0013)),2)*310;
-  if(d<VOL.R){const k=1-d/VOL.R;h+=Math.pow(k,1.35)*VOL.H*(1+.16*(rdg(ns(Math.atan2(x-VOL.x,z+W.L*VOL.f)*5,d*.006))-.5))-sm(46,14,d)*34}return h}
+  if(d<VOL.R){const k=1-d/VOL.R;h+=Math.pow(k,1.35)*VOL.H*(1+.16*(rdg(ns(Math.atan2(x-VOL.x,z+W.L*VOL.f)*5,d*.006))-.5))-sm(46,14,d)*34}else{const c=iceCone(x,z);if(c)h+=(Math.pow(c.q,1.5)*c.H*(.9+.2*ns(x*.02,z*.02))-sm(40,10,c.d)*28)*sm(230,460,Math.abs(x))}return h}
  if(b==='eng')return 3+Math.pow(fbm(x*.0028,z*.0028),2)*70*(.4+.6*sm(150,700,Math.abs(x)));
  if(b==='fra')return 3+fbm(x*.0024,z*.0024)*16+sm(600,1300,Math.abs(x))*fbm(x*.001+9,z*.001)*110;
  if(b==='par')return 4+fbm(x*.002,z*.002)*3;
  if(b==='grc'){const m=fbm(x*.0016+5,z*.0016+9),g=sm(.43,.53,m),side=sm(200,800,Math.abs(x));return mix(-16,3+sm(.5,.74,m)*(22+150*side)*(.45+.85*rdg(ns(x*.0047+3,z*.0047))),g)}
  const m=fbm(x*.0024+21,z*.0024+2),g=sm(.50,.57,m);return mix(-9,2+sm(.55,.72,m)*17,g)}
 const EUC={
- ice:(x,z,h,c)=>{if(h<-.3)return c;const d=volD(ax(x),az(z));if(d<VOL.R){const v=mix3([.15,.13,.13],[.30,.20,.16],ns(x*.03,z*.03));return d<44?[.95,.36,.06]:mix3(c,v,sm(VOL.R,VOL.R*.72,d))}const q=ns(x*.011,z*.011),m=sm(.50,.70,fbm(x*.006+3,z*.006));let k=mix3(c,[.36,.47,.20],m*.92);if(q>.72)k=mix3(k,[.55,.36,.22],sm(.72,.82,q)*.7);return mix3(k,[.93,.95,.98],sm(75,130,h+ns(x*.02,z*.02)*40))},
+ ice:(x,z,h,c)=>{if(h<-.3)return c;const d=volD(ax(x),az(z)),q_=Math.abs(x)>330&&iceCone(ax(x),az(z));if(q_&&q_.q>.28){const lava=rdg(ns(x*.022,z*.022))>.86&&q_.q>.45;return q_.d<36?[.95,.36,.06]:lava?[.92,.30,.05]:mix3(c,mix3([.14,.12,.13],[.34,.22,.17],ns(x*.03,z*.03)),sm(.28,.52,q_.q))}if(d<VOL.R){const v=mix3([.15,.13,.13],[.30,.20,.16],ns(x*.03,z*.03));return d<44?[.95,.36,.06]:mix3(c,v,sm(VOL.R,VOL.R*.72,d))}const q=ns(x*.011,z*.011),m=sm(.50,.70,fbm(x*.006+3,z*.006));let k=mix3(c,[.36,.47,.20],m*.92);if(q>.72)k=mix3(k,[.55,.36,.22],sm(.72,.82,q)*.7);return mix3(k,[.93,.95,.98],sm(75,130,h+ns(x*.02,z*.02)*40))},
  eng:(x,z,h,c)=>{if(h<-.3)return c;if(h<1.4)return[.78,.72,.56];const u=Math.floor((x+ns(z*.004,3)*90)/95),v=Math.floor((z+ns(x*.004,7)*90)/95);return pick3(hs(u,v),[[.30,.52,.18],[.44,.62,.22],[.24,.42,.16],[.70,.66,.30],[.38,.56,.24],[.88,.80,.18]])},
  fra:(x,z,h,c)=>{if(h<-.3)return c;const u=Math.floor(x/150),v=Math.floor((z+x*.3)/190);return pick3(hs(u+31,v),[[.52,.60,.24],[.82,.70,.32],[.46,.36,.62],[.40,.54,.22],[.66,.50,.30],[.86,.76,.40]])},
  par:(x,z,h,c)=>{if(h<-.3)return c;const q=Math.abs(((x%90)+90)%90-45)<7||Math.abs(((z%90)+90)%90-45)<7;return q?[.34,.34,.36]:[.62,.60,.54]},
@@ -87,13 +90,17 @@ const TENT=[[0,0,150,12,0],[-42,16,112,9,1.3],[44,10,120,9.5,2.6],[-22,-40,96,8,
 function tentMesh(){if(meshes.tent)return;const M=MB();M.cone(0,0,0,1,.86,1.08,12,[.20,.44,.34]);for(const h of[.25,.7])M.blob(0,h,.96,.34,.16,.16,[.93,.62,.66],8,5);meshes.tent=mesh(M.o);
  const J=MB();J.blob(0,0,0,1,1,1,[.19,.42,.32],12,8);meshes.tentj=mesh(J.o);
  const C=MB();C.blob(0,0,0,7,7,7,[.45,.28,.14],12,9);C.bar([0,5,0],[4,19,0],.6,[1,1,1]);C.bar([-2,6,0],[-7,17,0],.3,[.9,.9,.9]);C.cone(-7,15,0,7,0,4.5,10,[1,.24,.36]);meshes.coco=mesh(C.o)}
-function tentDraw(P){if(!W||W.i!==38)return;const l=lmMesh.find(q=>q.l.id==='cthulhu');if(!l)return;tentMesh();const t=F.t*.62,N=15;
- TENT.forEach(([ox,oz,len,rad,ph],i)=>{const out=Math.atan2(ox,oz||1),seg=len/N;let p=[l.x+ox,-7,l.z+oz];
+const seg3=(P,a,b,w)=>{const v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...v)||1,d=v.map(q=>q/L),r=nrm(crs(d,Math.abs(d[2])>.9?[1,0,0]:[0,0,1])),f=crs(d,r);put(P,meshes.tent,basis([r[0]*w,r[1]*w,r[2]*w],v,[f[0]*w,f[1]*w,f[2]*w],a));put(P,meshes.tentj,basis([w*.9,0,0],[0,w*.9,0],[0,0,w*.9],b))};
+function tentDraw(P){boatDraw(P);atlPlanes(P);if(!W||W.i!==38)return;const l=lmMesh.find(q=>q.l.id==='cthulhu');if(!l)return;tentacles(P,l.x,l.z,1,2);
+ const g=F.grab;if(g){const a=[l.x,-7,l.z],c=[l.x,Math.max(120,g.tip[1]+60),l.z],N=18;let p=a;for(let k=1;k<=N;k++){const q=k/N,n=[0,1,2].map(i=>(1-q)*(1-q)*a[i]+2*(1-q)*q*c[i]+q*q*(g.tip[i]-(i===1?3:0))+(i!==1?Math.sin(q*9+F.t*5)*5*q*(1-q):0));seg3(P,p,n,9*(1-q*.88));p=n}
+  if(g.t>1.2)for(let k=0;k<9;k++){const u=k*.8;seg3(P,[p[0]+Math.cos(u)*3,p[1]+(k-2)*.45,p[2]+Math.sin(u)*3],[p[0]+Math.cos(u+.8)*3,p[1]+(k-1)*.45,p[2]+Math.sin(u+.8)*3],.85)}}}
+function tentacles(P,cx,cz,sc,cup){tentMesh();const t=F.t*.62,N=15;
+ TENT.forEach(([ox,oz,len,rad,ph],i)=>{const out=Math.atan2(ox,oz||1),seg=len*sc/N;let p=[cx+ox,-7,cz+oz];
   for(let k=0;k<N;k++){const q=k/N,lean=(i?.24:0)+q*q*(1.5*Math.sin(t*.8+ph)+.55)+q*.75*Math.sin(t*1.5-k*.42+ph),side=q*1.25*Math.sin(t*1.1-k*.36+ph*1.7),
     d=nrm([Math.sin(out)*Math.sin(lean)+Math.cos(out)*Math.sin(side),Math.cos(lean)*Math.cos(side),Math.cos(out)*Math.sin(lean)-Math.sin(out)*Math.sin(side)]),
-    r=nrm(crs(d,[-Math.sin(out),0,-Math.cos(out)])),f=crs(d,r),w=rad*(1-q*.86),n=[p[0]+d[0]*seg,p[1]+d[1]*seg,p[2]+d[2]*seg];
+    r=nrm(crs(d,[-Math.sin(out),0,-Math.cos(out)])),f=crs(d,r),w=rad*sc*(1-q*.86),n=[p[0]+d[0]*seg,p[1]+d[1]*seg,p[2]+d[2]*seg];
    put(P,meshes.tent,basis([r[0]*w,r[1]*w,r[2]*w],[d[0]*seg,d[1]*seg,d[2]*seg],[f[0]*w,f[1]*w,f[2]*w],p));put(P,meshes.tentj,basis([w*.9,0,0],[0,w*.9,0],[0,0,w*.9],n));p=n}
-  /* one of them has a drink */if(i===2)put(P,meshes.coco,basis([1,0,0],[0,1,0],[0,0,1],p))})}
+  /* one of them has a drink */if(i===cup)put(P,meshes.coco,basis([1,0,0],[0,1,0],[0,0,1],p))})}
 
 /* ----- the legs ----- */
 const CHAP={
@@ -101,13 +108,16 @@ const CHAP={
  bm:{n:'The Bermuda Triangle',i:'🔺',legs:[36,37,38],sub:"Kyle has his camera. Donny has opinions"}};
 const EUL={
  31:{a:'kw',b:'ice',L:21000,pay:16000,fish:'mahi',to:'sigga',jet:1,t:'Across the pond',wx:'clear',t0:1.1,t1:2.6,seg:[[0,'keys'],[.09,'sea'],[.74,'ice']],brief:'The long way over the Atlantic to Iceland. Volcano on the left. Do not land on it.'},
- 32:{a:'ice',b:'eng',L:16000,pay:15000,fish:'wahoo',to:'nigel',jet:1,t:'Green fields of England',wx:'overcast',t0:1.8,t1:2.6,seg:[[0,'ice'],[.12,'sea'],[.56,'eng']],brief:'White cliffs, big stones and a castle. It is raining, because of course it is.'},
+ 32:{a:'ice',b:'eng',L:16000,pay:15000,fish:'wahoo',to:'nigel',jet:1,t:'Green fields of England',wx:'overcast',t0:1.8,t1:2.6,seg:[[0,'ice'],[.12,'sea'],[.56,'eng']],brief:'White cliffs, big stones and a castle. It is cloudy, because of course it is.'},
  33:{a:'eng',b:'par',L:14500,pay:16500,fish:'lobster',to:'margaux',jet:1,t:'Dinner in Paris',wx:'clear',t0:3,t1:4.2,seg:[[0,'eng'],[.2,'sea'],[.34,'fra'],[.72,'par']],river:.86,brief:'Over the Channel and into Paris as the lights come on. Lobster for a very serious chef.'},
  34:{a:'par',b:'grc',L:17000,pay:19000,fish:'grouper',to:'yiannis',jet:1,t:'We love Greece',wx:'clear',t0:2,t1:3.1,seg:[[0,'par'],[.14,'fra'],[.46,'sea'],[.68,'grc']],brief:'South until the water turns that color. White houses, blue domes, no notes.'},
  35:{a:'grc',b:'kw',L:22000,pay:24000,fish:'kingfish',to:'sunny',jet:1,t:'The long way home',wx:'squall',t0:1.6,t1:3.7,seg:[[0,'grc'],[.14,'sea'],[.86,'keys']],brief:'All the way home to Key West. Sunny has been holding your sandwich since June.'},
  36:{a:'kw',b:'bda',L:12500,pay:9000,fish:'yellowtail',to:'kyle',ride:'suncity',rn:'that city under the water',t:'The city under the water',wx:'clear',t0:2,t1:2.8,seg:[[0,'keys'],[.1,'sea'],[.82,'bda']],brief:'Kyle heard there is a lost city out here. He charged one battery.'},
  37:{a:'bda',b:'kw',L:12500,pay:10500,fish:'mahi',to:'kyle',ride:'bigduck',rn:'whatever that yellow thing is',t:'The yellow thing',wx:'overcast',t0:2.5,t1:3.4,seg:[[0,'bda'],[.16,'sea'],[.88,'keys']],brief:'Fishermen keep reporting something very large and very yellow.'},
  38:{a:'kw',b:'bda',L:13000,pay:18000,fish:'sword',to:'kyle',ride:'cthulhu',rn:'whatever owns those arms',t:'Something green',wx:'clear',t0:2.7,t1:3.3,seg:[[0,'keys'],[.1,'sea'],[.82,'bda']],brief:'Something green is moving out in the Triangle. Kyle would like all of it in one picture.'}};
+/* the crossings are long now. everything keeps its distance from the ends, and the extra goes into open ocean */
+const STRETCH={31:[30000,.4],32:[28000,.35],33:[28000,.27],34:[31000,.57],35:[35000,.5]},strF={};
+for(const[i,g]of Object.entries(EUL)){const s=STRETCH[i];if(s){const[L,sp]=s,o=g.L,m=f=>(f*o+(f>sp?L-o:0))/L;strF[i]=m;g.seg=g.seg.map(([f,b])=>[m(f),b]);if(g.river)g.river=m(g.river);g.L=L;g.wx='atl'}g.seg=g.seg.map(([f,b])=>[f,b==='sea'?'atl':b])}
 for(const[i,g]of Object.entries(EUL))LEGS[i]={wind:[4,1],...g};
 /* what gets said on the way. [how far along, who, what] */
 const EUSAY={
@@ -121,17 +131,20 @@ const EUSAY={
  38:[[.28,'Kyle','The fish finder just said "no thank you."'],[.38,'Donny',"If it's got tentacles, that's calamari. Bring a big pot."]]};
 /* and what Donny makes of the pictures */
 const EUGOT={36:["A whole city and they forgot to build a boat ramp.","Zoom in. Is that a NO WAKE sign? Even Atlantis got rules."],37:["That ain't a bus. I owe y'all a apology.","Wearin' sunglasses. That duck's got more swag than me."],38:["That's a lot of arms and one of 'em's got a drink. He's on PTO.","Tell him whatever he is, Virgo season's mine."]};
-function chapTick(dt){const L=EUSAY[F.job.leg];if(!L||!F.job.story)return;if(F.air&&(F.phase==='cruise'||F.phase==='approach')){const p=-F.z/W.L,k=F.chk||0;if(k<L.length&&p>=L[k][0]&&F.t-(F.cht||-9)>6){F.chk=k+1;F.cht=F.t;radio(L[k][2],L[k][1])}}
+function chapTick(dt){chapSayTick(dt);atlTick(dt);if(F.job.chap&&F.job.ride&&F.rq&&!F.rq.done&&F.air&&Math.hypot(F.rq.x-F.x,F.rq.z-F.z)<1600&&!F.said.c400){F.said.c400=1;radio('Closer than that. Four hundred feet or it is just a picture of water.','Kyle')}
+ if(F.job.story&&F.job.leg===38&&F.rq&&F.rq.done===1&&mode==='fly'&&F.air){F.gat=F.gat||F.t;if(F.t-F.gat>1.6){grabStart();return}}
+const L=EUSAY[F.job.leg];if(!L||!F.job.story)return;if(F.air&&(F.phase==='cruise'||F.phase==='approach')){const p=-F.z/W.L,k=F.chk||0;if(k<L.length&&p>=L[k][0]&&F.t-(F.cht||-9)>6){F.chk=k+1;F.cht=F.t;radio(L[k][2],L[k][1])}}
  const g=EUGOT[F.job.leg];if(g&&F.rq&&F.rq.done===1){F.gt=F.gt||F.t;const n=F.gn||0;if(n<g.length&&F.t-F.gt>4.5+n*6){F.gn=n+1;F.cht=F.t;radio(g[n],'Donny')}}}
 Object.assign(ATC.approach,{ice:['Iceland tower. It is chilly. Runway is the grey stripe on the black stuff.'],eng:['Cheerio. You are cleared to land, mind the sheep.'],par:['Bonsoir. Paris welcomes you. Try to land with some style.'],grc:['Kalimera, captain. Runway is by the sea. Everything is by the sea.'],bda:['Bermuda tower. You made it. Most do.']});
 for(const[id,n,f,x,e,fact,fn]of[
- ['volcano',31,.9,-560,'🌋','It last erupted whenever Kyle stops asking.',volcano],['geyser',31,.945,250,'⛲','Goes off every few minutes. No warning, no manners.',geyser],
+ ['volcano',31,.9,-560,'🌋','It last erupted whenever Kyle stops asking.',volcano],['falls3',31,.855,390,'🌈','Another one. Iceland is showing off.',waterfall],['falls4',31,.975,-330,'🌈','Matt wants to fish it.',waterfall],['falls5',32,.075,360,'🌈','One for the road.',waterfall],['geyser2',31,.875,-290,'⛲','This one has a temper too.',geyser],['geyser',31,.945,250,'⛲','Goes off every few minutes. No warning, no manners.',geyser],
  ['falls',32,.055,-290,'🌈','Cold enough that the rainbow wears a jacket.',waterfall],['cliffsw',32,.578,-420,'⛰️','Chalk. A lot of chalk.',cliffs],['cliffse',32,.578,420,'⛰️','Chalk. More chalk.',cliffs],['henge',32,.76,-230,'🪨','Older than the pyramids. Younger than JimDawg\'s truck.',stonehenge],['castle',32,.89,300,'🏰','One owner. Very drafty.',castle],
  ['clock',33,.06,270,'🕰️','The bell inside is the one called Big Ben.',bigClock],['bridge',33,.14,-250,'🌉','It opens for tall boats.',towerBridge],['cathedral',33,.795,-290,'⛪','Gargoyles included at no charge.',cathedral],['arch',33,.905,270,'🏛️','A roundabout nobody has ever left.',arch],['eiffel',33,.93,-250,'🗼','Built for a fair. They kept it.',eiffel],
  ['eiffel2',34,.035,260,'🗼','One more look on the way out.',eiffel],['santorini',34,.86,360,'🔵','The whole town is built on the rim of a volcano.',caldera],['temple',34,.91,-300,'🏛️','Columns. Still standing. Show off.',temple],['mills',34,.955,240,'🌾','For grinding grain and posing in pictures.',windmills],
  ['santorini2',35,.05,-340,'🔵','Wave.',caldera],['temple2',35,.09,300,'🏛️','Still standing.',temple],
  ['suncity',36,.55,330,'🔱','Not on any chart. Has a NO WAKE zone.',sunkCity],['bigduck',37,.52,-300,'🦆','Nobody will say whose it is.',duck],['cthulhu',38,.56,320,'🐙','Ancient, terrible, and holding a drink.',cthulhu]]){
- LMK.push({id,leg:n,f,x,n:{volcano:'The volcano',geyser:'The geyser',falls:'Waterfall',cliffsw:'White cliffs',cliffse:'',henge:'Stonehenge',castle:'The castle',clock:'Big Ben',bridge:'Tower Bridge',cathedral:'Notre Dame',arch:'Arc de Triomphe',eiffel:'Eiffel Tower',eiffel2:'Eiffel Tower',santorini:'Santorini',temple:'The Parthenon',mills:'Windmills',santorini2:'Santorini',temple2:'The Parthenon',suncity:'???',bigduck:'???',cthulhu:'???'}[id],e,fact,b(M,X,y,Z){fn(M,X,y,Z)}})}
+ LMK.push({id,leg:n,f,x,n:{volcano:'The volcano',falls3:'Waterfall',falls4:'Waterfall',falls5:'Waterfall',geyser2:'Geyser',geyser:'The geyser',falls:'Waterfall',cliffsw:'White cliffs',cliffse:'',henge:'Stonehenge',castle:'The castle',clock:'Big Ben',bridge:'Tower Bridge',cathedral:'Notre Dame',arch:'Arc de Triomphe',eiffel:'Eiffel Tower',eiffel2:'Eiffel Tower',santorini:'Santorini',temple:'The Parthenon',mills:'Windmills',santorini2:'Santorini',temple2:'The Parthenon',suncity:'???',bigduck:'???',cthulhu:'???'}[id],e,fact,b(M,X,y,Z){fn(M,X,y,Z)}})}
+for(const l of LMK)if(strF[l.leg])l.f=strF[l.leg](l.f);VOL.f=strF[31](VOL.f);for(const i in strF)for(const r of EUSAY[i]||[])r[0]=strF[i](r[0]);
 Object.assign(BIG,{suncity:[55,820],bigduck:[60,780],cthulhu:[80,860]});
 Object.assign(BIGHIT,{suncity:[18,18,34],bigduck:[30,40,62],cthulhu:[20,20,90],eiffel:[22,22,200],eiffel2:[22,22,200],clock:[10,10,126],arch:[24,10,46],cathedral:[16,40,80],castle:[40,40,45]});
 
@@ -164,7 +177,9 @@ const hasJet=()=>(SAVE.own||[]).some(id=>id==='jet'||id==='gulf');
 const chapOpen=k=>!!SAVE.best[13]&&(k!=='eu'||hasJet());
 const chapNow=k=>CHAP[k].legs.find(i=>!SAVE.best[i]);
 const legOpen=(k,i)=>chapOpen(k)&&CHAP[k].legs.slice(0,CHAP[k].legs.indexOf(i)).every(j=>SAVE.best[j]);
-const chapRows=()=>!SAVE.best[13]?'':'<h3>Far away places</h3>'+Object.entries(CHAP).map(([k,c])=>{const n=c.legs.filter(i=>SAVE.best[i]).length,need=k==='eu'&&!hasJet();return`<button class="row_" data-fv="ch_${k}"><i>${c.i}</i><span class="mid"><b>${c.n}</b><small>${need?'Buy the Citation Jet to cross the ocean':n===c.legs.length?'All done. Fly them again':c.sub}</small></span><strong>${n}/${c.legs.length} ›</strong></button>`}).join('');
-const chapUI=(k,back)=>{const c=CHAP[k];return back(c.n)+(k==='eu'&&!hasJet()?'<p class="fine">Nothing smaller than a jet makes it across. The Citation is waiting in the hangar.</p>':'')+`<div class="mg">${c.legs.map((i,n)=>{const g=LEGS[i],lock=!legOpen(k,i);return`<button class="pc ${lock?'lock':''}" data-mission="${i}" ${lock?'disabled':''}>${postcard(g.b==='kw'?'kw':g.b,g.t1)}<b>${n+1}. ${g.t}</b><small>${lock?'Locked':SAVE.best[i]?'Done. Fly it again':'Up next'}</small></button>`}).join('')}</div>`};
+/* his own login gets a door straight to the tentacles and the boat, for trying them out */
+const testRows=()=>htMine()?'<h3>Test, only you see this</h3><button class="row_" data-try="38"><i>🐙</i><span class="mid"><b>Tentacle grab</b><small>Get within 400 feet. Does not count toward your game</small></span><strong>›</strong></button><button class="row_" data-try="boat"><i>🚤</i><span class="mid"><b>Thomas\'s boat run</b><small>Skip straight to the water</small></span><strong>›</strong></button>':'';
+const chapRows=()=>testRows()+(!SAVE.best[13]?'':'<h3>Far away places</h3>'+Object.entries(CHAP).map(([k,c])=>{const n=c.legs.filter(i=>SAVE.best[i]).length,need=k==='eu'&&!hasJet();return`<button class="row_" data-fv="ch_${k}"><i>${c.i}</i><span class="mid"><b>${c.n}</b><small>${need?'Buy the Citation Jet to cross the ocean':n===c.legs.length?'All done. Fly them again':c.sub}</small></span><strong>${n}/${c.legs.length} ›</strong></button>`}).join(''));
+const chapUI=(k,back)=>{const c=CHAP[k];return back(c.n)+(k==='bm'&&SAVE.sunk?`<button class="row_" data-boat="1"><i>🚤</i><span class="mid"><b>Thomas to the rescue</b><small>Drive the boat out and get Matt and Kyle</small></span><strong>›</strong></button>`:'')+(k==='eu'&&!hasJet()?'<p class="fine">Nothing smaller than a jet makes it across. The Citation is waiting in the hangar.</p>':'')+`<div class="mg">${c.legs.map((i,n)=>{const g=LEGS[i],lock=!legOpen(k,i);return`<button class="pc ${lock?'lock':''}" data-mission="${i}" ${lock?'disabled':''}>${postcard(g.b==='kw'?'kw':g.b,g.t1)}<b>${n+1}. ${g.t}</b><small>${lock?'Locked':SAVE.best[i]?'Done. Fly it again':'Up next'}</small></button>`}).join('')}</div>`};
 const chapNext=i=>{const k=Object.keys(CHAP).find(k=>CHAP[k].legs.includes(i)),n=k&&chapNow(k);return n&&legOpen(k,n)?`<button class="go" data-next="${n}">Next: ${LEGS[n].t}</button>`:''};
-const euJob=i=>{const g=EUL[i];return g.ride?{to:'kyle',ride:{w:'kyle',id:g.ride,n:g.rn},rev:0,chap:1}:{to:g.to,rev:0,chap:1}};
+const euJob=i=>{const g=EUL[i];return g.ride?{to:'kyle',ride:{w:'kyle',id:g.ride,n:g.rn},rev:0,chap:1,reg:1}:{to:g.to,rev:0,chap:1}};

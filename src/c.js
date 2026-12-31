@@ -72,6 +72,7 @@ void main(){vec3 v=Wp-eye;float d=length(v);v/=d;if(uFar>.5&&length(Wp.xz-eye.xz
  float path=z*(1.+.85/mu)*.5;vec3 K=mix(vec3(.62,.30,.42),vec3(.52,.090,.086),tr),S=mix(vec3(.045,.135,.135),mix(vec3(.020,.332,.392),vec3(.006,.080,.205),smoothstep(3.6,15.,z)),tr);
  if(al>0.){bot=mix(vec3(.40,.38,.33),vec3(.58,.56,.50),n2(p*.35))*(.65+.6*n2(p*.09));K=mix(vec3(.42,.13,.10),vec3(.75,.16,.14),glc);S=mix(mix(vec3(.014,.115,.215),vec3(.03,.24,.22),smoothstep(.1,.5,glc)),vec3(.11,.45,.47),smoothstep(.45,1.,glc));}
  float gy=clamp(uSea*1.25-.55,0.,1.)*step(al,.01);S=mix(S,vec3(.060,.190,.200),gy*.72);K=mix(K,vec3(.60,.24,.27),gy*.7);
+ /* open ocean: nothing under it to shine back up */S=mix(S,vec3(.002,.016,.105),smoothstep(24.,29.5,D)*(1.-al));K=mix(K,vec3(.60,.30,.30),smoothstep(24.,29.5,D));
  float tx=clamp(-dot(g,normalize(uSun.xz+1e-4))*(1.6-uSun.y)*1.3+dot(g,v.xz)*1.1,-.42,.60);vec3 base=(bot*exp(-K*path*1.25)+S*(1.-exp(-path*mix(.30,.22,tr))))*lit*(1.+tx);base+=S*uSunC*max(hm*1.6+h,0.)*1.5*(1.-gy*.5)*sh*(.35+.65*pow(max(dot(vec3(v.x,0.,v.z),vec3(uSun.x,0.,uSun.z)),0.),2.));
  /* sky and clouds in the surface */
  float rg=sqrt(vr),fr=.02+.98*pow(1.-max(dot(-v,n),0.),5.)/(1.+rg*5.);vec3 r=reflect(v,n);r.y=abs(r.y)+rg*.42;r=normalize(r);vec3 sk=skyc(r);
@@ -92,6 +93,7 @@ void main(){vec3 v=Wp-eye;float d=length(v);v/=d;if(uFar>.5&&length(Wp.xz-eye.xz
  if(al>0.)surf*=.35*(1.-rap)+rap*.6;if(rap>.5){float rf_=smoothstep(.56,.74,nl(vec2(p.x*.9,p.y*.35+uT*2.6),.30,fw)*.55+nl(vec2(p.x,p.y*.5+uT*4.),.11,fw)*.45)*smoothstep(.50,.66,n2(vec2(p.x*.004,p.y*.0065)+3.));wf=max(wf,rf_*.95);}
  vec3 fc=vec3(.93,.96,.97)*(amb(vec3(0,1,0))*1.02+uSunC*(.15+.45*sh)*max(uSun.y+.25,.3));float fo=clamp(cap*.85+surf*.85+bk*.8+wf*.9,0.,.94);col=mix(col,fc,fo);
  col+=vec3(.05,.75,.80)*wf*uNight*tr*.55;
+ col*=mix(vec3(1.),vec3(.48,.78,1.20),smoothstep(24.,29.5,D)*(1.-al)*(1.-fo));
  col=fogit(col,v,d);o=vec4(mix(grade(col),vec3(1.),uFlash),1.);}`;
 /* the cloud deck: white on top, grey underneath */
 const LFS=HEAD+`uniform float uCov;uniform vec3 uEye;
