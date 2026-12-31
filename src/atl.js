@@ -30,7 +30,7 @@ function atlTraffic(dt){const prog=-F.z/W.L;if(F.plnT==null)F.plnT=F.t+9;
  if(F.t-a.t>24||a.dz>260){F.pln=null;F.plnT=F.t+9+hs(F.plnN,3)*9}}
 function atlTick(dt){if(hiLeg()||atlOn()&&W.i>=31&&W.i<=35){if(F.air&&!F.done&&F.phase==='cruise')atlTraffic(dt);else F.pln=null}if(!W.job.chap||W.i<31||W.i>35||!F.job.story||!F.air||F.done||F.phase!=='cruise')return;
  if(!F.tvt){F.tvt=F.t+14;F.tvn=0;return}
- if(F.t<F.tvt||radioT>0||F.t-(F.cht||-9)<5)return;const a=TRIVL[W.i]||[],list=[];for(let i=0;i<Math.max(a.length,TRIVIA.length);i++){if(a[i])list.push(a[i]);const k=(i+(W.i-31)*4)%TRIVIA.length;if(i<TRIVIA.length)list.push(TRIVIA[k])}
+ if(F.t<F.tvt||radioT>0||sayBusy()||F.bant&&F.bant.ex||F.t-(F.cht||-9)<5)return;const a=TRIVL[W.i]||[],list=[];for(let i=0;i<Math.max(a.length,TRIVIA.length);i++){if(a[i])list.push(a[i]);const k=(i+(W.i-31)*4)%TRIVIA.length;if(i<TRIVIA.length)list.push(TRIVIA[k])}
  if(F.tvn<list.length){F.tvt=F.t+45;F.cht=F.t;chapSay(list[F.tvn++],'Did you know',11)}}
 
 /* the airlines, well above the cloud tops */

@@ -596,20 +596,20 @@ function buildLake(A){const M=MB(),z=A.z,y=RW.y,L=[],log=[.48,.32,.20],W_=[.62,.
  for(let k=0;k<26;k++){const a=k/26*6.283,X=-190+Math.cos(a)*(120+hs(k,5)*60),Z=z-355+Math.sin(a)*(470+hs(k,6)*30),h=height(X,Z);if(h<-1.2||h>2.2)continue;M.blob(X,h,Z,2+hs(k,1)*2,1.1+hs(k,2),1.6+hs(k,8)*2,[.52,.50,.48],6,4)}
  L.push({x:-100,y:12,z:z-34,t:A.nm+' dock',ap:1});return{m:M.o,labels:L}}
 function buildAirport(A){if(A.lake)return buildLake(A);if(A.id==='stj')return buildStJohn(A);if(A.id==='ctz')return buildClinton(A);const M=MB(),z=A.z,y=RW.y,id=A.id,L=[],white=[.96,.96,.92];
- const ap=APT[id]||{},seg=(X,Z,w,l,c,h=.09)=>M.box(X,y+h-.05,Z,w,.05,l,c),black=[.13,.135,.15],yel=[1,.80,.16],lt=[.46,.47,.48];
+ const ap=APT[id]||{},seg=(X,Z,w,l,c,h=.19)=>M.box(X,y+h-.05,Z,w,.05,l,c),black=[.13,.135,.15],yel=[1,.80,.16],lt=[.46,.47,.48];
  /* shoulders, runway, joints, rubber, markings */
- M.box(0,y-1.02,z-RW.len/2,RW.w+9,1.02,RW.len+26,lt,4);M.box(0,y-1,z-RW.len/2,RW.w,1.06,RW.len,[.25,.26,.28],4);
- for(let k=0;k<RW.len/32;k++)seg(0,z-k*32,RW.w,.22,[.19,.20,.22],.075);for(const s of[-10,10])seg(s,z-RW.len/2,.2,RW.len,[.19,.20,.22],.075);
- for(let k=0;k<46;k++){const s=k%2?1:-1,Z=z-92-hs(k,4)*130;seg(s*(1.6+hs(k,2)*3.4),Z,.55+hs(k,6)*.5,16+hs(k,8)*34,sh(black,.9+hs(k,3)*.5),.08+k*.0002)}
+ M.box(0,y-1.02,z-RW.len/2,RW.w+9,1.02,RW.len+26,lt,4);M.box(0,y-1,z-RW.len/2,RW.w,1.08,RW.len,[.25,.26,.28],4);
+ for(let k=0;k<RW.len/32;k++)seg(0,z-k*32,RW.w,.22,[.19,.20,.22],.125);for(const s of[-10,10])seg(s,z-RW.len/2,.2,RW.len,[.19,.20,.22],.125);
+ for(let k=0;k<46;k++){const s=k%2?1:-1,Z=z-92-hs(k,4)*130;seg(s*(1.6+hs(k,2)*3.4),Z,.55+hs(k,6)*.5,16+hs(k,8)*34,black,.135)}
  for(let k=0;k<Math.floor((RW.len-110)/38);k++)seg(0,z-60-k*38,1,19,white);
  for(const s of[-1,1]){seg(s*(RW.w/2-1),z-RW.len/2,.9,RW.len,white);for(let k=0;k<5;k++)for(const e of[13,RW.len-13])seg(s*(3.4+k*3),z-e,1.7,18,white);seg(s*8,z-124,5,30,white);for(const q of[82,166])for(let k=0;k<3-(q>100);k++)seg(s*(8+k*2.6),z-q,1.6,14,white);
   for(let k=0,N_=Math.round(RW.len/40);k<=N_;k++)M.box(s*(RW.w/2+1.6),y,z-k*40,.6,.8,.6,k===0?[.2,1,.45]:k===N_?[1,.2,.15]:[1,.92,.7],12);
   for(let k=0;k<Math.round(RW.len/25)+0;k++){const Z=z+8-k*25.6;shrub(M,s*(RW.w/2+13+hs(k,s+4)*9),y-.4,Z,.35+hs(k,2)*.4,id==='ks'?[.74,.6,.3]:[.34,.47,.25])}}
- txt(M,ap.rw||'36',[0,y+.1,z-36],[1,0,0],[0,0,-1],15,white,0,1.25);txt(M,ap.rw||'36',[0,y+.1,z-RW.len+36],[-1,0,0],[0,0,1],15,white,0,1.25);
- for(let k=0;k<5;k++)for(const s of[-1,1])M.quad([s*0,y+.05,z+12+k*8],[s*13,y+.05,z+4+k*8],[s*13,y+.05,z+5.4+k*8],[s*0,y+.05,z+13.4+k*8],yel);
+ txt(M,ap.rw||'36',[0,y+.19,z-36],[1,0,0],[0,0,-1],15,white,0,1.25);txt(M,ap.rw||'36',[0,y+.19,z-RW.len+36],[-1,0,0],[0,0,1],15,white,0,1.25);
+ for(let k=0;k<5;k++)for(const s of[-1,1])M.quad([s*0,y+.14,z+12+k*8],[s*13,y+.14,z+4+k*8],[s*13,y+.14,z+5.4+k*8],[s*0,y+.14,z+13.4+k*8],yel);
  for(let k=0;k<4;k++){M.box(-31-k*4,y,z-120,2.2,1,1.2,[.95,.95,.93]);M.box(-31-k*4,y+.35,z-119.35,1.8,.5,.1,[.1,.1,.12])}
  /* taxiways with yellow lines, hold bars and signs */
- const taxi=(X,Z,w,l)=>M.box(X,y-1,Z,w,1.03,l,[.36,.37,.39],4);taxi(41,z-26,44,15);taxi(84,z-40,46,62);taxi(-46,z-58,58,15);taxi(56,z-320,13,520);if(ap.tr>1)taxi(0,z-478,216,16);taxi(38,z-560,40,13);
+ const taxi=(X,Z,w,l)=>M.box(X,y-1,Z,w,1.05,l,[.36,.37,.39],4);taxi(41,z-26,44,15);taxi(84,z-40,46,62);taxi(-46,z-58,58,15);taxi(56,z-320,13,520);if(ap.tr>1)taxi(0,z-478,216,16);taxi(38,z-560,40,13);
  seg(41,z-26,44,.5,yel);seg(-46,z-58,58,.5,yel);seg(56,z-320,.5,520,yel);if(ap.tr>1){seg(64,z-478,80,.5,yel);seg(-64,z-478,80,.5,yel)}
  for(const[X,Z]of[[27,z-26],[-27,z-58],[27,z-560],...(ap.tr>1?[[27,z-478],[-27,z-478]]:[])]){for(const q of[0,1])seg(X+Math.sign(X)*q*1.3,Z,.45,13,yel);const sx=X+Math.sign(X)*2,sz=Z+10;M.box(sx,y,sz,5,1.9,.5,[.78,.10,.08]);txt(M,(ap.rw||'36'),[sx,y+1,sz+.3],[1,0,0],[0,1,0],1.3,[1,1,1]);M.box(sx+4,y,sz,2.4,1.9,.5,[.08,.08,.09]);txt(M,'A',[sx+4,y+1,sz+.3],[1,0,0],[0,1,0],1.3,yel)}
  for(let k=0;k<4;k++){seg(68+k*11,z-58,.4,18,yel);seg(68+k*11,z-49,5,.4,yel)}
@@ -1611,7 +1611,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.31.2038',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.31.2300',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -2226,7 +2226,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  if(PH){ex=PH.ex;at=PH.at;upv=[0,1,0]}else if(F&&F.hero){const c=heroCam(asp);ex=c.ex;at=c.at;upv=[0,1,0]}
  let lfv=0;if(F&&F.duty&&F.duty.lk>.001&&!PH&&!F.hero&&mode!=='menu'){const c=lockCam(asp);if(c){const k=sm(0,1,F.duty.lk);ex=[0,1,2].map(i=>mix(ex[i],c.ex[i],k));at=[0,1,2].map(i=>mix(at[i],c.at[i],k));upv=nrm(mix3(upv,[0,1,0],k));lfv=k;lockCam.f=c.fov}}
  const Fw=nrm([at[0]-ex[0],at[1]-ex[1],at[2]-ex[2]]),R=nrm(crs(Fw,upv)),U=crs(R,Fw);
- const fov=PH?PH.fov:F&&F.hero?heroCam(asp).fov:(CK?(asp<1?1.50:1.20):asp<1?(menu||walk?1.05:1.22):.95)+(F.air?sm(30,90,F.V)*.08:0),tn=Math.tan((lfv?mix(fov,lockCam.f,lfv):fov)/2),nr=PH&&PH.sel?.25:walk||menu?.3:mix(1.1,4,sm(60,400,F.y)),fr=46000;
+ const fov=PH?PH.fov:F&&F.hero?heroCam(asp).fov:(CK?(asp<1?1.50:1.20):asp<1?(menu||walk?1.05:1.22):.95)+(F.air?sm(30,90,F.V)*.08:0),tn=Math.tan((lfv?mix(fov,lockCam.f,lfv):fov)/2),nr=PH&&PH.sel?.25:walk||menu?.3:CK||PH||F.hero?mix(1.1,4,sm(60,400,F.y)):mix(2.8,6,sm(60,400,F.y)),fr=46000;
  const Pm=new Float32Array([1/(tn*asp),0,0,0,0,1/tn,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]),Pc=CK?new Float32Array([1/(tn*asp),0,0,0,0,1/tn,0,0,0,0,40.05/(.05-40),-1,0,0,2*40*.05/(.05-40),0]):null,V=new Float32Array([R[0],U[0],-Fw[0],0,R[1],U[1],-Fw[1],0,R[2],U[2],-Fw[2],0,-dot(R,ex),-dot(U,ex),dot(Fw,ex),1]),VP=mul(Pm,V);
  /* light: time of day, storms, breaking out on top of the clouds */
  let gloom=0;for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);if(F.y<s.top)gloom=Math.max(gloom,sm(s.r*2.4,s.r*.6,d))}
@@ -2338,7 +2338,7 @@ function hud(v){const p=F.p,agl=F.y-surface(F.x,F.z).y-gearH(),pr=cl(-F.z/W.L,0,
  put_('#tip',tip);$('#tip').style.display=tip?'':'none';
  put_('#flap b',FL[In.flap]);$('#flap').classList.toggle('hot',!!hot);$('#flap').dataset.f=In.flap;{const g=$('#gear'),on=RGP(p);g.style.display=on?'':'none';if(on){put_('#gear b',F.gd?'DOWN':'UP');g.classList.toggle('hot',!!hotG)}}$('#knob').style.bottom=(In.thr*100)+'%';put_('#thrv',Math.round(In.thr*100)+'%');$('#brake').style.display=!F.air||(F.phase==='approach'&&agl<14)?'':'none';
  $('#vig').style.opacity=cl(F.grey*1.05,0,1);{const b=$('#drop'),on=(F.task&&(F.task.k==='drop'||F.task.k==='qdrop')&&!F.task.p&&F.air&&F.z-F.task.z<1300)||F.task&&(F.task.k==='stop'||F.task.k==='duty'&&F.task.can)&&F.air&&F.task.left>0&&F.task.items.every(p=>p.dn)&&!F.task.land&&stopAhead(F.task)&&stopD(F.task)<2400;let e=0;const q=on&&(F.task.k==='stop'||F.task.k==='duty')?dropEta(F.task):null,sh_=on&&(!q||q.t<18);b.style.display=sh_?'':'none';if(sh_){const ok=q&&dropNow(F.task),h=q&&!ok&&q.t>0?`DROP<small>in ${Math.ceil(q.t)}</small>`:'DROP';b.classList.toggle('now',!!(ok||!q));if(b._h!==h){b._h=h;b.innerHTML=h}}}
- const X_=F.task&&!F.task.p&&F.task.k!=='climb'&&!(F.task.k==='duty'&&(!F.task.seen||F.task.ass))?[{...taskLab(F.task),go:1}]:lookLabs();{const c=$('#cue'),on=F.task&&!ASK;c.style.display=on?'':'none';if(on){const h=cueFor(F.task);if(c._h!==h){c._h=h;c.innerHTML=h}}}
+ const X_=F.task&&!F.task.p&&F.task.k!=='climb'&&!(F.task.k==='duty'&&(!F.task.seen||F.task.ass))?[{...taskLab(F.task),go:1}]:lookLabs();{const c=$('#cue'),on=F.task&&!ASK&&F.task.k!=='ride';c.style.display=on?'':'none';if(on){const h=cueFor(F.task);if(c._h!==h){c._h=h;c.innerHTML=h}}}
 placeLabels(v,X_.length?X_:labels.filter(l=>l.ap&&l.z<-W.L*.5&&F.z-l.z>500))}
 /* ===== the walk: bar to airplane ===== */
 function startWalk(){radioT=0;$('#radio').classList.remove('on');const[bx,bz]=barZ();mode='walk';const R=rideOf(F.job),H=R?{n:RIDERS[R.w].n,look:RIDERS[R.w].look,sub:'Passenger'}:HOST[W.from]||HOST.isl;B={H,who:hostMesh(H.look),x:bx-7,z:bz-21,y:RW.y,yaw:2.9,cam:2.9,ph:0,v:0,stage:0,bob:bobAt(),bobYaw:0,haggled:0};cam=null;document.body.className='walking';$('#ui').hidden=false;$('#panel').hidden=true;put_('#barname',(HOST[W.from]||HOST.isl).at+', '+PL[W.from].n);hint(R?'Go meet '+H.n:'Find '+H.n)}
@@ -4179,7 +4179,7 @@ const EUGOT={36:["A whole city and they forgot to build a boat ramp.","Zoom in. 
 function chapTick(dt){chapSayTick(dt);gearSay();atlTick(dt);banterTick(dt);if(F.job.chap&&F.job.ride&&F.rq&&!F.rq.done&&F.air&&Math.hypot(F.rq.x-F.x,F.rq.z-F.z)<1600&&!F.said.c400){F.said.c400=1;radio('Closer than that. Four hundred feet or it is just a picture of water.','Kyle')}
  bailTry();if(mode!=='fly')return;
  if(F.job.story&&F.job.leg===38&&F.rq&&F.rq.done===1&&mode==='fly'&&F.air){F.gat=F.gat||F.t;if(F.t-F.gat>1.6){grabStart();return}}
-const L=EUSAY[F.job.leg];if(!L||!F.job.story)return;if(F.air&&(F.phase==='cruise'||F.phase==='approach')){const p=-F.z/W.L,k=F.chk||0;if(k<L.length&&p>=L[k][0]&&F.t-(F.cht||-9)>6){F.chk=k+1;F.cht=F.t;radio(L[k][2],L[k][1])}}
+const L=EUSAY[F.job.leg];if(!L||!F.job.story)return;if(F.air&&(F.phase==='cruise'||F.phase==='approach')){const p=-F.z/W.L,k=F.chk||0;if(k<L.length&&p>=L[k][0]&&F.t-(F.cht||-9)>6&&radioT<=0&&!sayBusy()){F.chk=k+1;F.cht=F.t;radio(L[k][2],L[k][1])}}
  const g=EUGOT[F.job.leg];if(g&&F.rq&&F.rq.done===1){F.gt=F.gt||F.t;const n=F.gn||0;if(n<g.length&&F.t-F.gt>4.5+n*6){F.gn=n+1;F.cht=F.t;radio(g[n],'Donny')}}}
 Object.assign(ATC.approach,{ice:['Iceland tower. It is chilly. Runway is the grey stripe on the black stuff.'],eng:['Cheerio. You are cleared to land, mind the sheep.'],par:['Bonsoir. Paris welcomes you. Try to land with some style.'],grc:['Kalimera, captain. Runway is by the sea. Everything is by the sea.'],bda:['Bermuda tower. You made it. Most do.']});
 for(const[id,n,f,x,e,fact,fn]of[
@@ -4253,8 +4253,14 @@ function grabTick(dt){const g=F.grab;if(!g)return;g.t+=dt;F.t+=dt;const t=g.t,a=
  if(t>4.6&&!g.card){g.card=1;chapSay('');card(`<div class="sheet end"><h2 class="grade">GRABBED!</h2><p>Matt and Kyle are floating on a wing and waving. Thomas heard the whole thing on the radio.</p><button class="go" data-boat="1">Take Thomas's boat and get them</button><button data-menu="1">Back to the Shack</button></div>`,'mid')}}
 
 /* ----- the words across the top ----- */
-function chapSay(t,who,sec=4){let e=$('#csay');if(!e){e=document.createElement('div');e.id='csay';e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 132px);z-index:6;pointer-events:none;text-align:center;color:#fff;font:600 15px/1.35 system-ui';document.body.appendChild(e)}e.innerHTML=t?`<span style="display:inline-block;background:#062a3ae0;border:2px solid #ffc845;border-radius:14px;padding:8px 14px">${who?`<b style="color:#ffc845">${who}: </b>`:''}${t}</span>`:'';e.t=t?sec:0}
-function chapSayTick(dt){const e=$('#csay');if(e&&e.t>0&&(e.t-=dt)<=0)e.innerHTML=''}
+function chapSay(t,who,sec=4){let e=$('#csay');if(!e){e=document.createElement('div');e.id='csay';e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 132px);z-index:6;pointer-events:none;text-align:center;color:#fff;font:600 15px/1.35 system-ui';document.body.appendChild(e)}e.innerHTML=t?`<span style="display:inline-block;background:#062a3ae0;border:2px solid #ffc845;border-radius:14px;padding:8px 14px">${who?`<b style="color:#ffc845">${who}: </b>`:''}${t}</span>`:'';e.t=t?sec:0;e._y=0;e.style.top='calc(env(safe-area-inset-top) + 132px)';saySpot(e)}
+const sayBusy=()=>{const e=$('#csay');return!!(e&&e.t>0)};
+function chapSayTick(dt){const e=$('#csay');if(e&&e.t>0&&(e.t-=dt)<=0)e.innerHTML='';saySpot(e)}
+/* one column: tower or radio on top, the chatter under it, then the task banner and big messages. nothing sits on anything else */
+function saySpot(e){const c=$('#cue'),m=$('#msg');if(c&&c.style.top)c.style.top='';if(m&&m.style.top)m.style.top='';if(!e||!e.firstChild)return;
+ let over=0;for(const q of[$('#radio'),$('#ask')])if(q&&q.offsetHeight&&(q.id==='ask'?!q.hidden:q.classList.contains('on')))over=Math.max(over,q.getBoundingClientRect().bottom+8);
+ const box=e.firstChild;let b=box.getBoundingClientRect();if(over&&b.top<over){e.style.top=Math.round(e.getBoundingClientRect().top+over-b.top)+'px';b=box.getBoundingClientRect()}
+ let top=b.top,low=b.bottom;for(const q of[c,m])if(q&&q.offsetHeight){let r=q.getBoundingClientRect();if(r.top<low+8&&r.bottom>top){q.style.top=Math.round(low+8)+'px';r=q.getBoundingClientRect()}if(r.top<low+40)low=Math.max(low,r.bottom)}}
 function chapClean(){dockEnd();for(const k of['#boat','#csay']){const e=$(k);if(e)e.remove()}if(F&&(F.grab||F.boat||F.bail)){F.grab=null;F.bail=null;F.wk=null;F.boat=null;PH=null;SEA.k=0}}
 
 /* Thomas lives on St. John turquoise. Bermuda sits in deep blue, so the colour drops away as you head offshore */
@@ -4832,7 +4838,7 @@ const chatLine=(ex,i)=>{const s=ex.split('|')[i];return s?[CHATWHO[s[0]],s.slice
 const chatNew=(t,k)=>({at:t,n:0,ex:'',i:0,k});
 function banterTick(dt){if(mode!=='fly'||!F.air||F.duty||F.job.quick||F.done)return;const c=F.bant||(F.bant=chatNew(F.t+28+Math.random()*20,'air'));
  if(F.phase!=='cruise'){c.ex='';return}
- if(radioT>0||ASK){c.gap=.7;return}
+ if(radioT>0||ASK||c.ex&&sayBusy()){c.gap=.7;return}
  if(c.ex){if((c.gap-=dt)>0)return;const l=chatLine(c.ex,c.i++);if(!l){c.ex='';c.at=F.t+50+Math.random()*30;return}radio(l[1],l[0]);radioT=Math.max(3.8,l[1].length*.075);c.gap=.7;return}
  const busy=$('#csay'),task=F.task&&!F.task.p&&Math.hypot(F.task.x-F.x,F.task.z-F.z)<1200;
  if(c.n>=4||F.t<c.at||busy&&busy.t>0||task||F.wg&&F.wg.st||F.t-(F.cht||-99)<8)return;
@@ -4905,7 +4911,7 @@ function atlTraffic(dt){const prog=-F.z/W.L;if(F.plnT==null)F.plnT=F.t+9;
  if(F.t-a.t>24||a.dz>260){F.pln=null;F.plnT=F.t+9+hs(F.plnN,3)*9}}
 function atlTick(dt){if(hiLeg()||atlOn()&&W.i>=31&&W.i<=35){if(F.air&&!F.done&&F.phase==='cruise')atlTraffic(dt);else F.pln=null}if(!W.job.chap||W.i<31||W.i>35||!F.job.story||!F.air||F.done||F.phase!=='cruise')return;
  if(!F.tvt){F.tvt=F.t+14;F.tvn=0;return}
- if(F.t<F.tvt||radioT>0||F.t-(F.cht||-9)<5)return;const a=TRIVL[W.i]||[],list=[];for(let i=0;i<Math.max(a.length,TRIVIA.length);i++){if(a[i])list.push(a[i]);const k=(i+(W.i-31)*4)%TRIVIA.length;if(i<TRIVIA.length)list.push(TRIVIA[k])}
+ if(F.t<F.tvt||radioT>0||sayBusy()||F.bant&&F.bant.ex||F.t-(F.cht||-9)<5)return;const a=TRIVL[W.i]||[],list=[];for(let i=0;i<Math.max(a.length,TRIVIA.length);i++){if(a[i])list.push(a[i]);const k=(i+(W.i-31)*4)%TRIVIA.length;if(i<TRIVIA.length)list.push(TRIVIA[k])}
  if(F.tvn<list.length){F.tvt=F.t+45;F.cht=F.t;chapSay(list[F.tvn++],'Did you know',11)}}
 
 /* the airlines, well above the cloud tops */

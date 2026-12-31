@@ -134,20 +134,20 @@ function buildLake(A){const M=MB(),z=A.z,y=RW.y,L=[],log=[.48,.32,.20],W_=[.62,.
  for(let k=0;k<26;k++){const a=k/26*6.283,X=-190+Math.cos(a)*(120+hs(k,5)*60),Z=z-355+Math.sin(a)*(470+hs(k,6)*30),h=height(X,Z);if(h<-1.2||h>2.2)continue;M.blob(X,h,Z,2+hs(k,1)*2,1.1+hs(k,2),1.6+hs(k,8)*2,[.52,.50,.48],6,4)}
  L.push({x:-100,y:12,z:z-34,t:A.nm+' dock',ap:1});return{m:M.o,labels:L}}
 function buildAirport(A){if(A.lake)return buildLake(A);if(A.id==='stj')return buildStJohn(A);if(A.id==='ctz')return buildClinton(A);const M=MB(),z=A.z,y=RW.y,id=A.id,L=[],white=[.96,.96,.92];
- const ap=APT[id]||{},seg=(X,Z,w,l,c,h=.09)=>M.box(X,y+h-.05,Z,w,.05,l,c),black=[.13,.135,.15],yel=[1,.80,.16],lt=[.46,.47,.48];
+ const ap=APT[id]||{},seg=(X,Z,w,l,c,h=.19)=>M.box(X,y+h-.05,Z,w,.05,l,c),black=[.13,.135,.15],yel=[1,.80,.16],lt=[.46,.47,.48];
  /* shoulders, runway, joints, rubber, markings */
- M.box(0,y-1.02,z-RW.len/2,RW.w+9,1.02,RW.len+26,lt,4);M.box(0,y-1,z-RW.len/2,RW.w,1.06,RW.len,[.25,.26,.28],4);
- for(let k=0;k<RW.len/32;k++)seg(0,z-k*32,RW.w,.22,[.19,.20,.22],.075);for(const s of[-10,10])seg(s,z-RW.len/2,.2,RW.len,[.19,.20,.22],.075);
- for(let k=0;k<46;k++){const s=k%2?1:-1,Z=z-92-hs(k,4)*130;seg(s*(1.6+hs(k,2)*3.4),Z,.55+hs(k,6)*.5,16+hs(k,8)*34,sh(black,.9+hs(k,3)*.5),.08+k*.0002)}
+ M.box(0,y-1.02,z-RW.len/2,RW.w+9,1.02,RW.len+26,lt,4);M.box(0,y-1,z-RW.len/2,RW.w,1.08,RW.len,[.25,.26,.28],4);
+ for(let k=0;k<RW.len/32;k++)seg(0,z-k*32,RW.w,.22,[.19,.20,.22],.125);for(const s of[-10,10])seg(s,z-RW.len/2,.2,RW.len,[.19,.20,.22],.125);
+ for(let k=0;k<46;k++){const s=k%2?1:-1,Z=z-92-hs(k,4)*130;seg(s*(1.6+hs(k,2)*3.4),Z,.55+hs(k,6)*.5,16+hs(k,8)*34,black,.135)}
  for(let k=0;k<Math.floor((RW.len-110)/38);k++)seg(0,z-60-k*38,1,19,white);
  for(const s of[-1,1]){seg(s*(RW.w/2-1),z-RW.len/2,.9,RW.len,white);for(let k=0;k<5;k++)for(const e of[13,RW.len-13])seg(s*(3.4+k*3),z-e,1.7,18,white);seg(s*8,z-124,5,30,white);for(const q of[82,166])for(let k=0;k<3-(q>100);k++)seg(s*(8+k*2.6),z-q,1.6,14,white);
   for(let k=0,N_=Math.round(RW.len/40);k<=N_;k++)M.box(s*(RW.w/2+1.6),y,z-k*40,.6,.8,.6,k===0?[.2,1,.45]:k===N_?[1,.2,.15]:[1,.92,.7],12);
   for(let k=0;k<Math.round(RW.len/25)+0;k++){const Z=z+8-k*25.6;shrub(M,s*(RW.w/2+13+hs(k,s+4)*9),y-.4,Z,.35+hs(k,2)*.4,id==='ks'?[.74,.6,.3]:[.34,.47,.25])}}
- txt(M,ap.rw||'36',[0,y+.1,z-36],[1,0,0],[0,0,-1],15,white,0,1.25);txt(M,ap.rw||'36',[0,y+.1,z-RW.len+36],[-1,0,0],[0,0,1],15,white,0,1.25);
- for(let k=0;k<5;k++)for(const s of[-1,1])M.quad([s*0,y+.05,z+12+k*8],[s*13,y+.05,z+4+k*8],[s*13,y+.05,z+5.4+k*8],[s*0,y+.05,z+13.4+k*8],yel);
+ txt(M,ap.rw||'36',[0,y+.19,z-36],[1,0,0],[0,0,-1],15,white,0,1.25);txt(M,ap.rw||'36',[0,y+.19,z-RW.len+36],[-1,0,0],[0,0,1],15,white,0,1.25);
+ for(let k=0;k<5;k++)for(const s of[-1,1])M.quad([s*0,y+.14,z+12+k*8],[s*13,y+.14,z+4+k*8],[s*13,y+.14,z+5.4+k*8],[s*0,y+.14,z+13.4+k*8],yel);
  for(let k=0;k<4;k++){M.box(-31-k*4,y,z-120,2.2,1,1.2,[.95,.95,.93]);M.box(-31-k*4,y+.35,z-119.35,1.8,.5,.1,[.1,.1,.12])}
  /* taxiways with yellow lines, hold bars and signs */
- const taxi=(X,Z,w,l)=>M.box(X,y-1,Z,w,1.03,l,[.36,.37,.39],4);taxi(41,z-26,44,15);taxi(84,z-40,46,62);taxi(-46,z-58,58,15);taxi(56,z-320,13,520);if(ap.tr>1)taxi(0,z-478,216,16);taxi(38,z-560,40,13);
+ const taxi=(X,Z,w,l)=>M.box(X,y-1,Z,w,1.05,l,[.36,.37,.39],4);taxi(41,z-26,44,15);taxi(84,z-40,46,62);taxi(-46,z-58,58,15);taxi(56,z-320,13,520);if(ap.tr>1)taxi(0,z-478,216,16);taxi(38,z-560,40,13);
  seg(41,z-26,44,.5,yel);seg(-46,z-58,58,.5,yel);seg(56,z-320,.5,520,yel);if(ap.tr>1){seg(64,z-478,80,.5,yel);seg(-64,z-478,80,.5,yel)}
  for(const[X,Z]of[[27,z-26],[-27,z-58],[27,z-560],...(ap.tr>1?[[27,z-478],[-27,z-478]]:[])]){for(const q of[0,1])seg(X+Math.sign(X)*q*1.3,Z,.45,13,yel);const sx=X+Math.sign(X)*2,sz=Z+10;M.box(sx,y,sz,5,1.9,.5,[.78,.10,.08]);txt(M,(ap.rw||'36'),[sx,y+1,sz+.3],[1,0,0],[0,1,0],1.3,[1,1,1]);M.box(sx+4,y,sz,2.4,1.9,.5,[.08,.08,.09]);txt(M,'A',[sx+4,y+1,sz+.3],[1,0,0],[0,1,0],1.3,yel)}
  for(let k=0;k<4;k++){seg(68+k*11,z-58,.4,18,yel);seg(68+k*11,z-49,5,.4,yel)}

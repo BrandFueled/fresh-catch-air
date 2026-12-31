@@ -85,7 +85,7 @@ const chatLine=(ex,i)=>{const s=ex.split('|')[i];return s?[CHATWHO[s[0]],s.slice
 const chatNew=(t,k)=>({at:t,n:0,ex:'',i:0,k});
 function banterTick(dt){if(mode!=='fly'||!F.air||F.duty||F.job.quick||F.done)return;const c=F.bant||(F.bant=chatNew(F.t+28+Math.random()*20,'air'));
  if(F.phase!=='cruise'){c.ex='';return}
- if(radioT>0||ASK){c.gap=.7;return}
+ if(radioT>0||ASK||c.ex&&sayBusy()){c.gap=.7;return}
  if(c.ex){if((c.gap-=dt)>0)return;const l=chatLine(c.ex,c.i++);if(!l){c.ex='';c.at=F.t+50+Math.random()*30;return}radio(l[1],l[0]);radioT=Math.max(3.8,l[1].length*.075);c.gap=.7;return}
  const busy=$('#csay'),task=F.task&&!F.task.p&&Math.hypot(F.task.x-F.x,F.task.z-F.z)<1200;
  if(c.n>=4||F.t<c.at||busy&&busy.t>0||task||F.wg&&F.wg.st||F.t-(F.cht||-99)<8)return;

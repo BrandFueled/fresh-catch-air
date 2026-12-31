@@ -18,8 +18,14 @@ function grabTick(dt){const g=F.grab;if(!g)return;g.t+=dt;F.t+=dt;const t=g.t,a=
  if(t>4.6&&!g.card){g.card=1;chapSay('');card(`<div class="sheet end"><h2 class="grade">GRABBED!</h2><p>Matt and Kyle are floating on a wing and waving. Thomas heard the whole thing on the radio.</p><button class="go" data-boat="1">Take Thomas's boat and get them</button><button data-menu="1">Back to the Shack</button></div>`,'mid')}}
 
 /* ----- the words across the top ----- */
-function chapSay(t,who,sec=4){let e=$('#csay');if(!e){e=document.createElement('div');e.id='csay';e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 132px);z-index:6;pointer-events:none;text-align:center;color:#fff;font:600 15px/1.35 system-ui';document.body.appendChild(e)}e.innerHTML=t?`<span style="display:inline-block;background:#062a3ae0;border:2px solid #ffc845;border-radius:14px;padding:8px 14px">${who?`<b style="color:#ffc845">${who}: </b>`:''}${t}</span>`:'';e.t=t?sec:0}
-function chapSayTick(dt){const e=$('#csay');if(e&&e.t>0&&(e.t-=dt)<=0)e.innerHTML=''}
+function chapSay(t,who,sec=4){let e=$('#csay');if(!e){e=document.createElement('div');e.id='csay';e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 132px);z-index:6;pointer-events:none;text-align:center;color:#fff;font:600 15px/1.35 system-ui';document.body.appendChild(e)}e.innerHTML=t?`<span style="display:inline-block;background:#062a3ae0;border:2px solid #ffc845;border-radius:14px;padding:8px 14px">${who?`<b style="color:#ffc845">${who}: </b>`:''}${t}</span>`:'';e.t=t?sec:0;e._y=0;e.style.top='calc(env(safe-area-inset-top) + 132px)';saySpot(e)}
+const sayBusy=()=>{const e=$('#csay');return!!(e&&e.t>0)};
+function chapSayTick(dt){const e=$('#csay');if(e&&e.t>0&&(e.t-=dt)<=0)e.innerHTML='';saySpot(e)}
+/* one column: tower or radio on top, the chatter under it, then the task banner and big messages. nothing sits on anything else */
+function saySpot(e){const c=$('#cue'),m=$('#msg');if(c&&c.style.top)c.style.top='';if(m&&m.style.top)m.style.top='';if(!e||!e.firstChild)return;
+ let over=0;for(const q of[$('#radio'),$('#ask')])if(q&&q.offsetHeight&&(q.id==='ask'?!q.hidden:q.classList.contains('on')))over=Math.max(over,q.getBoundingClientRect().bottom+8);
+ const box=e.firstChild;let b=box.getBoundingClientRect();if(over&&b.top<over){e.style.top=Math.round(e.getBoundingClientRect().top+over-b.top)+'px';b=box.getBoundingClientRect()}
+ let top=b.top,low=b.bottom;for(const q of[c,m])if(q&&q.offsetHeight){let r=q.getBoundingClientRect();if(r.top<low+8&&r.bottom>top){q.style.top=Math.round(low+8)+'px';r=q.getBoundingClientRect()}if(r.top<low+40)low=Math.max(low,r.bottom)}}
 function chapClean(){dockEnd();for(const k of['#boat','#csay']){const e=$(k);if(e)e.remove()}if(F&&(F.grab||F.boat||F.bail)){F.grab=null;F.bail=null;F.wk=null;F.boat=null;PH=null;SEA.k=0}}
 
 /* Thomas lives on St. John turquoise. Bermuda sits in deep blue, so the colour drops away as you head offshore */
