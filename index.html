@@ -942,7 +942,7 @@ precision highp float;in vec3 p,n,c;in float m;uniform mat4 VP,M;uniform vec3 ey
 void main(){vec4 w=M*vec4(p,1.);vec2 wd=normalize(uWind+vec2(.001,.002)),w2=vec2(wd.x*.82-wd.y*.57,wd.x*.57+wd.y*.82);float d=length(w.xz-eye.xz);
  float k=smoothstep(2.5,8.,c.x)*c.z*(1.-smoothstep(260.,620.,d))*smoothstep(24.,120.,length(w.xz-uPl.xy))*uSea*uSea;
  w.y+=k*(1.15*sin(dot(wd,w.xz)*.0483-.688*uT)+.75*sin(dot(w2,w.xz)*.0785-.877*uT+1.7));Wp=w.xyz;N=n;C=c;Mt=m;gl_Position=VP*w;}`;
-const WFS=HEAD+`uniform float uSea,uRain,uCld,uMoon;uniform vec4 uPl;uniform vec2 uPd;
+const WFS=HEAD+`uniform float uSea,uRain,uCld,uMoon,uAz;uniform vec4 uPl;uniform vec2 uPd;
 float nl(vec2 q,float f,float fw){return mix(n2(q*f),.5,smoothstep(.35,1.1,fw*f));}
 void wv(vec2 p,vec2 D,float L,float s,float fw,float ph,inout vec2 g,inout float vr,inout float h){s*=.30+1.05*abs(sin(ph*1.9+L*.7+dot(p,D.yx)*.9/L*.35));float k=6.2832/L,x=dot(D,p)*k-sqrt(9.8*k)*uT+ph,f=1.-smoothstep(.10,.40,fw/L),e=exp(sin(x)-1.);g+=D*cos(x)*e*s*1.7*f;h+=(e-.45)*s*f;vr+=(1.-f*f)*s*s*.55;}
 vec2 rt(vec2 a,float t){float c=cos(t),s=sin(t);return vec2(a.x*c-a.y*s,a.x*s+a.y*c);}
@@ -972,6 +972,7 @@ void main(){vec3 v=Wp-eye;float d=length(v);v/=d;if(uFar>.5&&length(Wp.xz-eye.xz
  if(al>0.){bot=mix(vec3(.40,.38,.33),vec3(.58,.56,.50),n2(p*.35))*(.65+.6*n2(p*.09));K=mix(vec3(.42,.13,.10),vec3(.75,.16,.14),glc);S=mix(mix(vec3(.014,.115,.215),vec3(.03,.24,.22),smoothstep(.1,.5,glc)),vec3(.11,.45,.47),smoothstep(.45,1.,glc));}
  float gy=clamp(uSea*1.25-.55,0.,1.)*step(al,.01);S=mix(S,vec3(.060,.190,.200),gy*.72);K=mix(K,vec3(.60,.24,.27),gy*.7);
  /* open ocean: nothing under it to shine back up */S=mix(S,vec3(.002,.016,.105),smoothstep(24.,29.5,D)*(1.-al));K=mix(K,vec3(.60,.30,.30),smoothstep(24.,29.5,D));
+ /* european water: a deep blue right up to the rocks, never that tropical green */S=mix(S,vec3(.004,.062,.215),uAz*(1.-al));K=mix(K,vec3(.62,.24,.16),uAz*(1.-al));z=mix(z,max(z,16.),uAz*(1.-al)*smoothstep(.2,1.6,D));
  float tx=clamp(-dot(g,normalize(uSun.xz+1e-4))*(1.6-uSun.y)*1.3+dot(g,v.xz)*1.1,-.42,.60);vec3 base=(bot*exp(-K*path*1.25)+S*(1.-exp(-path*mix(.30,.22,tr))))*lit*(1.+tx);base+=S*uSunC*max(hm*1.6+h,0.)*1.5*(1.-gy*.5)*sh*(.35+.65*pow(max(dot(vec3(v.x,0.,v.z),vec3(uSun.x,0.,uSun.z)),0.),2.));
  /* sky and clouds in the surface */
  float rg=sqrt(vr),fr=.02+.98*pow(1.-max(dot(-v,n),0.),5.)/(1.+rg*5.);vec3 r=reflect(v,n);r.y=abs(r.y)+rg*.42;r=normalize(r);vec3 sk=skyc(r);
@@ -993,6 +994,7 @@ void main(){vec3 v=Wp-eye;float d=length(v);v/=d;if(uFar>.5&&length(Wp.xz-eye.xz
  vec3 fc=vec3(.93,.96,.97)*(amb(vec3(0,1,0))*1.02+uSunC*(.15+.45*sh)*max(uSun.y+.25,.3));float fo=clamp(cap*.85+surf*.85+bk*.8+wf*.9,0.,.94);col=mix(col,fc,fo);
  col+=vec3(.05,.75,.80)*wf*uNight*tr*.55;
  col*=mix(vec3(1.),vec3(.48,.78,1.20),smoothstep(24.,29.5,D)*(1.-al)*(1.-fo));
+ col*=mix(vec3(1.),vec3(.58,.86,1.22),uAz*(1.-al)*(1.-fo)*(1.-smoothstep(24.,29.5,D)));
  col=fogit(col,v,d);o=vec4(mix(grade(col),vec3(1.),uFlash),1.);}`;
 /* the cloud deck: white on top, grey underneath */
 const LFS=HEAD+`uniform float uCov;uniform vec3 uEye;
@@ -1578,7 +1580,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.31.1654',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.31.1702',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -2209,7 +2211,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  /* how rough the sea is, and how strong the drifting cloud shadows are */
  const sea_=cl(.15+Math.hypot(W.wind[0],W.wind[1])*.030+W.X.gust*.085+(W.X.st>5?.18:0)+(W.X.hurr?.45:0)+gloom*.30,.12,1.25),csh=(1-night)*(1-W.X.gray*.8)*(cov<.8?.24+cov*.42:.18);
  const U1=P=>{const u=P.u;gl.useProgram(P.p);gl.uniform3fv(u.uTop,top);gl.uniform3fv(u.uHor,hor);gl.uniform3fv(u.uSun,L.sun);gl.uniform3fv(u.uSunC,sc);gl.uniform1f(u.uAmb,amb);gl.uniform1f(u.uNight,night);gl.uniform1f(u.uFlash,flash);gl.uniform1f(u.uT,T%1000);gl.uniform2f(u.uWind,W.wind[0],W.wind[1]);gl.uniform1f(u.uFog,fogk);gl.uniform1f(u.uSnow,W.snow);gl.uniform3fv(u.eye,ex);
-  if(u.VP){gl.uniformMatrix4fv(u.VP,false,VP);if(u.uSh){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shT);gl.uniform1i(u.uSh,0);gl.uniformMatrix4fv(u.uSM,false,SM);gl.uniform1f(u.uShOn,shOn)}gl.uniform1f(u.uFar,0);gl.uniform1f(u.uDrop,0);if(u.uCsh)gl.uniform1f(u.uCsh,csh);if(u.uSea){gl.uniform1f(u.uSea,sea_);gl.uniform1f(u.uRain,Math.max(W.rain*(1-above),F.wet||0));gl.uniform1f(u.uCld,F.duty||spoutJob(F.job)?.96-inEye*.4:Math.max(cov*.95*(1-above),inC));gl.uniform1f(u.uMoon,L.moon);const wt=!F.air&&!menu&&surface(F.x,F.z).k==='water';gl.uniform4f(u.uPl,F.x,F.z,wt?sm(1,9,F.V):0,wt?.5+.5*sm(6,0,F.V):F.air&&surface(F.x,F.z).k==='water'?sm(9,2.5,F.y)*.8:0);gl.uniform2f(u.uPd,Math.sin(F.ps),-Math.cos(F.ps))}}};
+  if(u.VP){gl.uniformMatrix4fv(u.VP,false,VP);if(u.uSh){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shT);gl.uniform1i(u.uSh,0);gl.uniformMatrix4fv(u.uSM,false,SM);gl.uniform1f(u.uShOn,shOn)}gl.uniform1f(u.uFar,0);gl.uniform1f(u.uDrop,0);if(u.uCsh)gl.uniform1f(u.uCsh,csh);if(u.uSea){gl.uniform1f(u.uSea,sea_);gl.uniform1f(u.uRain,Math.max(W.rain*(1-above),F.wet||0));gl.uniform1f(u.uCld,F.duty||spoutJob(F.job)?.96-inEye*.4:Math.max(cov*.95*(1-above),inC));gl.uniform1f(u.uMoon,L.moon);gl.uniform1f(u.uAz,W.i>=31&&W.i<=35?1:0);const wt=!F.air&&!menu&&surface(F.x,F.z).k==='water';gl.uniform4f(u.uPl,F.x,F.z,wt?sm(1,9,F.V):0,wt?.5+.5*sm(6,0,F.V):F.air&&surface(F.x,F.z).k==='water'?sm(9,2.5,F.y)*.8:0);gl.uniform2f(u.uPd,Math.sin(F.ps),-Math.cos(F.ps))}}};
  gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.depthMask(false);gl.disable(gl.DEPTH_TEST);U1(P2);attr(1);gl.bindBuffer(gl.ARRAY_BUFFER,skyB);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.uniform3fv(P2.u.cR,R);gl.uniform3fv(P2.u.cU,U);gl.uniform3fv(P2.u.cF,Fw);gl.uniform2f(P2.u.uTan,tn*asp,tn);gl.uniform1f(P2.u.uCld,F.duty||spoutJob(F.job)?1-inEye*.4:Math.max(cov*.95*(1-above),inC));gl.uniform1f(P2.u.uMoon,L.moon);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);attr(4);
  const see=c=>{const dx=(c.x+.5)*c.size-ex[0],dz=(c.z+.5)*c.size-ex[2],d=Math.hypot(dx,dz);return d<c.size*1.15||(dx*Fw[0]+dz*Fw[2])/d>-.1||Fw[1]<-.6};
@@ -4024,17 +4026,17 @@ function iceCone(x,z){const k0=Math.round(z/1300);let best=null;for(let k=k0-1;k
 function euH(b,x,z){
  if(b==='ice'){const d=volD(x,z);let h=3+fbm(x*.0036,z*.0036)*16-4*sm(.6,.75,ns(x*.009,z*.009))+sm(280,950,Math.abs(x))*sm(VOL.R*.8,VOL.R*1.7,d)*Math.pow(rdg(fbm(x*.0013+7,z*.0013)),2)*310;
   if(d<VOL.R){const k=1-d/VOL.R;h+=Math.pow(k,1.35)*VOL.H*(1+.16*(rdg(ns(Math.atan2(x-VOL.x,z+W.L*VOL.f)*5,d*.006))-.5))-sm(46,14,d)*34}else{const c=iceCone(x,z);if(c)h+=(Math.pow(c.q,1.5)*c.H*(.9+.2*ns(x*.02,z*.02))-sm(40,10,c.d)*28)*sm(230,460,Math.abs(x))}return h}
- if(b==='eng')return 3+Math.pow(fbm(x*.0028,z*.0028),2)*70*(.4+.6*sm(150,700,Math.abs(x)));
+ if(b==='eng'){const h=3+Math.pow(fbm(x*.0028,z*.0028),2)*70*(.4+.6*sm(150,700,Math.abs(x)));if(!inLondon(z))return h;const k=sm(-2700,-2300,z),d=Math.abs(x-thames(z));return mix(h,mix(-6,4,sm(56,76,d)),k)}
  if(b==='fra')return 3+fbm(x*.0024,z*.0024)*16+sm(600,1300,Math.abs(x))*fbm(x*.001+9,z*.001)*110;
  if(b==='par')return 4+fbm(x*.002,z*.002)*3;
- if(b==='grc'){const m=fbm(x*.0016+5,z*.0016+9),g=sm(.43,.53,m),side=sm(200,800,Math.abs(x));return mix(-16,3+sm(.5,.74,m)*(22+150*side)*(.45+.85*rdg(ns(x*.0047+3,z*.0047))),g)}
+ if(b==='grc'){const m=fbm(x*.0016+5,z*.0016+9),g=sm(.43,.53,m),side=sm(200,800,Math.abs(x));return mix(mix(-18,3+sm(.5,.74,m)*(22+150*side)*(.45+.85*rdg(ns(x*.0047+3,z*.0047))),g),4,sm(820,640,athD(x,z)))}
  const m=fbm(x*.0024+21,z*.0024+2),g=sm(.50,.57,m);return mix(-9,2+sm(.55,.72,m)*17,g)}
 const EUC={
  ice:(x,z,h,c)=>{if(h<-.3)return c;const d=volD(ax(x),az(z)),q_=Math.abs(x)>330&&iceCone(ax(x),az(z));if(q_&&q_.q>.28){const lava=rdg(ns(x*.022,z*.022))>.86&&q_.q>.45;return q_.d<36?[.95,.36,.06]:lava?[.92,.30,.05]:mix3(c,mix3([.14,.12,.13],[.34,.22,.17],ns(x*.03,z*.03)),sm(.28,.52,q_.q))}if(d<VOL.R){const v=mix3([.15,.13,.13],[.30,.20,.16],ns(x*.03,z*.03));return d<44?[.95,.36,.06]:mix3(c,v,sm(VOL.R,VOL.R*.72,d))}const q=ns(x*.011,z*.011),m=sm(.50,.70,fbm(x*.006+3,z*.006));let k=mix3(c,[.36,.47,.20],m*.92);if(q>.72)k=mix3(k,[.55,.36,.22],sm(.72,.82,q)*.7);return mix3(k,[.93,.95,.98],sm(75,130,h+ns(x*.02,z*.02)*40))},
- eng:(x,z,h,c)=>{if(h<-.3)return c;if(h<1.4)return[.78,.72,.56];const u=Math.floor((x+ns(z*.004,3)*90)/95),v=Math.floor((z+ns(x*.004,7)*90)/95);return pick3(hs(u,v),[[.30,.52,.18],[.44,.62,.22],[.24,.42,.16],[.70,.66,.30],[.38,.56,.24],[.88,.80,.18]])},
+ eng:(x,z,h,c)=>{if(h<-.3)return c;if(inLondon(az(z))&&az(z)>-2500){if(Math.abs(ax(x)-thames(az(z)))<84)return[.62,.60,.55];const q=Math.abs(((x%90)+90)%90-45)<6||Math.abs(((z%90)+90)%90-45)<6;return q?[.30,.30,.33]:[.52,.52,.46]}if(h<1.4)return[.78,.72,.56];const u=Math.floor((x+ns(z*.004,3)*90)/95),v=Math.floor((z+ns(x*.004,7)*90)/95);return pick3(hs(u,v),[[.30,.52,.18],[.44,.62,.22],[.24,.42,.16],[.70,.66,.30],[.38,.56,.24],[.88,.80,.18]])},
  fra:(x,z,h,c)=>{if(h<-.3)return c;const u=Math.floor(x/150),v=Math.floor((z+x*.3)/190);return pick3(hs(u+31,v),[[.52,.60,.24],[.82,.70,.32],[.46,.36,.62],[.40,.54,.22],[.66,.50,.30],[.86,.76,.40]])},
  par:(x,z,h,c)=>{if(h<-.3)return c;const q=Math.abs(((x%90)+90)%90-45)<7||Math.abs(((z%90)+90)%90-45)<7;return q?[.34,.34,.36]:[.62,.60,.54]},
- grc:(x,z,h,c)=>{if(h<-.3)return c;if(h<1.8)return[.90,.82,.62];let k=mix3(c,[.42,.46,.24],sm(.52,.68,fbm(x*.012,z*.012)));return mix3(k,[.80,.74,.64],sm(40,95,h+ns(x*.03,z*.03)*30))},
+ grc:(x,z,h,c)=>{if(h<-.3)return c;if(athD(ax(x),az(z))<700){const q=Math.abs(((x%96)+96)%96-48)<6||Math.abs(((z%96)+96)%96-48)<6;return q?[.62,.56,.46]:[.80,.73,.58]}if(h<1.8)return[.90,.82,.62];let k=mix3(c,[.42,.46,.24],sm(.52,.68,fbm(x*.012,z*.012)));return mix3(k,[.80,.74,.64],sm(40,95,h+ns(x*.03,z*.03)*30))},
  bda:(x,z,h,c)=>h<-.3?c:h<1.7?[.97,.78,.70]:mix3(c,[.18,.44,.22],sm(.4,.6,ns(x*.014,z*.014)))};
 /* a cypress, a sheep, a plume of steam */
 const cypress=(M,x,y,z,k)=>M.cone(x,y,z,1.1*k,.05,9*k,7,[.12,.28,.16]);
@@ -4050,8 +4052,11 @@ const EUSC={
 const euq=v=>Math.abs(v|0)%997;
 /* ----- towns, laid out on a grid so they read as towns ----- */
 function whiteHouse(M,x,y,z,r){const w=7+hs(x|0,z|0)*5,h=4+hs(z|0,x|0)*4;M.box(x,y-2,z,w,h+2,w*.9,[.98,.98,.96]);if(r<.3){M.blob(x,y+h,z,w*.36,w*.36,w*.36,[.10,.38,.78],9,6);M.bar([x,y+h+w*.3,z],[x,y+h+w*.55,z],.15,[.95,.95,.9])}else M.box(x,y+h,z,w*.7,.4,w*.6,[.90,.90,.88]);M.box(x,y,z+w*.45+.1,1.6,2.6,.15,[.10,.40,.72])}
-function parisBlock(M,x,y,z,w,l,r){const h=9+hs(x|0,z|0)*5,c=pick3(r*17,[[.94,.89,.76],[.90,.84,.70],[.96,.93,.84]]),s=[.30,.35,.44];hit(x,z,w/2,l/2,y+h+4);M.box(x,y,z,w,h,l,c,3);M.box(x,y+h,z,w+.8,.6,l+.8,[.82,.78,.68]);M.box(x,y+h+.6,z,w-1.6,2.6,l-1.6,s);M.box(x,y+h+3.2,z,w-4,.8,l-4,sh(s,1.2));for(let k=0;k<3;k++)M.box(x-w*.3+k*w*.3,y+h+3.8,z,1.2,2,1.6,[.76,.40,.28])}
+function parisBlock(M,x,y,z,w,l,r){const h=9+hs(x|0,z|0)*5,c=pick3(r*17,[[1,.97,.85],[.99,.92,.77],[1,.99,.92]]),s=[.52,.60,.74];hit(x,z,w/2,l/2,y+h+4);M.box(x,y,z,w,h,l,c,3);M.box(x,y+h,z,w+.8,.6,l+.8,[.82,.78,.68]);M.box(x,y+h+.6,z,w-1.6,2.6,l-1.6,s);M.box(x,y+h+3.2,z,w-4,.8,l-4,sh(s,1.2));for(let k=0;k<3;k++)M.box(x-w*.3+k*w*.3,y+h+3.8,z,1.2,2,1.6,[.76,.40,.28])}
 function euFill(M,x0,z0){for(let gx=Math.floor(x0/90)*90;gx<x0+CH;gx+=90)for(let gz=Math.floor(z0/90)*90;gz<z0+CH;gz+=90){if(gx<x0||gz<z0)continue;const x=gx,z=gz,b=biomeHere(x,z);if((b!=='par'&&b!=='eng'&&b!=='grc')||nearAp(x,z)||nearAp(x,z+60)||height(x,z)<2.2||W.river&&Math.abs(az(z)-riverZ(ax(x)))<200)continue;const r=hs(gx/90+3,gz/90);
+  if(b==='eng'&&inLondon(z)&&z>-2500){londonCell(M,x,z,r);continue}
+  if(b==='grc'&&athD(x,z)<660){athensCell(M,x,z,r);continue}
+  if(b==='par'&&(!euClear(x,z)||avenue(x,z)))continue;
   if(b==='par'){if(r<.82){parisBlock(M,x-18,4,z,24,54,r);parisBlock(M,x+18,4,z,24,54,hs(gz,gx))}else for(let k=0;k<12;k++)tree(M,x-24+(k%4)*16,height(x,z)-.4,z-20+Math.floor(k/4)*20,1,[.28,.50,.20])}
   else if(b==='eng'){if(r>.11||nearAp(x+90,z))continue;const y=height(x,z);house(M,x,y,z,9,18,9,[.70,.66,.58],[.28,.28,.32]);M.box(x,y,z-12,6,20,6,[.66,.62,.54]);M.cone(x,y+20,z-12,4,0,12,4,[.30,.34,.38]);for(let k=0;k<7;k++){const a=k*.9+r*9,X=x+Math.cos(a)*(24+k*3),Z=z+Math.sin(a)*(22+k*2);house(M,X,height(X,Z),Z,10,7,5,pick3(k*.31,[[.80,.70,.52],[.93,.90,.82],[.62,.32,.24]]),pick3(k*.53,[[.30,.28,.30],[.52,.24,.18],[.66,.54,.26]]),a)}}
   else{if(r>.34)continue;for(let k=0;k<11;k++){const X=x+(hs(k,gx)-.5)*64,Z=z+(hs(gz,k)-.5)*64,H=height(X,Z);if(H>2.2&&H<80)whiteHouse(M,X,H,Z,hs(k,k+gz))}}}}
@@ -4085,7 +4090,7 @@ function volcano(M,x,y,z){const X=ax(x),Z=az(z),at=(a,r)=>{const px=X+Math.sin(a
 function geyser(M,x,y,z){M.cone(x,y-1,z,30,9,3,14,[.62,.50,.40]);M.cone(x,y+1.6,z,9,9,.6,14,[.30,.80,.86]);M.cone(x,y+2,z,4,1.6,52,9,[.93,.97,1]);for(let k=0;k<16;k++){const a=k*2.4,h=36+hs(k,2)*26;M.blob(x+Math.cos(a)*hs(k,5)*11,y+h,z+Math.sin(a)*hs(k,5)*11,4+hs(k,7)*3,3.4,4,[.96,.98,1],6,4,0,.5)}for(let k=0;k<5;k++){const X=x+52+k*9,Z=z+(k%2)*14;sheep(M,X,height(X,Z),Z)}}
 function waterfall(M,x,y,z){const c=[.20,.21,.20];M.box(x,-6,z-18,150,78,30,c);for(let k=-6;k<=6;k++)M.blob(x+k*12,72,z-18+(k%2)*6,13,6,17,[.30,.45,.18],10,6,0,.2);for(let k=0;k<9;k++)M.box(x-22+k*5.5,0,z-2,4.2,70-hs(k,4)*5,1.4,k%2?[.86,.94,.98]:[.96,.98,1]);for(let k=0;k<12;k++)M.blob(x-30+k*5.5,2,z+3+hs(k,1)*8,6,4+hs(k,2)*3,6,[.95,.97,1],7,4,0,.4);for(const[r,col]of[[46,[1,.3,.2]],[43,[1,.8,.2]],[40,[.2,.8,.4]],[37,[.2,.5,1]]])for(let k=0;k<14;k++){const a=k/14*3.1416,b=(k+1)/14*3.1416;M.bar([x+Math.cos(a)*r,2+Math.sin(a)*r,z+22],[x+Math.cos(b)*r,2+Math.sin(b)*r,z+22],.7,col)}}
 function temple(M,x,y,z){const Y=Math.max(y,4)+22;M.cone(x,-14,z,86,50,Y+14,11,[.70,.62,.46]);M.box(x,Y,z,44,3,74,marb);M.box(x,Y+3,z,40,2,70,sh(marb,.95));for(let k=0;k<9;k++)for(const s of[-1,1])M.cone(x+s*16,Y+5,z-30+k*7.5,2,1.6,22,10,marb);for(const e of[-1,1])for(let k=1;k<4;k++)M.cone(x-16+k*8,Y+5,z+e*30,2,1.6,22,10,marb);M.box(x,Y+27,z,37,4,66,marb);for(const s of[-1,1])M.quad([x-19,Y+31,z+s*33],[x+19,Y+31,z+s*33],[x,Y+40,z+s*33],[x,Y+40,z+s*33],sh(marb,.96));for(const s of[-1,1])M.quad([x+s*19,Y+31,z-33],[x+s*19,Y+31,z+33],[x,Y+40,z+33],[x,Y+40,z-33],[.80,.55,.40]);for(let k=0;k<4;k++)cypress(M,x+38,Y-12,z-24+k*16,1.3)}
-function caldera(M,x,y,z){const s=Math.sign(x)||1;for(let k=-8;k<=8;k++){const h=40+hs(k,9)*16-Math.abs(k)*1.4,Z=z+k*22,X=x+hs(k,3)*20;M.box(X,-10,Z,44,h*.5+10,26,[.42,.24,.18]);M.box(X+s*3,h*.5,Z,40,h*.3,25,[.62,.36,.22]);M.box(X+s*6,h*.8,Z,36,h*.2,24,[.30,.20,.20]);for(let j=0;j<4;j++)whiteHouse(M,X-s*(10-j*7),h-4+j*4.5+hs(k,j)*3,Z+(hs(j,k)-.5)*18,hs(k*7,j))}for(let k=0;k<3;k++){boat(M,x-s*(70+k*18),z-60+k*70,1+k,[.98,.98,.96])}}
+function caldera(M,x,y,z){const s=Math.sign(x)||1;for(let k=-8;k<=8;k++){const h=40+hs(k,9)*16-Math.abs(k)*1.4,Z=z+k*22,X=x+hs(k,3)*20;M.box(X,-10,Z,44,h*.5+10,26,[.56,.40,.32]);M.box(X+s*3,h*.5,Z,40,h*.3,25,[.76,.55,.39]);M.box(X+s*6,h*.8,Z,36,h*.2,24,[.66,.52,.44]);for(let j=0;j<7;j++)whiteHouse(M,X-s*(17-j*5.5),h-15+j*4.6+hs(k,j)*3,Z+(hs(j,k)-.5)*22,hs(k*7,j));if(k%4===0){const Y=h+17;M.box(X,Y-8,Z,13,13,13,[.99,.99,.97]);M.blob(X,Y+5,Z,6.5,7,6.5,[.08,.30,.78],14,9,0,.2);M.bar([X,Y+11,Z],[X,Y+16,Z],.35,[1,1,1])}}for(let k=0;k<3;k++){boat(M,x-s*(70+k*18),z-60+k*70,1+k,[.98,.98,.96])}}
 function windmills(M,x,y,z){const Y=Math.max(y,4)+10;M.cone(x,-14,z,70,44,Y+14,10,[.68,.58,.42]);for(let k=-1;k<=1;k++){const X=x+k*24,Z=z+Math.abs(k)*8;M.cone(X,Y,Z,7,6,16,12,[.98,.98,.95]);M.cone(X,Y+16,Z,7,0,7,12,[.55,.40,.24]);const c=[X,Y+15,Z+7.5];for(let a=0;a<8;a++){const t=a*.785+k;M.bar(c,[X+Math.cos(t)*11,Y+15+Math.sin(t)*11,Z+7.5],.25,[.45,.32,.20]);M.quad(c,[X+Math.cos(t)*11,Y+15+Math.sin(t)*11,Z+7.6],[X+Math.cos(t+.28)*10,Y+15+Math.sin(t+.28)*10,Z+7.6],c,[.98,.95,.86])}}}
 /* ----- down in the Triangle ----- */
 function sunkCity(M,x,y,z){const s=[.46,.66,.60],d=[.30,.48,.46],g=[.96,.80,.30];for(let k=0;k<30;k++){const a=k*2.4,r=24+hs(k,1)*80,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r,h=4+hs(k,4)*22;M.cone(X,-14,Z,3.6,3,14+h,8,k%3?s:d);if(k%3===0)M.box(X,h,Z,10,2.4,10,s)}for(let k=0;k<4;k++)M.box(x,-12+k*7,z,62-k*13,7,62-k*13,k%2?s:d);M.blob(x,18,z,16,15,16,g,14,9);M.cone(x,31,z,2,0,18,8,g);for(const a of[-1,1]){const X=x+a*52;M.cone(X,-14,z+20,8,6,30,10,d);M.blob(X,21,z+20,7,8,7,s,10,8);for(const e of[-2.6,2.6])M.blob(X+e,23,z+26.4,1.5,1.5,1,[.5,1,.8],6,4,12)}
@@ -4146,15 +4151,17 @@ const L=EUSAY[F.job.leg];if(!L||!F.job.story)return;if(F.air&&(F.phase==='cruise
 Object.assign(ATC.approach,{ice:['Iceland tower. It is chilly. Runway is the grey stripe on the black stuff.'],eng:['Cheerio. You are cleared to land, mind the sheep.'],par:['Bonsoir. Paris welcomes you. Try to land with some style.'],grc:['Kalimera, captain. Runway is by the sea. Everything is by the sea.'],bda:['Bermuda tower. You made it. Most do.']});
 for(const[id,n,f,x,e,fact,fn]of[
  ['volcano',31,.9,-560,'🌋','It last erupted whenever Kyle stops asking.',volcano],['falls3',31,.855,390,'🌈','Another one. Iceland is showing off.',waterfall],['falls4',31,.975,-330,'🌈','Matt wants to fish it.',waterfall],['falls5',32,.075,360,'🌈','One for the road.',waterfall],['geyser2',31,.875,-290,'⛲','This one has a temper too.',geyser],['geyser',31,.945,250,'⛲','Goes off every few minutes. No warning, no manners.',geyser],
- ['falls',32,.055,-290,'🌈','Cold enough that the rainbow wears a jacket.',waterfall],['cliffsw',32,.578,-420,'⛰️','Chalk. A lot of chalk.',cliffs],['cliffse',32,.578,420,'⛰️','Chalk. More chalk.',cliffs],['henge',32,.76,-230,'🪨','Older than the pyramids. Younger than JimDawg\'s truck.',stonehenge],['castle',32,.89,300,'🏰','One owner. Very drafty.',castle],
- ['clock',33,.06,270,'🕰️','The bell inside is the one called Big Ben.',bigClock],['bridge',33,.14,-250,'🌉','It opens for tall boats.',towerBridge],['cathedral',33,.795,-290,'⛪','Gargoyles included at no charge.',cathedral],['arch',33,.905,270,'🏛️','A roundabout nobody has ever left.',arch],['eiffel',33,.93,-250,'🗼','Built for a fair. They kept it.',eiffel],
- ['eiffel2',34,.035,260,'🗼','One more look on the way out.',eiffel],['santorini',34,.86,360,'🔵','The whole town is built on the rim of a volcano.',caldera],['temple',34,.91,-300,'🏛️','Columns. Still standing. Show off.',temple],['mills',34,.955,240,'🌾','For grinding grain and posing in pictures.',windmills],
- ['santorini2',35,.05,-340,'🔵','Wave.',caldera],['temple2',35,.09,300,'🏛️','Still standing.',temple],
+ ['falls',32,.055,-290,'🌈','Cold enough that the rainbow wears a jacket.',waterfall],['cliffsw',32,.578,-420,'⛰️','Chalk. A lot of chalk.',cliffs],['cliffse',32,.578,420,'⛰️','Chalk. More chalk.',cliffs],['henge',32,.76,-230,'🪨','Older than the pyramids. Younger than JimDawg\'s truck.',stonehenge],['castle',32,.89,300,'🏰','One owner. Very drafty.',fortress],
+ ['eye',33,.085,210,'🎡','Thirty minutes to go around once. Kyle would complain for all thirty.',londonEye],['stpaul',33,.125,190,'⛪','The dome has been through a lot.',stPauls],
+ ['louvre',33,.845,240,'🖼️','The painting is smaller than you think.',louvre],['sacre',33,.885,-330,'🤍','Up the stairs. All of them.',sacre],['castle2',32,.83,-320,'🏰','Another one. England has spares.',fortress],
+ ['clock',33,.06,-150,'🕰️','The bell inside is the one called Big Ben.',parliament],['bridge',33,.14,-250,'🌉','It opens for tall boats.',grow(1.55,towerBridge)],['cathedral',33,.795,-290,'⛪','Gargoyles included at no charge.',grow(1.35,cathedral)],['arch',33,.905,270,'🏛️','A roundabout nobody has ever left.',etoile],['eiffel',33,.93,-250,'🗼','Built for a fair. They kept it.',eiffelNew],
+ ['eiffel2',34,.035,260,'🗼','One more look on the way out.',eiffelNew],['santorini',34,.86,360,'🔵','The whole town is built on the rim of a volcano.',caldera],['temple',34,.91,-300,'🏛️','Columns. Still standing. Show off.',acropolis],['mills',34,.955,240,'🌾','For grinding grain and posing in pictures.',windmills],
+ ['santorini2',35,.05,-340,'🔵','Wave.',caldera],['temple2',35,.09,300,'🏛️','Still standing.',acropolis],
  ['suncity',36,.55,330,'🔱','Not on any chart. Has a NO WAKE zone.',sunkCity],['bigduck',37,.52,-300,'🦆','Nobody will say whose it is.',duck],['cthulhu',38,.56,320,'🐙','Ancient, terrible, and holding a drink.',cthulhu]]){
- LMK.push({id,leg:n,f,x,n:{volcano:'The volcano',falls3:'Waterfall',falls4:'Waterfall',falls5:'Waterfall',geyser2:'Geyser',geyser:'The geyser',falls:'Waterfall',cliffsw:'White cliffs',cliffse:'',henge:'Stonehenge',castle:'The castle',clock:'Big Ben',bridge:'Tower Bridge',cathedral:'Notre Dame',arch:'Arc de Triomphe',eiffel:'Eiffel Tower',eiffel2:'Eiffel Tower',santorini:'Santorini',temple:'The Parthenon',mills:'Windmills',santorini2:'Santorini',temple2:'The Parthenon',suncity:'???',bigduck:'???',cthulhu:'???'}[id],e,fact,b(M,X,y,Z){fn(M,X,y,Z)}})}
+ LMK.push({id,leg:n,f,x,n:{volcano:'The volcano',falls3:'Waterfall',falls4:'Waterfall',falls5:'Waterfall',geyser2:'Geyser',geyser:'The geyser',falls:'Waterfall',cliffsw:'White cliffs',cliffse:'',henge:'Stonehenge',castle:'The castle',castle2:'The old fort',eye:'London Eye',stpaul:'St Paul\'s',louvre:'The Louvre',sacre:'Sacré-Cœur',clock:'Big Ben',bridge:'London\'s Tower Bridge',cathedral:'Notre Dame',arch:'Arc de Triomphe',eiffel:'Eiffel Tower',eiffel2:'Eiffel Tower',santorini:'Santorini',temple:'Athens',mills:'Windmills',santorini2:'Santorini',temple2:'Athens',suncity:'???',bigduck:'???',cthulhu:'???'}[id],e,fact,b(M,X,y,Z){fn(M,X,y,Z)}})}
 for(const l of LMK)if(strF[l.leg])l.f=strF[l.leg](l.f);VOL.f=strF[31](VOL.f);for(const i in strF)for(const r of EUSAY[i]||[])r[0]=strF[i](r[0]);
 Object.assign(BIG,{suncity:[55,820],bigduck:[60,780],cthulhu:[80,860]});
-Object.assign(BIGHIT,{suncity:[18,18,34],bigduck:[30,40,62],cthulhu:[20,20,90],eiffel:[22,22,200],eiffel2:[22,22,200],clock:[10,10,126],arch:[24,10,46],cathedral:[16,40,80],castle:[40,40,45]});
+Object.assign(BIGHIT,{suncity:[18,18,34],bigduck:[30,40,62],cthulhu:[20,20,90],eiffel:[30,30,320],eiffel2:[30,30,320],clock:[13,13,168],arch:[35,14,66],cathedral:[22,54,108],castle:[55,55,95],castle2:[55,55,95],stpaul:[30,50,112],temple:[60,85,110],temple2:[60,85,110]});
 
 /* ----- people ----- */
 Object.assign(LOOK,{sigga:{shirt:[.82,.20,.18],pants:[.20,.22,.28],hair:[.92,.82,.56],long:1,skin:[.93,.74,.62],smile:1},nigel:{shirt:[.30,.36,.22],pants:[.45,.36,.26],hair:[.62,.60,.58],skin:[.90,.68,.56]},margaux:{shirt:[.97,.97,.95],pants:[.14,.14,.16],hair:[.22,.13,.09],long:1,skin:[.90,.70,.56]},yiannis:{shirt:[.14,.34,.66],pants:[.90,.88,.80],hair:[.14,.10,.08],skin:[.76,.54,.38],smile:1}});
@@ -4332,6 +4339,70 @@ function atlSprites(spr,glow,ex,amb,night,T){if(!atlOn())return;
   const fl=(T*.37+hs(i,9)*7)%7;if(fl<.22)glow(x,W.deck+H*.3,z,520,[.8,.85,1],.8*fa*(fl<.07||fl>.13?1:.3))}
  /* steam off Iceland */
  if(W.i===31||W.i===32)for(const c of iceCones(F.z)){const d=Math.hypot(c.x-ex[0],c.z-ex[2]);if(d>4200||biomeHere(c.x,c.z)!=='ice'||c.k<.3)continue;const y=height(c.x,c.z)+20;for(let k=0;k<11;k++){const u=(T*.045+k/11+c.k)%1;spr(c.x+u*u*190+Math.sin(k*2+T*.3)*14*u,y+u*330,c.z+Math.cos(k*3)*30*u,18+u*85,[.50*amb+.05,.48*amb+.05,.50*amb+.05,.55*(1-u)*sm(0,.08,u)*sm(4200,3000,d)],.75)}glow(c.x,y,c.z,48,[1,.45,.08],.5+.15*Math.sin(T*3+c.k*9))}}
+/* ===== the old cities, done properly: London on its river, Paris, and Athens under its rock ===== */
+function grow(k,fn){return(M,x,y,z)=>{const i=M.o.length;fn(M,x,y,z);const o=M.o;for(let j=i;j<o.length;j+=10){o[j]=x+(o[j]-x)*k;o[j+1]=y+(o[j+1]-y)*k;o[j+2]=z+(o[j+2]-z)*k}}}
+/* where a sight stands on this trip, in route coordinates */
+const spotC={w:null,m:{}};const euSpot=id=>{if(spotC.w!==W){spotC.w=W;spotC.m={}}let s=spotC.m[id];if(s===undefined){const l=LMK.find(q=>q.leg===W.i&&q.id===id);s=spotC.m[id]=l?[l.x,-W.L*l.f]:null}return s};
+const inLondon=z=>W.i===33&&z>-2700&&z<900,thames=z=>{const b=euSpot('bridge');return b?b[0]+50*Math.sin((z-b[1])/420):-9999};
+const athD=(x,z)=>{const a=euSpot('temple')||euSpot('temple2');return a?Math.hypot(x-a[0],z-a[1]):1e9};
+/* how much room each sight keeps clear of houses */
+const ROOM={eiffel:170,eiffel2:170,arch:75,cathedral:95,louvre:120,sacre:110,clock:90,eye:95,stpaul:90,bridge:110,temple:190,temple2:190};
+const euClear=(x,z)=>Object.entries(ROOM).every(([id,R])=>{const s=euSpot(id);return!s||Math.hypot(x-s[0],z-s[1])>R});
+/* the avenues run out from the arch like spokes */
+const avenue=(x,z)=>{const a=euSpot('arch');if(!a)return false;const dx=x-a[0],dz=z-a[1],d=Math.hypot(dx,dz);if(d>1400)return false;const t=((Math.atan2(dz,dx)%.524)+.524)%.524;return Math.min(t,.524-t)*d<24};
+
+function londonCell(M,x,z,r){if(Math.abs(x-thames(z))<105||!euClear(x,z))return;
+ if(r>.93){const H=70+hs(x|0,z|0)*70,g=pick3(r*31,[[.42,.62,.74],[.60,.72,.78],[.30,.46,.60]]);hit(x,z,13,13,4+H);if(r>.965)M.cone(x,4,z,17,1,H+40,4,g,13,.785);else M.blob(x,4+H*.5,z,15,H*.56,15,g,12,9,13,.2);return}
+ if(r>.84){for(let k=0;k<9;k++)tree(M,x-22+(k%3)*22,3.6,z-22+Math.floor(k/3)*22,1.15,[.24,.46,.18]);return}
+ for(const s of[-1,1]){const X=x+s*19,h=9+hs(X|0,z|0)*7,c=pick3(hs(z|0,X|0),[[.64,.30,.22],[.76,.66,.50],[.88,.85,.78],[.52,.26,.20],[.70,.55,.40]]);hit(X,z,11,28,4+h+4);M.box(X,4,z,22,h,56,c,3);M.box(X,4+h,z,23,.7,57,sh(c,.8));M.box(X,4+h+.7,z,13,2.6,54,[.27,.28,.32]);for(let k=-2;k<=2;k++)M.box(X,4+h+3,z+k*11,3,3,2,[.60,.34,.26])}}
+function athensCell(M,x,z,r){if(athD(x,z)<200)return;for(let k=0;k<9;k++){const X=x-30+(k%3)*30+(hs(k,x|0)-.5)*9,Z=z-30+Math.floor(k/3)*30+(hs(z|0,k)-.5)*9,q=hs(X|0,Z|0),h=5+q*9,w=15+hs(k,z|0)*9;if(q>.9){cypress(M,X,3.6,Z,1.3);continue}const c=pick3(q*13,[[.98,.97,.93],[.94,.89,.78],[.96,.92,.84],[.90,.78,.62]]);hit(X,Z,w/2,w/2,4+h+2);M.box(X,4,Z,w,h,w*.85,c,3);if(q<.55)M.box(X,4+h,Z,w*.92,1.6,w*.78,[.74,.38,.24]);else M.box(X,4+h,Z,w*.5,2,w*.4,sh(c,.9))}}
+
+/* ----- the tower, curved and latticed, with the lawns at its feet ----- */
+function eiffelNew(M,x,y,z){const H=300,C=[.55,.40,.26],C2=[.66,.50,.32],N=14,wAt=t=>3+62*Math.pow(1-t,2.6),P=(s,u,t,f=1)=>[x+s*wAt(t)*f,y+t*H,z+u*wAt(t)*f];
+ M.box(x,y-3,z,170,3.4,300,[.34,.52,.22]);M.box(x,y+.45,z,26,.2,300,[.86,.80,.66]);for(let k=-6;k<=6;k++)for(const s of[-1,1])if(Math.abs(k)>3)tree(M,x+s*70,y,z+k*22,1.3,[.22,.42,.16]);
+ for(const s of[-1,1])for(const u of[-1,1]){for(let k=0;k<N;k++){const a=k/N,b=(k+1)/N,r=4.6*(1-a)+.9;M.bar(P(s,u,a),P(s,u,b),r,[.80,.56,.24],12);if(a<.62){M.bar(P(s,u,a,.66),P(s,u,b,.66),r*.5,C);M.bar(P(s,u,a),P(s,u,b,.66),.7,C2);M.bar(P(s,u,a,.66),P(s,u,b),.7,C2)}}M.box(x+s*62,y-2,z+u*62,20,6,20,[.72,.68,.60])}
+ for(let k=0;k<N;k++){const a=k/N,b=(k+1)/N;for(const s of[-1,1]){M.bar(P(-1,s,a),P(1,s,b),.65,C2);M.bar(P(1,s,a),P(-1,s,b),.65,C2);M.bar(P(s,-1,a),P(s,1,b),.65,C2);M.bar(P(s,1,a),P(s,-1,b),.65,C2);M.bar(P(-1,s,b),P(1,s,b),.8,C);M.bar(P(s,-1,b),P(s,1,b),.8,C)}}
+ /* the arches under the first floor */for(const s of[-1,1])for(const ax_ of[0,1]){let p=null;for(let k=0;k<=12;k++){const q=-1+k/6,w=wAt(.07),Y=y+H*.03+Math.sqrt(Math.max(0,1-q*q))*H*.13,v=ax_?[x+s*w,Y,z+q*w]:[x+q*w,Y,z+s*w];if(p)M.bar(p,v,1.9,C2);p=v}}
+ for(const[t,pad,th]of[[.19,1.22,7],[.39,1.25,6],[.90,1.7,5]]){const w=wAt(t)*pad*2;M.box(x,y+t*H-th/2,z,w,th,w,C2);M.box(x,y+t*H+th/2,z,w*1.05,1,w*1.05,C);for(const e of[-1,1]){M.box(x,y+t*H,z+e*w*.54,w*1.1,1.3,1,[1,.82,.40],12);M.box(x+e*w*.54,y+t*H,z,1,1.3,w*1.1,[1,.82,.40],12)}}
+ M.blob(x,y+H,z,5,7,5,[.92,.80,.50],10,7,12);M.bar([x,y+H,z],[x,y+H+34,z],.9,C);M.blob(x,y+H+34,z,2.4,2.4,2.4,[1,.95,.7],8,5,12)}
+function louvre(M,x,y,z){const c=[.90,.83,.68],r=[.30,.34,.44];M.box(x,y-3,z,190,3.5,170,[.82,.76,.62]);for(const[X,Z,w,l]of[[x,z-62,170,30],[x-72,z+5,28,108],[x+72,z+5,28,108]]){M.box(X,y,Z,w,22,l,c,3);M.box(X,y+22,Z,w+2,1,l+2,sh(c,.9));M.box(X,y+23,Z,w-6,6,l-6,r)}for(const X of[-72,0,72]){M.box(x+X,y,z-62,36,32,36,sh(c,1.04),3);M.cone(x+X,y+32,z-62,26,6,18,4,r,0,.785)}
+ M.cone(x,y+.5,z+18,30,0,28,4,[.66,.86,.96],13,.785);for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])M.bar([x+a*21.2,y+.6,z+18+b*21.2],[x,y+28.6,z+18],.5,[.86,.90,.94]);for(const s of[-1,1]){M.cone(x+s*40,y+.5,z+34,12,12,.6,16,[.25,.55,.80]);M.cone(x+s*40,y+1,z+34,.8,.2,9,6,[.92,.96,1])}}
+function sacre(M,x,y,z){const c=[.98,.96,.92],Y=y+38;M.cone(x,y-8,z,105,52,46,16,[.52,.72,.30]);for(let k=0;k<10;k++)M.box(x,y+k*3.8,z+100-k*5,18,1.4,6,[.90,.87,.80]);M.box(x,Y,z,46,22,50,c,3);const dome=(X,Z,r,h)=>{M.cone(X,Y+22,Z,r,r,h,14,c);for(let k=0;k<8;k++){const a=k*.785;M.box(X+Math.cos(a)*r,Y+22+h*.25,Z+Math.sin(a)*r,1.6,h*.55,1.6,[.32,.30,.34])}M.blob(X,Y+22+h,Z,r*1.02,r*1.45,r*1.02,c,14,9,0,.18);M.cone(X,Y+22+h+r*1.35,Z,r*.18,r*.12,r*.5,8,c);M.bar([X,Y+22+h+r*1.8,Z],[X,Y+22+h+r*2.3,Z],.4,[.95,.80,.30])};dome(x,z-6,13,20);for(const s of[-1,1]){dome(x+s*19,z+14,6,8);dome(x+s*19,z-24,6,8)}M.box(x,Y,z+27,30,16,6,c);for(let k=-1;k<=1;k++){M.blob(x+k*9,Y+9,z+30.2,3,6,.4,[.26,.22,.30],10,6)}}
+
+/* ----- London ----- */
+function parliament(M,x,y,z){const c=[.80,.66,.40],r=[.26,.34,.32];grow(1.35,bigClock)(M,x,y,z);
+ M.box(x-22,y,z+95,30,26,150,c,3);M.box(x-22,y+26,z+95,26,5,146,r);for(let k=0;k<=12;k++)for(const s of[-1,1]){M.box(x-22+s*16,y,z+22+k*12.2,3,32,3,sh(c,.92));M.cone(x-22+s*16,y+32,z+22+k*12.2,2,0,9,4,c)}M.box(x-22,y,z+172,34,78,34,c,3);for(const a of[-1,1])for(const b of[-1,1])M.cone(x-22+a*17,y+66,z+172+b*17,4,0,30,6,c);M.bar([x-22,y+78,z+172],[x-22,y+108,z+172],.8,[.3,.3,.3]);M.box(x-15,y+100,z+172,13,8,.4,[.10,.18,.50]);M.box(x-15,y+102.8,z+172.3,13,2,.2,[.85,.12,.12])}
+function londonEye(M,x,y,z){const R=78,C=[x,y+R+12,z],w=[.93,.95,.98],P=(a,d=0,r=R)=>[x+d,C[1]+Math.sin(a)*r,z+Math.cos(a)*r];M.box(x,y-3,z,60,3.6,190,[.66,.66,.62]);
+ for(let k=0;k<32;k++){const a=k/32*6.2832,b=(k+1)/32*6.2832;M.bar(P(a),P(b),1.6,w);M.bar(P(a,0,R-6),P(b,0,R-6),.6,w);M.bar(C,P(a),.28,[.78,.82,.88]);if(k%1===0){const q=P(a,0,R+5);M.blob(q[0],q[1],q[2],3.6,3,4.6,[.55,.80,.95],9,6,13,.15)}}
+ M.blob(C[0],C[1],C[2],5,5,5,[.85,.18,.16],10,7);for(const s of[-1,1]){M.bar([x+26,y,z+s*34],C,2.2,w);M.bar([x+26,y,z+s*12],C,1.4,w)}}
+function stPauls(M,x,y,z){const c=[.90,.87,.78],g=[.52,.62,.60];M.box(x,y,z,38,28,96,c,3);M.box(x,y,z,74,28,30,c,3);M.box(x,y+28,z,34,3,92,g);M.cone(x,y+30,z,23,23,24,20,c,3);for(let k=0;k<20;k++){const a=k*.314;M.cone(x+Math.cos(a)*25,y+30,z+Math.sin(a)*25,1.5,1.3,22,7,sh(c,1.05))}M.cone(x,y+54,z,27,27,3,20,sh(c,.9));M.blob(x,y+60,z,22,32,22,g,20,11,0,.2);M.cone(x,y+89,z,6,5,13,10,c);M.blob(x,y+104,z,3.4,3.4,3.4,[.98,.82,.30],8,6,12);M.bar([x,y+106,z],[x,y+116,z],.6,[.98,.82,.30]);for(const s of[-1,1]){M.box(x+s*16,y,z+50,11,50,11,c,3);M.cone(x+s*16,y+50,z+50,6.5,0,18,8,g)}}
+
+/* ----- a proper castle: an outer wall, the old keep inside it, and the village at the gate ----- */
+function fortress(M,x,y,z){grow(1.35,castle)(M,x,y,z);const St=[.70,.66,.58],r=[.56,.16,.14],Y=y+3,N=10;
+ for(let k=0;k<N;k++){const a=k/N*6.2832+.31,b=(k+1)/N*6.2832+.31,A=[x+Math.cos(a)*112,z+Math.sin(a)*112],B=[x+Math.cos(b)*112,z+Math.sin(b)*112],L=Math.hypot(B[0]-A[0],B[1]-A[1]),ry=Math.atan2(-(B[1]-A[1]),B[0]-A[0]);
+  if(!(Math.sin((a+b)/2)>.9)){M.box((A[0]+B[0])/2,y-6,(A[1]+B[1])/2,L,23,6,sh(St,.94),0,ry);for(let i=1;i<9;i+=2)M.box(mix(A[0],B[0],i/9),Y+14,mix(A[1],B[1],i/9),L/11,4,7,St,0,ry)}
+  M.cone(A[0],y-8,A[1],9,8,38,12,St);M.cone(A[0],y+30,A[1],10,0,20,12,r);M.bar([A[0],y+48,A[1]],[A[0],y+58,A[1]],.3,[.2,.2,.2]);M.box(A[0]+3,y+54,A[1],6,3.4,.3,k%2?[.86,.16,.12]:[.14,.30,.72])}
+ for(let k=0;k<14;k++){const X=x-150+k*23+hs(k,3)*8,Z=z+150+(k%2)*26+hs(3,k)*10;house(M,X,height(X,Z),Z,12,9,6,pick3(k*.37,[[.95,.90,.80],[.80,.70,.52],[.66,.34,.26]]),pick3(k*.71,[[.30,.28,.30],[.52,.24,.18],[.62,.50,.24]]),hs(k,9)*.6)}}
+
+/* ----- the rock, and what the old Athenians put on top of it ----- */
+function acropolisBig(M,x,y,z){const Y=4,T=Y+52,lime=[.80,.72,.58],m=[.97,.92,.80],ms=sh(m,.9);
+ M.cone(x,Y-6,z,128,99,T-Y+4,17,sh(lime,.82));
+ for(let j=0;j<3;j++)for(let k=0;k<30;k++){const a=(k+j*.37)/30*6.2832,r=124-j*11+hs(k,j+5)*14,h=14+hs(k+j,9)*24;M.box(x+Math.cos(a)*r,Y-6+j*16,z+Math.sin(a)*r,13+hs(j,k)*17,h,12+hs(k,j)*14,sh(j===1?[.74,.58,.40]:lime,.78+hs(k*3,j+1)*.34),0,-a+(hs(k,j+2)-.5)*.9)}
+ for(let k=0;k<40;k++){const a=k*2.4,r=112+hs(k,31)*30;M.blob(x+Math.cos(a)*r,Y+4+hs(k,33)*26,z+Math.sin(a)*r,7,5,7,[.26,.36,.18],6,4,0,.5)}M.cone(x,T-2,z,104,104,3,22,[.86,.78,.60]);for(let k=0;k<34;k++){const a=k/34*6.2832,b=(k+1)/34*6.2832;M.bar([x+Math.cos(a)*101,T+1.5,z+Math.sin(a)*101],[x+Math.cos(b)*101,T+1.5,z+Math.sin(b)*101],2.6,[.90,.82,.64])}
+ const col=(X,Z,h,r)=>{M.cone(X,T+7,Z,r,r*.8,h,10,m);M.box(X,T+7+h,Z,r*2.3,1.2,r*2.3,ms)};
+ /* the Parthenon: eight across the ends, seventeen down the sides */
+ for(let k=0;k<3;k++)M.box(x+14,T+1+k*2,z-8,62-k*3,2,128-k*3,k%2?ms:m);const px=x+14,pz=z-8;for(let i=0;i<8;i++)for(const s of[-1,1])col(px-25+i*50/7,pz+s*58,27,2.6);for(let i=1;i<16;i++)for(const s of[-1,1])col(px+s*25,pz-58+i*116/16,27,2.6);
+ M.box(px,T+7,pz,30,22,84,sh(m,.82));M.box(px,T+35.4,pz,56,5.5,122,m);M.box(px,T+40.9,pz,58,1.4,124,ms);for(let k=-14;k<=14;k++)for(const s of[-1,1])M.box(px+s*28.1,T+36.4,pz+k*4.1,.5,3.6,1.8,[.66,.52,.36]);
+ for(const s of[-1,1]){const Z=pz+s*61;M.quad([px-29,T+42,Z],[px+29,T+42,Z],[px,T+55,Z],[px,T+55,Z],m);M.quad([px+29,T+42,Z],[px-29,T+42,Z],[px,T+55,Z],[px,T+55,Z],m)}
+ M.quad([px-29,T+42,pz-61],[px-29,T+42,pz+61],[px,T+55,pz+61],[px,T+55,pz-61],[.88,.66,.46]);M.quad([px+29,T+42,pz+61],[px+29,T+42,pz-61],[px,T+55,pz-61],[px,T+55,pz+61],[.84,.62,.44]);
+ /* the porch of the maidens, and the gate with its long stair */
+ M.box(x-62,T+1,z-30,26,18,40,m);M.box(x-62,T+19,z-30,29,3,43,ms);for(let k=0;k<6;k++)M.cone(x-47,T+1,z-47+k*7,1.5,1.2,14,8,m);M.box(x-47,T+15,z-29.5,6,2.4,40,ms);
+ for(let i=0;i<6;i++)M.cone(x-20+i*8,T+1,z+86,2.2,1.8,20,10,m);M.box(x,T+21,z+86,50,4,12,ms);for(let k=0;k<14;k++)M.box(x,T-4-k*3.6,z+100+k*6,30,4,7,m);
+ M.cone(x-40,T+1,z+40,.9,.9,22,8,[.55,.40,.24]);M.box(x-34,T+17,z+40,12,7.5,.4,[.12,.36,.80]);for(const h of[17.8,20.4,23])M.box(x-34,T+h,z+40.3,12,1.1,.2,[.96,.97,1]);
+ for(let k=0;k<22;k++){const a=k*.83,d=138+hs(k,11)*40,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d*1.25;if(k%3)cypress(M,X,Y-.4,Z,1.5);else tree(M,X,Y-.4,Z,1.5,[.36,.48,.24])}}
+function etoile(M,x,y,z){M.cone(x,y-3,z,72,72,3.6,32,[.78,.74,.66]);M.cone(x,y+.6,z,50,50,.3,32,[.42,.42,.44]);for(let k=0;k<24;k++){const a=k*.2618;tree(M,x+Math.cos(a)*66,y,z+Math.sin(a)*66,1.1,[.24,.44,.18])}
+ grow(1.55,(M,x,y,z)=>{arch(M,x,y,z);const c=[.80,.72,.56];for(const s of[-1,1])for(const e of[-1,1]){M.box(x+s*15,y+6,z+e*9.2,8,15,.6,c);M.blob(x+s*15,y+15,z+e*9.7,2.4,4.6,.7,sh(c,1.12),8,5);M.box(x+s*15,y+26,z+e*9.2,10,6,.5,c)}for(const e of[-1,1]){for(let k=-5;k<=5;k++)M.box(x+k*4,y+36,z+e*10.2,2.2,5,.4,c);M.box(x,y+33.4,z+e*10.4,50,1,.6,c);M.box(x,y+42.6,z+e*10.4,50,1.2,.8,sh(c,.9))}for(let k=0;k<3;k++)M.box(x+(k-1)*3.6,y+5,z,3.6,17,.3,[[.10,.24,.62],[.97,.97,.97],[.86,.14,.14]][k],12)})(M,x,y,z)}
+function acropolis(M,x,y,z){grow(1.15,acropolisBig)(M,x,4,z)}
 /* ===== menus ===== */
 const timeName=t=>t<.6?'Night':t<1.6?'Sunrise':t<2.6?'Daytime':t<3.5?'Golden hour':t<4.5?'Sunset':'Night',timeIc=t=>t<.6?'🌙':t<1.6?'🌅':t<2.6?'☀️':t<3.5?'🌤️':t<4.5?'🌇':'🌙';
 /* fish drawn from a few numbers */

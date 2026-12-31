@@ -43,7 +43,7 @@ precision highp float;in vec3 p,n,c;in float m;uniform mat4 VP,M;uniform vec3 ey
 void main(){vec4 w=M*vec4(p,1.);vec2 wd=normalize(uWind+vec2(.001,.002)),w2=vec2(wd.x*.82-wd.y*.57,wd.x*.57+wd.y*.82);float d=length(w.xz-eye.xz);
  float k=smoothstep(2.5,8.,c.x)*c.z*(1.-smoothstep(260.,620.,d))*smoothstep(24.,120.,length(w.xz-uPl.xy))*uSea*uSea;
  w.y+=k*(1.15*sin(dot(wd,w.xz)*.0483-.688*uT)+.75*sin(dot(w2,w.xz)*.0785-.877*uT+1.7));Wp=w.xyz;N=n;C=c;Mt=m;gl_Position=VP*w;}`;
-const WFS=HEAD+`uniform float uSea,uRain,uCld,uMoon;uniform vec4 uPl;uniform vec2 uPd;
+const WFS=HEAD+`uniform float uSea,uRain,uCld,uMoon,uAz;uniform vec4 uPl;uniform vec2 uPd;
 float nl(vec2 q,float f,float fw){return mix(n2(q*f),.5,smoothstep(.35,1.1,fw*f));}
 void wv(vec2 p,vec2 D,float L,float s,float fw,float ph,inout vec2 g,inout float vr,inout float h){s*=.30+1.05*abs(sin(ph*1.9+L*.7+dot(p,D.yx)*.9/L*.35));float k=6.2832/L,x=dot(D,p)*k-sqrt(9.8*k)*uT+ph,f=1.-smoothstep(.10,.40,fw/L),e=exp(sin(x)-1.);g+=D*cos(x)*e*s*1.7*f;h+=(e-.45)*s*f;vr+=(1.-f*f)*s*s*.55;}
 vec2 rt(vec2 a,float t){float c=cos(t),s=sin(t);return vec2(a.x*c-a.y*s,a.x*s+a.y*c);}
@@ -73,6 +73,7 @@ void main(){vec3 v=Wp-eye;float d=length(v);v/=d;if(uFar>.5&&length(Wp.xz-eye.xz
  if(al>0.){bot=mix(vec3(.40,.38,.33),vec3(.58,.56,.50),n2(p*.35))*(.65+.6*n2(p*.09));K=mix(vec3(.42,.13,.10),vec3(.75,.16,.14),glc);S=mix(mix(vec3(.014,.115,.215),vec3(.03,.24,.22),smoothstep(.1,.5,glc)),vec3(.11,.45,.47),smoothstep(.45,1.,glc));}
  float gy=clamp(uSea*1.25-.55,0.,1.)*step(al,.01);S=mix(S,vec3(.060,.190,.200),gy*.72);K=mix(K,vec3(.60,.24,.27),gy*.7);
  /* open ocean: nothing under it to shine back up */S=mix(S,vec3(.002,.016,.105),smoothstep(24.,29.5,D)*(1.-al));K=mix(K,vec3(.60,.30,.30),smoothstep(24.,29.5,D));
+ /* european water: a deep blue right up to the rocks, never that tropical green */S=mix(S,vec3(.004,.062,.215),uAz*(1.-al));K=mix(K,vec3(.62,.24,.16),uAz*(1.-al));z=mix(z,max(z,16.),uAz*(1.-al)*smoothstep(.2,1.6,D));
  float tx=clamp(-dot(g,normalize(uSun.xz+1e-4))*(1.6-uSun.y)*1.3+dot(g,v.xz)*1.1,-.42,.60);vec3 base=(bot*exp(-K*path*1.25)+S*(1.-exp(-path*mix(.30,.22,tr))))*lit*(1.+tx);base+=S*uSunC*max(hm*1.6+h,0.)*1.5*(1.-gy*.5)*sh*(.35+.65*pow(max(dot(vec3(v.x,0.,v.z),vec3(uSun.x,0.,uSun.z)),0.),2.));
  /* sky and clouds in the surface */
  float rg=sqrt(vr),fr=.02+.98*pow(1.-max(dot(-v,n),0.),5.)/(1.+rg*5.);vec3 r=reflect(v,n);r.y=abs(r.y)+rg*.42;r=normalize(r);vec3 sk=skyc(r);
@@ -94,6 +95,7 @@ void main(){vec3 v=Wp-eye;float d=length(v);v/=d;if(uFar>.5&&length(Wp.xz-eye.xz
  vec3 fc=vec3(.93,.96,.97)*(amb(vec3(0,1,0))*1.02+uSunC*(.15+.45*sh)*max(uSun.y+.25,.3));float fo=clamp(cap*.85+surf*.85+bk*.8+wf*.9,0.,.94);col=mix(col,fc,fo);
  col+=vec3(.05,.75,.80)*wf*uNight*tr*.55;
  col*=mix(vec3(1.),vec3(.48,.78,1.20),smoothstep(24.,29.5,D)*(1.-al)*(1.-fo));
+ col*=mix(vec3(1.),vec3(.58,.86,1.22),uAz*(1.-al)*(1.-fo)*(1.-smoothstep(24.,29.5,D)));
  col=fogit(col,v,d);o=vec4(mix(grade(col),vec3(1.),uFlash),1.);}`;
 /* the cloud deck: white on top, grey underneath */
 const LFS=HEAD+`uniform float uCov;uniform vec3 uEye;
