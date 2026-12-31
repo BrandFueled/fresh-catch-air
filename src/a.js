@@ -136,7 +136,7 @@ function bh(b,x,z){
  if(b==='glades')return (fbm(x*.007,z*.007)-.42)*9;
  if(b==='city'){const c=820+90*Math.sin(z/600);{const q=Math.abs(x-canal(z));if(q<26&&W.i===1)return mix(-2.4,3,sm(10,24,q))}if(x>c){if(x>c+520&&x<c+820)return 2.6;return x>c+820?-9:-3.6}return 3}
  if(b==='coast'&&W.i===14)return banksH(x,z);
- if(b==='coast'){const c=330+260*fbm(z*.0016,3)-130;if(x>c&&(W.i===2||W.i>5&&W.i<9||W.i===15||W.i===17)){const u=x-c,gap=sm(.70,.76,ns(z*.0021+8,2));if(u<330){const m=fbm(x*.0105,z*.0105),cr=rdg(ns(x*.017+4,z*.017));return Math.min(mix(-2.6,.62,sm(.47,.53,m)*(1-sm(.86,.95,cr)))*sm(0,50,u)-.4*(1-sm(0,50,u)),.7)-1.9*sm(280,330,u)}return u<500?mix(-2.3,3.4,sm(330,362,u)*(1-gap)*(1-sm(445,490,u)))-1.2*sm(470,500,u):Math.max(-16,-(u-500)*.045-3)}return x>c?Math.max(-16,-(x-c)*.05-.5):Math.min(3+fbm(x*.008,z*.008)*9,(c-x)*.05+.4)}
+ if(b==='coast'){const c=330+260*fbm(z*.0016,3)-130;if(x>c&&(W.i===2||W.i>5&&W.i<9||W.i===15||W.i===17||W.i>20)){const u=x-c,gap=sm(.70,.76,ns(z*.0021+8,2));if(u<330){const m=fbm(x*.0105,z*.0105),cr=rdg(ns(x*.017+4,z*.017));return Math.min(mix(-2.6,.62,sm(.47,.53,m)*(1-sm(.86,.95,cr)))*sm(0,50,u)-.4*(1-sm(0,50,u)),.7)-1.9*sm(280,330,u)}return u<500?mix(-2.3,3.4,sm(330,362,u)*(1-gap)*(1-sm(445,490,u)))-1.2*sm(470,500,u):Math.max(-16,-(u-500)*.045-3)}return x>c?Math.max(-16,-(x-c)*.05-.5):Math.min(3+fbm(x*.008,z*.008)*9,(c-x)*.05+.4)}
  if(b==='piney')return 3+fbm(x*.0026,z*.0026)*7;
  if(b==='forest')return 3+fbm(x*.0022,z*.0022)*150*(.25+.75*sm(120,800,Math.abs(x)));
  if(b==='farm')return 3+fbm(x*.0024,z*.0024)*18;
@@ -191,6 +191,7 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
   if(dz>520||dz<-1140)continue;
   if(A.id==='tel'){h=mesa(h,x,dz);continue}
   const ox=Math.max(-90-x,x-(A.id==='ilm'?460:240),0),oz=Math.max(dz-150,-780-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
+  if(A.id==='sph'){/* her own little basin for the boat */const q=Math.max(Math.abs(x-163)-12,Math.abs(dz-24)-20);if(q<6)h=mix(-4,h,sm(0,6,q))}
   if(!A.wet)continue;
   if(A.lake){/* a real lake: a crooked shoreline, wide in the middle */const v=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(dz+355)/470,3))),E=(ns(dz*.012,A.z*.001+4)-.25)*46*sm(45,130,Math.abs(dz+30))*v,wd=Math.max(x+93-E,-(x+145)-46-v*(60+110*ns(dz*.0062,8+A.z*.001)),Math.abs(dz+355)-448+(ns(x*.03,3)-.5)*40);if(wd<30)h=mix(-7,h,sm(0,30,wd));continue}
   const wx=A.id==='obx'?Math.abs(x+190)-93:Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}

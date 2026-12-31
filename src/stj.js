@@ -89,10 +89,10 @@ const tjAim=()=>{const[x,z]=tjEnd();return{k:'x',x,z,y:RW.y,st:{go:'Dock'}}};
 function tjMeet(){const[x,z]=tjEnd();F.V=0;F.rpm=0;F.x=x;F.z=z;F.ps=0;F.th=0;F.ph=0;Object.assign(F,axes(0,0,0));F.d=[0,0,-1];F.drift=0;radioT=0;$('#radio').classList.remove('on');mode='talk';stick=null;In.x=In.y=0;In.thr=0;$('#stick').style.display='none';$('#cue').style.display='none';cam=null;document.body.className='walking talking';$('#ui').hidden=false;hint('');for(const e of $('#labels').children)e.style.display='none';
  B={tj:1,H:{n:'Thomas',sub:'Dock captain. Wave enthusiast'},who:hostMesh('thomas'),x:-94,z,y:1.1,yaw:-1.5708,cam:-1.5708,ph:0,v:0,stage:1,bob:[-101,z],bobYaw:1.5708,lk:null};
  put_('#barname',"Thomas's dock, St. John");F.drink=pick(TJDRINK);tjTalk(0)}
-function tjTalk(n){if(!n){const t=draw1('tjhi',TJHI);blip(t);sheetTalk(`<div class="who">Thomas <small>${B.H.sub}</small></div><p class="say">${t}</p><button class="go" data-tjs="1">Hand over the white grouper</button>`)}
- else{const t=draw1('tjthx',TJTHX);chime();blip(t);sheetTalk(`<div class="who">Thomas <small>${B.H.sub}</small></div><p class="say">${t}</p><p class="say"><b>Here's your cash, only a little damp. And a ${F.drink}, for after you tie her up for the night.</b></p><button class="go" data-tjs="2">Cheers, Thomas</button>`)}}
+function tjTalk(n){if(!n){const P=PLANT[F.job.pl],t=P?P.meet[0]:draw1('tjhi',TJHI);blip(t);sheetTalk(`<div class="who">Thomas <small>${B.H.sub}</small></div><p class="say">${t}</p><button class="go" data-tjs="1">${P?'Hand over the plant':'Hand over the white grouper'}</button>`)}
+ else{const P=PLANT[F.job.pl],t=P?P.meet[1]:draw1('tjthx',TJTHX);chime();blip(t);sheetTalk(`<div class="who">Thomas <small>${B.H.sub}</small></div><p class="say">${t}</p><p class="say"><b>Here's your cash, only a little damp. And a ${F.drink}, for after you tie her up for the night.</b></p><button class="go" data-tjs="2">Cheers, Thomas</button>`)}}
 function tjStep(n){if(!B||!B.tj)return;if(n===1){B.gave=1;return tjTalk(1)}B=null;document.body.className='';$('#talk').hidden=true;mode='fly';cam=null;F.done=1;ev('arrive')}
 function tjPeople(P){const t=performance.now()/1000,[x,z]=B.bob,tk=mode==='talk';
  person(P,B.who,x,1.1,z,B.bobYaw,{sway:Math.sin(t*1.7)*.09,lean:Math.sin(t*.9)*.03,arm:.9+Math.sin(t*3)*.6,el:1.2+Math.sin(t*4.2)*.4,out:.35,arm2:B.gave?1.5:.5,el2:B.gave?1.6:.5,out2:.2});
- if(B.gave)put(P,meshes.cooler,basis([0,0,1],[0,1,0],[-1,0,0],[x+.9,1.1,z-1.2],1.3));
+ if(B.gave)put(P,F.job.pl?(plantMesh(),meshes.plant):meshes.cooler,basis([0,0,1],[0,1,0],[-1,0,0],[x+.9,1.1,z-1.2],1.3));
  if(F.job.buddy)person(P,hostMesh('kyle'),x-1.5,1.1,z+1.15,B.bobYaw+.35,{sway:Math.sin(t*1.3)*.05,arm:1.15,el:1.5,arm2:1.1,el2:1.5})}

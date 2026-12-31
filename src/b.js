@@ -181,6 +181,7 @@ function buildAirport(A){if(A.lake)return buildLake(A);if(A.id==='stj')return bu
  if(id==='mv'){lighthouse(M,215,y,z-300,24,[.62,.30,.24],[.62,.30,.24],3);L.push({x:215,y:y+34,z:z-300,t:'Lighthouse'});spot(178,-190,"Emily's parents",[.70,.68,.62],[.42,.42,.42],22);for(let k=0;k<8;k++)house(M,170+k%2*30,y,z-420-Math.floor(k/2)*24,13,10,5.5,pick3(k*.2,[[1,.80,.82],[.80,.92,.88],[.98,.93,.76]]),[.5,.5,.52],.2*k)}
  if(id==='myr'){for(let k=0;k<7;k++)tower(M,196+(k%2)*42,y,z-170-k*56,26,34+hs(k,3)*56,pick3(k*.3,[[1,.90,.78],[.80,.93,.94],[1,.80,.74]]));spot(172,-130,"Lobster Kyle's",[.86,.24,.18],[.95,.94,.9],20)}
  if(id==='wb')beachTown(M,L,y,z,spot);
+ if(id==='sph')buildStephs(M,z,y,L);
  if(id==='obx')banksTown(M,L,y,z,spot);
  if(id==='mur'){spot(178,-150,"Anthony's dock",[.55,.72,.70],[.86,.86,.84],20);for(let k=0;k<10;k++)M.box(160+k*7,y+.3,z-330,6.8,.4,8,[.62,.5,.38]);for(let k=0;k<4;k++)house(M,166+k*20,y+.6,z-346,14,10,5,pick3(k*.27,[[.95,.6,.45],[.5,.76,.8],[1,.86,.55]]),[.8,.82,.84]);L.push({x:196,y:18,z:z-340,t:'The MarshWalk'})}
  buildCross(M,A);
