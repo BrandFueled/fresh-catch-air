@@ -24,25 +24,25 @@ const RUNS={
 const runOf=b=>RUNS[b&&b.run]||RUNS.first;
 
 /* ----- things that happen out there. a different mix every ride ----- */
-function evInit(b){const k=['unit','sand','marlin','breach'];for(let i=k.length-1;i;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}
+function bvInit(b){const k=['unit','sand','marlin','breach'];for(let i=k.length-1;i;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}
  b.ev=[[15,k[0]],[42,k[1]],[84,k[2]]].map(([t,k])=>({k,at:t+Math.random()*7}));b.evHome=k[3];b.unit=0;b.sands=[];b.ml=null;b.br=null;b.chatN=0}
-function evFire(b,k){const f=[Math.sin(b.ps),-Math.cos(b.ps)],r=[-f[1],f[0]],s=Math.random()<.5?-1:1,at=(a,c)=>({x:b.x+f[0]*a+r[0]*c,z:b.z+f[1]*a+r[1]*c});
+function bvFire(b,k){const f=[Math.sin(b.ps),-Math.cos(b.ps)],r=[-f[1],f[0]],s=Math.random()<.5?-1:1,at=(a,c)=>({x:b.x+f[0]*a+r[0]*c,z:b.z+f[1]*a+r[1]*c});
  if(k==='unit'){b.unit=20;b.unitS=0;burstN(.3,.3,220,'lowpass');chapSay("NO. No no no. That is my LOWER UNIT!",'Thomas',3.5)}
  if(k==='sand'){const d=Math.max(110,b.v*3.4);b.sands.push({...at(d,s*4),hit:0},{...at(d+170,-s*24),hit:0});chapSay("Skinny water ahead, mon. See the pale patch? Go around.",'Thomas',3.5)}
  if(k==='marlin'){const d=Math.max(90,b.v*2.6);b.ml={...at(d,s*28),dx:-r[0]*s*13,dz:-r[1]*s*13,t:0};chapSay("MARLIN! Look at the SIZE of that fish!",'Thomas',3.5)}
  if(k==='breach'){const d=Math.max(130,b.v*3.2);b.br={...at(d,s*30),t:0,ps:b.ps+s*1.2};chapSay("Whale coming up! She's a whole school bus!",'Thomas',3.5)}}
-function evTick(b,dt){const R=runOf(b),e=b.ev&&b.ev[0];if(e&&b.t>e.at&&!b.done&&!(b.dn&&!b.dn.done)&&Math.hypot(b.x,b.z-(BT.z0-BT.D))>260){b.ev.shift();evFire(b,e.k)}
- if(b.home&&b.evHome){b.homeT=(b.homeT||0)+dt;if(b.homeT>7){evFire(b,b.evHome);b.evHome=0}}
+function bvTick(b,dt){const R=runOf(b),e=b.ev&&b.ev[0];if(e&&b.t>e.at&&!b.done&&!(b.dn&&!b.dn.done)&&Math.hypot(b.x,b.z-(BT.z0-BT.D))>260){b.ev.shift();bvFire(b,e.k)}
+ if(b.home&&b.evHome){b.homeT=(b.homeT||0)+dt;if(b.homeT>7){bvFire(b,b.evHome);b.evHome=0}}
  const c=R.chat&&R.chat[b.chatN];if(c&&!b.home&&b.t>c[0]){const busy=$('#csay');if(!busy||!busy.innerHTML){b.chatN++;chapSay(c[2],c[1],4)}}
  if(b.unit>0){b.unit-=dt;b.unitS+=dt;if(b.unitS>7&&!b.unitB){b.unitB=1;chapSay("Do you KNOW what a lower unit costs? Do you?",'Thomas',3.5)}if(b.unit<=0){b.unitB=0;chapSay("Fixed. Zip tie and a prayer. Do not tell my mechanic.",'Thomas',3.5);chime()}}
  for(const s of b.sands)if(!s.hit&&!b.air&&Math.hypot(s.x-b.x,s.z-b.z)<15){s.hit=1;b.v=Math.min(b.v*.3,9);flash=.3;burstN(.4,.3,240,'lowpass');chapSay(pick(["SANDBAR! Who put that there?","We are parked. I did not want to be parked.","That was my skeg. I liked my skeg."]),'Thomas',3)}
  const m=b.ml;if(m){m.t+=dt;m.x+=m.dx*dt;m.z+=m.dz*dt;if(!m.got&&Math.hypot(m.x-b.x,m.z-b.z)<14&&Math.sin(m.t*2.2)>0){m.got=1;boatPay(250,'Marlin slapped the deck!')}if(m.t>7)b.ml=null}
  const w=b.br;if(w){w.t+=dt;if(w.t>1.4&&!w.up){w.up=1;burstN(.5,.3,300,'lowpass')}if(w.t>3.5&&!w.dn){w.dn=1;burstN(.6,.35,420,'lowpass')}if(!b.cool&&!b.air&&w.t>1.4&&w.t<3.8&&Math.hypot(w.x-b.x,w.z-b.z)<9){b.cool=2;b.v*=.25;flash=.35;chapSay("SHE LANDED ON MY BOW RAIL.",'Thomas',3)}if(w.t>6)b.br=null}}
 function sandMesh(){if(meshes.tbsand)return;const M=MB();M.blob(0,0,0,16,.16,13,[.50,.86,.78],22,5);M.blob(1,.05,0,11,.2,8.5,[.93,.86,.62],18,5);M.blob(-2,.1,1,5,.3,3.5,[.98,.93,.72],12,5);for(const[x,z]of[[3,-2],[-4,3],[6,2]])M.blob(x,.3,z,.3,.18,.3,[.96,.96,.94],6,3);meshes.tbsand=mesh(M.o)}
-function evDraw(P,b,at,sea){sandMesh();for(const s of b.sands||[])if(Math.hypot(s.x-b.x,s.z-b.z)<600)put(P,meshes.tbsand,at(s.x,s.z,.02,0));
+function bvDraw(P,b,at,sea){sandMesh();for(const s of b.sands||[])if(Math.hypot(s.x-b.x,s.z-b.z)<600)put(P,meshes.tbsand,at(s.x,s.z,.02,0));
  const m=b.ml;if(m){const q=Math.sin(m.t*2.2);if(q>-.25){const h=Math.atan2(m.dx,-m.dz);put(P,meshes.tbfish,at(m.x,m.z,q*5.5,h,Math.cos(m.t*2.2)*.9,0,3.4))}}
  const w=b.br;if(w&&w.t<5){const q=cl((w.t-1)/3,0,1);put(P,meshes.tbwhale,at(w.x,w.z,-7+Math.sin(q*3.1416)*11,w.ps,.95-q*1.8,Math.sin(q*3.1416)*.5,1.15))}}
-function evSprites(spr,b){const R=runOf(b);if(R.spr)R.spr(spr,b);const w=b.br,puff=(x,z,n,sp,h)=>{for(let i=0;i<n;i++){const a=i*2.4,d=sp*(.3+hs(i,3));spr(x+Math.cos(a)*d,.5+hs(i,7)*h,z+Math.sin(a)*d,1+hs(i,1)*1.6,[.95,.98,1,.55])}};
+function bvSprites(spr,b){const R=runOf(b);if(R.spr)R.spr(spr,b);const w=b.br,puff=(x,z,n,sp,h)=>{for(let i=0;i<n;i++){const a=i*2.4,d=sp*(.3+hs(i,3));spr(x+Math.cos(a)*d,.5+hs(i,7)*h,z+Math.sin(a)*d,1+hs(i,1)*1.6,[.95,.98,1,.55])}};
  if(w){if(w.t>1&&w.t<2)puff(w.x,w.z,14,6,4);if(w.t>3.4&&w.t<4.6)puff(w.x,w.z,26,11,6)}
  if(b.unit>0){const f=[Math.sin(b.ps),-Math.cos(b.ps)];for(let i=0;i<7;i++){const q=(F.t*1.3+i/7)%1;spr(b.x-f[0]*(7+q*9)+Math.sin(i*5)*q*2,2+q*5,b.z-f[1]*(7+q*9),.7+q*2,[.16,.15,.15,.75*(1-q)])}}}
 
