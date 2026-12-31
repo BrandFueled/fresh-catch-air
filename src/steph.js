@@ -1,8 +1,8 @@
-/* ===== Steph's Plants & Zodiac, Key West. her own strip, a greenhouse, and the dive boat Got Plants?
+/* ===== Steph's Plants and Zodiac, Key West. her own strip, a greenhouse, and the dive boat Got Plants?
    ten plant runs that open after Telluride. every one is two stops: let one go on the way, land with the other ===== */
 PL.sph={n:'Key West',s:"Steph's strip",alt:0};APT.sph={rw:'07'};
-LOOK.steph={shirt:[.12,.66,.68],pants:[.96,.93,.86],hair:[.40,.23,.11],long:1,skin:[.88,.66,.50],smile:1,mermaid:1,shoe:[.80,.45,.35],tall:.96,wide:.92};
-HOST.sph={n:'Steph',sub:"Steph's Plants & Zodiac",at:"Steph's Plants & Zodiac",look:'steph',wall:[.99,.90,.84],roof:[.16,.55,.55],aw:[.30,.68,.42],say:["Hi! Watch the ferns."]};
+LOOK.steph={shirt:[.12,.66,.68],pants:[.96,.93,.86],hair:[.40,.23,.11],long:1,skin:[.88,.66,.50],smile:1,mermaid:1,maidTee:1,flippers:[1,.78,.06],shoe:[.80,.45,.35],tall:.96,wide:.92};
+HOST.sph={n:'Steph',sub:"Steph's Plants and Zodiac",at:"Steph's Plants and Zodiac",look:'steph',wall:[.99,.90,.84],roof:[.16,.55,.55],aw:[.30,.68,.42],say:["Hi! Watch the ferns."]};
 RIDERS.steph.look='steph';
 PEOPLE.donny={n:'Donny',at:'ctz',e:'🦌',ok:["WELL LOOK AT THAT. Fish AND it ain't even my birthday.","Smoothest thing I seen since Gerald walked by. Don't tell Gerald.","You put her down between my pines. I'm proud of you and a little scared."],bad:["You trimmed two trees on the way in. They had it comin'."]};
 /* what waits on the way down. at:'' so ordinary flights never draw them */
