@@ -43,7 +43,7 @@ function fishMesh(col,belly){const M=MB();M.loft([[-1.5,.02,.03,0],[-.9,.24,.36,
 let birds=[];
 let fishT=2;
 /* tuna and dolphins stay in the ocean. mountain lakes get trout */
-const saltAt=(x,z)=>['keys','sea','coast','city','bay','usvi'].includes(biomeHere(x,z))&&!W.ap.some(A=>(A.dry||A.id==='stl')&&Math.abs(z-A.z+355)<900&&Math.abs(x)<600);
+const saltAt=(x,z)=>['keys','sea','coast','city','bay','usvi','grc','bda'].includes(biomeHere(x,z))&&!W.ap.some(A=>(A.dry||A.id==='stl')&&Math.abs(z-A.z+355)<900&&Math.abs(x)<600);
 function updateFish(dt){fishT-=dt;if(!fish.length&&fishT<0&&F.y<260&&mode!=='menu'){const a=F.ps+(Math.random()-.5)*1.8,d=60+Math.random()*260,x=F.x+Math.sin(a)*d,z=F.z-Math.cos(a)*d;
   const lk=lakeAt(x,z,.7),fr=lk?lk.lv:W.ap.some(A=>A.lake&&Math.abs(z-A.z+355)<430)&&height(x,z)<-3?0:null;
   if(fr!=null){const h=Math.random()*6.28;fishT=4+Math.random()*7;fish.push({x,z,y:fr-.3,b:fr,vx:Math.sin(h)*4,vz:-Math.cos(h)*4,vy:5.4+Math.random()*1.6,s:.55+Math.random()*.3,m:'trout',ps:h,d:0,up:0})}
