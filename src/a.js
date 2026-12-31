@@ -193,16 +193,16 @@ function height(x,z){const[a,b,t]=biomeAt(z),X=ax(x),Z=az(z);let h=a===b?bh(b,X,
  if(W.to==='stj')h=tjH(h,x,z);
  for(const A of W.ap){if(A.id==='stj')continue;const dz=z-A.z,out=Math.max(dz,-RW.len-dz);
   if(!(A.id==='tel'&&dz<0)&&out>0&&out<3600&&h>RW.y)h=Math.min(h,RW.y+Math.max(0,out-150)*.045+(W.passes?Math.max(0,out-650)*.62:0)+sm(150,480,Math.abs(x))*600);
-  if(dz>520||dz<-1140)continue;
+  if(dz>520||dz<-(RW.len+500))continue;
   if(A.id==='tel'){h=mesa(h,x,dz);continue}
-  const ox=Math.max(-90-x,x-(A.id==='ilm'?460:240),0),oz=Math.max(dz-150,-780-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
+  const ox=Math.max(-90-x,x-(A.id==='ilm'?460:240),0),oz=Math.max(dz-150,-(RW.len+140)-dz,0),d=Math.hypot(ox,oz);h=mix(RW.y-.2,h,sm(0,300,d));
   if(A.id==='sph'){/* her own little basin for the boat */const q=Math.max(Math.abs(x-163)-12,Math.abs(dz-24)-20);if(q<6)h=mix(-4,h,sm(0,6,q))}
   if(!A.wet)continue;
   if(A.lake){/* a real lake: a crooked shoreline, wide in the middle */const v=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(dz+355)/470,3))),E=(ns(dz*.012,A.z*.001+4)-.25)*46*sm(45,130,Math.abs(dz+30))*v,wd=Math.max(x+93-E,-(x+145)-46-v*(60+110*ns(dz*.0062,8+A.z*.001)),Math.abs(dz+355)-448+(ns(x*.03,3)-.5)*40);if(wd<30)h=mix(-7,h,sm(0,30,wd));continue}
-  const wx=A.id==='obx'?Math.abs(x+190)-93:Math.abs(x+145)-48,wz=Math.max(dz-90,-800-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
+  const wx=A.id==='obx'?Math.abs(x+190)-93:Math.abs(x+145)-48,wz=Math.max(dz-90,-(RW.len+160)-dz),wd=Math.max(wx,wz);if(wd<30)h=mix(-6,h,sm(0,30,wd))}
  return h}
 const onRunway=(x,z)=>W.ap.find(A=>!A.lake&&A.id!=='stj'&&Math.abs(x)<(A.id==='ctz'?15:RW.w/2+2)&&z<A.z+24&&z>A.z-RW.len-24)||onX2(x,z);
-const nearAp=(x,z)=>W.ap.some(A=>A.lake?x>-112&&x<-14&&z<A.z+90&&z>A.z-90||x>-150&&x<240&&z<A.z+70&&z>A.z-70&&x<20:x>-230&&x<(A.id==='ilm'?480:250)&&z<A.z+(A.id==='tel'?70:180)&&z>A.z-(A.id==='tel'?700:840)||A.id==='ilm'&&!A.lake&&x>400&&x<1600&&Math.abs(z-A.z+233-(x-420)*.363)<75);/* keep the way in to 35 clear */
+const nearAp=(x,z)=>W.ap.some(A=>A.lake?x>-112&&x<-14&&z<A.z+90&&z>A.z-90||x>-150&&x<240&&z<A.z+70&&z>A.z-70&&x<20:x>-230&&x<(A.id==='ilm'?480:250)&&z<A.z+(A.id==='tel'?70:180)&&z>A.z-(RW.len+(A.id==='tel'?60:200))||A.id==='ilm'&&!A.lake&&x>400&&x<1600&&Math.abs(z-A.z+233-(x-420)*.363)<75);/* keep the way in to 35 clear */
 const inCorridor=(x,z)=>W.ap.some(A=>Math.abs(x)<230&&z<A.z+1900&&z>A.z-RW.len-1500);
 
 /* ===== light for any time of day ===== */

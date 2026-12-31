@@ -139,10 +139,10 @@ function buildAirport(A){if(A.lake)return buildLake(A);if(A.id==='stj')return bu
  M.box(0,y-1.02,z-RW.len/2,RW.w+9,1.02,RW.len+26,lt,4);M.box(0,y-1,z-RW.len/2,RW.w,1.06,RW.len,[.25,.26,.28],4);
  for(let k=0;k<RW.len/32;k++)seg(0,z-k*32,RW.w,.22,[.19,.20,.22],.075);for(const s of[-10,10])seg(s,z-RW.len/2,.2,RW.len,[.19,.20,.22],.075);
  for(let k=0;k<46;k++){const s=k%2?1:-1,Z=z-92-hs(k,4)*130;seg(s*(1.6+hs(k,2)*3.4),Z,.55+hs(k,6)*.5,16+hs(k,8)*34,sh(black,.9+hs(k,3)*.5),.08+k*.0002)}
- for(let k=0;k<14;k++)seg(0,z-60-k*38,1,19,white);
+ for(let k=0;k<Math.floor((RW.len-110)/38);k++)seg(0,z-60-k*38,1,19,white);
  for(const s of[-1,1]){seg(s*(RW.w/2-1),z-RW.len/2,.9,RW.len,white);for(let k=0;k<5;k++)for(const e of[13,RW.len-13])seg(s*(3.4+k*3),z-e,1.7,18,white);seg(s*8,z-124,5,30,white);for(const q of[82,166])for(let k=0;k<3-(q>100);k++)seg(s*(8+k*2.6),z-q,1.6,14,white);
-  for(let k=0;k<=16;k++)M.box(s*(RW.w/2+1.6),y,z-k*40,.6,.8,.6,k===0?[.2,1,.45]:k===16?[1,.2,.15]:[1,.92,.7],12);
-  for(let k=0;k<26;k++){const Z=z+8-k*25.6;shrub(M,s*(RW.w/2+13+hs(k,s+4)*9),y-.4,Z,.35+hs(k,2)*.4,id==='ks'?[.74,.6,.3]:[.34,.47,.25])}}
+  for(let k=0,N_=Math.round(RW.len/40);k<=N_;k++)M.box(s*(RW.w/2+1.6),y,z-k*40,.6,.8,.6,k===0?[.2,1,.45]:k===N_?[1,.2,.15]:[1,.92,.7],12);
+  for(let k=0;k<Math.round(RW.len/25)+0;k++){const Z=z+8-k*25.6;shrub(M,s*(RW.w/2+13+hs(k,s+4)*9),y-.4,Z,.35+hs(k,2)*.4,id==='ks'?[.74,.6,.3]:[.34,.47,.25])}}
  txt(M,ap.rw||'36',[0,y+.1,z-36],[1,0,0],[0,0,-1],15,white,0,1.25);txt(M,ap.rw||'36',[0,y+.1,z-RW.len+36],[-1,0,0],[0,0,1],15,white,0,1.25);
  for(let k=0;k<5;k++)for(const s of[-1,1])M.quad([s*0,y+.05,z+12+k*8],[s*13,y+.05,z+4+k*8],[s*13,y+.05,z+5.4+k*8],[s*0,y+.05,z+13.4+k*8],yel);
  for(let k=0;k<4;k++){M.box(-31-k*4,y,z-120,2.2,1,1.2,[.95,.95,.93]);M.box(-31-k*4,y+.35,z-119.35,1.8,.5,.1,[.1,.1,.12])}

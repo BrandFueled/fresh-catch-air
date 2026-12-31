@@ -26,10 +26,30 @@ function chapClean(){for(const k of['#boat','#csay']){const e=$(k);if(e)e.remove
 const BT={D:5200,x0:-190,z0:-300};
 /* the way out: hug the deep water west of the island, then point at Bermuda */
 const btX=z=>{const d=BT.z0-z;return d<1100?mix(BT.x0,-300,sm(0,350,d)):mix(-300,0,sm(1100,2600,d))};
-function boatMeshes(){if(meshes.tbhull)return;const M=MB(),w=[.97,.97,.95],tl=[.06,.62,.66];hullM(M,11,3.6,w,tl);
- M.box(0,1.9,.6,1.3,1.3,1.1,[.92,.93,.93]);M.box(0,3.2,.15,1.35,.5,.08,[.10,.18,.24],13);for(const a of[-1,1])for(const z of[-.5,1.7])M.bar([a*.95,1.9,z],[a*.9,4.5,z],.07,[.86,.88,.9]);M.box(0,4.5,.6,2.5,.14,3,[1,.78,.16]);
- for(const a of[-.7,.7]){M.box(a,1.1,5.9,.75,1.5,1,[.10,.11,.13]);M.box(a,.2,6.1,.25,1,.35,[.20,.21,.23])}M.box(0,2,4.1,2.2,.7,1,[.96,.96,.96]);M.box(0,2.7,4.1,2.25,.14,1.05,[.85,.20,.16]);
- for(const a of[-1.2,1.2])M.bar([a,2.2,4.8],[a*1.5,6.6,6],.03,[.2,.2,.2]);for(const a of[-1,1])txt(M,'NO WORRIES',[a*1.86,1.35,.6],[0,0,-a],[0,1,0],.5,[.05,.30,.36],0,1.1);meshes.tbhull=mesh(M.o);
+/* a navy blue forty-three footer: tower, outriggers, teak, and four big outboards */
+function seaVee(){const M=MB(),navy=[.04,.09,.46],w=[.97,.97,.98],teak=[.74,.53,.30],tan=[.82,.68,.46],al=[.82,.86,.92],blue=[.06,.26,.74],glass=[.14,.26,.36];
+ M.loft([[-7.2,.04,.22,1.62],[-6,.85,.62,1.25],[-4,1.6,.92,.82],[-1,1.98,1.02,.68],[3,2.02,1.02,.68],[6.1,1.86,.90,.76]],22,(i,q)=>[q>.62?w:q<-.62?w:navy,q>.62?0:11]);
+ M.box(0,1.58,1.7,3.3,.14,8.8,teak);M.box(0,1.62,-3.7,2.2,.16,2.4,w);M.box(0,1.74,-5.1,.9,.1,1.2,teak);
+ for(const s of[-1,1]){M.box(s*1.82,1.56,1.6,.36,.42,9,w);M.bar([s*1.82,1.98,-2.9],[s*.85,1.98,-5.6],.16,w);M.bar([s*.85,1.98,-5.6],[0,1.98,-6.9],.16,w)}
+ /* console, windscreen, helm seats and the hardtop */M.box(0,1.7,-1.5,2.3,1.1,2.6,w);M.box(0,2.8,-1.2,2.1,.5,1.7,w);M.box(0,3.3,-1.7,2.0,.75,.1,[.55,.75,.88],13);M.box(0,2.85,-.3,1.4,.45,.25,glass,13);
+ for(const s of[-.72,.72]){M.box(s,1.72,2.5,.9,.9,.8,w);M.box(s,2.62,2.5,.9,.22,.8,tan);M.box(s,2.84,2.85,.9,.7,.18,tan)}M.box(0,1.72,4.6,2.2,.12,.5,[.45,.22,.10]);
+ for(const s of[-1,1]){M.bar([s*1.3,1.7,-1.9],[s*1.45,4.45,-1.4],.07,al);M.bar([s*1.3,1.7,1.0],[s*1.45,4.45,1.3],.07,al);M.bar([s*1.3,1.7,1.0],[s*1.45,4.45,-1.4],.05,al)}
+ M.box(0,4.45,0,3.4,.2,3.8,w);M.box(0,4.38,0,3.0,.07,3.4,blue);
+ /* the tower */for(const s of[-1,1])for(const[z0_,z1]of[[-1.5,-.35],[1.5,.75]]){M.bar([s*1.35,4.6,z0_],[s*.55,9.2,z1],.07,al)}
+ for(const s of[-1,1]){M.bar([s*1.1,6,-1.05],[s*.85,7.4,.62],.04,al);M.bar([s*1.1,6,1.2],[s*.85,7.4,-.5],.04,al);M.bar([s*1.35,4.6,1.5],[s*1.35,1.7,4.2],.06,al)}
+ M.box(0,6.6,.1,2.2,.1,1.9,blue);M.box(0,6.72,.1,2.3,.08,2.0,w);M.box(0,9.2,.2,1.5,.5,1.2,w);M.box(0,9.68,.2,1.55,.12,1.25,blue);for(const s of[-.6,.6])M.bar([s,9.7,.2],[s,11,.2],.04,al);M.box(0,11,.2,1.6,.14,1.5,w);M.box(0,10.94,.2,1.4,.06,1.3,blue);
+ for(const s of[-1,1]){M.bar([s*1.5,4.6,.6],[s*4.6,12.5,4.4],.035,al);for(const h of[.35,.7])M.bar([s*(1.5+3.1*h),4.6+7.9*h,.6+3.8*h],[s*.6,9.4,.4],.012,al);M.bar([s*1.5,4.6,1.7],[s*1.9,7,2.4],.025,[.2,.2,.2])}
+ /* four on the back */for(const X of[-1.38,-.46,.46,1.38]){M.box(X,.5,6.35,.4,1,.5,[.24,.26,.30]);M.box(X,.95,6.85,.7,1.05,1.0,w);M.box(X,2.0,6.85,.72,.5,1.04,blue);M.box(X,2.5,6.82,.56,.14,.82,sh(blue,1.2));M.box(X,.1,6.85,.22,.9,.4,w);txt(M,'300',[X,1.45,7.37],[1,0,0],[0,1,0],.26,blue,0,1.3)}
+ M.box(0,.55,6.12,3.66,1.05,.16,blue);M.box(0,1.6,6.14,3.7,.16,.24,w);M.box(0,.55,6.25,3.7,.14,.42,w);for(const a of[-1,1])txt(M,'NO WORRIES',[a*2.06,1.0,.8],[0,0,-a],[0,1,0],.55,w,0,1.2);meshes.tbhull=mesh(M.o)}
+/* a single wall of water, steep on the side you come from, with a white top */
+const WVP=[[-11,-.4],[-6,.7],[-2.6,2.5],[-.6,3.7],[.5,3.6],[1.6,2.2],[3.4,.6],[6,-.4]];
+const waveH=d=>{for(let i=1;i<WVP.length;i++)if(d<WVP[i][0]){const[a,p]=WVP[i-1],[b,q]=WVP[i];return d<a?0:Math.max(0,mix(p,q,(d-a)/(b-a)))}return 0};
+const WAVF=[.30,.52,.74];
+function waveMesh(){const M=MB(),N=28,W2=75,h=i=>{const x=-W2+i*2*W2/N;return[x,cl((W2-Math.abs(x))/28,0,1)*(.86+.2*Math.sin(i*1.7))]},col=[[.03,.14,.30],[.03,.18,.36],[.04,.30,.46],[.16,.55,.62],[.96,.99,1],[.10,.40,.54],[.03,.16,.32]];
+ for(let i=0;i<N;i++){const[x0,k0]=h(i),[x1,k1]=h(i+1);for(let j=0;j<WVP.length-1;j++){const[z0_,y0]=WVP[j],[z1,y1]=WVP[j+1],A=[x0,y0*k0,z0_],B=[x1,y0*k1,z0_],C=[x1,y1*k1,z1],D=[x0,y1*k0,z1];M.quad(A,D,C,B,col[j])}
+  if(k0>.3)for(let q=0;q<9;q++){const x=x0+q*.6+hs(i,q)*.4,low=q%3===0;M.blob(x,(low?2.6+hs(q,i)*.7:3.62)*k0,low?1.1+hs(i,q+2)*.9:hs(q,i)*1.2-.5,.34+hs(i,q+4)*.3,.14+hs(q,i+3)*.18,.3+hs(i+1,q)*.25,[.97,.99,1],6,3)}}
+ meshes.tbwave=mesh(M.o)}
+function boatMeshes(){if(meshes.tbhull)return;seaVee();waveMesh();
  const C=MB();C.box(0,-.1,0,1.3,.9,.9,[.86,.14,.12]);C.box(0,.8,0,1.35,.2,.95,[.97,.97,.95]);meshes.tbcool=mesh(C.o);
  const L=MB();L.bar([-3,.1,0],[3,.25,0],.55,[.46,.30,.18]);L.bar([1,.2,0],[2,1.1,.6],.2,[.40,.26,.16]);meshes.tblog=mesh(L.o);
  const S=MB();S.blob(0,0,0,.35,.55,1.5,[.20,.55,.80],8,5);S.blob(0,-.12,.1,.28,.35,1.1,[.95,.93,.60],8,5);S.quad([0,0,1.3],[0,.8,2.2],[0,0,1.8],[0,-.8,2.2],[.14,.40,.62]);meshes.tbfish=mesh(S.o);
@@ -56,7 +76,7 @@ function boatDrink(){const b=F.boat;if(!b||b.done)return;if(b.tips>=2.6){chapSay
 function boatPay(n,t){const b=F.boat;b.bonus+=n;chime();chapSay(`${t} +$${n}`,'',2.2)}
 function boatOnce(k,t,who='Thomas',sec=4){const b=F.boat;if(b.said[k])return;b.said[k]=1;chapSay(t,who,sec)}
 function boatTick(dt){const b=F.boat;if(!b)return;b.t+=dt;F.t+=dt;const D=BT.D,far=cl((BT.z0-b.z)/D,0,1),wx=0,wz=BT.z0-D,dist=Math.hypot(wx-b.x,wz-b.z);
- b.sea=.25+.85*sm(.12,.32,far)*sm(.94,.78,far);b.tips=Math.max(0,b.tips-dt/28);b.cool=Math.max(0,b.cool-dt);
+ b.sea=.22+.3*sm(.12,.32,far)*sm(.94,.78,far);b.tips=Math.max(0,b.tips-dt/28);b.cool=Math.max(0,b.cool-dt);
  /* the wheel. after a drink or two it is late, and it wanders */
  const key=K.arrowleft||K.a?-1:K.arrowright||K.d?1:0,inp=b.done?0:key||b.sx;b.st+=(inp-b.st)*Math.min(1,dt*(b.tips>.2?2.4/b.tips:9));
  const wob=(Math.sin(b.t*1.9)*.34+Math.sin(b.t*.8+2)*.2)*b.tips;b.ps=cl(b.ps+(b.st+wob*(b.done?0:1))*dt*.85*cl(b.v/12,.25,1),-1.9,1.9);if(Math.abs(b.x)>520&&b.x*Math.sin(b.ps)>0)b.ps-=Math.sign(b.x)*dt*1.4;
@@ -64,31 +84,35 @@ function boatTick(dt){const b=F.boat;if(!b)return;b.t+=dt;F.t+=dt;const D=BT.D,f
  const f=[Math.sin(b.ps),-Math.cos(b.ps)],ox=b.x,oz=b.z;b.x+=f[0]*b.v*dt;b.z+=f[1]*b.v*dt;
  if(height(b.x,b.z)>-.9){b.x=ox;b.z=oz;b.v*=.6;b.ps=Math.atan2(btX(oz-120)-ox,120);/* she noses back round toward the channel */boatOnce('reef'+(b.t/8|0),'Not the island, mon! Go around.')}
  /* the waves. run hard over a big one and she leaves the water */
- const s={dk:sm(4,15,-height(b.x,b.z))},r=oRide(s,b.x,b.z,b.ps,11,3.6),vs=(r.y-(b.ry??r.y))/Math.max(dt,.001);b.ry=r.y;b.hop=(b.hop??2)-dt;
- if(!b.air){b.y=r.y;if(b.v>27&&b.sea>.7&&b.hop<=0&&vs<b.vs-.5&&b.vs>.6){b.air=1;b.vy=cl(3+b.vs*1.6+(b.v-27)*.22,4,10);b.at=0;b.hop=3.5}}
- else{b.at+=dt;b.vy-=13*dt;b.y+=b.vy*dt;if(b.y<=r.y&&b.vy<0){const hard=-b.vy;b.y=r.y;b.air=0;for(let i=0;i<7;i++)oBurst(s,b.x+(Math.random()-.5)*6,b.z+(Math.random()-.5)*8,2.2,{up:1.4,y:r.y});burstN(.2,.3,600,'lowpass');if(b.at>.8)boatPay(150,'BIG AIR!');if(hard>8){b.v*=.72;if(b.tips>.3){b.tips=Math.max(0,b.tips-1);chapSay('There goes my drink.','Thomas')}}}}
- b.vs=vs;b.th=b.air?cl(b.vy*.035,-.3,.35):r.th+Math.min(.12,b.v*.003);b.ph=r.ph*.7-b.st*b.v*.006;
+ const s={dk:sm(4,15,-height(b.x,b.z))},r=oRide(s,b.x,b.z,b.ps,13,4);let hump=0;
+ for(let i=0;i<WAVF.length;i++){const wz_=BT.z0-D*WAVF[i],wx_=btX(wz_),d=b.z-wz_,on=Math.abs(b.x-wx_)<66;
+  if(d>0&&d<300&&Math.abs(b.x-wx_)<140&&!b.said['w'+i]){b.said['w'+i]=1;chapSay(['Big one ahead, mon. Hold on!','Here come another. See her?','Last big one. Send it!'][i],'Thomas',3.5)}
+  if(on){hump=Math.max(hump,waveH(d));if(oz>wz_&&b.z<=wz_&&!b.air&&b.v>18){b.air=1;b.vy=6+Math.min(3,(b.v-18)*.14);b.at=0}}}
+ if(!b.air)b.y=r.y+hump;
+ else{b.at+=dt;b.vy-=13*dt;b.y+=b.vy*dt;if(b.y<=r.y+hump&&b.vy<0){const hard=-b.vy;b.y=r.y+hump;b.air=0;for(let i=0;i<7;i++)oBurst(s,b.x+(Math.random()-.5)*6,b.z+(Math.random()-.5)*8,2.2,{up:1.4,y:r.y});burstN(.2,.3,600,'lowpass');if(b.at>.8)boatPay(150,'BIG AIR!');if(hard>8){b.v*=.72;if(b.tips>.3){b.tips=Math.max(0,b.tips-1);chapSay('There goes my drink.','Thomas')}}}}
+ b.th=b.air?cl(b.vy*.03,-.22,.28):r.th+Math.min(.08,b.v*.002)+(hump?cl((waveH(b.z-4-(oz-b.z))-hump)*.04,-.2,.2):0);b.ph=r.ph*.7-b.st*b.v*.006;
  b.wk=(b.wk||0)-dt;if(!b.air&&b.v>9&&b.wk<=0){b.wk=.09;for(const q of[-1,1])oBurst(s,b.x-f[0]*6-f[1]*q*1.4,b.z-f[1]*6+f[0]*q*1.4,.7+b.v*.02,{y:r.y,up:.5})}
  /* what is out here */
  for(const c of b.items)if(!c.got&&Math.hypot(c.x-b.x,c.z-b.z)<8){c.got=1;boatPay(200,pick(["Kyle's cooler!",'A dry bag!','The good camera case!','One of their shoes!']))}
  for(const c of b.logs)if(!b.air&&!b.cool&&Math.hypot(c.x-b.x,c.z-b.z)<4.6){b.cool=1.4;b.v*=.3;flash=.35;burstN(.3,.25,300,'lowpass');chapSay('LOG! My poor gel coat.','Thomas',2.5)}
  for(const c of b.fsh){const d=Math.hypot(c.x-b.x,c.z-b.z);if(d<330&&!c.seen){c.seen=1;chapSay('Look at dem jump! Run through the middle.','Thomas')}if(!c.got&&d<20){c.got=1;boatPay(300,'A mahi jumped in the boat!')}}
  if(far>.5&&!b.wh)b.wh={x:b.x-80,z:b.z-190,t:0};if(b.wh){const w=b.wh;w.t+=dt;w.x+=9*dt;if(!b.cool&&!b.air&&w.t<20&&Math.hypot(w.x-b.x,w.z-b.z)<9){b.cool=2;b.v*=.2;flash=.35;chapSay('THAT WAS A WHALE.','Thomas',3)}else boatOnce('whale','Whale! Big one, crossing. Give her room.')}
- if(far>.24)boatOnce('waves',"Big water here. She'll fly if you let her.");if(far>.82)boatOnce('arms',"I see arms in the water. Not people arms.");
+ if(far>.82)boatOnce('arms',"I see arms in the water. Not people arms.");
  /* the arms again, between him and them */
  if(!b.cool)for(const[ox_,oz_]of TENT){const x=wx+150+ox_,z=wz-90+oz_;if(Math.hypot(x-b.x,z-b.z)<9){b.cool=1.5;b.v*=.35;b.ps+=(b.x<x?-.5:.5);flash=.4;chapSay('It slapped the boat!','Thomas',2.5);break}}
  if(dist<130&&!b.done){boatOnce('kyle',"THOMAS! Over here! I still have the camera!",'Kyle');if(b.v>14)boatOnce('slow','Ease off the throttle or you will run them over.')}
  if(dist<24&&b.v<13&&!b.done){b.done=.001;chapSay("I got you, mon. Climb in.",'Thomas',3);chime()}
  if(b.done){b.done+=dt;if(b.done>2.6&&!b.card){b.card=1;boatEnd()}}
  /* camera, up and behind */
- b.cam+=(b.ps-b.cam)*Math.min(1,dt*3);const cf=[Math.sin(b.cam),-Math.cos(b.cam)],back=25,cx=b.x-cf[0]*back,cz=b.z-cf[1]*back,cy=Math.max(oRide(s,cx,cz,b.ps,4,4).y+6,b.y*.5+10.5);
+ b.cam+=(b.ps-b.cam)*Math.min(1,dt*3);const cf=[Math.sin(b.cam),-Math.cos(b.cam)],back=25,cx=b.x-cf[0]*back,cz=b.z-cf[1]*back,cy=Math.max(oRide(s,cx,cz,b.ps,4,4).y+7,b.y*.5+12.5);
  F.x=b.x;F.z=b.z;F.y=b.y+1;PH={ex:[cx,cy,cz],at:[b.x+cf[0]*14,b.y*.6+2,b.z+cf[1]*14],fov:innerWidth<innerHeight?1.15:.95,noPlane:1};
  const u=$('#boat');if(u&&!b.card){put_('#btD',`Matt and Kyle ${(dist/1852).toFixed(1)} nm`);$('#btA').style.transform=`rotate(${Math.atan2((far<.4?btX(b.z-350):wx)-b.x,far<.4?350:-(wz-b.z))-b.ps}rad)`;put_('#btM','$'+b.bonus.toLocaleString());const k=$('#btK'),h=200-78;k.style.top=(30+h*(1-b.thr))+'px'}}
 function boatEnd(){const b=F.boat,pay=14000,tot=pay+b.bonus;if(!F.job.test){SAVE.cash+=tot;SAVE.best[38]=Math.max(tot,SAVE.best[38]||0);SAVE.sunk=1;SAVE.n++;store()}const u=$('#boat');if(u)u.remove();chapSay('');
  card(`<div class="sheet end"><div class="ey">Back aboard the No Worries</div><h2 class="grade">GOT 'EM</h2><div class="txtm"><i>🌴</i><div><small>Thomas</small><p>${b.drinks?"Don't tell nobody how I drove.":'Straight and sober. My mother would be proud.'} You two owe me a fish sandwich.</p></div></div><div class="pays"><div class="rw"><span>Rescue</span><b>${money(pay)}</b></div>${b.bonus?`<div class="rw"><span>Picked up on the way</span><b>+${money(b.bonus)}</b></div>`:''}<div class="rw tot"><span>Paid</span><b>${money(tot)}</b></div></div><button class="go" data-menu="1">Back to the Shack</button><button data-boat="1">Drive it again</button></div>`,'mid')}
 function boatDraw(P){const b=F&&F.boat;if(!b||mode!=='boat')return;boatMeshes();const t=F.t,at=(x,z,y,ps,th=0,ph=0,s=1)=>{const a=axes(ps,th,ph);return basis(a.r,a.u,a.f,[x,y,z],s)},sea=(x,z)=>oRide({dk:sm(4,15,-height(x,z))},x,z,0,4,4).y,near=(x,z)=>Math.hypot(x-b.x,z-b.z)<700;
- put(P,meshes.tbhull,at(b.x,b.z,b.y-.5,b.ps,b.th,b.ph));const f=[Math.sin(b.ps),-Math.cos(b.ps)],man=(k,fwd,side,y,o)=>person(P,hostMesh(k),b.x+f[0]*fwd-f[1]*side,y,b.z+f[1]*fwd+f[0]*side,b.ps,o);
- man('thomas',-1.7,0,b.y+1.45,{arm:1.1,el:.5,arm2:1.1,el2:.5,sway:-b.st*.12});if(b.done>.6){man('me',2.4,-.8,b.y+1.3,{arm:2.6,el:.3});man(RIDERS.kyle.look,2.4,.9,b.y+1.3,{arm:.3,arm2:2.6,el2:.3})}
+ put(P,meshes.tbhull,at(b.x,b.z,b.y-.15,b.ps,b.th,b.ph));
+ for(const k of WAVF){const z=BT.z0-BT.D*k;if(near(btX(z),z))put(P,meshes.tbwave,at(btX(z),z,sea(btX(z),z)-.2,0))}const f=[Math.sin(b.ps),-Math.cos(b.ps)],man=(k,fwd,side,y,o)=>person(P,hostMesh(k),b.x+f[0]*fwd-f[1]*side,y,b.z+f[1]*fwd+f[0]*side,b.ps,o);
+ man('thomas',-1.1,0,b.y+1.55,{arm:1.1,el:.5,arm2:1.1,el2:.5,sway:-b.st*.12});if(b.done>.6){man('me',-3.6,-.8,b.y+1.55,{arm:2.6,el:.3});man(RIDERS.kyle.look,-3.6,.9,b.y+1.55,{arm:.3,arm2:2.6,el2:.3})}
  for(const c of b.items)if(!c.got&&near(c.x,c.z))put(P,meshes.tbcool,at(c.x,c.z,sea(c.x,c.z)+.1,c.x,Math.sin(t*2+c.z)*.15,Math.sin(t*1.6+c.x)*.2,1.3));
  for(const c of b.logs)if(near(c.x,c.z))put(P,meshes.tblog,at(c.x,c.z,sea(c.x,c.z),c.a));
  for(const c of b.fsh)if(near(c.x,c.z))for(let i=0;i<9;i++){const q=(t*.8+i*.137)%1,x=c.x+(hs(i,2)-.5)*44+(q-.5)*9,z=c.z+(hs(i,7)-.5)*40;put(P,meshes.tbfish,at(x,z,sea(x,z)-1+Math.sin(q*3.1416)*5.5,1.57,Math.cos(q*3.1416)*1.1,0,1.3))}

@@ -31,12 +31,13 @@ function step(dt,I){const p=F.p;F.t+=dt;if(F.phase!=='taxi')F.ft+=dt;if(F.done){
  let acc=p.thr*F.rpm*eng*(F.e1?.60:1)*heavy-kd*F.V*F.V*(F.air?1:.5)*(1+.42*F.flapA)*(F.air&&RGP(p)?mix(.90,1.22,F.gr):1);
  if(!F.air){const water=sf.k==='water';
   acc-=F.V>.2||F.rpm>.12?(water?.18+F.V*.018:sf.k==='ground'?.75:.22):0;if(F.belly){acc=Math.min(acc,0)-6;if(F.V>3&&Math.random()<.8)add(F.x+(Math.random()-.5),sf.y+.2,F.z+(Math.random()-.5)*2,(Math.random()-.5)*7,2+Math.random()*4,F.V*.3+(Math.random()-.5)*6,[1,.72,.25,-1],.35,.5,9)}if(I.brake&&!F.belly)acc-=water?4:W.icy&&F.z<-W.L*.5?1.9:6.5;
-  if(F.job.quick&&F.grade){I={...I,x:I.x*.5,y:0};In.thr=0;acc=Math.min(acc,0)-8.5}F.V=Math.max(0,F.V+acc*dt);
+  if(F.job.quick&&F.grade){I={...I,x:I.x*.5,y:0};In.thr=0;acc=Math.min(acc,0)-8.5}if(kin(p)==='jet'&&!water&&!F.job.quick&&(F.phase==='taxi'||F.phase==='roll'))acc=Math.min(acc,62*62/(2*.52*RW.len)*cl(F.rpm,0,1));F.V=Math.max(0,F.V+acc*dt);
   if(W.tel&&sf.y<-7){crash('That was the end of the runway. Also the end of the mesa.');return}
   if(water&&!p.float){crash('You put wheels in the ocean. The fish are delighted.');return}
   {const far=F.z>-1500?.35:1,ice=W.icy&&F.z<-W.L*.5&&!water;F.ps+=I.x*dt*1.05*cl(F.V/5,0,1)*(F.V>16?16/F.V:1)+((W.cwz?W.cw*Math.cos(F.ps)+W.cwz*Math.sin(F.ps):W.cw)*far*.0085*sm(6,16,F.V))*dt*(water?.4:1);F.icy=ice}F.ph+=(0-F.ph)*Math.min(1,dt*6);
-  const w=F.V>vs*.8?cl(I.y,0,1)*.2:0;F.th+=(w-F.th)*Math.min(1,dt*3);Object.assign(F,axes(F.ps,F.th,F.ph));{const g=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(F.V>4&&F.grade&&!water){const k=1-Math.exp(-dt*(F.icy?.9:5));F.d=nrm([mix(F.d[0],g[0],k),0,mix(F.d[2],g[2],k)]);const sl=Math.abs(F.d[0]*g[2]-F.d[2]*g[0]);if(sl>.10&&Math.random()<.5)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*4,1,(Math.random()-.5)*4,F.icy?[.95,.97,1,.7]:[.8,.8,.82,.5],.6,1,1,3)}else F.d=g}F.wp=F.wq=0;F.g=1;F.grey=Math.max(0,F.grey-dt);
-  if(F.V>vs*1.12&&F.th>.035){F.air=true;F.gam=.03;F.d=nrm([F.d[0],.03,F.d[2]]);F.y=floor+.2;if(F.grade){F.grade='';F.score=0;F.said.down=0}ev('lift')}
+  /* a jet is heavy: about half the runway before she will fly */const jr=kin(p)==='jet'&&!water&&!F.job.quick&&(F.phase==='taxi'||F.phase==='roll'),vr=jr?62:vs*1.12;
+  const w=F.V>(jr?vr*.96:vs*.8)?cl(I.y,0,1)*.2:0;F.th+=(w-F.th)*Math.min(1,dt*3);Object.assign(F,axes(F.ps,F.th,F.ph));{const g=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(F.V>4&&F.grade&&!water){const k=1-Math.exp(-dt*(F.icy?.9:5));F.d=nrm([mix(F.d[0],g[0],k),0,mix(F.d[2],g[2],k)]);const sl=Math.abs(F.d[0]*g[2]-F.d[2]*g[0]);if(sl>.10&&Math.random()<.5)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*4,1,(Math.random()-.5)*4,F.icy?[.95,.97,1,.7]:[.8,.8,.82,.5],.6,1,1,3)}else F.d=g}F.wp=F.wq=0;F.g=1;F.grey=Math.max(0,F.grey-dt);
+  if(F.V>vr&&F.th>.035){F.air=true;F.gam=.03;F.d=nrm([F.d[0],.03,F.d[2]]);F.y=floor+.2;if(F.grade){F.grade='';F.score=0;F.said.down=0}ev('lift')}
   else{F.y=floor;if(F.V>12&&sf.k==='ground'&&steep(F.x,F.z)>.32){crash(W.tel?'You ran out of runway. Then you ran out of mesa.':'Off the runway and into the scenery.');return}}
   F.x+=F.d[0]*F.V*dt;F.z+=F.d[2]*F.V*dt;F.vsi=0;F.stall=false;
  }else if(F.duty&&lockFly(dt,I)){if(F.done)return}

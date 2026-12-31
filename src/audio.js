@@ -1,8 +1,8 @@
 /* ===== recorded sound: the menu tune, takeoff songs, the mountain tune, waves, gulls, tower chatter, cabin and thunder =====
    small files in audio/, fetched after the first tap. until one arrives (or if it never does) the built in sounds carry on alone.
    number = loop length in seconds. every loop file runs half a second past its end, so the seam never shows */
-const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0,summit:0,storm:0,cgtheme:0,cgrescue:0,cgdown:0,'cg-squall':13,'cg-rain':10,'cg-rotor':10,'cg-thunder':0,'cg-release':0,horizon:0,west:0,dusk:0},AB={},AL={},AF={};let themed=0;
-function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/radio|menu|mountain|theme|chill|water|above|summit|storm|cgrescue|cgdown|horizon|west|dusk/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,/^cg|^radio/.test(k)?24000:/horizon|west|dusk/.test(k)?28000:32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
+const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0,summit:0,storm:0,goodday:0,cgtheme:0,cgrescue:0,cgdown:0,'cg-squall':13,'cg-rain':10,'cg-rotor':10,'cg-thunder':0,'cg-release':0,horizon:0,west:0,dusk:0},AB={},AL={},AF={};let themed=0;
+function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/radio|menu|mountain|theme|chill|water|above|summit|storm|cgrescue|cgdown|horizon|west|dusk|goodday/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,/^cg|^radio/.test(k)?24000:/horizon|west|dusk|goodday/.test(k)?28000:32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
 const auBad=k=>!HOSTED||!AB[k]&&AF[k]&&AF[k]<1e15;
 /* a loop that starts when it is wanted and is put away once it has faded out */
 function lay(k,v,rate=1,tc=.6){const c=snd.c,t=c.currentTime;let L=AL[k];if(!AB[k]){if(v>0)auLoad(k);return 0}
@@ -69,9 +69,10 @@ function songTick(on,th,st){const c=snd.c,t=c.currentTime,S=SONG;if(S.f!==F){S.f
 /* St. John runs on reggae: the two island songs back to back, from takeoff to the dock */
 const REG={cur:null,n:0,at:0},regOn=()=>!!(F&&F.job&&(F.job.tj||F.job.reg)&&music&&mode!=='menu');
 function regHush(tc){const q=REG.cur;if(!q)return;REG.at=q.off+snd.c.currentTime-q.t0;REG.cur=null;hush(q,tc)}
-function regTick(){if(!regOn()){regHush(.6);REG.at=0;return}const c=snd.c,t=c.currentTime;
+function regTick(){if(!regOn()){regHush(.6);REG.at=0;if(AB.goodday){AB.goodday=null;AF.goodday=0}return}const c=snd.c,t=c.currentTime;
+ /* at the wheel of a boat it is always the boat song */const drive=!!F.job.boat;if(REG.cur&&(REG.cur.k==='goodday')!==drive){regHush(.6);REG.at=0}
  if(REG.cur&&!REG.cur.on){REG.cur=null;REG.at=0;REG.n++}
- const k=REG.n%2?'water2':'water1';auLoad(k);auLoad(REG.n%2?'water1':'water2');
+ const k=drive?'goodday':REG.n%2?'water2':'water1';auLoad(k);if(!drive)auLoad(REG.n%2?'water1':'water2');
  if(!REG.cur&&AB[k]){const s=c.createBufferSource(),g=c.createGain(),off=Math.min(REG.at,AB[k].duration-1);s.buffer=AB[k];g.gain.value=0;s.connect(g);g.connect(snd.m);const o={k,s,g,on:1,off,t0:t};s.onended=()=>{o.on=0};s.start(0,off);REG.cur=o}
  if(REG.cur)REG.cur.g.gain.setTargetAtTime((radioT>0?.40:.52)*(mode==='talk'||mode==='end'?.75:1),t,.8)}
 const mtnNow=()=>AL.mountain&&snd.c.currentTime-AL.mountain.q<.2;
