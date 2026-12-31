@@ -1593,7 +1593,7 @@ function retryApproach(){const s=F.snap;if(!s||F.done!==2&&F.done!==4)return;F.a
  Object.assign(In,{x:0,y:0,thr:.42,flap:1,brake:0});parts=[];flash=0;mode='fly';$('#panel').hidden=true;$('#ui').hidden=false;cam=null;stick=null;acc=0;if(snd)snd.m.gain.value=1;stream(F.x,F.z,40);msg('One more try','Line up and ease it down')}
 
 /* ===== logins, cloud saves and updates. Only on the hosted game; everywhere else saves stay on the device ===== */
-const BUILD='2026.12.31.1840',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const BUILD='2026.12.31.1844',SUPA_URL='https://ouudywhxruebzpuiixdj.supabase.co',SUPA_KEY='sb_publishable_dVV37ZzhXeRDvYid-ypbUA_vlAjPCkB',HOSTED=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 /* s = {at,rt,exp,user,name,rev,tag,dirty}. rev is the last cloud version this phone agreed with */
 const Cloud={s:LS.get('cloud',null),ok:false,busy:false,seq:0,err:'',timer:0,wait:null,rp:null,
  get in_(){return!!(HOSTED&&this.s&&this.s.rt)},
@@ -4275,7 +4275,7 @@ function boatMeshes(){if(meshes.tbhull)return;seaVee();waveMesh();
 function boatStart(t,run){run=RUNS[run]?run:'first';const test=t||!!(F&&F.job&&F.job.test),s=SAVE.sel;sndStart();chapClean();card.keep=0;loaded='boat';const j={leg:39,dir:1,fish:'mahi',lb:1,mod:'',seed:rnd(99),boat:1,reg:1,test,pay:14000,t0:2.2,t1:3.1};loadWorld(j);F.job={...j,run};SAVE.sel=s;
  const D=BT.D,items=[],logs=[],fsh=[];for(let k=0;k<16;k++){const f=.08+.84*(k/16);items.push({x:btX(BT.z0-D*f)+(hs(k,11)-.5)*150,z:BT.z0-D*f})}
  for(let k=0;k<22;k++){const f=.14+.74*(k/22);logs.push({x:btX(BT.z0-D*f-70)+(hs(k,23)-.5)*170,z:BT.z0-D*f-70,a:hs(k,4)*3})}
- for(const f of[.2,.45,.72])fsh.push({x:btX(BT.z0-D*f),z:BT.z0-D*f});
+ for(const f of[.3,.66])fsh.push({x:btX(BT.z0-D*f),z:BT.z0-D*f});
  F.boat={run,x:BT.x0,z:BT.z0,ps:0,v:0,y:0,vy:0,vs:0,air:0,at:0,th:0,ph:0,thr:.7,st:0,sx:0,tips:0,drinks:0,bonus:0,sea:.25,t:0,cam:0,items,logs,fsh,said:{},cool:0,done:0};
  bvInit(F.boat);if(RUNS[run].init)RUNS[run].init(F.boat);F.bail=null;F.photo=null;look=null;LK.y=LK.p=0;F.air=false;F.x=BT.x0;F.z=BT.z0;F.y=1;SEA.k=.25;boatMeshes();for(let i=0;i<80;i++)stream(F.x,F.z,4);mode='boat';$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#radio').classList.remove('on');document.body.className='';boatUI();
  chapSay(runOf(F.boat).open()+" Drag to steer, second finger to look around.",'Thomas',5.5)}
@@ -4313,7 +4313,7 @@ function boatTick(dt){const b=F.boat;if(!b)return;b.t+=dt;F.t+=dt;const D=BT.D,f
  /* what is out here */
  for(const c of b.items)if(!c.got&&Math.hypot(c.x-b.x,c.z-b.z)<8){c.got=1;boatPay(200,pick(["Kyle's cooler!",'A dry bag!','The good camera case!','One of their shoes!']))}
  for(const c of b.logs)if(!b.air&&!b.cool&&Math.hypot(c.x-b.x,c.z-b.z)<4.6){b.cool=1.4;b.v*=.3;flash=.35;burstN(.3,.25,300,'lowpass');chapSay('LOG! My poor gel coat.','Thomas',2.5)}
- for(const c of b.fsh){const d=Math.hypot(c.x-b.x,c.z-b.z);if(d<330&&!c.seen){c.seen=1;chapSay('Look at dem jump! Run through the middle.','Thomas')}if(!c.got&&d<20){c.got=1;boatPay(300,'A mahi jumped in the boat!')}}
+ for(const c of b.fsh){const d=Math.hypot(c.x-b.x,c.z-b.z);if(d<330&&!c.seen){c.seen=1;if(!b.said.jump){b.said.jump=1;chapSay('Look at dem jump! Run through the middle.','Thomas')}}if(!c.got&&d<20){c.got=1;if(!b.said.mahi){b.said.mahi=1;boatPay(300,'A mahi jumped in the boat!')}else{b.bonus+=300;chime()}}}
  if(far>.5&&!b.wh)b.wh={x:b.x-80,z:b.z-190,t:0};if(b.wh){const w=b.wh;w.t+=dt;w.x+=9*dt;if(!b.cool&&!b.air&&w.t<20&&Math.hypot(w.x-b.x,w.z-b.z)<9){b.cool=2;b.v*=.2;flash=.35;chapSay('THAT WAS A WHALE.','Thomas',3)}else boatOnce('whale','Whale! Big one, crossing. Give her room.')}
  const R=runOf(b);bvTick(b,dt);if(R.tick)R.tick(b,dt);if(R.donny&&!b.home&&far>.38&&far<.6)boatOnce('pizza','I could sure use some Pizza Hut right now!');
  if(R.donny)donnyTick(b,dt);wakeTick(b,dt);
@@ -4343,7 +4343,7 @@ function boatDraw(P){const b=F&&F.boat;if(!b||mode!=='boat')return;boatMeshes();
  if(b.scene==null)man('thomas',-1.1,0,b.y+1.8,{arm:1.1,el:.5,arm2:1.1,el2:.5,sway:-b.st*.12});if(b.scene==null&&!b.race&&(b.home||b.done>.6)){if(R.who.includes('me'))man('me',-3.6,-.8,b.y+1.8,{arm:2.6,el:.3});man(KY_(),-3.6,.9,b.y+1.8,{arm:.3,arm2:2.6,el2:.3})}bvDraw(P,b,at,sea);
  for(const c of b.items)if(!c.got&&near(c.x,c.z))put(P,meshes.tbcool,at(c.x,c.z,sea(c.x,c.z)+.1,c.x,Math.sin(t*2+c.z)*.15,Math.sin(t*1.6+c.x)*.2,1.3));
  for(const c of b.logs)if(near(c.x,c.z))put(P,meshes.tblog,at(c.x,c.z,sea(c.x,c.z),c.a));
- for(const c of b.fsh)if(near(c.x,c.z))for(let i=0;i<9;i++){const q=(t*.8+i*.137)%1,x=c.x+(hs(i,2)-.5)*44+(q-.5)*9,z=c.z+(hs(i,7)-.5)*40;put(P,meshes.tbfish,at(x,z,sea(x,z)-1+Math.sin(q*3.1416)*5.5,1.57,Math.cos(q*3.1416)*1.1,0,1.3))}
+ for(const c of b.fsh)if(near(c.x,c.z))for(let i=0;i<4;i++){const q=(t*.55+i*.27)%1,x=c.x+(hs(i,2)-.5)*44+(q-.5)*9,z=c.z+(hs(i,7)-.5)*40;put(P,meshes.tbfish,at(x,z,sea(x,z)-1+Math.sin(q*3.1416)*5.5,1.57,Math.cos(q*3.1416)*1.1,0,1.3))}
  if(b.wh&&b.wh.t<22&&near(b.wh.x,b.wh.z))put(P,meshes.tbwhale,at(b.wh.x,b.wh.z,sea(b.wh.x,b.wh.z)-1.4+Math.sin(b.wh.t*.9)*1.3,1.57,Math.cos(b.wh.t*.9)*.12));
  const wz=BT.z0-BT.D;barDraw(P,b,t);if(b.dn&&!b.dn.done&&b.dn.x!=null){const q=b.dn;put(P,meshes.tbdonny,at(q.x,q.z,q.y,q.ps,0,q.bank))}
  if(R.always)R.always(P,b,at);if(R.draw){if(near(0,wz))R.draw(P,b,at,sea)}else if(near(0,wz)){const y=sea(0,wz);if(b.run==='duck'){duckMesh();put(P,meshes.tbduck,at(9,wz-4,y-.2+Math.sin(t)*.2,.8))}if(R.wreck)put(P,meshes.tbwreck,at(0,wz,y+.3,0,Math.sin(t*1.3)*.05,Math.sin(t*.9)*.08));if(!b.home&&b.done<=.6)for(const[k,x,q]of[['me',-1.6,0],[KY_(),1.8,1.7]].filter((_,i)=>R.who.length>1||i))person(P,hostMesh(k),x,sea(x,wz)-.55,wz+.3,Math.atan2(b.x-x,-(b.z-wz)),{arm:2.5+Math.sin(t*6+q)*.5,el:.3,arm2:q?2.4+Math.sin(t*5)*.4:.6})}
@@ -4423,11 +4423,23 @@ function bvTick(b,dt){const R=runOf(b),e=b.ev&&b.ev[0];if(e&&b.t>e.at&&!b.done&&
  for(const s of b.sands)if(!s.hit&&!b.air&&Math.hypot(s.x-b.x,s.z-b.z)<15){s.hit=1;b.v=Math.min(b.v*.3,9);flash=.3;burstN(.4,.3,240,'lowpass');chapSay(pick(["SANDBAR! Who put that there?","We are parked. I did not want to be parked.","That was my skeg. I liked my skeg."]),'Thomas',3)}
  const m=b.ml;if(m){m.t+=dt;m.x+=m.dx*dt;m.z+=m.dz*dt;if(!m.got&&Math.hypot(m.x-b.x,m.z-b.z)<14&&Math.sin(m.t*2.2)>0){m.got=1;boatPay(250,'Marlin slapped the deck!')}if(m.t>7)b.ml=null}
  const w=b.br;if(w){w.t+=dt;if(w.t>1.4&&!w.up){w.up=1;burstN(.5,.3,300,'lowpass')}if(w.t>3.5&&!w.dn){w.dn=1;burstN(.6,.35,420,'lowpass')}if(!b.cool&&!b.air&&w.t>1.4&&w.t<3.8&&Math.hypot(w.x-b.x,w.z-b.z)<9){b.cool=2;b.v*=.25;flash=.35;chapSay("SHE LANDED ON MY BOW RAIL.",'Thomas',3)}if(w.t>6)b.br=null}}
+function marlinMesh(){if(meshes.tbmarlin)return;const M=MB(),navy=[.05,.11,.36],blue=[.09,.30,.66],sil=[.86,.90,.94],stripe=[.34,.66,.92],fin=[.07,.16,.50],bill=[.16,.19,.30];
+ M.loft([[-2.6,.05,.07,.02],[-2.1,.22,.30,.04],[-1.4,.40,.60,.04],[-.5,.46,.72,0],[.5,.38,.60,-.01],[1.4,.24,.38,0],[2.2,.11,.17,.02],[2.7,.07,.09,.03]],16,(i,s)=>[s<-.25?sil:s<.3?(i%2?stripe:blue):navy,11]);
+ M.bar([0,.04,-2.5],[0,.10,-3.5],.07,bill);M.bar([0,.10,-3.5],[0,.15,-4.5],.035,bill);M.bar([0,-.10,-2.45],[0,-.04,-3.0],.04,sil);
+ for(const s of[-1,1]){M.blob(s*.24,.14,-1.95,.05,.09,.09,[1,.85,.25],8,6);M.blob(s*.285,.14,-1.97,.02,.05,.05,[.02,.02,.03],6,4);
+  M.tri([s*.40,-.2,-1.0],[s*1.15,-.85,.35],[s*.42,-.3,-.45],fin);M.tri([s*.2,-.62,-.6],[s*.34,-1.25,.25],[s*.18,-.62,-.25],fin)}
+ /* the tall crest up front, running down the back */const top=[[-1.7,.45,.55],[-1.35,.60,1.05],[-.95,.68,.55],[-.45,.70,.30],[.15,.64,.22],[.8,.52,.17],[1.4,.36,.09]];for(let k=0;k<top.length-1;k++){const[z,y,h]=top[k],[z2,y2,h2]=top[k+1];M.quad([0,y,z],[0,y2,z2],[0,y2+h2,z2+.28],[0,y+h,z+.28],k<2?navy:fin)}
+ M.tri([0,.3,1.6],[0,.75,2.15],[0,.2,2.05],fin);M.tri([0,-.35,1.3],[0,-.9,1.95],[0,-.25,1.8],fin);
+ for(const s of[-1,1]){M.tri([0,0,2.55],[0,s*1.45,3.75],[0,s*.20,2.95],navy);M.tri([0,0,2.55],[0,s*.20,2.95],[0,0,3.05],navy)}
+ meshes.tbmarlin=mesh(M.o)}
+/* two and a bit clean leaps: nose up on the way out, nose down on the way in */
+const mlQ=m=>Math.sin(m.t*2.2),mlY=m=>mlQ(m)*5.2-.4;
 function sandMesh(){if(meshes.tbsand)return;const M=MB();M.blob(0,0,0,16,.16,13,[.50,.86,.78],22,5);M.blob(1,.05,0,11,.2,8.5,[.93,.86,.62],18,5);M.blob(-2,.1,1,5,.3,3.5,[.98,.93,.72],12,5);for(const[x,z]of[[3,-2],[-4,3],[6,2]])M.blob(x,.3,z,.3,.18,.3,[.96,.96,.94],6,3);meshes.tbsand=mesh(M.o)}
 function bvDraw(P,b,at,sea){sandMesh();for(const s of b.sands||[])if(Math.hypot(s.x-b.x,s.z-b.z)<600)put(P,meshes.tbsand,at(s.x,s.z,.02,0));
- const m=b.ml;if(m){const q=Math.sin(m.t*2.2);if(q>-.25){const h=Math.atan2(m.dx,-m.dz);put(P,meshes.tbfish,at(m.x,m.z,q*5.5,h,Math.cos(m.t*2.2)*.9,0,3.4))}}
+ const m=b.ml;if(m){if(mlQ(m)>-.3){marlinMesh();const h=Math.atan2(m.dx,-m.dz);put(P,meshes.tbmarlin,at(m.x,m.z,mlY(m),h,Math.cos(m.t*2.2)*.95,Math.sin(m.t*13)*.12,1.25))}}
  const w=b.br;if(w&&w.t<5){const q=cl((w.t-1)/3,0,1);put(P,meshes.tbwhale,at(w.x,w.z,-7+Math.sin(q*3.1416)*11,w.ps,.95-q*1.8,Math.sin(q*3.1416)*.5,1.15))}}
 function bvSprites(spr,b){const R=runOf(b);if(R.spr)R.spr(spr,b);const w=b.br,puff=(x,z,n,sp,h)=>{for(let i=0;i<n;i++){const a=i*2.4,d=sp*(.3+hs(i,3));spr(x+Math.cos(a)*d,.5+hs(i,7)*h,z+Math.sin(a)*d,1+hs(i,1)*1.6,[.95,.98,1,.55])}};
+ const m=b.ml;if(m&&Math.abs(mlY(m))<2.6)puff(m.x,m.z,9,3.6,2.2);
  if(w){if(w.t>1&&w.t<2)puff(w.x,w.z,14,6,4);if(w.t>3.4&&w.t<4.6)puff(w.x,w.z,26,11,6)}
  if(b.unit>0){const f=[Math.sin(b.ps),-Math.cos(b.ps)];for(let i=0;i<7;i++){const q=(F.t*1.3+i/7)%1;spr(b.x-f[0]*(7+q*9)+Math.sin(i*5)*q*2,2+q*5,b.z-f[1]*(7+q*9),.7+q*2,[.16,.15,.15,.75*(1-q)])}}}
 
