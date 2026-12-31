@@ -1,5 +1,5 @@
 /* ===== the extras: folding wheels, sights off the route, friends who want a lift, storm chasing, photos, comments ===== */
-const RGP=p=>p.id==='kingair'||p.id==='c172'||p.id==='jet'||p.id==='cg';
+const RGP=p=>p.id==='kingair'||p.id==='c172'||kin(p)==='jet'||p.id==='cg';
 function gearTap(){if(!F||!RGP(F.p)||!F.air||F.belly)return;F.gd=F.gd?0:1;beep(F.gd?170:240,1.3,.03,'sawtooth',0,F.gd?115:320);setTimeout(()=>burstN(.08,.28,420),1500)}
 /* turn a part around a hinge that is not at the middle */
 const hinge=(ax_,a,p)=>{const m=ax_===2?rotZ(a,0,0,0):rotX(a,0,0,0),q=[0,1,2].map(i=>m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]);m[12]=p[0]-q[0];m[13]=p[1]-q[1];m[14]=p[2]-q[2];return m};
@@ -56,7 +56,7 @@ let PH=null,PM_={y:.7,p:.18,d:24},PIC=null;
 /* Kyle leans out the window: one frame from just behind the airplane, looking at whatever he asked for */
 function grab(w,h){const c=$('#cv'),o=document.createElement('canvas'),A=w?w/h:c.width/c.height,sw=Math.min(c.width,c.height*A),sh_=sw/A;o.width=w||c.width;o.height=h||c.height;const x=o.getContext('2d');x.drawImage(c,(c.width-sw)/2,(c.height-sh_)/2,sw,sh_,0,0,o.width,o.height);const z=o.width/390;x.font=`800 ${13*z}px ui-rounded,system-ui,sans-serif`;x.textAlign='right';x.shadowColor='#0008';x.shadowBlur=6*z;x.fillStyle='#fffd';x.fillText('Fresh Catch Air',o.width-12*z,o.height-12*z);return o.toDataURL('image/jpeg',.88)}
 async function savePic(url){const b=atob(url.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const f=new File([u],'fresh-catch-air.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=url;a.download='fresh-catch-air.jpg';document.body.appendChild(a);a.click();a.remove()}
-function photoMode(){mode='photo';PM_={y:F.ps+Math.PI-.75,p:.16,d:F.p.id==='kingair'||F.p.id==='goose'||F.p.id==='jet'||F.p.id==='cg'?28:21};$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#photo').hidden=false}
+function photoMode(){mode='photo';PM_={y:F.ps+Math.PI-.75,p:.16,d:F.p.id==='kingair'||kin(F.p)==='goose'||kin(F.p)==='jet'||F.p.id==='cg'?28:21};$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#photo').hidden=false}
 function photoCam(){const c=Math.cos(PM_.p)*PM_.d,x=F.x+Math.sin(PM_.y)*c,z=F.z-Math.cos(PM_.y)*c,y=F.y+Math.sin(PM_.p)*PM_.d;PH={ex:[x,Math.max(y,gnd(x,z)+1.2),z],at:[F.x,F.y+.4,F.z],fov:1.0};draw(0);PH=null}
 function photoEnd(){$('#photo').hidden=true;$('#ui').hidden=false;mode='pause';cam=null;pauseUI()}
 function photoTake(){photoCam();PIC=grab();burstN(.05,.35,3800,'highpass');$('#photo').hidden=true;mode='pause';card(`<div class="sheet end"><h2>Nice shot</h2><img class="pic" alt="Your photo" src="${PIC}"><button class="go" data-pic="save">Save photo</button><button data-pic="again">Take another</button><button data-pic="done">Done</button></div>`,'mid')}

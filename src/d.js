@@ -2,7 +2,7 @@
    The airplane has a real attitude (nose f, right wing r, roof u) and a separate path d that chases the nose.
    A little stick holds a gentle bank or climb. A lot of stick keeps going: rolls, loops and dives. */
 let F=null;const seaplane=()=>PLANES[SAVE.sel].float;
-const gearH=()=>(meshes.gear||1.9)-(F&&F.p&&RGP(F.p)?(1-(F.gr??1))*(F.p.id==='jet'?.82:.92):0);
+const gearH=()=>(meshes.gear||1.9)-(F&&F.p&&RGP(F.p)?(1-(F.gr??1))*(kin(F.p)==='jet'?.82:.92):0);
 const rot=(v,a,t)=>{const c=Math.cos(t),s=Math.sin(t),k=dot(a,v)*(1-c),x=crs(a,v);return[v[0]*c+x[0]*s+a[0]*k,v[1]*c+x[1]*s+a[1]*k,v[2]*c+x[2]*s+a[2]*k]};
 function newFlight(job,plane){const p=PLANES[plane],w=W.float,dn=job.dn===2,ps=dn?0:w?-.9:-1.5708;
  const q={p,job,free:!!job.free,gr:1,gd:1,x:dn?0:w?-124:84,y:0,z:dn?-28:w?-30:-40,ps,th:0,ph:0,gam:0,V:0,thr:0,rpm:0,flap:0,flapA:0,air:false,t:0,ft:0,dmg:0,ice:0,fresh:100,phase:'taxi',done:0,crashed:'',vsi:0,stall:false,said:{},turb:0,endT:0,grade:'',bounces:0,
@@ -122,7 +122,7 @@ function touchdown(s,down,floor){if(F.duty&&s.k==='water'&&seaK(F.x,F.z)>.3)retu
  F.y=floor;if(down>4.7*tol){F.air=true;F.y+=.5;F.d=nrm([F.d[0],.06,F.d[2]]);F.bounces++;F.dmg=Math.min(.9,F.dmg+.12);F.fresh=Math.max(0,F.fresh-6);ev('bounce');return}
  x2Pick();const h0=F.r35&&x2()?x2().ps:0,yaw=Math.abs(Math.atan2(Math.sin(F.ps-h0),Math.cos(F.ps-h0)));F.d=nrm([F.d[0]+F.drift/Math.max(F.V,8),0,F.d[2]]);
  F.air=false;F.susV=Math.min(3.4,.7+down*.55);F.sp=0;F.gam=0;F.th=Math.max(0,F.th*.5);F.V*=.96;
- let gi=down<1.4?0:down<2.6?1:down<3.9?2:3;if(F.belly)gi=3;const miss=s.k==='ground'&&F.phase==='approach'&&F.eng!=='dead';if(miss)gi=3;/* sideways tires squeal */if(s.k!=='water'&&F.phase==='approach'){if(yaw>.19)gi=Math.min(3,gi+1);if(yaw>.40)gi=3;if(yaw>.14){burstN(.35,.3,2600,'bandpass');for(let k=0;k<14;k++)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*6,1+Math.random(),(Math.random()-.5)*6,[.8,.8,.82,.5],.8,1.2,0,3)}}const g=['BUTTER','SMOOTH','FIRM','ROUGH'][gi];if((F.phase==='approach'||F.eng==='dead')&&!F.grade){F.grade=g;landScore(down,s.k==='water');if(F.belly){F.score=Math.min(F.score,35);F.nb=false;F.hint='The wheels were still up. There is a GEAR button.';radio(line('belly'))}else if(miss){F.score=Math.min(F.score,40);F.nb=false;F.hint='You landed on the grass. The runway was right there.'}if(g==='ROUGH')F.fresh=Math.max(0,F.fresh-6)}ev('down',g)}
+ let gi=down<1.4?0:down<2.6?1:down<3.9?2:3;if(F.belly)gi=3;const miss=s.k==='ground'&&F.phase==='approach'&&F.eng!=='dead';if(miss)gi=3;/* sideways tires squeal */if(s.k!=='water'&&F.phase==='approach'){if(yaw>.19)gi=Math.min(3,gi+1);if(yaw>.40)gi=3;if(yaw>.14){burstN(.35,.3,2600,'bandpass');for(let k=0;k<14;k++)add(F.x,RW.y+.2,F.z,(Math.random()-.5)*6,1+Math.random(),(Math.random()-.5)*6,[.8,.8,.82,.5],.8,1.2,0,3)}}const g=['BUTTER','SMOOTH','FIRM','ROUGH'][gi];if((F.phase==='approach'||F.eng==='dead')&&!F.grade){F.grade=g;landScore(down,s.k==='water');if(F.belly){F.score=Math.min(F.score,35);F.nb=false;F.hint='The wheels were still up. There is a GEAR button.';critic(line('belly'))}else if(miss){F.score=Math.min(F.score,40);F.nb=false;F.hint='You landed on the grass. The runway was right there.'}if(g==='ROUGH')F.fresh=Math.max(0,F.fresh-6)}ev('down',g)}
 function crash(why){if(F.done)return;if(F.duty&&dutyDown(why))return;F.done=2;F.crashed=why;F.endT=0;ev('crash',why)}
 const GS=()=>F&&F.job.quick?.06:.095;
 const glide=z=>RW.y+gearH()+Math.max(0,z-(W.ap[1].z-90))*GS();

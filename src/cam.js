@@ -1,5 +1,5 @@
 /* ===== looking around, the cockpit, and one particular charter boat ===== */
-let look=null,ctlNext=null;const LK={y:0,p:0,h:0},EYE={p51:[0,.98,.36],cub:[0,1.13,-.30],c172:[0,1.15,-.25],bvr:[0,1.32,-.40],goose:[0,1.50,-1.15],porter:[0,1.22,-.55],extra:[0,.96,.42],stear:[0,1.10,.80],kingair:[0,1.08,-3.0],jet:[0,.80,-3.05],cg:[0,1.02,-4.35]};
+let look=null,ctlNext=null;const LK={y:0,p:0,h:0},EYE={p51:[0,.98,.36],cub:[0,1.13,-.30],c172:[0,1.15,-.25],bvr:[0,1.32,-.40],goose:[0,1.50,-1.15],porter:[0,1.22,-.55],extra:[0,.96,.42],stear:[0,1.10,.80],kingair:[0,1.08,-3.0],jet:[0,.80,-3.05],cg:[0,1.02,-4.35],otter:[0,1.46,-.55],alb:[0,1.72,-1.45],gulf:[0,.92,-4.1]};
 const inCk=()=>view===2&&(mode==='fly'||mode==='pause')&&F.done!==2&&F.done!==4&&!(F.duty&&F.duty.lk>.02);
 /* second finger down anywhere: drag to look, let go and it drifts home */
 function lookStart(e){look={id:e.pointerId,x:e.clientX,y:e.clientY};LS.set('looked',1)}
@@ -12,7 +12,7 @@ function setCtl(v){inv=v==='pull';LS.set('inv',inv);LS.set('ctl',1);const f=ctlN
 const GA=[[-.078,'KNOTS'],[.112,'FEET']],GB=[[-.268,-.475,.080,'RPM'],[.302,-.475,.080,'CLIMB'],[-.078,-.664,.080,'HEADING'],[.112,-.664,.080,''],[.302,-.664,.080,'G']],GY=-.475,GR=.088,GZ=-.742;
 function dial(M,x,y,r,n,z=GZ){const f=(R,c,d)=>{for(let i=0;i<30;i++){const a=i/30*6.2832,b=(i+1)/30*6.2832;M.tri([x,y,z+d],[x+Math.cos(a)*R,y+Math.sin(a)*R,z+d],[x+Math.cos(b)*R,y+Math.sin(b)*R,z+d],c,2)}};f(r*(r>.085?1.14:1.10),r>.085?[.86,.80,.62]:[.42,.44,.46],0);f(r,r>.085?[.015,.02,.028]:[.05,.06,.07],.008);
  for(let i=0;i<=n;i++){const a=3.927-i/n*4.712,c=Math.cos(a),s=Math.sin(a),l=i%2?.86:.80,w=r*.022;M.quad([x+c*r*l-s*w,y+s*r*l+c*w,z+.013],[x+c*r*l+s*w,y+s*r*l-c*w,z+.013],[x+c*r*.95+s*w,y+s*r*.95-c*w,z+.013],[x+c*r*.95-s*w,y+s*r*.95+c*w,z+.013],r>.085?[1,1,.96]:[.80,.83,.82],2)}}
-function buildCockpit(p,paint){const M=MB(),O=MB(),S=SPEC[p.id],st=FUS[p.id],c=paint.a,ac=paint.b,g=p.id==='goose',w=S.ckw||.58,op=S.open,pan=[.27,.28,.31],trim=[.86,.80,.68],dk=[.27,.28,.30];
+function buildCockpit(p,paint){const M=MB(),O=MB(),S=SPEC[p.id],st=FUS[p.id],c=paint.a,ac=paint.b,g=kin(p)==='goose',w=S.ckw||.58,op=S.open,pan=[.27,.28,.31],trim=[.86,.80,.68],dk=[.27,.28,.30];
  /* dash */
  M.quad([-w,-1.1,-.75],[w,-1.1,-.75],[w,-.362,-.75],[-w,-.362,-.75],pan);M.quad([-w,-.364,-.70],[w,-.364,-.70],[w*.96,-.338,-1.12],[-w*.96,-.338,-1.12],dk);M.quad([-w,-.380,-.70],[w,-.380,-.70],[w,-.364,-.70],[-w,-.364,-.70],[ac[0]*.9,ac[1]*.9,ac[2]*.9]);M.quad([-w,-.380,-.75],[w,-.380,-.75],[w,-.380,-.70],[-w,-.380,-.70],dk);
  for(const q of GA){dial(M,q[0],GY,GR,q[1]==='KNOTS'?8:10);txt(M,q[1],[q[0],GY-GR*.80,GZ+.016],[1,0,0],[0,1,0],.0115,[.62,.70,.70],2)}

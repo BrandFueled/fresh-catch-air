@@ -12,6 +12,8 @@ function msg(t,s){const e=$('#msg');e.innerHTML=t+(s?`<small>${s}</small>`:'');e
 function toast(ic,t,s){const e=document.createElement('div');e.className='toast';e.innerHTML=`<i>${ic}</i><div><b>${t}</b><span>${s}</span></div>`;$('#toasts').replaceChildren(e);setTimeout(()=>e.remove(),8500)}
 function once(k,fn,gap=1e9){const t=F.t;if(F.said[k]==null||t-F.said[k]>gap){F.said[k]=t;fn()}}
 const line=k=>draw1(k,ATC[k]);
+/* in a hurricane the tower does not comment on your flying */
+const inHurr=()=>!!(F&&F.job&&(F.job.duty==='hurr'||W.wxk==='hurr')),critic=t=>{if(!inHurr())radio(t)};
 function ev(n,d){
  if(n==='lift'){}
  else if(n==='approach'){F.task=null;F.skm=false;if(x2())radio(`Wind is ${Math.round(W.cwk*1.06)} knots straight down runway 35, which crosses 06. Tap the runway button if you want it.`,'Wilmington tower');else if(!F.job.quick)radio(W.cwk>=8?`Wind is ${W.cwk} knots from the ${W.cw>0?'left':'right'}. ${W.icy?'Runway is icy. ':''}Nose into it, then straighten out at the bottom.`:draw1('ap'+W.to,ATC.approach[W.to]))}
@@ -20,18 +22,18 @@ function ev(n,d){
  else if(n==='storm')once('storm',()=>radio(line('storm')),45);
  else if(n==='tornado')F.twisted=1,once('torn',()=>{msg(F.tw&&F.tw.wet?'WATERSPOUT':'TORNADO','Turn away');radio(line(F.tw&&F.tw.wet?'spout':'tornado'))},25);
  else if(n==='ice')once('ice',()=>radio(line('ice')),50);
- else if(n==='trick'){F.stunts++;const p=d==='loop'?120:70;msg(d==='loop'?'LOOP!':'BARREL ROLL!','');if(!F.free&&F.stuntPay<560){F.stuntPay+=p;cash(p,'Showing off')}if(!F.job.ride&&Math.random()<.4)once('trk',()=>radio(line(d==='loop'?'loop':'roll')),45)}
- else if(n==='spin'){msg('SPIN!','Nose down and stop turning');radio(line('spin'))}
+ else if(n==='trick'){F.stunts++;const p=d==='loop'?120:70;msg(d==='loop'?'LOOP!':'BARREL ROLL!','');if(!F.free&&F.stuntPay<560){F.stuntPay+=p;cash(p,'Showing off')}if(!F.job.ride&&Math.random()<.4)once('trk',()=>critic(line(d==='loop'?'loop':'roll')),45)}
+ else if(n==='spin'){msg('SPIN!','Nose down and stop turning');critic(line('spin'))}
  else if(n==='recover'){msg('Saved it');}
  else if(n==='eye'){msg('The eye','Dead calm. Enjoy it');cash(1500,'Hurricane hunter')}
  else if(n==='twist'){}
- else if(['vne','blackout','toss','sputter','sinkair','wall','lip'].includes(n))once(n,()=>{if(n==='vne')msg('TOO FAST','Power off, pull up gently');if(n==='blackout')msg('BLACKING OUT','Ease off the stick');if(n==='toss'){if(F.job.ride||(F.nag=(F.nag||0)+1)>1)return}radio(line(n))},{toss:70,sinkair:45,vne:22,blackout:22}[n]||30);
+ else if(['vne','blackout','toss','sputter','sinkair','wall','lip'].includes(n))once(n,()=>{if(n==='vne')msg('TOO FAST','Power off, pull up gently');if(n==='blackout')msg('BLACKING OUT','Ease off the stick');if(n==='toss'){if(F.job.ride||(F.nag=(F.nag||0)+1)>1)return}critic(line(n))},{toss:70,sinkair:45,vne:22,blackout:22}[n]||30);
  else if(n==='flapfast')once('ff',()=>msg('Flaps up!','You are too fast for flaps'),12);
  else if(n==='zap'){flash=.85;burstN(1.5,.6,480);once('zap',()=>radio(line('zap')),12)}
  else if(n==='stamp')F.cap={t:d.n,u:F.t+4};
  else if(n==='bounce'){msg('Bounce');burstN(.3,.4,300)}
- else if(n==='down'){burstN(.35,.3,400);beep(900,.18,.03,'sawtooth',0,300);splash(F.x,F.y-gearH(),F.z,surface(F.x,F.z).k==='water');if(F.phase==='approach'&&!F.said.down){F.said.down=1;msg(F.grade);if(F.grade==='BUTTER'){chime();const w=surface(F.x,F.z).k==='water';for(let k=0;k<(w?46:22);k++)add(F.x+(k%2?1.4:-1.4),w?.3:RW.y+.2,F.z+2,(k%2?1:-1)*(w?3+Math.random()*9:Math.random()*2),w?3+Math.random()*8:.8+Math.random(),F.V*-.35+Math.random()*6,w?[.95,.99,1,.8]:[.82,.82,.84,.55],w?.6:.8,1.1,w?12:-.5,w?1.5:3)}radio(draw1('d'+F.grade,ATC.down[F.grade]))}}
- else if(n==='crash'){flash=.6;burstN(1.6,.8,700);burst(F.x,F.y,F.z,70,[1,.55,.15,-1],22,2.4);burst(F.x,F.y,F.z,40,[.15,.15,.18,.9],9,5);splash(F.x,F.y-1,F.z,surface(F.x,F.z).k==='water');radio(line('crash'))}}
+ else if(n==='down'){burstN(.35,.3,400);beep(900,.18,.03,'sawtooth',0,300);splash(F.x,F.y-gearH(),F.z,surface(F.x,F.z).k==='water');if(F.phase==='approach'&&!F.said.down){F.said.down=1;msg(F.grade);if(F.grade==='BUTTER'){chime();const w=surface(F.x,F.z).k==='water';for(let k=0;k<(w?46:22);k++)add(F.x+(k%2?1.4:-1.4),w?.3:RW.y+.2,F.z+2,(k%2?1:-1)*(w?3+Math.random()*9:Math.random()*2),w?3+Math.random()*8:.8+Math.random(),F.V*-.35+Math.random()*6,w?[.95,.99,1,.8]:[.82,.82,.84,.55],w?.6:.8,1.1,w?12:-.5,w?1.5:3)}critic(draw1('d'+F.grade,ATC.down[F.grade]))}}
+ else if(n==='crash'){flash=.6;burstN(1.6,.8,700);burst(F.x,F.y,F.z,70,[1,.55,.15,-1],22,2.4);burst(F.x,F.y,F.z,40,[.15,.15,.18,.9],9,5);splash(F.x,F.y-1,F.z,surface(F.x,F.z).k==='water');critic(line('crash'))}}
 /* particles */
 function add(x,y,z,vx,vy,vz,c,r,life,g=0,grow=0){if(parts.length<500)parts.push({x,y,z,vx,vy,vz,c,r,l:0,m:life,g,grow})}
 function burst(x,y,z,n,c,sp,r){for(let i=0;i<n;i++)add(x,y,z,(Math.random()-.5)*sp,Math.random()*sp*.7,(Math.random()-.5)*sp,c,r*(.4+Math.random()),.6+Math.random()*1.2,6,r)}
@@ -68,7 +70,7 @@ function drawSolids(P,sd){const near=c=>Math.hypot((c.x+.5)*c.size-F.x,(c.z+.5)*
 function feelTick(dt){const tg=RM||!F.air?0:cl((F.g-1)*.010,-.02,.035)+(Math.sin(F.t*17)*.5+Math.sin(F.t*11.3)*.5)*Math.min(.02,F.turb*.05+W.gust*.0012);F.flex=(F.flex||0)+(tg-(F.flex||0))*Math.min(1,dt*9);
  if(F.susV||F.sus){const n=Math.min(4,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){F.susV+=(-(F.sus||0)*190-F.susV*15)*h;F.sus=cl((F.sus||0)+F.susV*h,-.03,.20)}if(Math.abs(F.sus)+Math.abs(F.susV)<.004)F.sus=F.susV=0;if(F.air)F.sus*=.8}
  const s=F.y>W.deck;if(F.cs!=null&&s!==F.cs&&W.cov>.45&&F.air)F.cld=1;F.cs=s;F.cld=Math.max(0,(F.cld||0)-dt*1.6)}
-function planeM(){let A=F.air?{f:F.f,r:F.r,u:F.u}:axes(F.ps,F.th+(F.air||!SPEC[F.p.id].td?0:.13*(1-sm(8,20,F.V))),F.ph);const q=RM?0:Math.min(1,Math.max(F.quake||0,F.rough||0)),jt=i=>q?Math.sin((F.qt||0)*(53+i*23)+i*2.3)*q:0;if(q)A={f:nrm(mix3(A.f,A.u,jt(1)*.07)),r:nrm(mix3(A.r,A.u,jt(2)*.16)),u:nrm(mix3(A.u,A.r,-jt(2)*.16))};const m=basis(A.r,A.u,A.f,[F.x+jt(3)*.45,F.y+jt(4)*.45-(F.sus||0)-(SPEC[F.p.id].td&&!F.air?.12*(1-sm(8,20,F.V)):0),F.z+jt(5)*.3]),d=meshes;F.PM=m;F.spin=(F.spin||0)+(F.rpm>.02||F.V>3?.25+F.rpm*.9:0)}
+function planeM(){let A=F.air?{f:F.f,r:F.r,u:F.u}:axes(F.ps,F.th+(F.air||!SPEC[F.p.id].td?0:.13*(1-sm(8,20,F.V))),F.ph);const q=RM?0:Math.min(1,F.sv||0),jt=i=>q?Math.sin((F.qt||0)*(53+i*23)+i*2.3)*q:0;if(q)A={f:nrm(mix3(A.f,A.u,jt(1)*.07)),r:nrm(mix3(A.r,A.u,jt(2)*.16)),u:nrm(mix3(A.u,A.r,-jt(2)*.16))};const m=basis(A.r,A.u,A.f,[F.x+jt(3)*.45,F.y+jt(4)*.45-(F.sus||0)-(SPEC[F.p.id].td&&!F.air?.12*(1-sm(8,20,F.V)):0),F.z+jt(5)*.3]),d=meshes;F.PM=m;F.spin=(F.spin||0)+(F.rpm>.02||F.V>3?.25+F.rpm*.9:0)}
 function drawPlane(P){const m=F.PM,d=meshes;put(P,d.body,m);if(F.duty&&F.duty.D.boat&&d.hull)put(P,d.hull,m);const fx=(F.flex||0)*(SPEC[F.p.id].s>6.5?1.2:1),q_=d.wy*Math.sin(fx),mL=mul(m,rotZ(-fx,-q_,0,0)),mR=mul(m,rotZ(fx,q_,0,0));put(P,d.pw[0],mL);put(P,d.pw[1],mR);
  put(P,d.flap,mul(m,rotX(F.flapA*.34,0,d.hinge[0],d.hinge[1])));const a=F.inp.x*.38;put(P,d.ail[0],mul(mR,rotX(-a,0,d.hinge[0],d.hinge[1])));put(P,d.ail[1],mul(mL,rotX(a,0,d.hinge[0],d.hinge[1])));
  if(F.gr>.03)for(const g of d.legs||[])put(P,g.m,F.gr>.99?m:mul(m,hinge(g.ax_,g.an*(1-F.gr),g.at)));put(P,d.elev,mul(m,rotX(-F.inp.y*.35,0,d.eh[0],d.eh[1])));put(P,d.rud,mul(m,rotY(-F.inp.x*.3,0,d.rh[0],d.rh[1])));
@@ -89,10 +91,10 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  if(menu){const a=T*.10+.5,r=loaded==='cg'&&mode==='menu'?(asp<1?31:26):asp<1?(mode==='end'?20:22.5):17;ex=[F.x+Math.sin(a)*r,F.y+2.6,F.z+Math.cos(a)*r];at=asp<1?[F.x,F.y-(mode==='end'?.5:5.55),F.z]:[F.x,F.y,F.z];if(mode==='menu'&&tab==='hangar'){const c=shopCam(asp,a);ex=c.ex;at=c.at}}
  else if(walk){const tk=mode==='talk',f=[Math.sin(B.cam),-Math.cos(B.cam)];const T_=B.tilt||0,R_=6.2*Math.cos(T_);let tx=B.x-f[0]*R_,tz=B.z-f[1]*R_,ty=B.y+3.1+Math.sin(T_)*6.2,lk=[B.x+f[0]*3,B.y+1.5,B.z+f[1]*3];if(tk){const d=nrm([B.bob[0]-B.x,0,B.bob[1]-B.z]);tx=B.bob[0]-d[0]*2.75-d[2]*.9;tz=B.bob[1]-d[2]*2.75+d[0]*.9;ty=(B.tj?1.1:RW.y)+1.9;lk=[B.bob[0],(B.tj?1.1:RW.y)+(asp<1?.72:1.4),B.bob[1]]}
   if(!cam){cam=[tx,ty,tz];cam.l=lk}const k=1-Math.exp(-dt*(B.lk?16:7));for(let i=0;i<3;i++){cam[i]+=([tx,ty,tz][i]-cam[i])*k;cam.l[i]+=(lk[i]-cam.l[i])*k}ex=[cam[0],Math.max(cam[1],RW.y+.8),cam[2]];at=cam.l}
- else{const big=F.p.id==='goose'||F.p.id==='kingair'?1.3:F.p.id==='cg'?1.72:1,back=[17.5,34,17.5][view]*big,upk=[4.5,10,4.5][view]*big,lv=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(!F.cf||!cam){F.cf=F.air?F.f.slice():lv;F.cu=[0,1,0];cam=[0,0,0]}
+ else{const big=kin(F.p)==='goose'||F.p.id==='kingair'?1.3:F.p.id==='cg'?1.72:1,back=[17.5,34,17.5][view]*big,upk=[4.5,10,4.5][view]*big,lv=[Math.sin(F.ps),0,-Math.cos(F.ps)];if(!F.cf||!cam){F.cf=F.air?F.f.slice():lv;F.cu=[0,1,0];cam=[0,0,0]}
   const st=F.air?Math.max(sm(.60,.92,Math.abs(F.f[1])),sm(.30,-.15,F.u[1])):0,tf=F.air?nrm(mix3(F.f,F.d,.5)):lv,tu=nrm(mix3([0,1,0],F.u,Math.max(st,.20)));if(F.done!==2){F.cf=nrm(mix3(F.cf,tf,1-Math.exp(-dt*4.4)));F.cu=nrm(mix3(F.cu,tu,1-Math.exp(-dt*4)));}
   let cf=F.cf,cu=nrm([0,1,2].map(i=>F.cu[i]-cf[i]*dot(F.cu,cf)));lookEase(dt);if(LK.y||LK.p){cf=rot(cf,cu,-LK.y);const r=nrm(crs(cf,cu));cf=nrm(rot(cf,r,-LK.p));cu=nrm(crs(r,cf))}const lk=sm(0,1,Math.abs(LK.y)+Math.abs(LK.p)),ah=mix(16,2,lk);if(F.done!==2)for(let i=0;i<3;i++)cam[i]=[F.x,F.y,F.z][i]-cf[i]*back+cu[i]*upk;
-  const sk=RM?0:Math.min(1.2,F.turb*.9)+(F.cld||0)*.5+(F.shk||0)*.5+(RM?0:Math.min(1.3,Math.max(F.quake||0,F.rough||0))*1.5)+(F.done===2?Math.max(0,1-F.endT)*2:0)+(!F.air?F.rpm*.02+F.V*.0022:0),R=()=>(Math.random()-.5)*sk;ex=[cam[0]+R(),Math.max(cam[1],gnd(cam[0],cam[2])+2)+R(),cam[2]+R()];at=[F.x+cf[0]*ah+cu[0]*1.2,F.y+cf[1]*ah+cu[1]*1.2,F.z+cf[2]*ah+cu[2]*1.2];upv=cu;
+  const sk=RM?0:Math.min(.35,F.turb*.9)+(F.cld||0)*.5+(F.shk||0)*.5+(RM?0:(F.sv||0)*1.5)+(F.done===2?Math.max(0,1-F.endT)*2:0)+(!F.air?F.rpm*.02+F.V*.0022:0),R=()=>(Math.random()-.5)*sk;ex=[cam[0]+R(),Math.max(cam[1],gnd(cam[0],cam[2])+2)+R(),cam[2]+R()];at=[F.x+cf[0]*ah+cu[0]*1.2,F.y+cf[1]*ah+cu[1]*1.2,F.z+cf[2]*ah+cu[2]*1.2];upv=cu;
   if(CK){planeM();const m=F.PM,E=EYE[F.p.id],o=[0,1,2].map(i=>m[i]*E[0]+m[4+i]*E[1]+m[8+i]*E[2]+m[12+i]),rr=[m[0],m[1],m[2]],uu=[m[4],m[5],m[6]];let f=[-m[8],-m[9],-m[10]];f=rot(f,uu,-LK.y);const r=nrm(crs(f,uu));f=nrm(rot(f,r,-LK.p-.10));ex=o.map(v=>v+R()*.012);at=ex.map((v,i)=>v+f[i]*10);upv=nrm(crs(r,f))}}
  if(F&&F.wtr&&!PH){ex=[ex[0],Math.max(ex[1],seaY(ex[0],ex[2])+6,seaY((ex[0]+F.x)/2,(ex[2]+F.z)/2)+7),ex[2]]}
  if(PH){ex=PH.ex;at=PH.at;upv=[0,1,0]}else if(F&&F.hero){const c=heroCam(asp);ex=c.ex;at=c.at;upv=[0,1,0]}
