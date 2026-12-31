@@ -60,12 +60,14 @@ function menu(){downClear();if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.s
 const back=t=>`<div class="bk"><button data-fv="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
 const homeStory=()=>ORD[openPos()],allDone=()=>ORD.every(i=>SAVE.best[i]);
 /* side missions move to the Replay menu once you have flown them */
-const sideDone=k=>!!((SAVE.sd||{})[k]||({er:()=>(SAVE.mgN||0)>=EORD.length,dn:()=>!SAVE.dn&&SAVE.dnN>0,chase:()=>SAVE.chN>=2,tel:()=>SAVE.best[13],wild:()=>SAVE.best[12],stj:()=>[18,19,20].every(i=>SAVE.sb['L'+i]||(SAVE.sd||{})['tj'+i]),cg:()=>DORD.every(q=>((SAVE.cg||{}).d||{})[q])}[k]||(()=>0))());
+const chalRow=k=>`<button class="row_ sm" data-ch="${k}"><i>${CHAL[k].e}</i><span class="mid"><b>${CHAL[k].n}</b><small>${CHAL[k].d}${k==='balloon'&&SAVE.bb?`. Best ${SAVE.bb}`:''}</small></span><strong>${money(CHAL[k].pay)}</strong></button>`;
+const sideDone=k=>CHAL[k]?!!((SAVE.sd||{})['c'+k]||SAVE.sb['c'+k]):!!((SAVE.sd||{})[k]||({er:()=>(SAVE.mgN||0)>=EORD.length,dn:()=>!SAVE.dn&&SAVE.dnN>0,chase:()=>SAVE.chN>=2,tel:()=>SAVE.best[13],wild:()=>SAVE.best[12],stj:()=>[18,19,20].every(i=>SAVE.sb['L'+i]||(SAVE.sd||{})['tj'+i]),cg:()=>DORD.every(q=>((SAVE.cg||{}).d||{})[q])}[k]||(()=>0))());
 function sideRows(done){const R={cg:()=>dutyRow(),er:()=>errRow(),dn:()=>dnRow(),stj:()=>tjRow(),
  chase:()=>`${(c=>`<button class="row_ sm" data-chase="1"><i>🌪️</i><span class="mid"><b>Storm chase, ${c.chase==='spout'?'Florida Keys':'Kansas'}</b><small>Circle the ${c.chase==='spout'?'waterspout':'tornado'} twice. Kyle is bringing his camera</small></span><strong>${money(payOf(c))}</strong></button>`)(chaseJob())}`,
  tel:()=>`<button class="row_ sm" data-tel="1"><i>🏜️</i><span class="mid"><b>Telluride cliff landing</b><small>Over the pass, down the canyon, land on top of the mesa</small></span><strong>${money(payOf(telJob()))}</strong></button>`,
  wild:()=>`<button class="row_ sm" data-wild="1"><i>🦌</i><span class="mid"><b>Denver to Missoula</b><small>Feed the bison, follow the river, stop where you like</small></span><strong>${money(payOf(wildJob()))}</strong></button>`,
  snow:()=>`<button class="row_ sm" data-snow="1"><i>🏔️</i><span class="mid"><b>Snow run to Vail</b><small>Three mountain passes, two drops and an icy runway</small></span><strong>${money(payOf(snowJob()))}</strong></button>`};
+ for(const k in CHAL)R[k]=()=>chalRow(k);
  return Object.keys(R).filter(k=>sideDone(k)===!!done).map(k=>R[k]()).join('')+(!done&&htMine()?htRow():'')}
 function flyTab(){const i=homeStory(),g=LEGS[i],s=curJob(),x=WX[g.wx],n=ORD.indexOf(i)+1;
  if(fv==='replay')return back('Replay side missions')+(sideRows(1)||'<p class="brief">Nothing finished yet.</p>');
@@ -76,7 +78,7 @@ function flyTab(){const i=homeStory(),g=LEGS[i],s=curJob(),x=WX[g.wx],n=ORD.inde
  <button class="row_" data-dock="1"><i>🏝️</i><span class="mid"><b>Your dock</b><small>Your planes, a sunset and a fishing pier</small></span><strong>›</strong></button>
  <button class="row_" data-fv="free"><i>🛩️</i><span class="mid"><b>Just Fly</b><small>Pick a place and wander. No delivery</small></span><strong>›</strong></button>
  ${kyRow()}
- ${chapRows()}<h3>Side missions</h3>${sideRows(0)}<button class="row_ sm" data-ride="1"><i>${RIDERS[SAVE.ride.ride.w].e}</i><span class="mid"><b>Fly ${RIDERS[SAVE.ride.ride.w].n} to ${PL[jobTo(SAVE.ride)].n}</b><small>${wantTxt(SAVE.ride.ride)}</small></span><strong>${money(payOf(SAVE.ride))}</strong></button>${(SAVE.board||[]).map((b,k)=>`<button class="row_ sm" data-job="${k}"><i>📦</i><span class="mid"><b>${fishBy(b.fish).n} to ${pal(b).n}</b><small>${PL[jobFrom(b)].n} to ${PL[jobTo(b)].n} · ${b.wx==='hurr'?'🌀 through a hurricane':mins(b)+' min'}</small></span><strong>${money(payOf(b))}</strong></button>`).join('')}${Object.keys(CHAL).map(k=>`<button class="row_ sm" data-ch="${k}"><i>${CHAL[k].e}</i><span class="mid"><b>${CHAL[k].n}</b><small>${CHAL[k].d}${k==='balloon'&&SAVE.bb?`. Best ${SAVE.bb}`:''}</small></span><strong>${money(CHAL[k].pay)}</strong></button>`).join('')}
+ ${chapRows()}<h3>Side missions</h3>${sideRows(0)}<button class="row_ sm" data-ride="1"><i>${RIDERS[SAVE.ride.ride.w].e}</i><span class="mid"><b>Fly ${RIDERS[SAVE.ride.ride.w].n} to ${PL[jobTo(SAVE.ride)].n}</b><small>${wantTxt(SAVE.ride.ride)}</small></span><strong>${money(payOf(SAVE.ride))}</strong></button>${(SAVE.board||[]).map((b,k)=>`<button class="row_ sm" data-job="${k}"><i>📦</i><span class="mid"><b>${fishBy(b.fish).n} to ${pal(b).n}</b><small>${PL[jobFrom(b)].n} to ${PL[jobTo(b)].n} · ${b.wx==='hurr'?'🌀 through a hurricane':mins(b)+' min'}</small></span><strong>${money(payOf(b))}</strong></button>`).join('')}
  ${sideRows(1)?'<button class="row_" data-fv="replay"><i>🔁</i><span class="mid"><b>Replay side missions</b><small>The ones you have already flown</small></span><strong>›</strong></button>':''}${Object.keys(SAVE.best).length?'<button class="lk" data-fv="missions">Fly an old mission again</button>':''}${acctHome()}`}
 /* the plane on display. anything can be looked at, owned or not */
 let shopP=null;
@@ -89,6 +91,12 @@ const opt=(k,n,v)=>`<button class="row_" data-opt="${k}"><span class="mid"><b>${
 const opts=()=>opt('music','Music',music?'On':'Off')+opt('sound','All sound',sound?'On':'Off')+opt('voice','Radio voices',voice?'On':'Off')+opt('inv','To climb',inv?'Pull down':'Push up');
 function setTab(){return`<h3>Sound and controls</h3>${opts()}${acctSet()}<button class="row_" data-cm="set"><span class="mid"><b>Comments</b><small>Tell Kyle what to add, change or fix</small></span></button><h3>How to fly</h3><p class="brief"><b>Drag</b> to bank and climb. A full drag left or right holds a hard turn. Let go and she levels out.<br><br><b>Drops:</b> fly at the orange smoke and tap DROP when it counts down to zero. You can drop from high up.<br><br><b>Wheels:</b> the Cessna and the Citation have a GEAR button. Up after takeoff, down before you land.<br><br><b>Barrel roll:</b> flick left or right twice, fast. <b>Upside down:</b> do the same but hold the second flick. Let go to roll upright. <b>Loop:</b> hold the climb.<br><br><b>Look around:</b> while you steer, drag a second finger. The camera button switches between close, far and the cockpit.<br><br><b>Getting down fast:</b> power to zero, push the nose over, and start pulling out early. With power on in a dive you will tear the wings off.<br><br><b>Stall:</b> nose down, power up. <b>Spin:</b> push down and stop turning. <b>Mountains:</b> the back side of a ridge pushes you down.<br><br><b>Landing:</b> full flaps make the controls gentle. Line up early, cut the power over the runway, ease back.</p><p class="fine">Version ${BUILD}</p>`}
 function fixPlane(){if(!SAVE.own.includes(PLANES[SAVE.sel].id))SAVE.sel=0}
+/* before a mission, choose from the planes you own that can actually fly it */
+let pickGo=null;
+function planesFor(j){const g=LEGS[j.leg];return PORD.filter(i=>{const p=PLANES[i],jet=kin(p)==='jet';if(!SAVE.own.includes(p.id)||p.duty)return false;if(j.tj)return!!p.float;if(g.jet&&!j.quick&&!jet)return false;if(g.nojet&&(jet||p.float))return false;return!(p.float&&NOFLOAT.includes(j.leg))})}
+function pickPlane(j,go){if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();const o=planesFor(j);if(o.length<2)return go();pickGo=go;const last=o.includes(SAVE.sel)?SAVE.sel:-1;
+ card(`<div class="sheet end"><h2>Which plane?</h2>${[...o].sort((a,b)=>(b===last)-(a===last)).map(i=>`<button class="row_" data-pp="${i}"><span class="mid"><b>${PLANES[i].n}</b>${i===last?'<small>Flew this one last</small>':''}</span><strong>›</strong></button>`).join('')}<button data-menu="1">Back</button></div>`,'mid')}
+const fly_=j=>pickPlane(j,()=>begin(j));
 /* every job starts on foot: find the person with the cooler, then walk it to the plane. Just Fly starts in the plane */
 function begin(j,walk=true){chapClean();downClear();if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();let sw=0;if(LEGS[j.leg].jet&&!j.quick&&!j.duty&&kin(PLANES[SAVE.sel])!=='jet'){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&kin(PLANES[i])==='jet');if(!o.length){tab='hangar';return menu()}SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1];sw=2}if(PLANES[SAVE.sel].float&&NOFLOAT.includes(j.leg)){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&!PLANES[i].float);SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=1}
  if(LEGS[j.leg].nojet&&!j.duty&&kin(PLANES[SAVE.sel])==='jet'){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&kin(PLANES[i])!=='jet'&&!PLANES[i].float);if(SAVE.swap==null)SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=3}
@@ -110,6 +118,7 @@ function finish(){if(F.down){F.down.over=1;mode='end';$('#ui').hidden=true;PH=nu
  if(F.done!==1)return;F.done=3;loaded='';card(`<div class="sheet end">${settle()}</div>`,'mid')}
 /* pay once, then point at the next mission */
 function settle(){if(F.job.duty)return dutySettle();const j=F.job,R=j.ride,p=R?{n:RIDERS[R.w].n,e:RIDERS[R.w].e}:pal(j),lost=j.quick&&!F.won,b={BUTTER:.35,SMOOTH:.2}[F.grade]||0,base=lost?0:j.quick?j.pay:Math.round(payOf(j)*(j.chase&&!F.won?.35:1)/10)*10,lp=Math.round(base*b/10)*10,wb=j.quick||W.cwk<8||!b||F.r35?0:Math.round(base*W.cwk*.015/10)*10,sm_=R&&!F.scn&&F.grade!=='ROUGH'?Math.round(base*.25/10)*10:0,tot=base+lp+wb+sm_+F.bonus,rough=F.grade==='ROUGH'||F.dead||R&&F.scn>2;if(R&&!j.chap){SAVE.ride=null;SAVE.rides=(SAVE.rides||0)+1}if(j.chase&&F.won)SAVE.chN=(SAVE.chN||0)+1;if(j.er)SAVE.mgN=(SAVE.mgN||0)+1;if(j.dn===2){SAVE.dnN=(SAVE.dnN||0)+1;delete SAVE.dn}
+ if(j.quick&&!lost)(SAVE.sd||(SAVE.sd={}))['c'+j.bet]=1;
  SAVE.cash+=tot;if(F.grade==='BUTTER')SAVE.butter++;const key=scoreKey(j);{const q=j.er?'er':j.dn===2?'dn':j.chase?F.won&&'chase':j.side||0,sd=SAVE.sd||(SAVE.sd={});if(j.tj&&!j.pl)sd['tj'+j.leg]=1;/* errands and storm chases come in sets */if(q==='dn'||q==='tel'||q==='wild'||q==='snow')sd[q]=1}if(F.nb&&F.score>(SAVE.sb[key]||0))SAVE.sb[key]=F.score;
  let fin='';if(!j.quick){SAVE.n++;if(j.chap&&!chapGot())fin='No picture yet. Fly it again and get within 400 feet.';if(j.story&&chapGot()){SAVE.best[j.leg]=Math.max(tot,SAVE.best[j.leg]||0);storyJobs={};if(j.leg===5)fin='You made it to Colorado. Kyle opens the cooler, and Barnacle Bob climbs out.';if(j.leg===11)fin='Coast to coast. Zack takes the fish. The Pacific nods at you.'}mkBoard()}
  store();chime();const say=j.dn===2?draw1('dnok'+j.to,DNOK[j.to]):j.quick||j.chase?'':R?riderSay(R.w,rough?'bad':'ok'):draw1('p'+(j.to||p.n)+!rough,rough?p.bad:p.ok),nx=homeStory(),done=allDone(),er=j.er?`<button data-er="1">Another errand: ${ERR[errNow()].n}</button>`:j.dn===2?'<button data-dn="1">Back up to see Donny</button>':'';
@@ -128,20 +137,21 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(d.ff){ffStep(d.ff);re()}
  else if(d.fly){const f=ffGet();SAVE.ff=f;SAVE.sel=f.pl;store();begin(ffJob(f),false)}
  else if(d.fv){fv=d.fv;tab='fly';menu()}
- else if(d.mission||d.next){const i=+(d.mission||d.next);begin(storyJobs[i]||(storyJobs[i]=storyJob(i)))}
- else if(d.job)begin(SAVE.board[+d.job]);
+ else if(d.mission||d.next){const i=+(d.mission||d.next);fly_(storyJobs[i]||(storyJobs[i]=storyJob(i)))}
+ else if(d.job)fly_(SAVE.board[+d.job]);
  else if(d.cg)begin(rescueJob(d.cg));
- else if(d.er)begin(errJob());
- else if(d.dn)begin(dnJob());
- else if(d.tel)begin(telJob());
- else if(d.wild)begin(wildJob());
- else if(d.ride)begin(SAVE.ride);else if(d.ht){if(htMine())htStart()}else if(d.tj){fv='home';begin(tjJob(+d.tj))}else if(d.kyle){SAVE.kyle=SAVE.kyle?0:1;store();card.keep=1;menu()}
- else if(d.chase)begin(chaseJob());
+ else if(d.er)fly_(errJob());
+ else if(d.dn)fly_(dnJob());
+ else if(d.tel)fly_(telJob());
+ else if(d.wild)fly_(wildJob());
+ else if(d.ride)fly_(SAVE.ride);else if(d.ht){if(htMine())htStart()}else if(d.tj){fv='home';fly_(tjJob(+d.tj))}else if(d.kyle){SAVE.kyle=SAVE.kyle?0:1;store();card.keep=1;menu()}
+ else if(d.chase)fly_(chaseJob());
+ else if(d.pp!=null){const g=pickGo;pickGo=null;if(g){SAVE.sel=+d.pp;store();g()}}
  else if(d.hi){LS.set('hi',1);menu();firstSave()}
  else if(d.photo)photoMode();
  else if(d.pic){if(d.pic==='save')savePic(PIC);else if(d.pic==='kyle')savePic(F.photo);else if(d.pic==='again')photoMode();else photoEnd()}
- else if(d.snow)begin(snowJob());
- else if(d.ch){if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();const j=chJob(d.ch);withCtl(()=>launchQuick(j))}
+ else if(d.snow)fly_(snowJob());
+ else if(d.ch){if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();const j=chJob(d.ch);pickPlane(j,()=>withCtl(()=>launchQuick(j)))}
  else if(d.tab){tab=d.tab;fv='home';menu()}
  else if(d.aisle||d.kit||d.juke||d.tail){if(storeTap(d,b))re()}
  else if(d.toy){if(toyTap(d.toy,b)){store();re()}}
