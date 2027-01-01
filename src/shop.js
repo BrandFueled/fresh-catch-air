@@ -19,7 +19,8 @@ const crewRows=()=>`<h3>Crew and outfits</h3><div class="tiles">${KIT.map(kitTil
  <h3>Cockpit</h3><p class="fine">One thing hangs, two sit on the dash.</p><div class="tiles">${TOYS.map(t=>{const has=toyHas(t),on=has&&toyOn(t);return tile(`data-toy="${t.id}"`,t.slot==='hang'?'🪝':'🎲',t.n,t.d,has?(on?'On':'Put up'):t.earn?'Earn it':money(t.p),on,!has&&(t.earn||SAVE.cash<t.p))}).join('')}</div>`;
 
 /* ----- the jukebox: buy it once, then any song, anywhere you fly or float ----- */
-const SONGS=[['goodday','One Good Day'],['beer','Bring The Beer'],['crane','Paper Crane Receipt'],['horizon','Golden Horizon'],['dusk','Scattered Clouds at Sunset'],['water1','Island reggae'],['water2','Island reggae, side two'],['west','Out West'],['summit','Summit'],['mountain','Mountain town'],['storm','Storm front'],['above','Above the clouds'],['cgtheme','Covenant']];
+/* the three boat songs are not in here on purpose: they belong to Thomas's missions. an old pick of one falls back to the radio */
+const SONGS=[['horizon','Golden Horizon'],['dusk','Scattered Clouds at Sunset'],['water1','Island reggae'],['water2','Island reggae, side two'],['west','Out West'],['summit','Summit'],['mountain','Mountain town'],['storm','Storm front'],['above','Above the clouds'],['cgtheme','Covenant']];
 const JUKE_P=2500;
 const jukeKey=()=>SAVE.jukeOwn&&SAVE.juke&&SONGS.some(s=>s[0]===SAVE.juke)?SAVE.juke:'';
 const radioRows=()=>!SAVE.jukeOwn?`<h3>Jukebox</h3><p class="fine">Pick the song you fly to, instead of the radio picking for you.</p><div class="tiles one">${tile('data-juke="buy"','📻','Buy the jukebox','All your songs, one purchase',money(JUKE_P),0,SAVE.cash<JUKE_P)}</div>`:
