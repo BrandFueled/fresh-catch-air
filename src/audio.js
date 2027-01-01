@@ -2,7 +2,7 @@
    small files in audio/, fetched after the first tap. until one arrives (or if it never does) the built in sounds carry on alone.
    number = loop length in seconds. every loop file runs half a second past its end, so the seam never shows */
 const AUD={menu:28.8,waves:44,tower:60,cabin:30,thunder:36,mountain:82.2742,gulls:0,takeoff:0,theme:0,chill:0,flyby:0,water1:0,water2:0,above:0,summit:0,storm:0,goodday:0,beer:0,crane:0,cgtheme:0,cgrescue:0,cgdown:0,'cg-squall':13,'cg-rain':10,'cg-rotor':10,'cg-thunder':0,'cg-release':0,horizon:0,west:0,dusk:0},AB={},AL={},AF={};let themed=0;
-function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/radio|menu|mountain|theme|chill|water|above|summit|storm|cgrescue|cgdown|horizon|west|dusk|goodday/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,/^cg|^radio/.test(k)?24000:/horizon|west|dusk|goodday/.test(k)?28000:32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
+function auLoad(k){if(!HOSTED||!snd||AB[k]||AF[k]>Date.now())return;AF[k]=1e15;fetch('audio/'+k+'.mp3?v='+(k==='theme'?4:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{/* songs are unpacked at a lower rate. same to the ear on a phone, a third less memory */let c=snd.c;if(/radio|menu|mountain|theme|chill|water|above|summit|storm|cgrescue|cgdown|horizon|west|dusk|goodday|beer|crane/.test(k))try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,64,/^cg|^radio/.test(k)?24000:/horizon|west|dusk|goodday|beer|crane/.test(k)?28000:32000)}catch(e){}const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{AB[k]=b}).catch(()=>{AF[k]=Date.now()+45000})}
 const auBad=k=>!HOSTED||!AB[k]&&AF[k]&&AF[k]<1e15;
 /* a loop that starts when it is wanted and is put away once it has faded out */
 function lay(k,v,rate=1,tc=.6){const c=snd.c,t=c.currentTime;let L=AL[k];if(!AB[k]){if(v>0)auLoad(k);return 0}
@@ -62,12 +62,12 @@ function songTick(on,th,st){const c=snd.c,t=c.currentTime,S=SONG;if(S.f!==F){S.f
  /* fetch the next one before it is needed, let go of the rest */
  const dkSoon=on&&!roughAir()&&!duskNow()&&mix(W.t0,W.t1,cl(-F.z/W.L+.12,0,1))>2.95,keep=[S.now,S.next,S.brk&&!S.end[S.brk]?S.brk:'',dkSoon?'dusk':'',F&&F.hu&&!F.duty&&!S.end.horizon&&Math.hypot(F.x-F.hu.x,F.z-F.hu.z)<3600?'horizon':''];
  if(on&&F.air&&music)for(const k of keep)if(k&&!S.end[k])auLoad(k);
- const cg=F&&(F.duty||spoutJob(F.job))&&mode!=='menu';for(const k of DJL)if(AB[k]&&!(on&&keep.includes(k))&&!(S.cur&&S.cur.k===k)&&!(cg&&k==='horizon')&&!(regOn()&&/^water/.test(k))){AB[k]=null;AF[k]=0}
+ const cg=F&&(F.duty||spoutJob(F.job))&&mode!=='menu';for(const k of DJL)if(AB[k]&&!(on&&keep.includes(k))&&!(S.cur&&S.cur.k===k)&&!(cg&&k==='horizon')&&!(regOn()&&(/^water/.test(k)||k===tuneNow()))){AB[k]=null;AF[k]=0}
  const q=S.cur;if(q&&q.k!==w){S.at[q.k]=q.off+t-q.t0;hush(q,F.done||!on?.5:out);S.cur=null}
  if(w&&!S.cur&&AB[w]){const s=c.createBufferSource(),g=c.createGain(),off=S.at[w]||0;s.buffer=AB[w];g.gain.value=S.bon?v:0;s.connect(g);g.connect(snd.m);const o={k:w,s,g,on:1,off,t0:t,f:F};s.onended=()=>{if(o.on){o.on=0;if(S.f===o.f){S.end[w]=1;S.gap=snd.c.currentTime+45}if(S.cur===o)S.cur=null}};s.start(0,Math.min(off,AB[w].duration-1));S.cur=o}
  if(S.cur)S.cur.g.gain.setTargetAtTime(v,t,tc)}
 /* St. John runs on reggae: the two island songs back to back, from takeoff to the dock */
-const jukeHear=()=>!!jukeKey()&&!(F.job&&F.job.duty)&&(mode!=='menu'||tab==='hangar'&&aisle==='radio');
+const jukeHear=()=>!!jukeKey()&&!(F.job&&(F.job.duty||spoutJob(F.job)))&&(mode!=='menu'||tab==='hangar'&&aisle==='radio');
 const REG={cur:null,n:0,at:0},regOn=()=>!!(F&&F.job&&music&&(jukeHear()||(F.job.tj||F.job.reg)&&mode!=='menu'));
 function regHush(tc){const q=REG.cur;if(!q)return;REG.at=q.off+snd.c.currentTime-q.t0;REG.cur=null;hush(q,tc)}
 /* the Triangle has its own jukebox: each mission and its ride home share a song, the rest is island reggae */
@@ -77,7 +77,9 @@ const tuneFree=keep=>{for(const k of MINE)if(k!==keep&&AB[k]){AB[k]=null;AF[k]=0
 function regTick(){if(!regOn()){regHush(.6);REG.at=0;tuneFree();return}const c=snd.c,t=c.currentTime,k=tuneNow();
  if(REG.cur&&!REG.cur.on){REG.cur=null;REG.at=0;REG.n++}
  else if(REG.cur&&REG.cur.k!==k){regHush(.6);REG.at=0}
- tuneFree(k);auLoad(k);if(k==='water1')auLoad('water2');if(k==='water2')auLoad('water1');
+ tuneFree(k);auLoad(k);
+ /* the other reggae side only loads near the end of this one, so a phone holds one at a time */const o=k==='water1'?'water2':k==='water2'?'water1':'';if(o){const q=REG.cur;if(q&&q.k===k&&AB[k]&&AB[k].duration-(q.off+t-q.t0)<30)auLoad(o);else if(AB[o]&&!(SONG.cur&&SONG.cur.k===o)){AB[o]=null;AF[o]=0}}
+
  if(!REG.cur&&AB[k]){const s=c.createBufferSource(),g=c.createGain(),off=Math.min(REG.at,AB[k].duration-1);s.buffer=AB[k];g.gain.value=0;s.connect(g);g.connect(snd.m);const o={k,s,g,on:1,off,t0:t};s.onended=()=>{o.on=0};s.start(0,off);REG.cur=o}
  if(REG.cur)REG.cur.g.gain.setTargetAtTime((radioT>0?.40:.52)*(mode==='talk'||mode==='end'?.75:1),t,.8)}
 const mtnNow=()=>AL.mountain&&snd.c.currentTime-AL.mountain.q<.2;

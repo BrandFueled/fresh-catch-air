@@ -59,7 +59,7 @@ function cgmTick(){const c=snd.c,t=c.currentTime,m=mode==='pause'?null:mode==='h
  if(q&&q.k!==k){CGM.at[q.k]=q.k==='cgtheme'||q.k==='horizon'||q.k==='sonar'?q.off+t-q.t0:0;hush(q,k==='cgdown'?.25:mode==='pause'?.1:k==='horizon'||q.k==='horizon'?2.6:.9);CGM.cur=null}
  if(k&&!CGM.cur&&AB[k]){const s=c.createBufferSource(),g=c.createGain(),off=Math.min(CGM.at[k]||0,AB[k].duration-2);s.buffer=AB[k];g.gain.value=0;s.connect(g);g.connect(snd.m);const o={k,s,g,on:1,off,t0:t};s.onended=()=>{if(o.on){o.on=0;CGM.at[k]=0;if(CGM.cur===o)CGM.cur=null}};s.start(0,off);CGM.cur=o}
  if(CGM.cur)CGM.cur.g.gain.setTargetAtTime(m[1]*(vBusy()?.55:1),t,vBusy()?.18:k==='cgtheme'?1.1:k==='horizon'||k==='sonar'?2.4:.5);
- if(!m&&!CGM.cur&&mode==='menu')for(const x of['cgtheme','cgrescue','cgdown','horizon'])if(AB[x]){AB[x]=null;AF[x]=0}return!!m}
+ if(!m&&!CGM.cur&&mode==='menu')for(const x of['cgtheme','cgrescue','cgdown','horizon'])if(AB[x]&&!(regOn()&&tuneNow()===x)){AB[x]=null;AF[x]=0}return!!m}
 function dutySnd(){if(mode==='hoist'){lay('cg-squall',.2,1,.5);lay('cg-rain',.16,1,.5);lay('cg-rotor',.5,1,.3);auLoad('cg-thunder');return}if(mode!=='fly')vHold();const D=F&&F.duty,on=!!D&&mode==='fly',w=(on&&!F.down?D.band||0:on?.8:0)*(vBusy()?.55:1),e=on?1-(D.up||0)*.8:0;lay('cg-squall',w*.26*(.35+.65*e),1,.5);lay('cg-rain',on?Math.max(W.rain*(1-(D.up||0))*(1-(D.eye||0)),F.wet||0)*.34:0,1,.5);
  let h=1e9;if(on)for(const q of D.q)if(q.r&&q.r.k==='helo'&&q.r.out<60)h=Math.min(h,Math.hypot(q.r.x-F.x,q.r.y-F.y,q.r.z-F.z));lay('cg-rotor',h<900?.85*Math.pow(1-h/900,1.6):0,1,.3);if(on){auLoad('cg-thunder');auLoad('cg-release')}}
 /* ----- weather you can see ----- */
