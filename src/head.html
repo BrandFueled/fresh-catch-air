@@ -149,6 +149,7 @@ body.hoisting #cv{filter:brightness(1.3) saturate(1.08)}
 #htA{position:absolute;left:50%;top:50%;width:0;height:0;display:none;pointer-events:none}#htA:after{content:'';position:absolute;left:-13px;top:-140px;border:13px solid transparent;border-bottom:22px solid #ff8a1e;border-top:0;filter:drop-shadow(0 1px 3px #000)}
 #htW{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:112px;height:112px;border-radius:50%;border:3px solid #fff;background:rgba(255,122,30,.88);color:#fff;font-weight:900;font-size:18px;padding:0;touch-action:none}#htW small{display:block;font-size:11px;font-weight:700}#htW.down{background:#c2410c;transform:scale(.95)}#htW.up{background:#0f9d8a}
 #htE{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,14,24,.55);padding:20px}#htE[hidden]{display:none}#htE>div{background:#0c3346;border-radius:20px;padding:20px;text-align:center;width:min(100%,340px)}#htE h2{margin:0 0 6px}#htE button{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;font-weight:800;font-size:16px;background:#14566b;color:#fff}#htE button.go{background:#ff6a3d}
+html,body{touch-action:pan-x pan-y}html.zoomed,html.zoomed *{touch-action:auto!important}#zm{position:fixed;z-index:99;pointer-events:none;background:#04263af0;border:2px solid var(--sun);border-radius:15px;padding:10px 12px;text-align:center;font:400 16px/1.3 var(--d)}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="ui" hidden>

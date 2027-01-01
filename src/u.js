@@ -203,7 +203,13 @@ addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
 const hush_all=()=>{pause();stopSpeak();if(snd){snd.m.gain.value=0;snd.c.suspend()}for(const k in K)K[k]=0},wake=()=>{if(snd&&mode!=='pause'&&sound&&!document.hidden){snd.c.resume();snd.m.gain.value=1}};
 document.addEventListener('visibilitychange',()=>document.hidden?hush_all():wake());addEventListener('pagehide',hush_all);addEventListener('pageshow',wake);
 addEventListener('pointerdown',()=>{if(snd&&snd.c.state!=='running')wake()});
-document.addEventListener('touchmove',e=>{if(!e.target.closest('#panel,#talk'))e.preventDefault()},{passive:false});
+/* an accidental pinch or double tap zooms the page and pushes the top row (speed, height, view, pause) off the glass.
+   block it everywhere, menus too. if it happens anyway, let a pinch undo it and say how */
+const zoomedIn=()=>!!window.visualViewport&&visualViewport.scale>1.01;
+document.addEventListener('touchmove',e=>{const two=e.touches.length>1;if(two&&zoomedIn())return;if(two||!e.target.closest('#panel,#talk'))e.preventDefault()},{passive:false});
+for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>{if(!zoomedIn())e.preventDefault()},{passive:false});
+function zoomCheck(){const z=zoomedIn(),v=window.visualViewport;let n=$('#zm');document.documentElement.classList.toggle('zoomed',z);if(!z){if(n)n.remove();return}if(!n){n=document.createElement('div');n.id='zm';n.textContent='Screen is zoomed in. Pinch two fingers together to fix it.';document.body.append(n)}n.style.cssText=`left:${v.offsetLeft+8}px;top:${v.offsetTop+v.height*.3}px;width:${v.width-16}px`}
+if(window.visualViewport){visualViewport.addEventListener('resize',zoomCheck);visualViewport.addEventListener('scroll',zoomCheck);zoomCheck()}
 /* home screen icon */
 (()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#053047';x.fillRect(0,0,180,180);const g=x.createLinearGradient(0,20,0,130);g.addColorStop(0,'#ffd75e');g.addColorStop(1,'#ff7a59');x.fillStyle=g;x.beginPath();x.arc(90,82,58,0,7);x.fill();x.fillStyle='#0fb5ba';x.beginPath();x.moveTo(0,112);for(let i=0;i<=180;i+=6)x.lineTo(i,112+Math.sin(i/14)*6);x.lineTo(180,180);x.lineTo(0,180);x.fill();x.fillStyle='#fff';x.save();x.translate(90,78);x.rotate(-.35);x.beginPath();x.ellipse(0,0,48,9,0,0,7);x.fill();x.fillRect(-10,-44,20,88);x.fillRect(-46,-16,12,32);x.restore();const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL();document.head.appendChild(l)})();
 
