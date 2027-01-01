@@ -229,4 +229,4 @@ function skyAt(t,above){t=cl(t,0,5);const i=Math.min(4,Math.floor(t)),f=t-i,A=TK
 const paintOf=p=>p.pnt||PAINT.find(q=>q.id===(SAVE.paint[p.id]||p.pt||'conch'))||PAINT[0];
 
 /* ===== solid things. anything built while this list is open adds itself: center, half width, half depth, top, turn, what it is ===== */
-let OB=null;const hit=(x,z,hw,hd,top,ry=0,k='building')=>{if(OB&&(x||z))OB.push({x,z,hw,hd,top,c:Math.cos(ry),s:Math.sin(ry),k,r:Math.hypot(hw,hd)})};
+let OB=null;const hit=(x,z,hw,hd,top,ry=0,k='building',bot)=>{if(OB&&(x||z))OB.push({x,z,hw,hd,top,bot,c:Math.cos(ry),s:Math.sin(ry),k,r:Math.hypot(hw,hd)})};

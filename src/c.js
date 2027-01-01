@@ -143,9 +143,29 @@ function axes(ps,th,ph){const f=[Math.sin(ps)*Math.cos(th),Math.sin(th),-Math.co
 const chunks=new Map(),fars=new Map(),huge=new Map(),FS_=1600;let apMesh=[],lmMesh=[],labels=[],barMesh=null;
 function clearWorld(){JETS=[];for(const s of[chunks,fars,huge]){for(const c of s.values()){free(c.m);free(c.w)}s.clear()}for(const a of[...apMesh,...lmMesh])free(a.m||a);free(barMesh);barMesh=null;apMesh=[];lmMesh=[];labels=[]}
 /* the big ones that are not made of houses: half width, half depth, top */
-const BIGHIT={cruise:[13,74,34],ncship:[8,88,24],liberty:[12,12,60],staug:[7,7,68],hatteras:[7,7,68],hatt2:[7,7,68],lookout:[6,6,62],peach:[13,14,58],catsup:[10,10,74],launch:[24,8,90],montauk:[8,8,40]};
+/* the ones that are not one plain block: [east, south, half width, half depth, top, underside]. gaps you can really fly through stay open */
+const LMSHAPE={
+ /* Tower Bridge: two towers, the road, and the high walkway. the hole between them is open */
+ bridge:[[-37,0,10,10,92],[37,0,10,10,92],[0,0,108,8,14,8],[0,0,28,5,62,56]],
+ /* Golden Gate: two pairs of legs, their crossbars and the deck */
+ gate:[...[-190,190].flatMap(z=>[[-13,z,3.5,4.5,256],[13,z,3.5,4.5,256],...[92,134,176,218].map(h=>[0,z,13,3,h+8,h])]),[0,0,13,450,67,61]],
+ ravenel:[[-62,0,2.5,10,83],[62,0,2.5,10,83],[0,0,125,7,13,10]],
+ /* Westminster: Big Ben, the long hall and the square tower at the far end */
+ clock:[[0,0,13,13,168],[-35,0,24,15,42],[-22,95,15,75,34],[-22,172,17,17,88]],
+ eye:[[0,0,5,45,30,12],[0,0,5,70,60,30],[0,0,5,80,120,60],[0,0,5,70,150,120],[0,0,5,45,170,150],[13,0,14,36,45]],
+ wheel:[[0,0,35,3,28,8],[0,0,51,3,88,28],[0,0,35,3,110,88]],
+ louvre:[[0,-62,85,15,30],[-72,5,14,54,30],[72,5,14,54,30],[-72,-62,18,18,44],[0,-62,18,18,44],[72,-62,18,18,44],[0,18,15,15,22]],
+ sacre:[[0,0,60,60,36],[0,0,24,30,64],[0,-6,13,13,100]],
+ henge:[[0,0,32,32,16]],wright:[[0,0,5,5,44]],
+ tower:[[0,0,50,50,50],[0,0,34,34,152]],sfsky:[[20,0,11,11,262]],
+ eiffel:[[0,0,30,30,320],...[-1,1].flatMap(a=>[-1,1].map(b=>[a*54,b*54,13,13,55]))],
+ /* the desert arch is not the one in Paris: legs and crown are rock, the hole is the point */
+ '11:arch':[[-45,0,10,10,30],[45,0,10,10,30],[-36,0,9,10,52,28],[36,0,9,10,52,28],[0,0,30,10,70,52]]};
+LMSHAPE.eiffel2=LMSHAPE.eiffel;
+function solidMark(l,x,y,z){const s=LMSHAPE[l.leg+':'+l.id]||LMSHAPE[l.id];if(s){for(const q of s)hit(x+q[0],z+q[1],q[2],q[3],y+q[4],0,'building',q[5]==null?undefined:y+q[5]);return}const b=BIGHIT[l.id];if(b)hit(x,z,b[0],b[1],y+b[2])}
+const BIGHIT={cruise:[13,74,34],ncship:[8,88,24],liberty:[12,12,88],staug:[7,7,68],hatteras:[7,7,68],hatt2:[7,7,68],lookout:[6,6,62],peach:[13,14,58],catsup:[10,10,74],launch:[24,8,90],montauk:[8,8,40]};
 function loadFixed(){OB=W.solid=[];for(const A of W.ap){const a=buildAirport(A);apMesh.push({m:mesh(a.m),z:A.z});labels.push(...a.labels)}
- for(const l of LMK)if(l.leg===W.i){const[x,z]=landmarkPos(l),of_=-az(z)/W.L;if(W.open&&of_>.02&&of_<.93)continue;const M=MB(),y=gnd(x,z);l.b(M,x,y,z);{const b=BIGHIT[l.id];if(b)hit(x,z,b[0],b[1],y+b[2])}lmMesh.push({m:mesh(M.o),x,z,l});if(l.n)labels.push({x,y:y+70,z,t:l.n,lm:l})}barMesh=mesh(buildBar());OB=null}
+ for(const l of LMK)if(l.leg===W.i){const[x,z]=landmarkPos(l),of_=-az(z)/W.L;if(W.open&&of_>.02&&of_<.93)continue;const M=MB(),y=gnd(x,z);l.b(M,x,y,z);solidMark(l,x,y,z);lmMesh.push({m:mesh(M.o),x,z,l});if(l.n)labels.push({x,y:y+70,z,t:l.n,lm:l})}barMesh=mesh(buildBar());OB=null}
 function stream(px,pz,max){const R=6;let left=max;
  for(const[store,size,Rr,F_]of[[chunks,CH,R,0],[fars,FS_,5,1],[huge,6400,4,2]]){const cx=Math.floor(px/size),cz=Math.floor(pz/size),want=[],keep=new Set();
   for(let j=-Rr;j<=Rr;j++)for(let i=-Rr;i<=Rr;i++){const d=Math.hypot(i,j);if(d>Rr+.3)continue;const k=(cx+i)+','+(cz+j);keep.add(k);const step=F_===2?640:F_?160:d<2.3?20:d<4.3?40:80,c=store.get(k);if(!c||step<c.step||step>c.step*2)want.push({k,x:cx+i,z:cz+j,step,d:c?d+4:d})}

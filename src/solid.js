@@ -12,9 +12,9 @@ function dynSolids(){DYN.length=0;const add=(k,x,z,ps,s)=>{const b=BSZ[k];if(!b|
 const inSolid=(o,x,z,pad)=>{const dx=x-o.x,dz=z-o.z;if(Math.abs(dx)>o.r+pad||Math.abs(dz)>o.r+pad)return null;const a=dx*o.c-dz*o.s,c=dx*o.s+dz*o.c,p=o.hw+pad-Math.abs(a),q=o.hd+pad-Math.abs(c);return p>0&&q>0?[p,q,a,c]:null};
 function eachSolid(x,z,fn){for(const o of W.solid||[])if(fn(o))return o;for(const c of chunks.values()){if(!c.obs.length||x<c.x*CH-40||x>c.x*CH+CH+40||z<c.z*CH-40||z>c.z*CH+CH+40)continue;for(const o of c.obs)if(fn(o))return o}return null}
 const HITS={boat:['That was a boat.','You found a boat. The hard way.','The captain of that boat would like a word.'],lighthouse:['That was a lighthouse. It was lit and everything.'],building:['That was a building.','Somebody just got a new front door.']};
-function solidStep(dt){if(F.y>105||F.done)return false;const fly=F.air,py=F.y-gearH()*.5,pad=fly?1.5:2.9;let out=false;
+function solidStep(dt){if(F.done||F.y-Math.max(0,height(F.x,F.z))>400)return false;const fly=F.air,py=F.y-gearH()*.5,pad=fly?1.5:2.9;let out=false;
  const fx=Math.sin(F.ps),fz=-Math.cos(F.ps),half=(SPEC[F.p.id]||{s:5}).s*.85,MID=[[0,0,pad]],ALL=[[0,0,pad],[-half,0,.5],[half,0,.5],[-half*.5,0,.6],[half*.5,0,.6],[0,3.6,.8]];
- const test=o=>{if(py>o.top)return false;let h=null,p;for(p of(fly||F.wtr||o.k==='boat'?MID:ALL)){h=inSolid(o,F.x-fz*p[0]+fx*p[1],F.z+fx*p[0]+fz*p[1],p[2]);if(h)break}if(!h)return false;
+ const test=o=>{if(py>o.top||F.y+1.5<o.bot)return false;let h=null,p;for(p of(fly||F.wtr||o.k==='boat'?MID:ALL)){h=inSolid(o,F.x-fz*p[0]+fx*p[1],F.z+fx*p[0]+fz*p[1],p[2]);if(h)break}if(!h)return false;
   if(fly||F.V>15){crash(pick(HITS[o.k]||HITS.building));out=true;return true}
   /* a slow bump: get pushed back out and swing the nose along the side of it */
   let nx,nz,d;if(h[0]<h[1]){const s=Math.sign(h[2])||1;nx=o.c*s;nz=-o.s*s;d=h[0]}else{const s=Math.sign(h[3])||1;nx=o.s*s;nz=o.c*s;d=h[1]}
@@ -22,4 +22,4 @@ function solidStep(dt){if(F.y>105||F.done)return false;const fly=F.air,py=F.y-ge
   once('bonk',()=>{burstN(.16,.35,260);beep(120,.14,.08,'triangle',0,70);msg('Bonk',o.k==='boat'?'Steer around the boat':'Steer around it')},4);return false};
  eachSolid(F.x,F.z,test);if(!out)for(const o of dynSolids())if(test(o))break;return out}
 /* on foot you cannot walk through walls or hulls either */
-const wallAt=(x,z)=>!!eachSolid(x,z,o=>o.top>B.y+.7&&!!inSolid(o,x,z,.42));
+const wallAt=(x,z)=>!!eachSolid(x,z,o=>o.top>B.y+.7&&!(o.bot>B.y+2)&&!!inSolid(o,x,z,.42));
