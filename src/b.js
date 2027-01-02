@@ -95,7 +95,7 @@ function buildChunk(cx,cz,step,size=CH){
  for(let q=0;q<cnt;q++){const r=hs(cx*131+q,cz*71+q*7),x=x0+hs(cx*17+q,cz+q*31)*CH,z=z0+hs(cx+q*53,cz*29+q)*CH;if(nearAp(x,z)||padAt(x,z,16)||W.stops&&W.stops.some(T=>Math.abs(T.x-x)<46&&Math.abs(T.z-z)<46))continue;const h=height(x,z),b=biomeHere(x,z),k=.8+r*.9;if(b==='coast'&&inZone(zn,x,z))continue;if(EUSC[b]){if(!(W.river&&Math.abs(az(z)-riverZ(ax(x)))<170))EUSC[b](M,x,h,z,r,q,cx,cz);continue}
   if((b==='keys')&&Math.abs(ax(x)-chain(az(z)))<13)continue;
   if(b==='keys'&&h>-1.5&&h<.95&&r<.86){for(let t=0;t<3;t++){const X=x+(hs(q,t)-.5)*17,Z=z+(hs(t,q+3)-.5)*17,H=height(X,Z);if(H>-1.8&&H<1.2)mangrove(M,X,Z,.8+hs(t,q)*.7)}continue}
-  if(h<seaAt(x,z)-.3){if(!W.job.duty&&(b==='keys'||b==='coast'||b==='sea'||b==='usvi')&&q<3&&r<.5&&h<-1.5)boat(M,x,z,r*12,pick3(r,[[.1,.3,.6],[.75,.12,.1],[.1,.5,.45],[.95,.95,.95]]));if(b==='glades'&&r<.4&&h>-2)shrub(M,x,-.4,z,k,[.3,.46,.2]);continue}
+  if(h<seaAt(x,z)-.3){if(!W.job.duty&&!W.job.ski&&(b==='keys'||b==='coast'||b==='sea'||b==='usvi')&&q<3&&r<.5&&h<-1.5)boat(M,x,z,r*12,pick3(r,[[.1,.3,.6],[.75,.12,.1],[.1,.5,.45],[.95,.95,.95]]));if(b==='glades'&&r<.4&&h>-2)shrub(M,x,-.4,z,k,[.3,.46,.2]);continue}
   if(b==='usvi'){tjScatter(M,x,h,z,r,q);continue}
   if(b==='keys'||b==='sea'){if(r<.5)palm(M,x,h-.4,z,.8+r);else if(r<.8){shrub(M,x,h-.3,z,1.5,[.18,.42,.22]);shrub(M,x+3,h-.4,z+2,1.1,[.24,.5,.25])}else if(h>1.8){const c=pick3(r*7,[[1,.66,.62],[.6,.86,.84],[1,.88,.6],[.98,.97,.93]]);house(M,x,h,z,10,8,4.4,c,[.90,.92,.94],r*9);if(r>.92)M.box(x+9,h+.05,z,5,.12,8,[.15,.75,.85],13)}}
   else if(b==='glades'){if(r<.3)tree(M,x,h-1,z,.6+r,[.28,.42,.18]);else if(r<.75)shrub(M,x,h-.6,z,.8+r,[.36,.48,.2]);else palm(M,x,h-.4,z,.7)}

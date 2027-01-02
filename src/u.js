@@ -62,13 +62,13 @@ const homeStory=()=>ORD[openPos()],allDone=()=>ORD.every(i=>SAVE.best[i]);
 /* side missions move to the Replay menu once you have flown them */
 const chalRow=k=>`<button class="row_ sm" data-ch="${k}"><i>${CHAL[k].e}</i><span class="mid"><b>${CHAL[k].n}</b><small>${CHAL[k].d}${k==='balloon'&&SAVE.bb?`. Best ${SAVE.bb}`:''}</small></span><strong>${money(CHAL[k].pay)}</strong></button>`;
 const sideDone=k=>CHAL[k]?!!((SAVE.sd||{})['c'+k]||SAVE.sb['c'+k]):!!((SAVE.sd||{})[k]||({er:()=>(SAVE.mgN||0)>=EORD.length,dn:()=>!SAVE.dn&&SAVE.dnN>0,chase:()=>SAVE.chN>=2,tel:()=>SAVE.best[13],skydive:()=>SAVE.sd&&SAVE.sd.sky,wild:()=>SAVE.best[12],stj:()=>[18,19,20].every(i=>SAVE.sb['L'+i]||(SAVE.sd||{})['tj'+i]),cg:()=>DORD.every(q=>((SAVE.cg||{}).d||{})[q])}[k]||(()=>0))());
-function sideRows(done){const R={ski:()=>skiRow(),skydive:()=>jumpRow(),er:()=>errRow(),dn:()=>dnRow(),stj:()=>tjRow(),
+function sideRows(done){const R={skydive:()=>jumpRow(),er:()=>errRow(),dn:()=>dnRow(),stj:()=>tjRow(),
  chase:()=>`${(c=>`<button class="row_ sm" data-chase="1"><i>🌪️</i><span class="mid"><b>Storm chase, ${c.chase==='spout'?'Florida Keys':'Kansas'}</b><small>Circle the ${c.chase==='spout'?'waterspout':'tornado'} twice. Kyle is bringing his camera</small></span><strong>${money(payOf(c))}</strong></button>`)(chaseJob())}`,
  tel:()=>`<button class="row_ sm" data-tel="1"><i>🏜️</i><span class="mid"><b>Telluride cliff landing</b><small>Over the pass, down the canyon, land on top of the mesa</small></span><strong>${money(payOf(telJob()))}</strong></button>`,
  wild:()=>`<button class="row_ sm" data-wild="1"><i>🦌</i><span class="mid"><b>Denver to Missoula</b><small>Feed the bison, follow the river, stop where you like</small></span><strong>${money(payOf(wildJob()))}</strong></button>`,
  snow:()=>`<button class="row_ sm" data-snow="1"><i>🏔️</i><span class="mid"><b>Snow run to Vail</b><small>Three mountain passes, two drops and an icy runway</small></span><strong>${money(payOf(snowJob()))}</strong></button>`};
  for(const k in CHAL)R[k]=()=>chalRow(k);
- return Object.keys(R).filter(k=>sideDone(k)===!!done).map(k=>R[k]()).join('')+(!done&&htMine()?htRow():'')}
+ return Object.keys(R).filter(k=>sideDone(k)===!!done).map(k=>R[k]()).join('')}
 function flyTab(){const i=homeStory(),g=LEGS[i],s=curJob(),x=WX[g.wx],n=ORD.indexOf(i)+1;
  if(fv==='replay')return back('Replay side missions')+(sideRows(1)||'<p class="brief">Nothing finished yet.</p>');
  if(fv==='free')return freeUI();if(fv==='cg')return dutyUI();if(fv==='stj')return tjUI();
