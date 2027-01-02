@@ -24,15 +24,15 @@ function jumpTick(dt){if(!F.jm)jumpInit();const J=F.jm;if(mode!=='fly'||F.done)r
 function jumpGo(){const J=F&&F.jm;if(!J||mode!=='fly'||F.done||J.out<1||J.sk)return;if(F.y<SKY.min){chapSay("That is not skydiving, that is falling. Take him up.",'Thomas',3);return}
  const o=wingAt(1,1),a=axes(F.ps,0,0),v=F.V*.5,pf=[Math.sin(F.ps),-Math.cos(F.ps)];
  J.sk={x:F.x+a.r[0]*o[0]-a.f[0]*o[2],y:F.y+o[1],z:F.z+a.r[2]*o[0]-a.f[2]*o[2],vx:pf[0]*v,vy:0,vz:pf[1]*v,ps:F.ps,st:'free',t:0,open:0,sx:0,sy:0,pf,pv:F.V};
- J.res=null;J.at=0;J.card=0;mode='sky';stick=null;look=null;F.wk=null;$('#stick').style.display='none';$('#ui').hidden=true;$('#toasts').replaceChildren();$('#radio').classList.remove('on');document.body.className='';const e=$('#jmp');if(e)e.remove();skyUI();
+ J.res=null;J.at=0;J.card=0;J.snap=0;F.photo=null;mode='sky';stick=null;look=null;F.wk=null;$('#stick').style.display='none';$('#ui').hidden=true;$('#toasts').replaceChildren();$('#radio').classList.remove('on');document.body.className='';const e=$('#jmp');if(e)e.remove();skyUI();
  chapSay(pick(["GERONIMOOOO!","SEE YOU AT THE BOAT!","I CAN SEE MY COOLER FROM HERE!"]),'Kyle',2.5);beep(700,.9,.12,'sine',0,260)}
 function jumpCard(){const J=F.jm,bonus=J.tries?0:SKY.first,tot=SKY.pay+bonus;if(!F.job.test){SAVE.cash+=tot;(SAVE.sd||(SAVE.sd={})).sky=1;store()}for(const k of['#jmp','#sky']){const e=$(k);if(e)e.remove()}chapSay('');
- card(`<div class="sheet end"><div class="ey">Aboard the No Worries</div><h2 class="grade">KYLE DROPPED IN</h2><div class="txtm"><i>🌴</i><div><small>Thomas</small><p>${J.tries?"He came down in the right boat. Eventually.":"Out of the sky and into my boat. I am keeping him, mon."}</p></div></div><div class="pays"><div class="rw"><span>The jump</span><b>${money(SKY.pay)}</b></div>${bonus?`<div class="rw"><span>First try</span><b>+${money(bonus)}</b></div>`:`<div class="rw"><span>Splashes on the way</span><b>${J.tries}</b></div>`}</div><button class="go" data-jump="1">Do it again</button><button data-menu="1">Back to the Shack</button></div>`,'mid')}
+ card(`<div class="sheet end"><div class="ey">Aboard the No Worries</div><h2 class="grade">KYLE DROPPED IN</h2><div class="txtm"><i>🌴</i><div><small>Thomas</small><p>${J.tries?"He came down in the right boat. Eventually.":"Out of the sky and into my boat. I am keeping him, mon."}</p></div></div>${F.photo?`<figure class="pola" style="max-width:236px"><img alt="Kyle's selfie under the parachute" src="${F.photo}"><figcaption>Me, up here. Matt, way back there.</figcaption></figure><button class="lk" data-pic="kyle">Save this photo</button>`:''}<div class="pays"><div class="rw"><span>The jump</span><b>${money(SKY.pay)}</b></div>${bonus?`<div class="rw"><span>First try</span><b>+${money(bonus)}</b></div>`:`<div class="rw"><span>Splashes on the way</span><b>${J.tries}</b></div>`}</div><button class="go" data-jump="1">Do it again</button><button data-menu="1">Back to the Shack</button></div>`,'mid')}
 const jumpAim=()=>{const b=jumpBoat(F.jm,F.jm.t);return{k:'x',x:b.x,z:b.z,y:0,st:{go:'Thomas'}}};
 function jumpTip(){const J=F.jm;if(!J)return'';const b=jumpBoat(J,J.t),d=Math.hypot(F.x-b.x,F.z-b.z);return d>SKY.near?'Fly out over the boat':F.y<SKY.min?'Climb above 1,500 feet':J.out<1?'Hold it there while Kyle climbs out':''}
 function jumpDraw(P){const J=F&&F.jm;if(!J||!F.job.jump||mode==='menu')return;boatMeshes();if(J.sk)skyDraw(P,J);const b=jumpBoat(J,J.t),f=[Math.sin(b.ps),-Math.cos(b.ps)],y=Math.sin(F.t*2.1)*.07,a=axes(b.ps,Math.min(.06,.03),0);put(P,meshes.tbhull,basis(a.r,a.u,a.f,[b.x,y+.12,b.z],1));
  person(P,hostMesh('thomas'),b.x-f[0]*1.1,y+1.8,b.z-f[1]*1.1,b.ps,{arm:1.1,el:.5,arm2:J.res==='deck'?2.6+Math.sin(F.t*7)*.4:1.1,el2:.5});
- if(J.res==='deck')person(P,hostMesh(KY_()),b.x-f[0]*3.9,y+1.8,b.z-f[1]*3.9,b.ps+Math.PI,{arm:2.7+Math.sin(F.t*8)*.4,el:.3,arm2:2.7+Math.cos(F.t*7)*.4,el2:.3});}
+ if(J.res==='deck')worn(P,b.x-f[0]*3.9,y+1.8,b.z-f[1]*3.9,b.ps+Math.PI,{arm:2.7+Math.sin(F.t*8)*.4,el:.3,arm2:2.7+Math.cos(F.t*7)*.4,el2:.3});}
 /* the wake, and the splash if he misses */
 function jumpSprites(spr,amb){const J=F&&F.jm;if(!J||!F.job.jump||mode==='menu')return;
  boatSprites(spr,amb,J.w);
@@ -58,6 +58,9 @@ function skyTick(dt){const J=F&&F.jm,q=J&&J.sk;if(!q)return;J.t+=dt;q.t+=dt;F.t+
    if(hd>25)q.ps=wrapA(q.ps+wrapA(Math.atan2(dx,-dz)-q.ps)*Math.min(1,dt*2));const h=[Math.sin(q.ps),-Math.cos(q.ps)],tx=(-h[0]*sy-h[1]*sx)*22,tz=(-h[1]*sy+h[0]*sx)*22,k=Math.min(1,dt*1.2);q.vx+=(tx-q.vx)*k;q.vz+=(tz-q.vz)*k;
    if(q.y<330&&!J.said.pull){J.said.pull=1;chapSay("Pull it now, mon! PULL!",'Thomas',2.5);beep(880,.25,.14,'square',0,880)}}
   else{q.ot+=dt;q.open=Math.min(1,q.ot/1.1);q.ps=wrapA(q.ps+sx*.9*dt*q.open);const br=cl(sy,0,1),sp=13-8*br,h=[Math.sin(q.ps),-Math.cos(q.ps)],k=Math.min(1,dt*1.6);q.vx+=(h[0]*sp-q.vx)*k;q.vz+=(h[1]*sp-q.vz)*k;q.vy+=(-6-1.5*br-q.vy)*Math.min(1,dt*2.4);
+   if(!q.snapped&&q.open>=1&&q.y>45){if(q.ot>2.2&&!q.posed){q.posed=1;chapSay("Hang on. Selfie.",'Kyle',1.6)}if(q.ot>3.4){q.snapped=q.ot;skySelfie(J,q)}}
+   if(q.snapped&&q.ot>q.snapped+1.6&&!J.said.selfie){J.said.selfie=1;chapSay("Did you just take a selfie? FLY THE PARACHUTE.",'Matt',2.8)}
+   if(q.snapped&&q.ot>q.snapped+4.5){const e=$('#skP');if(e)e.remove()}
    if(q.y<60&&hd<70&&!J.said['e'+J.tries]){J.said['e'+J.tries]=1;chapSay("Easy... easy... come to Thomas.",'Thomas',2.5)}}
   q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;
   const[al,ac]=jumpRel(b,q.x,q.z);
@@ -82,11 +85,27 @@ function skyHud(J,q,b){if(!$('#skB'))return;const ft=Math.max(0,Math.round(q.y*3
  put_('#skT',J.res?'':free?'Drag to fall toward the boat. Open under 1,000 ft':'Drag left or right to steer. Pull down to slow up')}
 /* fished out, dried off, and back up he goes */
 function skyBack(){const J=F.jm;J.sk=null;J.res=null;J.out=0;J.lt=null;PH=null;const e=$('#sky');if(e)e.remove();jumpPlace(J);stream(F.x,F.z,99);mode='fly';$('#ui').hidden=false;chapSay(pick(["Again. I nearly had it.","Same again, but with more boat.","That one did not count. Take me up."]),'Kyle',3.5)}
+const J_LINE=.013;
 function chuteMesh(){if(meshes.jchute)return;const M=MB(),C=[[.96,.30,.22],[1,.82,.18],[.16,.68,.62]],N=9,pt=(i,z)=>{const x=(i-N/2)*.95;return[x,-Math.pow(x/4.3,2)*1.5+(z?-.18:.12),z?1.1:-1.1]};
  for(let i=0;i<N;i++){const A=pt(i,0),B=pt(i+1,0),D=pt(i,1),E=pt(i+1,1),c=C[i%3];M.quad(A,B,E,D,c);M.quad(A,D,E,B,sh(c,.75))}
- for(const i of[0,3,6,9])for(const z of[0,1])M.bar(pt(i,z),[i<5?-.25:.25,-4.6,0],.025,[.12,.12,.14]);meshes.jchute=mesh(M.o)}
+ for(const i of[0,3,6,9])for(const z of[0,1])M.bar(pt(i,z),[i<5?-.25:.25,-4.6,0],J_LINE,[.12,.12,.14]);meshes.jchute=mesh(M.o)}
 function skyDraw(P,J){const q=J.sk;if(!q||mode!=='sky'&&mode!=='end')return;chuteMesh();const a=axes(q.ps,0,0),ky=hostMesh(KY_()),h=a.f;
  if(J.res==='deck')return;
- if(J.res==='wet'){const c=axes(q.ps,0,.06*Math.sin(F.t*2));if(q.st==='chute')put(P,meshes.jchute,basis(c.r,c.u,c.f,[q.x-h[0]*4,1.75+Math.sin(F.t*1.7)*.08,q.z-h[2]*4],1));if(J.at>.5)person(P,ky,q.x,-.7+Math.sin(F.t*4)*.1,q.z,q.ps,{arm:2.6+Math.sin(F.t*12)*.5,arm2:2.6+Math.cos(F.t*11)*.5,el:.3});return}
- if(q.st==='free'){const w=Math.sin(F.t*9)*.06,m=basis(a.r,h,[0,-1,0],[q.x-h[0]*.9,q.y+.5,q.z-h[2]*.9],1.25);person(P,ky,0,0,0,0,{M:m,arm:.5+w,el:1.1,arm2:.5-w,el2:1.1,out:1.5,out2:1.5})}
- else{const k=q.open,sw=axes(q.ps,0,-q.sx*.22);person(P,ky,q.x,q.y,q.z,q.ps,{arm:2.75,el:.25,arm2:2.75,el2:.25,out:.35,out2:.35,sway:-q.sx*.12});put(P,meshes.jchute,basis(sw.r,sw.u,sw.f,[q.x,q.y+2.2+3.6*k,q.z],.35+.65*k))}}
+ if(J.res==='wet'){const c=axes(q.ps,0,.06*Math.sin(F.t*2));if(q.st==='chute')put(P,meshes.jchute,basis(c.r,c.u,c.f,[q.x-h[0]*4,1.75+Math.sin(F.t*1.7)*.08,q.z-h[2]*4],1));if(J.at>.5)worn(P,q.x,-.7+Math.sin(F.t*4)*.1,q.z,q.ps,{arm:2.6+Math.sin(F.t*12)*.5,arm2:2.6+Math.cos(F.t*11)*.5,el:.3});return}
+ if(q.st==='free'){const w=Math.sin(F.t*9)*.06,m=basis(a.r,h,[0,-1,0],[q.x-h[0]*.9,q.y+.5,q.z-h[2]*.9],1.25);person(P,ky,0,0,0,0,{M:m,arm:.5+w,el:1.1,arm2:.5-w,el2:1.1,out:1.5,out2:1.5});packMesh();put(P,meshes.jpack,m)}
+ else{const k=q.open,sw=axes(q.ps,0,J.snap?0:-q.sx*.22);worn(P,q.x,q.y,q.z,q.ps,J.snap?{arm:2.75,el:.25,arm2:1.75,el2:.15,out:.35,out2:.3}:{arm:2.75,el:.25,arm2:2.75,el2:.25,out:.35,out2:.35,sway:-q.sx*.12},J.snap?'kyle_sf':0);put(P,meshes.jchute,basis(sw.r,sw.u,sw.f,[q.x,q.y+2.2+3.6*k,q.z],.35+.65*k))}}
+/* ----- the little pack on his back, and the selfie ----- */
+function packMesh(){if(meshes.jpack)return;const M=MB(),c=[.93,.40,.10],dk=[.70,.24,.08],k=[.06,.06,.07];
+ M.box(0,1.0,.26,.36,.42,.17,c);M.box(0,1.36,.27,.38,.09,.19,dk);M.box(0,1.04,.355,.24,.18,.04,dk);
+ for(const s of[-1,1]){M.bar([s*.13,1.43,.22],[s*.14,1.52,0],.022,k);M.bar([s*.14,1.52,0],[s*.13,1.42,-.18],.022,k);M.bar([s*.13,1.42,-.18],[s*.14,1.02,-.215],.022,k)}M.bar([-.135,1.22,-.215],[.135,1.22,-.215],.018,k);meshes.jpack=mesh(M.o)}
+LOOK.kyle_sf={...LOOK.kyle,grin:1};
+function worn(P,x,y,z,ps,o={},look){const h=hostMesh(look||KY_()),A=axes(ps,o.lean||0,o.sway||0),m=basis(A.r,A.u,A.f,[x,y,z],h.tall||1);person(P,h,0,0,0,0,{...o,M:m});packMesh();put(P,meshes.jpack,m)}
+/* he holds the phone out in front. the airplane is put where it makes the picture, way back over his shoulder, for that one frame */
+function skySelfie(J,q){const h=[Math.sin(q.ps),-Math.cos(q.ps)],face=[q.x,q.y+1.72,q.z],ex=[q.x+h[0]*1.75,face[1]-.3,q.z+h[1]*1.75],side=[-h[1],h[0]],
+ /* screen right is to his left. he sits left of middle so there is room for the airplane */
+ at=[face[0]-side[0]*.34,face[1]+.08,face[2]-side[1]*.34],fw=nrm([at[0]-ex[0],at[1]-ex[1],at[2]-ex[2]]),rt=nrm(crs(fw,[0,1,0])),up=crs(rt,fw),d=nrm([0,1,2].map(i=>fw[i]+rt[i]*.55*.52+up[i]*.41*.38)),
+ keep={x:F.x,y:F.y,z:F.z,f:F.f,r:F.r,u:F.u,rpm:F.rpm},asp=innerWidth/innerHeight;
+ F.x=ex[0]+d[0]*62;F.y=ex[1]+d[1]*62;F.z=ex[2]+d[2]*62;F.rpm=.85;Object.assign(F,axes(Math.atan2(rt[0],-rt[2])+.45,.03,.16));
+ J.snap=1;PH={ex,at,fov:2*Math.atan(asp<1.333?.55/asp:.41),close:1};flash=0;draw(0);F.photo=grab(720,540);J.snap=0;Object.assign(F,keep);
+ flash=.75;burstN(.05,.3,3800,'highpass');setTimeout(()=>burstN(.05,.2,2600,'highpass'),70);
+ const s=$('#sky');if(s){const e=document.createElement('figure');e.id='skP';e.style.cssText='position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 196px);width:156px;margin:0;padding:6px 6px 4px;background:#fff;color:#062a3a;border-radius:6px;transform:rotate(-4deg);box-shadow:0 8px 22px #0007;text-align:center;font:600 12px system-ui;pointer-events:none';e.innerHTML=`<img alt="Kyle's selfie" src="${F.photo}" style="display:block;width:100%;border-radius:3px">Selfie!`;s.appendChild(e)}}

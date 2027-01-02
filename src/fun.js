@@ -55,6 +55,6 @@ function wingEnd(w,keep){actB();w.btn=0;w.st=3;F.wk=null;if(!keep)wingView(w)}
 function wingView(w){if(w.view){view=w.view;w.view=0;cam=null}}
 function wingOff(){if(F.wg&&F.wg.st&&F.wg.st!==3)wingEnd(F.wg);F.wk=null}
 function wingAt(k,side){const S=SPEC[F.p.id],x=side*S.s*.46*k;return[x,S.y+.10+.8*(1-k),S.le+S.ch*.42+(S.sw||0)*.46*k]}
-function wingKyle(P){const g=F.wk;if(!g||!F.PM)return;const a=axes(g.face,0,Math.sin(F.t*4.3)*.09),o=wingAt(g.k,g.side),m=mul(F.PM,basis(a.r,a.u,a.f,o,1));person(P,hostMesh('kyle_c'),0,0,0,0,{M:m,arm:1.55+Math.sin(F.t*7)*.08,el:.5,arm2:g.face?2.4+Math.sin(F.t*5)*.4:1.5,el2:g.face?.3:.6,out2:.4})}
+function wingKyle(P){const g=F.wk;if(!g||!F.PM)return;const a=axes(g.face,0,Math.sin(F.t*4.3)*.09),o=wingAt(g.k,g.side),m=mul(F.PM,basis(a.r,a.u,a.f,o,1));if(F.job.jump){packMesh();put(P,meshes.jpack,m)}person(P,hostMesh('kyle_c'),0,0,0,0,{M:m,arm:1.55+Math.sin(F.t*7)*.08,el:.5,arm2:g.face?2.4+Math.sin(F.t*5)*.4:1.5,el2:g.face?.3:.6,out2:.4})}
 function wingShot(w){planeM();const m=F.PM,at_=p=>[0,1,2].map(i=>m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]+m[12+i]),o=wingAt(1,w.side),ex=at_([w.side*(o[0]*w.side+4.5),o[1]+2.2,o[2]-9]),at=at_([o[0]*.55,o[1]+.4,o[2]]),cv=$('#cv'),asp=(cv.clientWidth||innerWidth)/(cv.clientHeight||innerHeight);
  F.wk={side:w.side,k:1,face:0};flash=0;PH={ex,at,fov:2*Math.atan(asp<1.333?.55/asp:.41)};draw(0);F.photo=grab(720,540);PH=null;F.wk=null;F.keep=1;F.capW='Kyle on the wing. Do not tell Mom.';flash=.9;burstN(.05,.35,3800,'highpass')}

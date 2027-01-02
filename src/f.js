@@ -100,7 +100,7 @@ function draw(dt){const cv=$('#cv'),dpr=Math.min(devicePixelRatio||1,2)*Q,w=Math
  if(PH){ex=PH.ex;at=PH.at;upv=[0,1,0]}else if(F&&F.hero){const c=heroCam(asp);ex=c.ex;at=c.at;upv=[0,1,0]}
  let lfv=0;if(F&&F.duty&&F.duty.lk>.001&&!PH&&!F.hero&&mode!=='menu'){const c=lockCam(asp);if(c){const k=sm(0,1,F.duty.lk);ex=[0,1,2].map(i=>mix(ex[i],c.ex[i],k));at=[0,1,2].map(i=>mix(at[i],c.at[i],k));upv=nrm(mix3(upv,[0,1,0],k));lfv=k;lockCam.f=c.fov}}
  const Fw=nrm([at[0]-ex[0],at[1]-ex[1],at[2]-ex[2]]),R=nrm(crs(Fw,upv)),U=crs(R,Fw);
- const fov=PH?PH.fov:F&&F.hero?heroCam(asp).fov:(CK?(asp<1?1.50:1.20):asp<1?(menu||walk?1.05:1.22):.95)+(F.air?sm(30,90,F.V)*.08:0),tn=Math.tan((lfv?mix(fov,lockCam.f,lfv):fov)/2),nr=PH&&PH.sel?.25:walk||menu?.3:CK||PH||F.hero?mix(1.1,4,sm(60,400,F.y)):mix(2.8,6,sm(60,400,F.y)),fr=46000;
+ const fov=PH?PH.fov:F&&F.hero?heroCam(asp).fov:(CK?(asp<1?1.50:1.20):asp<1?(menu||walk?1.05:1.22):.95)+(F.air?sm(30,90,F.V)*.08:0),tn=Math.tan((lfv?mix(fov,lockCam.f,lfv):fov)/2),nr=PH&&(PH.sel||PH.close)?.25:walk||menu?.3:CK||PH||F.hero?mix(1.1,4,sm(60,400,F.y)):mix(2.8,6,sm(60,400,F.y)),fr=46000;
  const Pm=new Float32Array([1/(tn*asp),0,0,0,0,1/tn,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]),Pc=CK?new Float32Array([1/(tn*asp),0,0,0,0,1/tn,0,0,0,0,40.05/(.05-40),-1,0,0,2*40*.05/(.05-40),0]):null,V=new Float32Array([R[0],U[0],-Fw[0],0,R[1],U[1],-Fw[1],0,R[2],U[2],-Fw[2],0,-dot(R,ex),-dot(U,ex),dot(Fw,ex),1]),VP=mul(Pm,V);
  /* light: time of day, storms, breaking out on top of the clouds */
  let gloom=0;for(const s of F.storms){const d=Math.hypot(F.x-s.x,F.z-s.z);if(F.y<s.top)gloom=Math.max(gloom,sm(s.r*2.4,s.r*.6,d))}
