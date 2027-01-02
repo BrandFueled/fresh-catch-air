@@ -56,15 +56,25 @@ let PH=null,PM_={y:.7,p:.18,d:24},PIC=null;
 /* Kyle leans out the window: one frame from just behind the airplane, looking at whatever he asked for */
 function grab(w,h){const c=$('#cv'),o=document.createElement('canvas'),A=w?w/h:c.width/c.height,sw=Math.min(c.width,c.height*A),sh_=sw/A;o.width=w||c.width;o.height=h||c.height;const x=o.getContext('2d');x.drawImage(c,(c.width-sw)/2,(c.height-sh_)/2,sw,sh_,0,0,o.width,o.height);const z=o.width/390;x.font=`800 ${13*z}px ui-rounded,system-ui,sans-serif`;x.textAlign='right';x.shadowColor='#0008';x.shadowBlur=6*z;x.fillStyle='#fffd';x.fillText('Fresh Catch Air',o.width-12*z,o.height-12*z);return o.toDataURL('image/jpeg',.88)}
 async function savePic(url){const b=atob(url.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const f=new File([u],'fresh-catch-air.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=url;a.download='fresh-catch-air.jpg';document.body.appendChild(a);a.click();a.remove()}
-function photoMode(){mode='photo';PM_={y:F.ps+Math.PI-.75,p:.16,d:F.p.id==='kingair'||kin(F.p)==='goose'||kin(F.p)==='jet'||F.p.id==='cg'?28:21};$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#photo').hidden=false}
-function photoCam(){const c=Math.cos(PM_.p)*PM_.d,x=F.x+Math.sin(PM_.y)*c,z=F.z-Math.cos(PM_.y)*c,y=F.y+Math.sin(PM_.p)*PM_.d;PH={ex:[x,Math.max(y,gnd(x,z)+1.2),z],at:[F.x,F.y+.4,F.z],fov:1.0};draw(0);PH=null}
-function photoEnd(){$('#photo').hidden=true;$('#ui').hidden=false;mode='pause';cam=null;pauseUI()}
+function photoMode(){if(PM_.from){mode='photo';$('#panel').hidden=true;$('#photo').hidden=false;return}mode='photo';PM_={y:F.ps+Math.PI-.75,p:.16,d:F.p.id==='kingair'||kin(F.p)==='goose'||kin(F.p)==='jet'||F.p.id==='cg'?28:21};$('#panel').hidden=true;$('#ui').hidden=true;$('#toasts').replaceChildren();$('#photo').hidden=false}
+/* PM_.from is the side mission the picture is being taken in. The mission holds still, and is drawn as itself */
+function photoCam(){const s=PM_.from,t=s?PM_.at():[F.x,F.y,F.z],c=Math.cos(PM_.p)*PM_.d,x=t[0]+Math.sin(PM_.y)*c,z=t[2]-Math.cos(PM_.y)*c,y=t[1]+Math.sin(PM_.p)*PM_.d,m=mode,keep=PH;PH={ex:[x,Math.max(y,gnd(x,z)+1.2),z],at:[t[0],t[1]+(s?0:.4),t[2]],fov:1.0,noPlane:PM_.np,close:s?1:0};if(s)mode=s;draw(0);mode=m;PH=s?keep:null}
+/* the camera button in the side missions. it circles Kyle (or the boat), not the airplane */
+function sideSnap(){const m=mode,o=$('#'+m);if(!o||!F)return;let at,y,d=9,p=.14,np=0;
+ if(m==='ski'){const J=F.sk2;if(!J||!J.pk)return;at=()=>J.pk;if(J.st==='bar'){y=Math.PI-.3;np=1;d=7}else{y=J.st==='end'?Math.PI-.75:.85;d=8}}
+ else if(m==='sky'){const J=F.jm,q=J&&J.sk;if(!q)return;at=()=>skyKyleAt(J);y=q.ps+.6;d=8;np=q.t>1.6?1:0}
+ else if(m==='boat'){const b=F.boat;if(!b)return;at=()=>[b.x,b.y+2.4,b.z];y=b.ps+.75;d=14;np=1}
+ else return;
+ if(o.drop)o.drop();for(const k in K)K[k]=0;o.style.display='none';const say=$('#csay');if(say)say.style.display='none';$('#toasts').replaceChildren();
+ PM_={y,p,d,from:m,at,np,min:3.5};mode='photo';$('#panel').hidden=true;$('#photo').hidden=false}
+function photoOff(){for(const k of['#boat','#sky','#ski','#csay']){const e=$(k);if(e)e.style.display=''}PM_={y:.7,p:.18,d:24};$('#photo').hidden=true}
+function photoEnd(){const s=PM_.from;if(s){photoOff();$('#panel').hidden=true;mode=s;if(snd&&sound){snd.c.resume();snd.m.gain.value=1}return}$('#photo').hidden=true;$('#ui').hidden=false;mode='pause';cam=null;pauseUI()}
 function photoTake(){photoCam();PIC=grab();burstN(.05,.35,3800,'highpass');$('#photo').hidden=true;mode='pause';card(`<div class="sheet end"><h2>Nice shot</h2><img class="pic" alt="Your photo" src="${PIC}"><button class="go" data-pic="save">Save photo</button><button data-pic="again">Take another</button><button data-pic="done">Done</button></div>`,'mid')}
 {const e=$('#photo'),pt=new Map();let gap=0;const g=()=>{const a=[...pt.values()];return a.length>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0};
  e.addEventListener('pointerdown',v=>{if(v.target.closest('button'))return;v.preventDefault();pt.set(v.pointerId,[v.clientX,v.clientY]);gap=g()});
- e.addEventListener('pointermove',v=>{const q=pt.get(v.pointerId);if(!q)return;if(pt.size===1){PM_.y+=(v.clientX-q[0])*.0075;PM_.p=cl(PM_.p+(v.clientY-q[1])*.006,-1.1,1.35)}pt.set(v.pointerId,[v.clientX,v.clientY]);if(pt.size>1){const n=g();if(gap>10&&n>10)PM_.d=cl(PM_.d*gap/n,9,90);gap=n}});
+ e.addEventListener('pointermove',v=>{const q=pt.get(v.pointerId);if(!q)return;if(pt.size===1){PM_.y+=(v.clientX-q[0])*.0075;PM_.p=cl(PM_.p+(v.clientY-q[1])*.006,-1.1,1.35)}pt.set(v.pointerId,[v.clientX,v.clientY]);if(pt.size>1){const n=g();if(gap>10&&n>10)PM_.d=cl(PM_.d*gap/n,PM_.min||9,90);gap=n}});
  for(const n of['pointerup','pointercancel'])e.addEventListener(n,v=>{pt.delete(v.pointerId);gap=g()});
- e.addEventListener('wheel',v=>{PM_.d=cl(PM_.d*(1+v.deltaY*.001),9,90)},{passive:true});
+ e.addEventListener('wheel',v=>{PM_.d=cl(PM_.d*(1+v.deltaY*.001),PM_.min||9,90)},{passive:true});
  e.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;b.dataset.p==='take'?photoTake():photoEnd()})}
 
 /* ===== comments: straight to Kyle. kept on the phone until they really go through ===== */

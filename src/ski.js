@@ -21,7 +21,7 @@ function skiBarCam(J,dt){const[bx,bz]=skiBarPos(J),p=SKIAT[SKIBAR[Math.min(J.bi,
  J.bx=J.bx==null?0:J.bx+((wide?0:p[0]*.28)-J.bx)*k;J.bd=J.bd==null?15:J.bd+((wide?14:13)-J.bd)*k;PH={ex:[bx+J.bx+.2,3.9,bz+J.bd],at:[bx+J.bx,3.15,bz+4.4],fov:innerWidth<innerHeight?.98:.72,noPlane:1,close:1}}
 function skiBarDraw(P,J){limeMesh();tentMesh();const[bx,bz]=skiBarPos(J),t=F.t,y=1.2,who=SKIBAR[Math.min(J.bi,SKIBAR.length-1)][0],g=n=>who===n?.35+Math.sin(t*7)*.28:0;
  put(P,meshes.tbbar,basis([1,0,0],[0,1,0],[0,0,-1],[bx,Math.sin(t*1.1)*.05,bz]));
- const man=(n,k,o)=>{const[x,z]=SKIAT[n];person(P,hostMesh(k),bx+x,y,bz+z,Math.PI+(n==='Kyle'?.12:n==='Thomas'?-.18:0),o)},cup=(x,h,z)=>put(P,meshes.coco,basis([1,0,0],[0,1,0],[0,0,-1],[bx+x,h,bz+z],.022));
+ const man=(n,k,o)=>{const[x,z]=SKIAT[n];if(n==='Kyle')J.pk=[bx+x,y+1.15,bz+z];person(P,hostMesh(k),bx+x,y,bz+z,Math.PI+(n==='Kyle'?.12:n==='Thomas'?-.18:0),o)},cup=(x,h,z)=>put(P,meshes.coco,basis([1,0,0],[0,1,0],[0,0,-1],[bx+x,h,bz+z],.022));
  man('Thomas','thomas',{arm:.9,el:1.25,arm2:.15+g('Thomas')*2.2,el2:.9});cup(-2.22,2.3,4.65);
  man('Matt','me',{arm:.15+g('Matt')*2,el:who==='Matt'?1:.22,arm2:.9,el2:1.25});cup(-.72,2.3,4.55);
  let h=null;man('Kyle','kyle_ski',{arm:.15+g('Kyle')*3,el:who==='Kyle'?.9:.22,out:who==='Kyle'?.5:.07,arm2:1.8,el2:.8,out2:1.5,hand:(q,m)=>{if(q===1)h=[0,1,2].map(i=>m[4+i]*-.29+m[8+i]*-.02+m[12+i])}});if(h)put(P,meshes.skmart,basis([1,0,0],[0,1,0],[0,0,-1],[h[0],h[1]-.04,h[2]],.66))}
@@ -95,7 +95,7 @@ function skiCam(J,dt){const x=skiC(J.s)+J.u,z=J.z0-J.s,k=Math.min(1,dt*6),high=J
 /* a picture of the best bit, from out beside him */
 function skiSnap(J){const x=skiC(J.s)+J.u,z=J.z0-J.s,keep=PH;J.shot=J.tk||J.combo?2:1;skiPlane(J,0);PH={ex:[x+4.5,J.y+1.3,z+5.5],at:[x-.3,J.y+1,z-1],fov:2*Math.atan((innerWidth/innerHeight<1.333?.55/(innerWidth/innerHeight):.41)),close:1};flash=0;draw(0);F.photo=grab(720,540);PH=keep}
 function skiUI(){const old=$('#ski');if(old)old.remove();const d=document.createElement('div');d.id='ski';d.style.cssText='position:fixed;inset:0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;font:600 14px system-ui';const box='background:#062a3acc;border:1px solid #2b6f80;border-radius:16px;';
- d.innerHTML=`<div id="sjH" style="position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:8px;align-items:center"><div style="${box}padding:10px 12px;min-width:64px" id="sjM">$0</div><div style="${box}padding:16px 12px;flex:1"><div style="height:8px;border-radius:4px;background:#ffffff30;overflow:hidden"><div id="sjP" style="height:8px;width:0;background:#ffc845"></div></div></div><button id="sjX" aria-label="Leave" style="${box}width:44px;height:44px;color:#fff;font-size:18px">✕</button></div>
+ d.innerHTML=`<div id="sjH" style="position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:8px;align-items:center"><div style="${box}padding:10px 12px;min-width:64px" id="sjM">$0</div><div style="${box}padding:16px 12px;flex:1"><div style="height:8px;border-radius:4px;background:#ffffff30;overflow:hidden"><div id="sjP" style="height:8px;width:0;background:#ffc845"></div></div></div><button id="sjC" aria-label="Take a photo" style="${box}width:44px;height:44px;color:#fff;font-size:18px">📷</button><button id="sjX" aria-label="Leave" style="${box}width:44px;height:44px;color:#fff;font-size:18px">✕</button></div>
  <div id="sjT" style="position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 116px);text-align:center;text-shadow:0 1px 4px #000"></div>
  <button id="sjB" style="position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 24px);min-width:150px;height:82px;border-radius:22px;border:3px solid #fff8;font:800 20px/1.2 system-ui;color:#04263a;touch-action:none"></button>`;
  document.body.appendChild(d);let pid=null,px=0;const J=()=>F&&F.sk2;
@@ -103,7 +103,7 @@ function skiUI(){const old=$('#ski');if(old)old.remove();const d=document.create
  d.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!J())return;const dx=e.clientX-px;J().sx=cl(dx/55,-1,1);if(Math.abs(dx)>55)px=e.clientX-Math.sign(dx)*55});
  const up=e=>{if(e.pointerId===pid){pid=null;if(J())J().sx=0}};d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);d.addEventListener('contextmenu',e=>e.preventDefault());
  d.querySelector('#sjB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const j=J();if(!j)return;if(j.st==='bar')skiBarEnd();else if(j.st==='wait')skiGo();else if(j.st==='fly')skiFree();else skiTrick()});
- d.querySelector('#sjX').onclick=()=>{chapClean();loaded='';tab='fly';fv='home';menu()}}
+ d.drop=()=>{pid=null;if(J())J().sx=0};d.querySelector('#sjC').onclick=sideSnap;d.querySelector('#sjX').onclick=()=>{chapClean();loaded='';tab='fly';fv='home';menu()}}
 function skiHud(J){const b=$('#sjB');if(!b)return;put_('#sjM','$'+skiSum(J).toLocaleString());$('#sjP').style.width=cl(J.s/SKI.end,0,1)*100+'%';
  $('#sjM').style.visibility=$('#sjP').parentNode.parentNode.style.visibility=J.st==='bar'?'hidden':'';let t='',c='#ffc845';if(J.st==='bar')t='Skip ▸▸',c='#b9c7cc';else if(J.st==='wait')t='HIT IT!',c='#58e08a';else if(J.st==='ski'&&J.air)t=J.tk?TRICKS[J.tk.n][0]:'TRICK!',c=J.tk?'#b9c7cc':'#58e08a';else if(J.st==='fly'&&J.y>5){const g=Math.abs(skiGuess(J))<10;t=g?'LET GO NOW!':'Let go',c=g?'#58e08a':'#ffc845'}
  b.hidden=!t;if(t&&b.dataset.s!==t){b.dataset.s=t;b.textContent=t;b.style.background=c}
@@ -136,7 +136,7 @@ LOOK.kyle_ski={...LOOK.kyle,shirt:[.97,.42,.08],pants:[.08,.38,.70],shoe:[.08,.0
 /* knees bent, leaning back on the rope */
 function skiKyle(P,J){const h=hostMesh('kyle_ski'),x=skiC(J.s)+J.u,z=J.z0-J.s,T=h.tall||1,t=J.t;
  /* right hand is for the martini, whatever else is going on. it stays level. always */
- const hd={},body=(px,py,pz,ps,lean,sway,o)=>{const A=axes(ps,lean,sway),b=o.bend||0,m=basis(A.r,A.u,A.f,[px,py-.84*(1-Math.cos(b))*T,pz],T);person(P,h,0,0,0,0,{...o,M:m,arm2:1.8,el2:.8,out2:1.75,hand:(q,f)=>{hd[q]=[0,1,2].map(i=>f[4+i]*-.29+f[8+i]*-.02+f[12+i])}});put(P,meshes.skmart,basis([1,0,0],[0,1,0],[0,0,-1],hd[1],1));return m};
+ const hd={},body=(px,py,pz,ps,lean,sway,o)=>{J.pk=[px,py+1,pz];const A=axes(ps,lean,sway),b=o.bend||0,m=basis(A.r,A.u,A.f,[px,py-.84*(1-Math.cos(b))*T,pz],T);person(P,h,0,0,0,0,{...o,M:m,arm2:1.8,el2:.8,out2:1.75,hand:(q,f)=>{hd[q]=[0,1,2].map(i=>f[4+i]*-.29+f[8+i]*-.02+f[12+i])}});put(P,meshes.skmart,basis([1,0,0],[0,1,0],[0,0,-1],hd[1],1));return m};
  const skis=(px,py,pz,ps,lean=0,sway=0)=>{const A=axes(ps,lean,sway);put(P,meshes.skski,basis(A.r,A.u,A.f,[px,py,pz],T))};
  if(J.st==='wait'){body(x,-.95,z,0,.25,0,{bend:.9,arm:1.35,el:.1,arm2:1.35,el2:.1,out:-.16,out2:-.16});skis(x,-.15,z-1,0,.75);skiRope(P,J,hd[-1]);return}
  if(J.res==='deck'&&J.st==='end'){const bx=skiC(J.bs),bz=J.z0-J.bs;body(bx,2.2,bz+3.4,Math.PI,0,0,{arm:2.7+Math.sin(t*8)*.4,el:.3,arm2:2.7+Math.cos(t*7)*.4,el2:.3});return}
