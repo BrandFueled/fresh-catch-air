@@ -94,7 +94,7 @@ function tentMesh(){if(meshes.tent)return;const M=MB();M.cone(0,0,0,1,.86,1.08,1
  const J=MB();J.blob(0,0,0,1,1,1,[.19,.42,.32],12,8);meshes.tentj=mesh(J.o);
  const C=MB();C.blob(0,0,0,7,7,7,[.45,.28,.14],12,9);C.bar([0,5,0],[4,19,0],.6,[1,1,1]);C.bar([-2,6,0],[-7,17,0],.3,[.9,.9,.9]);C.cone(-7,15,0,7,0,4.5,10,[1,.24,.36]);meshes.coco=mesh(C.o)}
 const seg3=(P,a,b,w)=>{const v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...v)||1,d=v.map(q=>q/L),r=nrm(crs(d,Math.abs(d[2])>.9?[1,0,0]:[0,0,1])),f=crs(d,r);put(P,meshes.tent,basis([r[0]*w,r[1]*w,r[2]*w],v,[f[0]*w,f[1]*w,f[2]*w],a));put(P,meshes.tentj,basis([w*.9,0,0],[0,w*.9,0],[0,0,w*.9],b))};
-function tentDraw(P){boatDraw(P);bailDraw(P);jumpDraw(P);atlPlanes(P);if(!W||W.i!==38)return;const l=lmMesh.find(q=>q.l.id==='cthulhu');if(!l)return;tentacles(P,l.x,l.z,1,2);
+function tentDraw(P){boatDraw(P);bailDraw(P);jumpDraw(P);skiDraw(P);atlPlanes(P);if(!W||W.i!==38)return;const l=lmMesh.find(q=>q.l.id==='cthulhu');if(!l)return;tentacles(P,l.x,l.z,1,2);
  const g=F.grab;if(g){const a=[l.x,-7,l.z],c=[l.x,Math.max(120,g.tip[1]+60),l.z],N=18;let p=a;for(let k=1;k<=N;k++){const q=k/N,n=[0,1,2].map(i=>(1-q)*(1-q)*a[i]+2*(1-q)*q*c[i]+q*q*(g.tip[i]-(i===1?3:0))+(i!==1?Math.sin(q*9+F.t*5)*5*q*(1-q):0));seg3(P,p,n,9*(1-q*.88));p=n}
   if(g.t>1.2)for(let k=0;k<9;k++){const u=k*.8;seg3(P,[p[0]+Math.cos(u)*3,p[1]+(k-2)*.45,p[2]+Math.sin(u)*3],[p[0]+Math.cos(u+.8)*3,p[1]+(k-1)*.45,p[2]+Math.sin(u+.8)*3],.85)}}}
 function tentacles(P,cx,cz,sc,cup){tentMesh();const t=F.t*.62,N=15;

@@ -63,6 +63,6 @@ function gearSay(){if(mode!=='fly'||!F.air||F.duty||F.job.quick||F.done)return;c
 
 /* ----- keep the phone awake while there is something to watch ----- */
 let AWlk=null,AWwait=0;
-const wantAwake=()=>['fly','walk','talk','boat','bail','grab','sky','hoist','dock'].includes(mode);
+const wantAwake=()=>['fly','walk','talk','boat','bail','grab','sky','ski','hoist','dock'].includes(mode);
 function awake(){const lk=navigator.wakeLock;if(!lk)return;if(wantAwake()){if(!AWlk&&!AWwait&&document.visibilityState==='visible'){AWwait=1;lk.request('screen').then(l=>{AWlk=l;AWwait=0;l.addEventListener('release',()=>{if(AWlk===l)AWlk=null})},()=>{AWwait=0})}}else if(AWlk){const l=AWlk;AWlk=null;l.release().catch(()=>{})}}
 setInterval(()=>{try{awake()}catch(e){}},1500);for(const k of['visibilitychange','pointerdown'])addEventListener(k,()=>setTimeout(()=>{try{awake()}catch(e){}},80));

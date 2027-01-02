@@ -53,7 +53,7 @@ function card(h,cls=''){const e=$('#panel');const s=e.querySelector('.sheet'),y=
 const curJob=()=>storyJobs[sel.i]||(storyJobs[sel.i]=storyJob(sel.i));
 let storyJobs={},loaded='';
 const top_=()=>`<div class="top_"><b>${{fly:'',hangar:'Hangar',log:'Logbook',set:'Settings'}[tab]}</b><div class="cash">${money(SAVE.cash)}</div></div>`;
-function menu(){downClear();for(const k of['#jmp','#sky']){const e=$(k);if(e)e.remove()}if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap;store()}if(!SAVE.ride||!LEGS[SAVE.ride.leg]||SAVE.ride.ride.w!=='kyle'){SAVE.ride=mkRide();store()}if(Cloud.wait){mode='menu';$('#ui').hidden=true;if(cloudAsk())return}Upd.check();if(fv==='cg'&&!cgMine())fv='home';mode='menu';if(tab!=='hangar')shopP=null;document.body.className='';$('#toasts').replaceChildren();$('#ui').hidden=true;$('#talk').hidden=true;$('#radio').classList.remove('on');stopSpeak();
+function menu(){downClear();for(const k of['#jmp','#sky','#ski']){const e=$(k);if(e)e.remove()}if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap;store()}if(!SAVE.ride||!LEGS[SAVE.ride.leg]||SAVE.ride.ride.w!=='kyle'){SAVE.ride=mkRide();store()}if(Cloud.wait){mode='menu';$('#ui').hidden=true;if(cloudAsk())return}Upd.check();if(fv==='cg'&&!cgMine())fv='home';mode='menu';if(tab!=='hangar')shopP=null;document.body.className='';$('#toasts').replaceChildren();$('#ui').hidden=true;$('#talk').hidden=true;$('#radio').classList.remove('on');stopSpeak();
  if(Object.keys(SAVE.best).length&&(!SAVE.board||SAVE.board.some(b=>!b.to||b.mod)))mkBoard();sel={k:'story',i:homeStory()};if(tab==='fly'&&fv==='cg'){if(loaded!=='cg')cgScene()}else{const j=curJob(),pv=shopI(),key=[j.leg,pv,SAVE.paint[PLANES[pv].id],JSON.stringify(SAVE.upg||{}),SAVE.tail||''].join();if(key!==loaded||!F||F.phase!=='taxi'||F.done||F.V>0||F.x!==(W.float?-124:84)){const mine=SAVE.sel;SAVE.sel=pv;try{loadWorld(j)}finally{SAVE.sel=mine}loaded=key}}
  const body={fly:flyTab,hangar:hangarTab,log:logTab,set:setTab}[tab]();
  card(`${tab==='fly'?LOGO:''}${tab==='hangar'&&(aisle==='planes'||aisle==='shop')?shopBar():''}<div class="sheet ${tab}">${top_()}${body}</div><nav>${[['fly','Fly','M2 14l20-9-7 17-3-7z'],['hangar','Hangar','M3 21V10l9-6 9 6v11h-5v-7H8v7z'],['log','Logbook','M5 3h12a2 2 0 012 2v16H7a2 2 0 01-2-2zM9 8h6M9 12h6'],['set','Settings','M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4']].map(([k,n,d])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join('')}</nav>`,'home')}
@@ -62,7 +62,7 @@ const homeStory=()=>ORD[openPos()],allDone=()=>ORD.every(i=>SAVE.best[i]);
 /* side missions move to the Replay menu once you have flown them */
 const chalRow=k=>`<button class="row_ sm" data-ch="${k}"><i>${CHAL[k].e}</i><span class="mid"><b>${CHAL[k].n}</b><small>${CHAL[k].d}${k==='balloon'&&SAVE.bb?`. Best ${SAVE.bb}`:''}</small></span><strong>${money(CHAL[k].pay)}</strong></button>`;
 const sideDone=k=>CHAL[k]?!!((SAVE.sd||{})['c'+k]||SAVE.sb['c'+k]):!!((SAVE.sd||{})[k]||({er:()=>(SAVE.mgN||0)>=EORD.length,dn:()=>!SAVE.dn&&SAVE.dnN>0,chase:()=>SAVE.chN>=2,tel:()=>SAVE.best[13],skydive:()=>SAVE.sd&&SAVE.sd.sky,wild:()=>SAVE.best[12],stj:()=>[18,19,20].every(i=>SAVE.sb['L'+i]||(SAVE.sd||{})['tj'+i]),cg:()=>DORD.every(q=>((SAVE.cg||{}).d||{})[q])}[k]||(()=>0))());
-function sideRows(done){const R={skydive:()=>jumpRow(),er:()=>errRow(),dn:()=>dnRow(),stj:()=>tjRow(),
+function sideRows(done){const R={ski:()=>skiRow(),skydive:()=>jumpRow(),er:()=>errRow(),dn:()=>dnRow(),stj:()=>tjRow(),
  chase:()=>`${(c=>`<button class="row_ sm" data-chase="1"><i>🌪️</i><span class="mid"><b>Storm chase, ${c.chase==='spout'?'Florida Keys':'Kansas'}</b><small>Circle the ${c.chase==='spout'?'waterspout':'tornado'} twice. Kyle is bringing his camera</small></span><strong>${money(payOf(c))}</strong></button>`)(chaseJob())}`,
  tel:()=>`<button class="row_ sm" data-tel="1"><i>🏜️</i><span class="mid"><b>Telluride cliff landing</b><small>Over the pass, down the canyon, land on top of the mesa</small></span><strong>${money(payOf(telJob()))}</strong></button>`,
  wild:()=>`<button class="row_ sm" data-wild="1"><i>🦌</i><span class="mid"><b>Denver to Missoula</b><small>Feed the bison, follow the river, stop where you like</small></span><strong>${money(payOf(wildJob()))}</strong></button>`,
@@ -93,7 +93,7 @@ function setTab(){return`<h3>Sound and controls</h3>${opts()}${acctSet()}<button
 function fixPlane(){if(!SAVE.own.includes(PLANES[SAVE.sel].id))SAVE.sel=0}
 /* before a mission, choose from the planes you own that can actually fly it */
 let pickGo=null;
-function planesFor(j){const g=LEGS[j.leg];return PORD.filter(i=>{const p=PLANES[i],jet=kin(p)==='jet';if(!SAVE.own.includes(p.id)||p.duty)return false;if(j.jump&&jet)return false;if(j.tj)return!!p.float;if(g.jet&&!j.quick&&!jet)return false;if(g.nojet&&(jet||p.float))return false;return!(p.float&&NOFLOAT.includes(j.leg))})}
+function planesFor(j){const g=LEGS[j.leg];return PORD.filter(i=>{const p=PLANES[i],jet=kin(p)==='jet';if(!SAVE.own.includes(p.id)||p.duty)return false;if(j.jump&&jet)return false;if(j.tj||j.ski)return!!p.float;if(g.jet&&!j.quick&&!jet)return false;if(g.nojet&&(jet||p.float))return false;return!(p.float&&NOFLOAT.includes(j.leg))})}
 /* a little picture of each plane in its own paint, so you know which is which */
 const shotC={};
 function planeShot(i){const p=PLANES[i],pt=paintOf(p),key=p.id+pt.id+(SAVE.tail||'');if(shotC[key])return shotC[key];
@@ -113,10 +113,10 @@ const fly_=j=>pickPlane(j,()=>begin(j));
 /* every job starts on foot: find the person with the cooler, then walk it to the plane. Just Fly starts in the plane */
 function begin(j,walk=true){chapClean();downClear();if(!LS.get('ctl',0))return withCtl(()=>begin(j,walk));if(SAVE.swap!=null){SAVE.sel=SAVE.swap;delete SAVE.swap}fixPlane();let sw=0;if(LEGS[j.leg].jet&&!j.quick&&!j.duty&&kin(PLANES[SAVE.sel])!=='jet'){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&kin(PLANES[i])==='jet');if(!o.length){tab='hangar';return menu()}SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1];sw=2}if(PLANES[SAVE.sel].float&&NOFLOAT.includes(j.leg)){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&!PLANES[i].float);SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=1}
  if(LEGS[j.leg].nojet&&!j.duty&&kin(PLANES[SAVE.sel])==='jet'){const o=PORD.filter(i=>SAVE.own.includes(PLANES[i].id)&&kin(PLANES[i])!=='jet'&&!PLANES[i].float);if(SAVE.swap==null)SAVE.swap=SAVE.sel;SAVE.sel=o[o.length-1]??0;sw=3}
- const tj=j.tj?tjPlane():0;
+ const tj=j.tj||j.ski?tjPlane():0;
  if(j.dn===2)walk=false;
  if(j.duty){if(SAVE.swap==null)SAVE.swap=SAVE.sel;SAVE.sel=CGI;sw=0;walk=false}
- j={...j};if(j.rev==null)j.rev=!j.free&&!j.chase&&SAVE.n>1&&REVOK.includes(j.leg)&&Math.random()<.34?1:0;$('#toasts').replaceChildren();if(sw===3)toast('🔺','No jets in the Triangle',`Taking the ${PLANES[SAVE.sel].n}`);else if(sw===2)toast('🛩️','Jet only over the ocean',`Taking the ${PLANES[SAVE.sel].n}`);else if(sw)toast('🛞','No lake on this trip',`Taking the ${PLANES[SAVE.sel].n} instead`);if(tj)toast('🛩️','Water only down there',tj===2?'Borrowing a Beaver for this one':`Taking the ${PLANES[SAVE.sel].n}`);sndStart();loadWorld(j);F.job={...j};F.job.buddy=!!SAVE.kyle&&kyOK(j)&&!kyName(HOST[W.from]&&HOST[W.from].n);kyStart();F.photoCap='';F.free=!!j.free;acc=0;loaded='x';$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;if(walk)startWalk();else board();if(j.air)airStart()}
+ j={...j};if(j.rev==null)j.rev=!j.free&&!j.chase&&SAVE.n>1&&REVOK.includes(j.leg)&&Math.random()<.34?1:0;$('#toasts').replaceChildren();if(sw===3)toast('🔺','No jets in the Triangle',`Taking the ${PLANES[SAVE.sel].n}`);else if(sw===2)toast('🛩️','Jet only over the ocean',`Taking the ${PLANES[SAVE.sel].n}`);else if(sw)toast('🛞','No lake on this trip',`Taking the ${PLANES[SAVE.sel].n} instead`);if(tj)toast('🛩️',j.ski?'Floats only for skiing':'Water only down there',tj===2?'Borrowing a Beaver for this one':`Taking the ${PLANES[SAVE.sel].n}`);sndStart();loadWorld(j);F.job={...j};F.job.buddy=!!SAVE.kyle&&kyOK(j)&&!kyName(HOST[W.from]&&HOST[W.from].n);kyStart();F.photoCap='';F.free=!!j.free;acc=0;loaded='x';$('#panel').hidden=true;$('#ui').hidden=false;if(snd)snd.m.gain.value=1;if(walk)startWalk();else board();if(j.air)airStart()}
 /* ===== Just Fly: pick a place, a sky and a plane, and go nowhere in particular ===== */
 const FT=[['Sunrise',1],['Daytime',2.1],['Golden hour',3],['Sunset',3.9],['Night',5]],FW=['clear','windy','squall','storm','rain','marine','alpine','snow'];
 const ffGet=()=>{const f=Object.assign({leg:0,dir:1,wx:'clear',t:2,air:0,pl:SAVE.sel},SAVE.ff||{});if(!LEGS[f.leg])f.leg=0;if(!WX[f.wx])f.wx='clear';if(!FT[f.t])f.t=1;if(!PLANES[f.pl]||!SAVE.own.includes(PLANES[f.pl].id))f.pl=SAVE.sel;return f};
@@ -159,6 +159,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(d.wild)fly_(wildJob());
  else if(d.ride)fly_(SAVE.ride);else if(d.ht){if(htMine())htStart()}else if(d.tj){fv='home';fly_(tjJob(+d.tj))}else if(d.kyle){SAVE.kyle=SAVE.kyle?0:1;store();card.keep=1;menu()}
  else if(d.chase)fly_(chaseJob());
+ else if(d.ski){const j=skiJob();if(F&&mode==='ski')chapClean();pickPlane(j,()=>begin(j,false))}
  else if(d.jump){const j=jumpJob();if(F&&mode==='sky')chapClean();pickPlane(j,()=>begin(j,false))}
  else if(d.pp!=null){const g=pickGo;pickGo=null;if(g){SAVE.sel=+d.pp;store();g()}}
  else if(d.hi){LS.set('hi',1);menu();firstSave()}
