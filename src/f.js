@@ -243,7 +243,7 @@ function frame(t){requestAnimationFrame(frame);if(!F||mode==='pause'){last=0;snd
   evTick(dt);
   if(F.down)downTick(dt);else if(heroWant()&&F.endT>.7)heroTick(dt);else if(F.done&&F.endT>(F.done===2?1.8:F.job.quick?1.1:2.2))finish()}
  if(mode==='menu')cgMenuTick(dt);
- if(mode==='grab'){chapSayTick(dt);grabTick(dt)}if(mode==='bail'){chapSayTick(dt);bailTick(dt)}if(mode==='jump'){chapSayTick(dt);jumpFall(dt)}if(mode==='boat'){chapSayTick(dt);boatTick(dt);boatChat(dt)}
+ if(mode==='grab'){chapSayTick(dt);grabTick(dt)}if(mode==='bail'){chapSayTick(dt);bailTick(dt)}if(mode==='sky'){chapSayTick(dt);skyTick(dt)}if(mode==='boat'){chapSayTick(dt);boatTick(dt);boatChat(dt)}
  if(mode==='dock'){chapSayTick(dt);dockTick(dt)}
  if(mode==='hoist')htTick(dt);htAskTick(dt);
  tick(dt);tuneQ(dt)}
