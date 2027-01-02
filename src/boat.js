@@ -26,7 +26,7 @@ function saySpot(e){const c=$('#cue'),m=$('#msg');if(c&&c.style.top)c.style.top=
  let over=0;for(const q of[$('#radio'),$('#ask')])if(q&&q.offsetHeight&&(q.id==='ask'?!q.hidden:q.classList.contains('on')))over=Math.max(over,q.getBoundingClientRect().bottom+8);
  const box=e.firstChild;let b=box.getBoundingClientRect();if(over&&b.top<over){e.style.top=Math.round(e.getBoundingClientRect().top+over-b.top)+'px';b=box.getBoundingClientRect()}
  let top=b.top,low=b.bottom;for(const q of[c,m])if(q&&q.offsetHeight){let r=q.getBoundingClientRect();if(r.top<low+8&&r.bottom>top){q.style.top=Math.round(low+8)+'px';r=q.getBoundingClientRect()}if(r.top<low+40)low=Math.max(low,r.bottom)}}
-function chapClean(){dockEnd();for(const k of['#boat','#csay']){const e=$(k);if(e)e.remove()}if(F&&(F.grab||F.boat||F.bail)){F.grab=null;F.bail=null;F.wk=null;F.boat=null;PH=null;SEA.k=0}}
+function chapClean(){dockEnd();for(const k of['#boat','#csay','#jmp']){const e=$(k);if(e)e.remove()}if(F&&F.jm&&mode==='jump'){F.jm=null;PH=null}if(F&&(F.grab||F.boat||F.bail)){F.grab=null;F.bail=null;F.wk=null;F.boat=null;PH=null;SEA.k=0}}
 
 /* Thomas lives on St. John turquoise. Bermuda sits in deep blue, so the colour drops away as you head offshore */
 function deepBlue(p){if(!F||!F.job)return 0;if(F.boat)return sm(.1,.34,(BT.z0-F.boat.z)/BT.D);if(F.job.boat||!(W.i>=36&&W.i<=38))return 0;return(W.from==='kw'?sm(.06,.2,p):1)*(W.to==='kw'?sm(.94,.8,p):1)}
