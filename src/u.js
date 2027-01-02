@@ -159,7 +159,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(d.wild)fly_(wildJob());
  else if(d.ride)fly_(SAVE.ride);else if(d.ht){if(htMine())htStart()}else if(d.tj){fv='home';fly_(tjJob(+d.tj))}else if(d.kyle){SAVE.kyle=SAVE.kyle?0:1;store();card.keep=1;menu()}
  else if(d.chase)fly_(chaseJob());
- else if(d.ski){const j=skiJob();if(F&&mode==='ski')chapClean();pickPlane(j,()=>begin(j,false))}
+ else if(d.ski){const j=skiJob();j.again=d.ski==='2';if(F&&mode==='ski')chapClean();pickPlane(j,()=>begin(j,false))}
  else if(d.jump){const j=jumpJob();if(F&&mode==='sky')chapClean();pickPlane(j,()=>begin(j,false))}
  else if(d.pp!=null){const g=pickGo;pickGo=null;if(g){SAVE.sel=+d.pp;store();g()}}
  else if(d.hi){LS.set('hi',1);menu();firstSave()}
